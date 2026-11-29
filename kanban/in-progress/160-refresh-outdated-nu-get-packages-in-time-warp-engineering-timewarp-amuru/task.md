@@ -52,8 +52,21 @@ Gates:
 - `./bin/dev check-version` — source `3.0.0-beta.12`, latest NuGet `3.0.0-beta.11`, "Version in source is new — safe to release."
 - `ganda repo audit` — pass, 42 passed, 0 failed, 1 warning: `vscode-window-icon` (pre-existing advisory). Exit 0.
 
+### Review
+
+- Rounds: 1. Effort 1, roster: general.
+- Final counts: bug 0, suggestion 0, nit 0 (0 open, 0 fixed, 0 wontfix).
+- Disposition: `clean`.
+- Paths: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/disposition.md`.
+
 ## Session
 
 - Minted by ganda task wave run 20261128T223459Z-6b848e
 - Four TimeWarp pins and `<Version>` updated in this walk. Unshipped public API files were already header-only.
 - Implement oracle: implemented by implementer-cursor (cursor, vendor xai, model grok-4.7-high), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-11-29T00:01:07Z
+- Review oracle: claude (claude-opus-5-5), effort 1, roster general, max-turns 80, round 1 disposition clean — 2026-11-29
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session d34de398-4e88-479c-b1c8-f95955347c9f, max-turns 80, artifacts general.md, merged.md, disposition.md — 2026-11-29T00:02:11Z
+
+## Review
+
+- Round 1: Done
