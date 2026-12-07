@@ -19,8 +19,6 @@
 
 namespace TimeWarp.Amuru;
 
-using System.Diagnostics;
-
 /// <summary>
 /// Sets build span attributes on <see cref="Activity.Current"/> for dotnet build-family commands.
 /// </summary>

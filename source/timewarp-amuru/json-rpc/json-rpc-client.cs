@@ -19,10 +19,6 @@
 
 namespace TimeWarp.Amuru;
 
-using System.Text.Json.Serialization.Metadata;
-using TimeWarp.Amuru.JsonRpc;
-using TimeWarp.Ramani;
-
 /// <summary>
 /// A JSON-RPC 2.0 client for one child process. Requests and responses travel on standard
 /// input and standard output. Standard error stays off that stream.

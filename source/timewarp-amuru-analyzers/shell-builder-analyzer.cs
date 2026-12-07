@@ -1,10 +1,5 @@
 namespace TimeWarp.Amuru.Analyzers;
 
-using System.Collections.Immutable;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.Diagnostics;
-using Microsoft.CodeAnalysis.Operations;
-
 #region Purpose
 // Reports Shell.Builder and Shell.Run calls on dotnet, gh, or git where a typed Amuru builder exists.
 #endregion

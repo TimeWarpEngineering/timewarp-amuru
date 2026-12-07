@@ -340,14 +340,6 @@ public class Follow_Given_
       }
     }
 
-    public override void Write(ReadOnlySpan<byte> buffer)
-    {
-      lock (Gate)
-      {
-        Inner.Write(buffer);
-      }
-    }
-
     protected override void Dispose(bool disposing)
     {
       if (disposing)

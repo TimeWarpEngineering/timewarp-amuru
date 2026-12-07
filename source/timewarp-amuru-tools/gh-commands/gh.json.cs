@@ -10,9 +10,6 @@
 
 namespace TimeWarp.Amuru;
 
-using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
-
 /// <summary>
 /// The <c>gh auth status --json hosts</c> document.
 /// </summary>

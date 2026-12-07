@@ -4,7 +4,9 @@
 
 global using System;
 global using System.Collections.Generic;
+global using System.ComponentModel;
 global using System.Diagnostics;
+global using System.Globalization;
 global using System.IO;
 global using System.Linq;
 global using System.Runtime.CompilerServices;
@@ -20,5 +22,6 @@ global using TimeWarp.Mediator;
 global using TimeWarp.Amuru;
 global using TimeWarp.Terminal;
 global using Microsoft.Extensions.DependencyInjection;
+global using DevCli.Endpoints;
 
 global using static System.Console;

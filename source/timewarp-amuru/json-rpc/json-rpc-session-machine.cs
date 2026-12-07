@@ -20,8 +20,6 @@
 
 namespace TimeWarp.Amuru.JsonRpc;
 
-using TimeWarp.Ramani;
-
 internal sealed partial class JsonRpcSessionMachine
 {
   public static StateMachineDefinition Definition() =>

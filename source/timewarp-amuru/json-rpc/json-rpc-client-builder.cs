@@ -11,8 +11,6 @@
 
 namespace TimeWarp.Amuru;
 
-using TimeWarp.Amuru.JsonRpc;
-
 /// <summary>
 /// Configures and starts a <see cref="JsonRpcClient"/> for one child process.
 /// </summary>
