@@ -85,6 +85,8 @@ the latest, whose content builds clean, as the Notes allow for stale pins. `work
 picks up that release's renamed `PackagesArtifactOutcome` members (`PackagesArtifactStatus`,
 `RunArtifact`).
 
+The host audit's `analyzer-suppressions` check counted the three `.editorconfig` lines as new suppressions. Following the nuru route (timewarp-nuru 609, commit 3643b85f), TWA0023, TWA0053 and TWA0054 are added by hand to `.timewarp/suppression-baseline.json` under `.editorconfig`, one each. When task 162 removes the lines, `ganda repo audit --fix` lowers the baseline again.
+
 ### How to validate
 
 Gates run in this pass:
@@ -105,6 +107,7 @@ Gates run in this pass:
   - `tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-session-machine.fake-seam.cs`: not a standalone runfile (no `#if !JARIBU_MULTI` guard). It compiles through the two send-async runfiles above. CI runs it
 - `dotnet build tests/timewarp-amuru/multi-file-runners/run-tests.cs` (compile only, not the suite): pass, 0 warnings, 0 errors
 - `./bin/dev verify-samples`: pass, 3/3 samples compile
+- Audit fix pass (baseline entries only, no code change): `./bin/dev build`: pass (0 errors)
 - `./bin/dev deps check`: not available, because this dev CLI has no `deps` command
 
 Smoke: `./bin/dev build`, then `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.arguments.cs`

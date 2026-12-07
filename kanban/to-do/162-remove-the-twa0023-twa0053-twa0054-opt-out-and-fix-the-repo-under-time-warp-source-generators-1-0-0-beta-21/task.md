@@ -30,6 +30,7 @@ The same cleanup in timewarp-nuru is task 610.
 - [ ] The build is clean under TWA0023, TWA0053 and TWA0054 at their default severity
 - [ ] The CS1591 choice for shipped projects is made and recorded in `## Results`
 - [ ] No public API name changes in a shipped package, or each one is listed in `## Results`
+- [ ] The TWA0023, TWA0053 and TWA0054 entries under `.editorconfig` in `.timewarp/suppression-baseline.json` are gone (`ganda repo audit --fix` lowers them)
 - [ ] `ganda repo audit` passes
 
 ## Session
