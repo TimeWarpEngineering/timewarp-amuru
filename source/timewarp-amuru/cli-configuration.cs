@@ -11,8 +11,6 @@
 
 namespace TimeWarp.Amuru;
 
-using System.Threading;
-
 /// <summary>
 /// Process-wide configuration for TimeWarp.Amuru, including command path overrides.
 /// Overrides apply to the whole process; for per-test isolation use <see cref="Testing.CommandMock"/> instead.

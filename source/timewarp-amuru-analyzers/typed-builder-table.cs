@@ -1,7 +1,5 @@
 namespace TimeWarp.Amuru.Analyzers;
 
-using System.Collections.Immutable;
-
 #region Purpose
 // The one place that maps a dotnet or gh command line to the typed DotNet or Gh builder that
 // replaces it. git rows live in git-helper-table.cs, which matches whole argument shapes.

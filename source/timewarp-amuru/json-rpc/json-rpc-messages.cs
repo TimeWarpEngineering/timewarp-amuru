@@ -12,8 +12,6 @@
 
 namespace TimeWarp.Amuru.JsonRpc;
 
-using TimeWarp.Amuru;
-
 internal sealed class JsonRpcRequest
 {
   public JsonRpcRequest(string id, string method, string? paramsJson)

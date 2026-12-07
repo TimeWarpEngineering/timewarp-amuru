@@ -18,8 +18,6 @@
 
 namespace TimeWarp.Amuru;
 
-using System.Threading.Channels;
-
 public partial class CommandResult
 {
   [System.Diagnostics.CodeAnalysis.SuppressMessage(

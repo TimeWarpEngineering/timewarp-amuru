@@ -14,8 +14,6 @@
 
 namespace TimeWarp.Amuru;
 
-using System.Diagnostics;
-
 /// <summary>
 /// Span creation and tagging for <see cref="Gh"/> builders.
 /// </summary>

@@ -10,8 +10,6 @@
 
 namespace TimeWarp.Amuru.Testing.CommandCompletion;
 
-using TimeWarp.Ramani;
-
 internal sealed record ChildExited(int ExitCode) : ISignal;
 
 internal sealed record TimeoutElapsed : ISignal;

@@ -18,8 +18,6 @@
 
 namespace TimeWarp.Amuru.JsonRpc;
 
-using System.Diagnostics.CodeAnalysis;
-
 [SuppressMessage(
   "Design",
   "CA1001",

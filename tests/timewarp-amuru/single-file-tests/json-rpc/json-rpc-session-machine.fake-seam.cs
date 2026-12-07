@@ -11,14 +11,12 @@
 
 namespace JsonRpcSessionMachine_;
 
-using System.Threading.Channels;
-using TimeWarp.Amuru.JsonRpc;
-
-internal sealed class FakeJsonRpcProcessSeam : IJsonRpcProcessSeam
+internal sealed class FakeJsonRpcProcessSeam : TimeWarp.Amuru.JsonRpc.IJsonRpcProcessSeam
 {
   private readonly TaskCompletionSource StartGate = new(TaskCreationOptions.RunContinuationsAsynchronously);
   private readonly TaskCompletionSource StopGate = new(TaskCreationOptions.RunContinuationsAsynchronously);
-  private readonly Channel<ReadItem> Inbound = Channel.CreateUnbounded<ReadItem>();
+  private readonly System.Threading.Channels.Channel<ReadItem> Inbound =
+    System.Threading.Channels.Channel.CreateUnbounded<ReadItem>();
   private readonly List<string> Written = [];
   private int StartCountValue;
   private int StopCountValue;

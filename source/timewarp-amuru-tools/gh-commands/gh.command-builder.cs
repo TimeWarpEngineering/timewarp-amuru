@@ -19,8 +19,6 @@
 
 namespace TimeWarp.Amuru;
 
-using System.Diagnostics;
-
 /// <summary>
 /// Base for the typed <c>gh</c> builders: options, extra arguments, and execution inside a gh span.
 /// </summary>
@@ -365,6 +363,7 @@ public abstract class GhJsonCommandBuilder<TBuilder> : GhRepoCommandBuilder<TBui
 
   private protected override void AppendSharedArguments(List<string> arguments)
   {
+    base.AppendSharedArguments(arguments);
     if (JsonFields.Count > 0)
     {
       arguments.Add("--json");

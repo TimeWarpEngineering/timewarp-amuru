@@ -2,9 +2,6 @@
 // Build command - builds the TimeWarp.Amuru project
 #endregion
 
-using TimeWarp.Amuru;
-using TimeWarp.Nuru;
-
 namespace DevCli.Endpoints;
 
 [NuruRoute("build", Description = "Build the TimeWarp.Amuru project")]

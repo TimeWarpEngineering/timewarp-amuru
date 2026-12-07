@@ -10,8 +10,6 @@
 
 namespace TimeWarp.Amuru.JsonRpc;
 
-using Microsoft.Win32.SafeHandles;
-
 internal sealed partial class JsonRpcChildProcess
 {
   private static PipeEnds OpenPipes()

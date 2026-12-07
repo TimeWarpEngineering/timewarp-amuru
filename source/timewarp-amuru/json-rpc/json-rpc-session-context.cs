@@ -19,8 +19,6 @@
 
 namespace TimeWarp.Amuru.JsonRpc;
 
-using System.Threading.Channels;
-
 internal sealed class JsonRpcSessionContext
 {
   private readonly ConcurrentDictionary<string, JsonRpcInFlight> Requests = new();

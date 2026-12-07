@@ -18,8 +18,6 @@
 
 namespace TimeWarp.Amuru.Testing.CommandCompletion;
 
-using TimeWarp.Ramani;
-
 internal sealed partial class CommandCompletionMachine
 {
   public static StateMachineDefinition Definition() =>

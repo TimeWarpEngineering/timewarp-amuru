@@ -55,10 +55,6 @@
 
 namespace DevCli.Commands;
 
-using System.ComponentModel;
-using System.Globalization;
-using DevCli.Endpoints;
-
 [NuruRoute("workflow", Description = "Run full CI/CD pipeline")]
 public sealed partial class WorkflowCommand : ICommand<Unit>
 {
@@ -637,18 +633,18 @@ public sealed partial class WorkflowCommand : ICommand<Unit>
         RunArtifactListResponse? artifactList = JsonSerializer.Deserialize(artifactsResult.Stdout, DevCliJsonContext.Default.RunArtifactListResponse);
         PackagesArtifactOutcome selectOutcome = CiRunPromotion.SelectPackagesArtifact(artifactList?.Artifacts ?? []);
 
-        if (selectOutcome.Status == PackagesArtifactStatus.Expired)
+        if (selectOutcome.PackagesArtifactStatus == PackagesArtifactStatus.Expired)
         {
           expiredEncounters.Add(new ExpiredArtifactEncounter(run.DatabaseId, run.Event, selectOutcome.ExpiredNames));
           continue;
         }
 
-        if (selectOutcome.Status == PackagesArtifactStatus.NoneMatching)
+        if (selectOutcome.PackagesArtifactStatus == PackagesArtifactStatus.NoneMatching)
         {
           continue;
         }
 
-        RunArtifact artifact = selectOutcome.Artifact!;
+        RunArtifact artifact = selectOutcome.RunArtifact!;
 
         if (Directory.Exists(artifactsDir))
         {

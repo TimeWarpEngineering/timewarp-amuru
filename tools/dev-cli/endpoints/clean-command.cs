@@ -10,10 +10,6 @@
 
 namespace DevCli;
 
-using TimeWarp.Amuru;
-using TimeWarp.Nuru;
-using TimeWarp.Terminal;
-
 /// <summary>
 /// Clean solution build artifacts and the local package feed.
 /// </summary>

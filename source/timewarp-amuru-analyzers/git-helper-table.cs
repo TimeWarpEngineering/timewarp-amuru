@@ -1,7 +1,5 @@
 namespace TimeWarp.Amuru.Analyzers;
 
-using System.Collections.Immutable;
-
 #region Purpose
 // Maps a git command line to the typed Git helper that runs that exact command line.
 #endregion
