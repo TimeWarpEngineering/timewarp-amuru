@@ -40,7 +40,7 @@
 //   Matched calls record configured standard input (empty included). Null means none was configured.
 // - Null commands never throw, preserving shell-like composition, but they report FAILURE:
 //   NeverRanExitCode (-1) via ExitCode/Success so a command that never ran is distinguishable from one that succeeded.
-// - Timeout is per command, stored with the options snapshot. CliWrap 3.10.5 ExecuteAsync(forceful, graceful)
+// - Timeout is per command, stored with the options snapshot. CliWrap 3.12.0 ExecuteAsync(forceful, graceful)
 //   sends SIGINT on the graceful token and kills on the forceful token. The graceful token fires at Timeout;
 //   the forceful token fires at Timeout plus TimeoutGracePeriod, or immediately when the caller cancels.
 //   A child that exits during a positive grace period keeps its own exit code and TimedOut stays false. That exit moves the forceful deadline to Timeout plus two grace periods, so a slow reader can finish inside that drain. A descendant that still holds a pipe is cut off at the armed deadline with the same code. An exit before the graceful signal leaves Timeout plus one grace period.
