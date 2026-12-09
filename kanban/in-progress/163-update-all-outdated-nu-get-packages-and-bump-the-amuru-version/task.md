@@ -42,6 +42,8 @@ TimeWarp betas).
 
 - Created: c58875ea-bc4f-4051-8530-77dad7f5ab47 (2026-12-09)
 - Implement oracle: implemented by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a25b51-99a2-79a1-9145-5ff49c6f068a, max-turns 500, Done — 2026-12-09T15:07:49Z
+- Review oracle: Claude Opus 5.5 (claude-opus-5-5), effort 1, roster general, max-turns 80. Round 1, disposition clean (2026-12-09)
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 60c7e479-b81c-49e6-9428-a52bad1594e6, max-turns 80, artifacts general.md, merged.md, disposition.md — 2026-12-09T15:08:37Z
 
 ## Goal (implementer restatement)
 
@@ -56,6 +58,10 @@ Done when:
 - `./bin/dev verify-samples` passes.
 - `ganda nuget outdated` lists nothing outdated.
 - No release is cut.
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -91,3 +97,10 @@ Gates:
 - `ganda nuget outdated` — "All packages are up to date!"
 - `./bin/dev deps check` — not run. `./bin/dev --capabilities` has no `deps` verb.
 - Full `./bin/dev test` — not run. CI runs the aggregate suite on the pull request. Every file above has a `#if !JARIBU_MULTI` guard and is a standalone runfile.
+
+### Review disposition
+
+- Rounds: 1. Effort 1, roster: general.
+- Final counts: bug 0, suggestion 0, nit 0 (0 open, 0 fixed, 0 wontfix).
+- Disposition: **clean**. No issues were raised.
+- Artifacts: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/disposition.md`.
