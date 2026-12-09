@@ -103,28 +103,10 @@ Round 2 (2026-12-09), effort 1, roster general, re-reviewed the delta since roun
 
 ## Parked
 
-2026-12-09 at merge: PR #160 CI is red; refusing merge. check 'ci' (run 48300402588) concluded failure. CI-fix oracle returned Blocked: Starting context and the failing source before any edit.
+2026-12-09 at review: review verdict refused: paths outside the task kitchen were left by the previous pass: oracle-ci-fix-1-20261209t122115960z.prompt.md, read-oracle-logs.txt. Round folder: /home/steve/worktrees/github.com/TimeWarpEngineering/timewarp-amuru/task-162-remove-the-twa0023-twa0053-twa0054-opt-out-and-fix/kanban/in-progress/162-remove-the-twa0023-twa0053-twa0054-opt-out-and-fix-the-repo-under-time-warp-source-generators-1-0-0-beta-21/review/round-3. Oracle log: not recorded. Uncommitted claim worktree changes: ?? oracle-ci-fix-1-20261209t122115960z.prompt.md ?? read-oracle-logs.txt
 
-```text
-ci	Run CI Pipeline	﻿2026-12-09T12:20:37.7414582Z ##[group]Run if ($env:GITHUB_EVENT_NAME -eq 'release' -or $env:BREAK_GLASS_RELEASE -eq 'true') {
-ci	Run CI Pipeline	2026-12-09T12:20:37.7415878Z ^[[36;1mif ($env:GITHUB_EVENT_NAME -eq 'release' -or $env:BREAK_GLASS_RELEASE -eq 'true') {^[[0m
-ci	Run CI Pipeline	2026-12-09T12:20:37.7416729Z ^[[36;1m  dotnet run --file tools/dev-cli/dev.cs -- workflow --mode release --api-key $env:NUGET_LOGIN_API_KEY^[[0m
-ci	Run CI Pipeline	2026-12-09T12:20:37.7417279Z ^[[36;1m} else {^[[0m
-ci	Run CI Pipeline	2026-12-09T12:20:37.7417637Z ^[[36;1m  dotnet run --file tools/dev-cli/dev.cs -- workflow^[[0m
-ci	Run CI Pipeline	2026-12-09T12:20:37.7418032Z ^[[36;1m}^[[0m
-ci	Run CI Pipeline	2026-12-09T12:20:37.7418369Z ^[[36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }^[[0m
-ci	Run CI Pipeline	2026-12-09T12:20:37.7446698Z shell: /usr/bin/pwsh -command ". '{0}'"
-ci	Run CI Pipeline	2026-12-09T12:20:37.7447135Z env:
-ci	Run CI Pipeline	2026-12-09T12:20:37.7447480Z   DOTNET_ROOT: /usr/share/dotnet
-ci	Run CI Pipeline	2026-12-09T12:20:37.7450194Z   GH_TOKEN: ***
-ci	Run CI Pipeline	2026-12-09T12:20:37.7450511Z   REBUILD_DISPATCH_TOKEN: 
-ci	Run CI Pipeline	2026-12-09T12:20:37.7450871Z   NUGET_LOGIN_API_KEY: 
-ci	Run CI Pipeline	2026-12-09T12:20:37.7451184Z   BREAK_GLASS_RELEASE: false
-ci	Run CI Pipeline	2026-12-09T12:20:37.7451552Z   CsCheck_Seed: 012XdpNskFd2
-ci	Run CI Pipeline	2026-12-09T12:20:37.7451857Z ##[endgroup]
-ci	Run CI Pipeline	2026-12-09T12:21:05.9001361Z /home/runner/work/timewarp-amuru/timewarp-amuru/source/timewarp-amuru/json-rpc/json-rpc-client.cs(130,21): error CS1061: 'MachineStep' does not contain a definition for 'Outcome' and no accessible extension method 'Outcome' accepting a first argument of type 'MachineStep' could be found (are you missing a using directive or an assembly reference?)
-ci	Run CI Pipeline	2026-12-09T12:21:05.9006546Z /home/runner/work/timewarp-amuru/timewarp-amuru/source/timewarp-amuru/json-rpc/json-rpc-client.cs(336,21): error CS1061: 'MachineStep' does not contain a definition for 'Outcome' and no accessible extension method 'Outcome' accepting a first argument of type 'MachineStep' could be found (are you missing a using directive or an assembly reference?)
-ci	Run CI Pipeline	2026-12-09T12:21:05.9590366Z 
-ci	Run CI Pipeline	2026-12-09T12:21:05.9596279Z The build failed. Fix the build errors and run again.
-ci	Run CI Pipeline	2026-12-09T12:21:06.2012572Z ##[error]Process completed with exit code 1.
-```
+No failing command output.
+
+## Blocked
+
+2026-12-09: review verdict refused: paths outside the task kitchen were left by the previous pass: oracle-ci-fix-1-20261209t122115960z.prompt.md, read-oracle-logs.txt. Round folder: /home/steve/worktrees/github.com/TimeWarpEngineering/timewarp-amuru/task-162-remove-the-twa0023-twa0053-twa0054-opt-out-and-fix/kanban/in-progress/162-remove-the-twa0023-twa0053-twa0054-opt-out-and-fix-the-repo-under-time-warp-source-generators-1-0-0-beta-21/review/round-3. Oracle log: not recorded. Uncommitted claim worktree changes: ?? oracle-ci-fix-1-20261209t122115960z.prompt.md ?? read-oracle-logs.txt
