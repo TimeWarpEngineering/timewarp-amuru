@@ -71,6 +71,13 @@ Gates run in this pass:
   - `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-client.send-async.cs` (same env): pass, 20/20 (after the `JsonPropertyName` fix)
   - `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.telemetry.cs` (same env): pass, 11/11
 - `./bin/dev deps check`: not run. No package reference changed, and this dev CLI has no `deps` command.
+- CI fix 1 (PR #160 red at merge): the `ganda repo audit --fix` commit `de5c78d` bumped TimeWarp.Ramani from 1.0.0-beta.27 to 1.0.0-beta.28. That version applies the type-stem naming to its own API: `MachineStep.Outcome` is now `MachineStep.MachineStepOutcome`, `MachineStep.Configuration` is now `MachineConfiguration`, and the generated machine's `StepObserver` is now `MachineStepObserver`. Fixed in `json-rpc-client.cs` and three test files. Gates rerun after the bump:
+  - `./bin/dev build`: pass, 0 warnings, 0 errors
+  - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-completion-machine.send-async.cs`: pass, 19/19
+  - `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-session-machine.send-async.cs`: pass, 31/31
+  - `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-session-machine.send-async.guard.cs`: pass, 14/14
+  - `dotnet run --file run-tests.cs` (in `tests/timewarp-amuru/multi-file-runners`, run to compile every test against the bumped Nuru, Terminal and Ramani versions): pass, 1,115 total, 1,114 passed, 1 skipped
+  - `dotnet run --file tools/dev-cli/dev.cs -- self-install`: pass. `./bin/dev verify-samples`: pass, 3 of 3
 - Fix pass 2 (review round 1, M1): `AGENTS.md` only. The package-layout line no longer says XML docs (CS1591) are enforced; it says CS1591 is silenced and a member's why goes in `#region Design`. No code changed, so no build or test gate was rerun.
 
 Smoke: run `grep -n "TWA00\(23\|53\|54\).severity" .editorconfig`. Expect no match. Run `./bin/dev build`. Expect `0 Warning(s)` and `0 Error(s)`. Run `git diff origin/master --stat -- source/*/public-api`. Expect no change. Run `./bin/dev verify-samples`. Expect all 3 samples verified.
@@ -87,6 +94,7 @@ Round 2 (2026-12-09), effort 1, roster general, re-reviewed the delta since roun
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a25ab0-7f67-7760-b0d1-986397db1145, max-turns 200, artifacts general.md, merged.md — 2026-12-09T12:14:03Z
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 8916cc2a-08b2-42d9-82f6-9b5c17e93e96, max-turns 500, Done — 2026-12-09T12:14:32Z
 - Review oracle round 2: grok, session 01a25aba-1090-70b3-9fe8-c61aac7f2e7c (2026-12-09). Effort 1, roster general. Re-reviewed the `AGENTS.md` delta. M1 fixed. No new findings. Disposition clean. Artifacts: `review/round-2/general.md`, `review/round-2/merged.md`, `review/disposition.md`.
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 3b511963-a91a-4239-be5a-384eb1b56488, max-turns 500, Done — 2026-12-09T12:27:04Z
 
 ## Review
 
@@ -95,28 +103,10 @@ Round 2 (2026-12-09), effort 1, roster general, re-reviewed the delta since roun
 
 ## Parked
 
-2026-12-09 at merge: PR #160 CI is red; refusing merge. check 'ci' (run 48300402588) concluded failure. CI-fix oracle returned Blocked: Starting context and the failing source before any edit.
+2026-12-09 at review: review verdict refused: paths outside the task kitchen were left by the previous pass: oracle-ci-fix-1-20261209t122115960z.prompt.md, read-oracle-logs.txt. Round folder: /home/steve/worktrees/github.com/TimeWarpEngineering/timewarp-amuru/task-162-remove-the-twa0023-twa0053-twa0054-opt-out-and-fix/kanban/in-progress/162-remove-the-twa0023-twa0053-twa0054-opt-out-and-fix-the-repo-under-time-warp-source-generators-1-0-0-beta-21/review/round-3. Oracle log: not recorded. Uncommitted claim worktree changes: ?? oracle-ci-fix-1-20261209t122115960z.prompt.md ?? read-oracle-logs.txt
 
-```text
-ci	Run CI Pipeline	﻿2026-12-09T12:20:37.7414582Z ##[group]Run if ($env:GITHUB_EVENT_NAME -eq 'release' -or $env:BREAK_GLASS_RELEASE -eq 'true') {
-ci	Run CI Pipeline	2026-12-09T12:20:37.7415878Z ^[[36;1mif ($env:GITHUB_EVENT_NAME -eq 'release' -or $env:BREAK_GLASS_RELEASE -eq 'true') {^[[0m
-ci	Run CI Pipeline	2026-12-09T12:20:37.7416729Z ^[[36;1m  dotnet run --file tools/dev-cli/dev.cs -- workflow --mode release --api-key $env:NUGET_LOGIN_API_KEY^[[0m
-ci	Run CI Pipeline	2026-12-09T12:20:37.7417279Z ^[[36;1m} else {^[[0m
-ci	Run CI Pipeline	2026-12-09T12:20:37.7417637Z ^[[36;1m  dotnet run --file tools/dev-cli/dev.cs -- workflow^[[0m
-ci	Run CI Pipeline	2026-12-09T12:20:37.7418032Z ^[[36;1m}^[[0m
-ci	Run CI Pipeline	2026-12-09T12:20:37.7418369Z ^[[36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }^[[0m
-ci	Run CI Pipeline	2026-12-09T12:20:37.7446698Z shell: /usr/bin/pwsh -command ". '{0}'"
-ci	Run CI Pipeline	2026-12-09T12:20:37.7447135Z env:
-ci	Run CI Pipeline	2026-12-09T12:20:37.7447480Z   DOTNET_ROOT: /usr/share/dotnet
-ci	Run CI Pipeline	2026-12-09T12:20:37.7450194Z   GH_TOKEN: ***
-ci	Run CI Pipeline	2026-12-09T12:20:37.7450511Z   REBUILD_DISPATCH_TOKEN: 
-ci	Run CI Pipeline	2026-12-09T12:20:37.7450871Z   NUGET_LOGIN_API_KEY: 
-ci	Run CI Pipeline	2026-12-09T12:20:37.7451184Z   BREAK_GLASS_RELEASE: false
-ci	Run CI Pipeline	2026-12-09T12:20:37.7451552Z   CsCheck_Seed: 012XdpNskFd2
-ci	Run CI Pipeline	2026-12-09T12:20:37.7451857Z ##[endgroup]
-ci	Run CI Pipeline	2026-12-09T12:21:05.9001361Z /home/runner/work/timewarp-amuru/timewarp-amuru/source/timewarp-amuru/json-rpc/json-rpc-client.cs(130,21): error CS1061: 'MachineStep' does not contain a definition for 'Outcome' and no accessible extension method 'Outcome' accepting a first argument of type 'MachineStep' could be found (are you missing a using directive or an assembly reference?)
-ci	Run CI Pipeline	2026-12-09T12:21:05.9006546Z /home/runner/work/timewarp-amuru/timewarp-amuru/source/timewarp-amuru/json-rpc/json-rpc-client.cs(336,21): error CS1061: 'MachineStep' does not contain a definition for 'Outcome' and no accessible extension method 'Outcome' accepting a first argument of type 'MachineStep' could be found (are you missing a using directive or an assembly reference?)
-ci	Run CI Pipeline	2026-12-09T12:21:05.9590366Z 
-ci	Run CI Pipeline	2026-12-09T12:21:05.9596279Z The build failed. Fix the build errors and run again.
-ci	Run CI Pipeline	2026-12-09T12:21:06.2012572Z ##[error]Process completed with exit code 1.
-```
+No failing command output.
+
+## Blocked
+
+2026-12-09: review verdict refused: paths outside the task kitchen were left by the previous pass: oracle-ci-fix-1-20261209t122115960z.prompt.md, read-oracle-logs.txt. Round folder: /home/steve/worktrees/github.com/TimeWarpEngineering/timewarp-amuru/task-162-remove-the-twa0023-twa0053-twa0054-opt-out-and-fix/kanban/in-progress/162-remove-the-twa0023-twa0053-twa0054-opt-out-and-fix-the-repo-under-time-warp-source-generators-1-0-0-beta-21/review/round-3. Oracle log: not recorded. Uncommitted claim worktree changes: ?? oracle-ci-fix-1-20261209t122115960z.prompt.md ?? read-oracle-logs.txt
