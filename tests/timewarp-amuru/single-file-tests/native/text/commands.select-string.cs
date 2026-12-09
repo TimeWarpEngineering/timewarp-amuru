@@ -29,11 +29,11 @@ public class SelectString_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "alpha\nbeta\nalpha\n");
-      CommandOutput result = Text.Commands.SelectString("a.pha", path);
+      CommandOutput commandOutput = Text.Commands.SelectString("a.pha", path);
 
-      result.ExitCode.ShouldBe(0);
-      result.Stdout.ShouldBe($"{path}:1:alpha\n{path}:3:alpha");
-      result.Stderr.ShouldBeEmpty();
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.Stdout.ShouldBe($"{path}:1:alpha\n{path}:3:alpha");
+      commandOutput.Stderr.ShouldBeEmpty();
     }
     finally
     {
@@ -47,11 +47,11 @@ public class SelectString_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a.b\naxb\n");
-      Text.SelectStringOptions options = new() { SimpleMatch = true };
-      CommandOutput result = Text.Commands.SelectString("a.b", path, options);
+      Text.SelectStringOptions selectStringOptions = new() { SimpleMatch = true };
+      CommandOutput commandOutput = Text.Commands.SelectString("a.b", path, selectStringOptions);
 
-      result.ExitCode.ShouldBe(0);
-      result.Stdout.ShouldBe($"{path}:1:a.b");
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.Stdout.ShouldBe($"{path}:1:a.b");
     }
     finally
     {
@@ -65,11 +65,11 @@ public class SelectString_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "alpha\n");
-      CommandOutput result = Text.Commands.SelectString("missing", path);
+      CommandOutput commandOutput = Text.Commands.SelectString("missing", path);
 
-      result.ExitCode.ShouldBe(1);
-      result.Success.ShouldBeFalse();
-      result.Stdout.ShouldBeEmpty();
+      commandOutput.ExitCode.ShouldBe(1);
+      commandOutput.Success.ShouldBeFalse();
+      commandOutput.Stdout.ShouldBeEmpty();
     }
     finally
     {
@@ -83,10 +83,10 @@ public class SelectString_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "alpha\n");
-      CommandOutput result = Text.Commands.SelectString("[", path);
+      CommandOutput commandOutput = Text.Commands.SelectString("[", path);
 
-      result.ExitCode.ShouldBe(2);
-      result.Stderr.ShouldContain("SelectString:");
+      commandOutput.ExitCode.ShouldBe(2);
+      commandOutput.Stderr.ShouldContain("SelectString:");
     }
     finally
     {
@@ -97,10 +97,10 @@ public class SelectString_Given_
   public static async Task MissingPath_Should_ExitTwo()
   {
     string missing = Path.Combine(Path.GetTempPath(), "amuru-text-missing-" + Guid.NewGuid().ToString("N"));
-    CommandOutput result = Text.Commands.SelectString("alpha", missing);
+    CommandOutput commandOutput = Text.Commands.SelectString("alpha", missing);
 
-    result.ExitCode.ShouldBe(2);
-    result.Stderr.ShouldContain("No such file");
+    commandOutput.ExitCode.ShouldBe(2);
+    commandOutput.Stderr.ShouldContain("No such file");
     await Task.CompletedTask;
   }
 
@@ -110,11 +110,11 @@ public class SelectString_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "keep\ndrop\n");
-      Text.SelectStringOptions options = new() { InvertMatch = true };
-      CommandOutput result = Text.Commands.SelectString("drop", path, options);
+      Text.SelectStringOptions selectStringOptions = new() { InvertMatch = true };
+      CommandOutput commandOutput = Text.Commands.SelectString("drop", path, selectStringOptions);
 
-      result.ExitCode.ShouldBe(0);
-      result.Stdout.ShouldBe($"{path}:1:keep");
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.Stdout.ShouldBe($"{path}:1:keep");
     }
     finally
     {
@@ -129,10 +129,10 @@ public class SelectString_Given_
     {
       string text = await WriteAsync(directory, "hit.txt", "needle\n");
       await WriteAsync(directory, "hit.log", "needle\n");
-      CommandOutput result = Text.Commands.SelectString("needle", directory, "*.txt");
+      CommandOutput commandOutput = Text.Commands.SelectString("needle", directory, "*.txt");
 
-      result.ExitCode.ShouldBe(0);
-      result.Stdout.ShouldBe($"{text}:1:needle");
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.Stdout.ShouldBe($"{text}:1:needle");
     }
     finally
     {
@@ -148,11 +148,11 @@ public class SelectString_Given_
       string first = await WriteAsync(directory, "a.txt", "one\n");
       string second = await WriteAsync(directory, "b.txt", "two\n");
       string[] paths = [first, second];
-      CommandOutput result = Text.Commands.SelectString(".", paths);
+      CommandOutput commandOutput = Text.Commands.SelectString(".", paths);
 
-      result.ExitCode.ShouldBe(0);
-      result.Stdout.ShouldContain($"{first}:1:one");
-      result.Stdout.ShouldContain($"{second}:1:two");
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.Stdout.ShouldContain($"{first}:1:one");
+      commandOutput.Stdout.ShouldContain($"{second}:1:two");
     }
     finally
     {
@@ -162,11 +162,11 @@ public class SelectString_Given_
 
   public static async Task Reader_Should_LabelStandardInput()
   {
-    using StringReader reader = new("alpha\nbeta\n");
-    CommandOutput result = Text.Commands.SelectString("beta", reader);
+    using StringReader stringReader = new("alpha\nbeta\n");
+    CommandOutput commandOutput = Text.Commands.SelectString("beta", stringReader);
 
-    result.ExitCode.ShouldBe(0);
-    result.Stdout.ShouldBe("-:2:beta");
+    commandOutput.ExitCode.ShouldBe(0);
+    commandOutput.Stdout.ShouldBe("-:2:beta");
     await Task.CompletedTask;
   }
 
@@ -176,10 +176,10 @@ public class SelectString_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a a\nb\na\n");
-      CommandOutput result = Text.Commands.SelectString("a", path);
+      CommandOutput commandOutput = Text.Commands.SelectString("a", path);
 
-      result.ExitCode.ShouldBe(0);
-      result.Stdout.ShouldBe($"{path}:1:a a\n{path}:3:a");
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.Stdout.ShouldBe($"{path}:1:a a\n{path}:3:a");
     }
     finally
     {
@@ -195,11 +195,11 @@ public class SelectString_Given_
       string first = await WriteAsync(directory, "a.txt", "alpha\n");
       string missing = Path.Combine(directory, "missing.txt");
       string third = await WriteAsync(directory, "c.txt", "alpha\n");
-      CommandOutput result = Text.Commands.SelectString("alpha", [first, missing, third]);
+      CommandOutput commandOutput = Text.Commands.SelectString("alpha", [first, missing, third]);
 
-      result.ExitCode.ShouldBe(2);
-      result.Stdout.ShouldBe($"{first}:1:alpha\n{third}:1:alpha");
-      result.Stderr.ShouldBe($"SelectString: {missing}: No such file or directory");
+      commandOutput.ExitCode.ShouldBe(2);
+      commandOutput.Stdout.ShouldBe($"{first}:1:alpha\n{third}:1:alpha");
+      commandOutput.Stderr.ShouldBe($"SelectString: {missing}: No such file or directory");
     }
     finally
     {
@@ -228,11 +228,11 @@ public class SelectString_Given_
         return;
       }
 
-      CommandOutput result = Text.Commands.SelectString("alpha", directory);
+      CommandOutput commandOutput = Text.Commands.SelectString("alpha", directory);
 
-      result.ExitCode.ShouldBe(2);
-      result.Stdout.ShouldBe($"{path}:1:alpha");
-      result.Stderr.ShouldBe($"SelectString: {locked}: Permission denied");
+      commandOutput.ExitCode.ShouldBe(2);
+      commandOutput.Stdout.ShouldBe($"{path}:1:alpha");
+      commandOutput.Stderr.ShouldBe($"SelectString: {locked}: Permission denied");
     }
     finally
     {

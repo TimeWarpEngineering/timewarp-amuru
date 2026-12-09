@@ -25,9 +25,9 @@ namespace DotNet_
 
     public static async Task BasicBuilder_Should_CreateBuilder()
     {
-      DotNetDevCertsBuilder devCertsBuilder = DotNet.DevCerts();
+      DotNetDevCertsBuilder dotNetDevCertsBuilder = DotNet.DevCerts();
 
-      devCertsBuilder.ShouldNotBeNull();
+      dotNetDevCertsBuilder.ShouldNotBeNull();
 
       await Task.CompletedTask;
     }
@@ -87,9 +87,9 @@ namespace DotNet_
 
     public static async Task HttpsWithExportWithoutPath_Should_Throw()
     {
-      DotNetDevCertsHttpsBuilder builder = DotNet.DevCerts().Https().WithExport();
+      DotNetDevCertsHttpsBuilder dotNetDevCertsHttpsBuilder = DotNet.DevCerts().Https().WithExport();
 
-      Should.Throw<InvalidOperationException>(() => builder.Build());
+      Should.Throw<InvalidOperationException>(() => dotNetDevCertsHttpsBuilder.Build());
 
       await Task.CompletedTask;
     }

@@ -11,6 +11,8 @@
 // A notification, a null-id error, and a server request are ignored. A malformed frame is thrown so OnFault runs.
 // After ChildExited from the read loop the activity waits on the token the exit cancels, so its own completion
 // does not overtake that signal. Activity ends are drained before host signals.
+// - RunReadyAsync: Send posts and returns. SendAsync is the host's step. CA1849 treats the pair as
+//   blocking.
 #endregion
 
 namespace TimeWarp.Amuru.JsonRpc;
@@ -20,57 +22,55 @@ internal static class JsonRpcSessionActivities
   private static readonly Task Never =
     new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously).Task;
 
-  public static async Task<bool> StartChildAsync(JsonRpcSessionContext context, CancellationToken cancellationToken)
+  public static async Task<bool> StartChildAsync(JsonRpcSessionContext jsonRpcSessionContext, CancellationToken cancellationToken)
   {
-    await context.JsonRpcProcessSeam.StartAsync(cancellationToken).ConfigureAwait(false);
+    await jsonRpcSessionContext.JsonRpcProcessSeam.StartAsync(cancellationToken).ConfigureAwait(false);
     return true;
   }
 
-  public static async Task<bool> StopChildAsync(JsonRpcSessionContext context, CancellationToken cancellationToken)
+  public static async Task<bool> StopChildAsync(JsonRpcSessionContext jsonRpcSessionContext, CancellationToken cancellationToken)
   {
-    await context.JsonRpcProcessSeam.StopAsync(cancellationToken).ConfigureAwait(false);
+    await jsonRpcSessionContext.JsonRpcProcessSeam.StopAsync(cancellationToken).ConfigureAwait(false);
     return true;
   }
 
-  public static async Task RunReadyAsync(JsonRpcSessionContext context, CancellationToken cancellationToken)
+  public static async Task RunReadyAsync(JsonRpcSessionContext jsonRpcSessionContext, CancellationToken cancellationToken)
   {
-    Task<string?> pendingRead = context.JsonRpcProcessSeam.ReadFrameAsync(cancellationToken);
+    Task<string?> pendingRead = jsonRpcSessionContext.JsonRpcProcessSeam.ReadFrameAsync(cancellationToken);
     Task<bool>? outboundReady = null;
     while (!cancellationToken.IsCancellationRequested)
     {
-      await DrainOutboundAsync(context, cancellationToken).ConfigureAwait(false);
+      await DrainOutboundAsync(jsonRpcSessionContext, cancellationToken).ConfigureAwait(false);
       if (pendingRead.IsCompleted)
       {
         string? frame = await pendingRead.ConfigureAwait(false);
         if (frame is null)
         {
-          // Send posts and returns. SendAsync is the host's step. CA1849 treats the pair as blocking.
           #pragma warning disable CA1849
-          context.Machine.Send(new ChildExited());
+          jsonRpcSessionContext.JsonRpcSessionMachine.Send(new ChildExited());
           #pragma warning restore CA1849
           await Never.WaitAsync(cancellationToken).ConfigureAwait(false);
           return;
         }
 
-        JsonRpcInbound inbound = JsonRpcFrames.ReadInbound(frame);
-        if (inbound.Kind == JsonRpcInboundKind.Malformed)
+        JsonRpcInbound jsonRpcInbound = JsonRpcFrames.ReadInbound(frame);
+        if (jsonRpcInbound.JsonRpcInboundKind == JsonRpcInboundKind.Malformed)
         {
           throw new JsonException("a JSON-RPC frame is not a response");
         }
 
-        if (inbound.Kind == JsonRpcInboundKind.Response)
+        if (jsonRpcInbound.JsonRpcInboundKind == JsonRpcInboundKind.Response)
         {
-          // Send posts and returns. SendAsync is the host's step. CA1849 treats the pair as blocking.
           #pragma warning disable CA1849
-          context.Machine.Send(new Response(inbound.Id, frame));
+          jsonRpcSessionContext.JsonRpcSessionMachine.Send(new Response(jsonRpcInbound.Id, frame));
           #pragma warning restore CA1849
         }
 
-        pendingRead = context.JsonRpcProcessSeam.ReadFrameAsync(cancellationToken);
+        pendingRead = jsonRpcSessionContext.JsonRpcProcessSeam.ReadFrameAsync(cancellationToken);
         continue;
       }
 
-      outboundReady ??= context.Outbound.Reader.WaitToReadAsync(cancellationToken).AsTask();
+      outboundReady ??= jsonRpcSessionContext.OutboundChannel.Reader.WaitToReadAsync(cancellationToken).AsTask();
       Task<bool> ready = outboundReady;
       Task completed = await Task.WhenAny(pendingRead, ready).ConfigureAwait(false);
       if (ReferenceEquals(completed, ready))
@@ -85,16 +85,16 @@ internal static class JsonRpcSessionActivities
     }
   }
 
-  private static async Task DrainOutboundAsync(JsonRpcSessionContext context, CancellationToken cancellationToken)
+  private static async Task DrainOutboundAsync(JsonRpcSessionContext jsonRpcSessionContext, CancellationToken cancellationToken)
   {
-    while (context.Outbound.Reader.TryRead(out string? frame))
+    while (jsonRpcSessionContext.OutboundChannel.Reader.TryRead(out string? frame))
     {
       if (frame is null)
       {
         continue;
       }
 
-      await context.JsonRpcProcessSeam.WriteFrameAsync(frame, cancellationToken).ConfigureAwait(false);
+      await jsonRpcSessionContext.JsonRpcProcessSeam.WriteFrameAsync(frame, cancellationToken).ConfigureAwait(false);
     }
   }
 }

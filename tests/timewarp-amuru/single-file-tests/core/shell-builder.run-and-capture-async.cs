@@ -23,20 +23,20 @@ namespace ShellBuilder_
 
     public static async Task SleepCommand_Should_CaptureRunTime()
     {
-      CommandOutput output = await Shell.Builder("sleep")
+      CommandOutput commandOutput = await Shell.Builder("sleep")
         .WithArguments("0.1")
         .RunAndCaptureAsync();
 
-      output.ExitCode.ShouldBe(0);
-      output.RunTime.TotalMilliseconds.ShouldBeGreaterThan(50);
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.RunTime.TotalMilliseconds.ShouldBeGreaterThan(50);
     }
 
     public static async Task InteriorEmptyLines_Should_BePreserved()
     {
-      CommandOutput output = await Shell.Builder("printf")
+      CommandOutput commandOutput = await Shell.Builder("printf")
         .WithArguments("line1\n\nline2\n\n")
         .RunAndCaptureAsync();
-      string[] lines = output.GetLines();
+      string[] lines = commandOutput.GetLines();
 
       lines.Length.ShouldBe(3);
       lines[0].ShouldBe("line1");
@@ -46,12 +46,12 @@ namespace ShellBuilder_
 
     public static async Task EchoCommand_Should_CaptureStdout()
     {
-      CommandOutput output = await Shell.Builder("echo")
+      CommandOutput commandOutput = await Shell.Builder("echo")
         .WithArguments("Hello World")
         .RunAndCaptureAsync();
 
-      output.Stdout.Trim().ShouldBe("Hello World");
-      output.Success.ShouldBeTrue();
+      commandOutput.Stdout.Trim().ShouldBe("Hello World");
+      commandOutput.Success.ShouldBeTrue();
     }
   }
 }

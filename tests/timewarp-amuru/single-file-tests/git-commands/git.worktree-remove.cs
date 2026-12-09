@@ -25,13 +25,11 @@ namespace Git_
 
     public static async Task MissingMainRepo_Should_ReturnError()
     {
-      // WorktreeRemoveAsync tries to find the main repository from the worktree
-      // This will fail because the .git file doesn't exist
-      GitWorktreeRemoveResult result = await Git.WorktreeRemoveAsync("/path/to/worktree");
+      GitWorktreeRemoveResult gitWorktreeRemoveResult = await Git.WorktreeRemoveAsync("/path/to/worktree");
 
-      result.Success.ShouldBeFalse();
-      result.ErrorMessage.ShouldNotBeNull();
-      result.ErrorMessage!.ShouldContain("Could not determine main repository");
+      gitWorktreeRemoveResult.Success.ShouldBeFalse();
+      gitWorktreeRemoveResult.ErrorMessage.ShouldNotBeNull();
+      gitWorktreeRemoveResult.ErrorMessage!.ShouldContain("Could not determine main repository");
 
       await Task.CompletedTask;
     }
@@ -50,9 +48,9 @@ namespace Git_
         GitRepositoryFixture.MakeGitdirRelative(worktree);
 
         Directory.SetCurrentDirectory(unrelated);
-        GitWorktreeRemoveResult result = await Git.WorktreeRemoveAsync(worktree);
+        GitWorktreeRemoveResult gitWorktreeRemoveResult = await Git.WorktreeRemoveAsync(worktree);
 
-        result.Success.ShouldBeTrue(result.ErrorMessage);
+        gitWorktreeRemoveResult.Success.ShouldBeTrue(gitWorktreeRemoveResult.ErrorMessage);
         Directory.Exists(worktree).ShouldBeFalse();
       }
       finally

@@ -30,11 +30,11 @@ namespace Git_
         CommandMock.Setup("git", "worktree", "add", "-b", "new-feature", "/path/to/worktree")
           .Returns("");
 
-        GitWorktreeAddResult result = await Git.WorktreeAddNewBranchAsync("/path/to/repo.git", "/path/to/worktree", "new-feature");
+        GitWorktreeAddResult gitWorktreeAddResult = await Git.WorktreeAddNewBranchAsync("/path/to/repo.git", "/path/to/worktree", "new-feature");
 
-        result.Success.ShouldBeTrue();
-        result.WorktreePath.ShouldBe("/path/to/worktree");
-        result.ErrorMessage.ShouldBeNull();
+        gitWorktreeAddResult.Success.ShouldBeTrue();
+        gitWorktreeAddResult.WorktreePath.ShouldBe("/path/to/worktree");
+        gitWorktreeAddResult.ErrorMessage.ShouldBeNull();
       }
 
       await Task.CompletedTask;
@@ -47,11 +47,11 @@ namespace Git_
         CommandMock.Setup("git", "worktree", "add", "-b", "new-feature", "/path/to/worktree")
           .ReturnsError("fatal: failed to create worktree", 128);
 
-        GitWorktreeAddResult result = await Git.WorktreeAddNewBranchAsync("/path/to/repo.git", "/path/to/worktree", "new-feature");
+        GitWorktreeAddResult gitWorktreeAddResult = await Git.WorktreeAddNewBranchAsync("/path/to/repo.git", "/path/to/worktree", "new-feature");
 
-        result.Success.ShouldBeFalse();
-        result.WorktreePath.ShouldBeNull();
-        result.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
+        gitWorktreeAddResult.Success.ShouldBeFalse();
+        gitWorktreeAddResult.WorktreePath.ShouldBeNull();
+        gitWorktreeAddResult.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
       }
 
       await Task.CompletedTask;
@@ -64,11 +64,11 @@ namespace Git_
         CommandMock.Setup("git", "worktree", "add", "-b", "new-feature", "/path/to/worktree", "origin/develop")
           .Returns("");
 
-        GitWorktreeAddResult result = await Git.WorktreeAddNewBranchAsync("/path/to/repo.git", "/path/to/worktree", "new-feature", startPoint: "origin/develop");
+        GitWorktreeAddResult gitWorktreeAddResult = await Git.WorktreeAddNewBranchAsync("/path/to/repo.git", "/path/to/worktree", "new-feature", startPoint: "origin/develop");
 
-        result.Success.ShouldBeTrue();
-        result.WorktreePath.ShouldBe("/path/to/worktree");
-        result.ErrorMessage.ShouldBeNull();
+        gitWorktreeAddResult.Success.ShouldBeTrue();
+        gitWorktreeAddResult.WorktreePath.ShouldBe("/path/to/worktree");
+        gitWorktreeAddResult.ErrorMessage.ShouldBeNull();
       }
 
       await Task.CompletedTask;
@@ -81,11 +81,11 @@ namespace Git_
         CommandMock.Setup("git", "worktree", "add", "-b", "hotfix-123", "/path/to/worktree", "abc1234")
           .Returns("");
 
-        GitWorktreeAddResult result = await Git.WorktreeAddNewBranchAsync("/path/to/repo.git", "/path/to/worktree", "hotfix-123", startPoint: "abc1234");
+        GitWorktreeAddResult gitWorktreeAddResult = await Git.WorktreeAddNewBranchAsync("/path/to/repo.git", "/path/to/worktree", "hotfix-123", startPoint: "abc1234");
 
-        result.Success.ShouldBeTrue();
-        result.WorktreePath.ShouldBe("/path/to/worktree");
-        result.ErrorMessage.ShouldBeNull();
+        gitWorktreeAddResult.Success.ShouldBeTrue();
+        gitWorktreeAddResult.WorktreePath.ShouldBe("/path/to/worktree");
+        gitWorktreeAddResult.ErrorMessage.ShouldBeNull();
       }
 
       await Task.CompletedTask;

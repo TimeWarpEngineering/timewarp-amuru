@@ -42,11 +42,11 @@ namespace Git_
         await GitRepositoryFixture.CommitFileAsync(origin, "f.txt", "f2", "F2");
         await GitRepositoryFixture.GitAsync(origin, "checkout", "master");
 
-        GitWorktreeUpdateResult result = await Git.UpdateWorktreeAsync("feature", clone);
+        GitWorktreeUpdateResult gitWorktreeUpdateResult = await Git.UpdateWorktreeAsync("feature", clone);
 
-        result.Success.ShouldBeTrue(result.ErrorMessage);
-        result.BranchPath.ShouldNotBeNull();
-        Path.GetFullPath(result.BranchPath!).ShouldBe(Path.GetFullPath(worktree));
+        gitWorktreeUpdateResult.Success.ShouldBeTrue(gitWorktreeUpdateResult.ErrorMessage);
+        gitWorktreeUpdateResult.BranchPath.ShouldNotBeNull();
+        Path.GetFullPath(gitWorktreeUpdateResult.BranchPath!).ShouldBe(Path.GetFullPath(worktree));
         string worktreeHead = await GitRepositoryFixture.RevParseAsync(worktree, "HEAD");
         string originFeature = await GitRepositoryFixture.RevParseAsync(origin, "refs/heads/feature");
         worktreeHead.ShouldBe(originFeature);

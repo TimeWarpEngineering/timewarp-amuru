@@ -30,10 +30,10 @@ namespace Git_
         CommandMock.Setup("git", "config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*")
           .Returns("");
 
-        GitConfigureFetchRefspecResult result = await Git.ConfigureFetchRefspecAsync("/path/to/repo.git");
+        GitConfigureFetchRefspecResult gitConfigureFetchRefspecResult = await Git.ConfigureFetchRefspecAsync("/path/to/repo.git");
 
-        result.Success.ShouldBeTrue();
-        result.ErrorMessage.ShouldBeNull();
+        gitConfigureFetchRefspecResult.Success.ShouldBeTrue();
+        gitConfigureFetchRefspecResult.ErrorMessage.ShouldBeNull();
       }
 
       await Task.CompletedTask;
@@ -46,11 +46,11 @@ namespace Git_
         CommandMock.Setup("git", "config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*")
           .ReturnsError("fatal: not a git repository", 128);
 
-        GitConfigureFetchRefspecResult result = await Git.ConfigureFetchRefspecAsync("/path/to/repo.git");
+        GitConfigureFetchRefspecResult gitConfigureFetchRefspecResult = await Git.ConfigureFetchRefspecAsync("/path/to/repo.git");
 
-        result.Success.ShouldBeFalse();
-        result.ErrorMessage.ShouldNotBeNull();
-        result.ErrorMessage!.ShouldContain("not a git repository");
+        gitConfigureFetchRefspecResult.Success.ShouldBeFalse();
+        gitConfigureFetchRefspecResult.ErrorMessage.ShouldNotBeNull();
+        gitConfigureFetchRefspecResult.ErrorMessage!.ShouldContain("not a git repository");
       }
 
       await Task.CompletedTask;

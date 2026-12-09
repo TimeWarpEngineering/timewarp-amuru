@@ -9,9 +9,6 @@
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// Fluent builder for <c>gh release create</c>.
-/// </summary>
 public sealed class GhReleaseCreateBuilder : GhRepoCommandBuilder<GhReleaseCreateBuilder>
 {
   private readonly string Tag;
@@ -32,106 +29,60 @@ public sealed class GhReleaseCreateBuilder : GhRepoCommandBuilder<GhReleaseCreat
     Tag = tag;
   }
 
-  /// <summary>
-  /// Uploads a file as a release asset. Repeat for more files.
-  /// </summary>
-  /// <param name="path">The asset path, optionally <c>path#label</c></param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhReleaseCreateBuilder WithAsset(string path)
   {
     Assets.Add(path);
     return this;
   }
 
-  /// <summary>
-  /// Sets the release title with <c>--title</c>.
-  /// </summary>
-  /// <param name="title">The title</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhReleaseCreateBuilder WithTitle(string title)
   {
     Title = title;
     return this;
   }
 
-  /// <summary>
-  /// Sets the release notes with <c>--notes</c>.
-  /// </summary>
-  /// <param name="notes">The notes</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhReleaseCreateBuilder WithNotes(string notes)
   {
     Notes = notes;
     return this;
   }
 
-  /// <summary>
-  /// Reads the release notes from a file with <c>--notes-file</c>.
-  /// </summary>
-  /// <param name="path">The notes file path</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhReleaseCreateBuilder WithNotesFile(string path)
   {
     NotesFile = path;
     return this;
   }
 
-  /// <summary>
-  /// Generates title and notes from the GitHub release notes API (<c>--generate-notes</c>).
-  /// </summary>
-  /// <returns>The builder instance for method chaining</returns>
   public GhReleaseCreateBuilder WithGenerateNotes()
   {
     GenerateNotes = true;
     return this;
   }
 
-  /// <summary>
-  /// Sets the branch or commit the tag is created from with <c>--target</c>.
-  /// </summary>
-  /// <param name="target">A branch name or full commit SHA</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhReleaseCreateBuilder WithTarget(string target)
   {
     Target = target;
     return this;
   }
 
-  /// <summary>
-  /// Saves the release as a draft (<c>--draft</c>).
-  /// </summary>
-  /// <returns>The builder instance for method chaining</returns>
   public GhReleaseCreateBuilder WithDraft()
   {
     Draft = true;
     return this;
   }
 
-  /// <summary>
-  /// Marks the release as a prerelease (<c>--prerelease</c>).
-  /// </summary>
-  /// <returns>The builder instance for method chaining</returns>
   public GhReleaseCreateBuilder WithPrerelease()
   {
     Prerelease = true;
     return this;
   }
 
-  /// <summary>
-  /// Refuses to create the release when the tag is not already on the remote (<c>--verify-tag</c>).
-  /// </summary>
-  /// <returns>The builder instance for method chaining</returns>
   public GhReleaseCreateBuilder WithVerifyTag()
   {
     VerifyTag = true;
     return this;
   }
 
-  /// <summary>
-  /// Marks the release as latest, or explicitly not latest (<c>--latest</c> or <c>--latest=false</c>).
-  /// </summary>
-  /// <param name="latest">True for latest, false for not latest</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhReleaseCreateBuilder WithLatest(bool latest)
   {
     Latest = latest;

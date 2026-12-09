@@ -40,7 +40,9 @@
     <!-- Fail build on analyzer warnings (consistent with TreatWarningsAsErrors) -->
     <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
     <!-- Disable CA1303 for console utilities -->
-    <NoWarn>$(NoWarn);CA1303</NoWarn>
+    <!-- CS1591: XML doc comments are not required on public members. TWA0053 allows comments only
+         inside Purpose, Design, and Open Questions regions, so the shipped projects carry no XML docs. -->
+    <NoWarn>$(NoWarn);CA1303;CS1591</NoWarn>
   </PropertyGroup>
   <!-- Code analyzers applied to all projects -->
   <ItemGroup Label="Code Analyzers">

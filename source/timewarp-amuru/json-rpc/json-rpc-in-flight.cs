@@ -21,7 +21,7 @@ internal enum JsonRpcInFlightStatus
 
 internal sealed class JsonRpcInFlight
 {
-  private readonly TaskCompletionSource<JsonRpcInFlightStatus> Gate =
+  private readonly TaskCompletionSource<JsonRpcInFlightStatus> GateTaskCompletionSource =
     new(TaskCreationOptions.RunContinuationsAsynchronously);
 
   private int StatusValue;
@@ -36,9 +36,9 @@ internal sealed class JsonRpcInFlight
 
   public string? Payload { get; private set; }
 
-  public Task<JsonRpcInFlightStatus> Completion => Gate.Task;
+  public Task<JsonRpcInFlightStatus> Completion => GateTaskCompletionSource.Task;
 
-  public JsonRpcInFlightStatus Status => (JsonRpcInFlightStatus)Volatile.Read(ref StatusValue);
+  public JsonRpcInFlightStatus JsonRpcInFlightStatus => (JsonRpcInFlightStatus)Volatile.Read(ref StatusValue);
 
   public void Complete(string payload)
   {
@@ -57,9 +57,9 @@ internal sealed class JsonRpcInFlight
     Publish(JsonRpcInFlightStatus.Failed);
   }
 
-  private void Publish(JsonRpcInFlightStatus status)
+  private void Publish(JsonRpcInFlightStatus jsonRpcInFlightStatus)
   {
-    Volatile.Write(ref StatusValue, (int)status);
-    Gate.TrySetResult(status);
+    Volatile.Write(ref StatusValue, (int)jsonRpcInFlightStatus);
+    GateTaskCompletionSource.TrySetResult(jsonRpcInFlightStatus);
   }
 }

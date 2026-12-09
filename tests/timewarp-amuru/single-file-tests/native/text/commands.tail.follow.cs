@@ -32,14 +32,14 @@ public class Follow_Given_
     try
     {
       string path = await WriteAsync(directory, "log.txt", "a\n");
-      Text.TailOutput result = Text.Commands.Tail(["-f", path]);
-      result.ExitCode.ShouldBe(1);
-      result.StderrText.ShouldContain("Follow requires a cancellation token.");
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-f", path]);
+      tailOutput.ExitCode.ShouldBe(1);
+      tailOutput.StderrText.ShouldContain("Follow requires a cancellation token.");
 
-      Text.TailOptions options = new() { Follow = true };
-      ArgumentException error = Should.Throw<ArgumentException>(() =>
-        Text.Direct.Tail(options, [path], Stream.Null, Stream.Null, Stream.Null, CancellationToken.None));
-      error.Message.ShouldContain("Follow requires a cancellation token.");
+      Text.TailOptions tailOptions = new() { Follow = true };
+      ArgumentException errorArgumentException = Should.Throw<ArgumentException>(() =>
+        Text.Direct.Tail(tailOptions, [path], Stream.Null, Stream.Null, Stream.Null, CancellationToken.None));
+      errorArgumentException.Message.ShouldContain("Follow requires a cancellation token.");
     }
     finally
     {
@@ -50,14 +50,14 @@ public class Follow_Given_
   public static async Task Follow_Should_PrintAppendedBytesAndTruncation()
   {
     string directory = NewDirectory();
-    using CancellationTokenSource cancel = new();
-    using CapturedOutput stdout = new();
-    using CapturedOutput stderr = new();
+    using CancellationTokenSource cancelCancellationTokenSource = new();
+    using CapturedOutput stdoutCapturedOutput = new();
+    using CapturedOutput stderrCapturedOutput = new();
     Task<Text.TailRunResult>? running = null;
     try
     {
       string path = await WriteAsync(directory, "log.txt", "a\nb\nc\n");
-      Text.TailOptions options = new()
+      Text.TailOptions tailOptions = new()
       {
         Measure = Text.TailMeasure.LastLines(2),
         Follow = true,
@@ -65,26 +65,26 @@ public class Follow_Given_
         SaveStream = false
       };
       running = Task.Run(() =>
-        Text.Direct.Tail(options, [path], Stream.Null, stdout, stderr, cancel.Token));
+        Text.Direct.Tail(tailOptions, [path], Stream.Null, stdoutCapturedOutput, stderrCapturedOutput, cancelCancellationTokenSource.Token));
 
-      await WaitFor(() => TextOf(stdout).Contains("b\nc\n", StringComparison.Ordinal), stdout, stderr, "initial slice");
+      await WaitFor(() => TextOf(stdoutCapturedOutput).Contains("b\nc\n", StringComparison.Ordinal), stdoutCapturedOutput, stderrCapturedOutput, "initial slice");
       await File.AppendAllTextAsync(path, "d\n");
-      await WaitFor(() => TextOf(stdout).Contains("b\nc\nd\n", StringComparison.Ordinal), stdout, stderr, "appended line");
+      await WaitFor(() => TextOf(stdoutCapturedOutput).Contains("b\nc\nd\n", StringComparison.Ordinal), stdoutCapturedOutput, stderrCapturedOutput, "appended line");
       await File.WriteAllTextAsync(path, "Z\n");
       await WaitFor(
-        () => TextOf(stderr).Contains("file truncated\n", StringComparison.Ordinal)
-          && TextOf(stdout).Contains("Z\n", StringComparison.Ordinal),
-        stdout,
-        stderr,
+        () => TextOf(stderrCapturedOutput).Contains("file truncated\n", StringComparison.Ordinal)
+          && TextOf(stdoutCapturedOutput).Contains("Z\n", StringComparison.Ordinal),
+        stdoutCapturedOutput,
+        stderrCapturedOutput,
         "truncation");
     }
     finally
     {
-      await cancel.CancelAsync();
+      await cancelCancellationTokenSource.CancelAsync();
       if (running is not null)
       {
-        Text.TailRunResult result = await running.WaitAsync(TimeSpan.FromSeconds(3));
-        result.ExitCode.ShouldBe(0);
+        Text.TailRunResult tailRunResult = await running.WaitAsync(TimeSpan.FromSeconds(3));
+        tailRunResult.ExitCode.ShouldBe(0);
       }
 
       Directory.Delete(directory, recursive: true);
@@ -94,15 +94,15 @@ public class Follow_Given_
   public static async Task FollowSeveralFiles_Should_PrintAHeaderWhenTheSourceChanges()
   {
     string directory = NewDirectory();
-    using CancellationTokenSource cancel = new();
-    using CapturedOutput stdout = new();
-    using CapturedOutput stderr = new();
+    using CancellationTokenSource cancelCancellationTokenSource = new();
+    using CapturedOutput stdoutCapturedOutput = new();
+    using CapturedOutput stderrCapturedOutput = new();
     Task<Text.TailRunResult>? running = null;
     try
     {
       string first = await WriteAsync(directory, "a.txt", "a\n");
       string second = await WriteAsync(directory, "b.txt", "b\n");
-      Text.TailOptions options = new()
+      Text.TailOptions tailOptions = new()
       {
         Measure = Text.TailMeasure.LastLines(10),
         Follow = true,
@@ -110,25 +110,25 @@ public class Follow_Given_
         SaveStream = false
       };
       running = Task.Run(() =>
-        Text.Direct.Tail(options, [first, second], Stream.Null, stdout, stderr, cancel.Token));
+        Text.Direct.Tail(tailOptions, [first, second], Stream.Null, stdoutCapturedOutput, stderrCapturedOutput, cancelCancellationTokenSource.Token));
 
       string initial = $"==> {first} <==\na\n\n==> {second} <==\nb\n";
-      await WaitFor(() => TextOf(stdout) == initial, stdout, stderr, "initial slices");
+      await WaitFor(() => TextOf(stdoutCapturedOutput) == initial, stdoutCapturedOutput, stderrCapturedOutput, "initial slices");
       await File.AppendAllTextAsync(first, "a2\n");
       string afterFirst = initial + $"\n==> {first} <==\na2\n";
-      await WaitFor(() => TextOf(stdout) == afterFirst, stdout, stderr, "header for the first file");
+      await WaitFor(() => TextOf(stdoutCapturedOutput) == afterFirst, stdoutCapturedOutput, stderrCapturedOutput, "header for the first file");
       await File.AppendAllTextAsync(second, "b2\n");
       string afterSecond = afterFirst + $"\n==> {second} <==\nb2\n";
-      await WaitFor(() => TextOf(stdout) == afterSecond, stdout, stderr, "header for the second file");
-      TextOf(stderr).ShouldBeEmpty();
+      await WaitFor(() => TextOf(stdoutCapturedOutput) == afterSecond, stdoutCapturedOutput, stderrCapturedOutput, "header for the second file");
+      TextOf(stderrCapturedOutput).ShouldBeEmpty();
     }
     finally
     {
-      await cancel.CancelAsync();
+      await cancelCancellationTokenSource.CancelAsync();
       if (running is not null)
       {
-        Text.TailRunResult result = await running.WaitAsync(TimeSpan.FromSeconds(3));
-        result.ExitCode.ShouldBe(0);
+        Text.TailRunResult tailRunResult = await running.WaitAsync(TimeSpan.FromSeconds(3));
+        tailRunResult.ExitCode.ShouldBe(0);
       }
 
       Directory.Delete(directory, recursive: true);
@@ -138,14 +138,14 @@ public class Follow_Given_
   public static async Task FollowFromZero_Should_PrintOnlyNewBytes()
   {
     string directory = NewDirectory();
-    using CancellationTokenSource cancel = new();
-    using CapturedOutput stdout = new();
-    using CapturedOutput stderr = new();
+    using CancellationTokenSource cancelCancellationTokenSource = new();
+    using CapturedOutput stdoutCapturedOutput = new();
+    using CapturedOutput stderrCapturedOutput = new();
     Task? running = null;
     try
     {
       string path = await WriteAsync(directory, "log.txt", "a\nb\nc\n");
-      Text.TailOptions options = new()
+      Text.TailOptions tailOptions = new()
       {
         Measure = Text.TailMeasure.LastLines(0),
         Follow = true,
@@ -153,25 +153,25 @@ public class Follow_Given_
         SaveStream = false
       };
       running = Task.Run(() =>
-        Text.Direct.Tail(options, [path], Stream.Null, stdout, stderr, cancel.Token));
+        Text.Direct.Tail(tailOptions, [path], Stream.Null, stdoutCapturedOutput, stderrCapturedOutput, cancelCancellationTokenSource.Token));
 
       await Task.Delay(100);
       await File.AppendAllTextAsync(path, "d\n");
       try
       {
-        await WaitFor(() => TextOf(stdout).Contains("d\n", StringComparison.Ordinal), stdout, stderr, "appended line");
+        await WaitFor(() => TextOf(stdoutCapturedOutput).Contains("d\n", StringComparison.Ordinal), stdoutCapturedOutput, stderrCapturedOutput, "appended line");
       }
       catch (TimeoutException)
       {
         await File.AppendAllTextAsync(path, "e\n");
-        await WaitFor(() => TextOf(stdout).Contains("e\n", StringComparison.Ordinal), stdout, stderr, "later appended line");
+        await WaitFor(() => TextOf(stdoutCapturedOutput).Contains("e\n", StringComparison.Ordinal), stdoutCapturedOutput, stderrCapturedOutput, "later appended line");
       }
 
-      TextOf(stdout).ShouldNotContain("a\n");
+      TextOf(stdoutCapturedOutput).ShouldNotContain("a\n");
     }
     finally
     {
-      await cancel.CancelAsync();
+      await cancelCancellationTokenSource.CancelAsync();
       if (running is not null)
       {
         await running.WaitAsync(TimeSpan.FromSeconds(3));
@@ -183,13 +183,13 @@ public class Follow_Given_
 
   public static async Task FollowOnAPipe_Should_ReadUntilEof()
   {
-    using PipeStream pipe = new("a\nb\nc\n"u8.ToArray());
-    Text.TailOutput result = Text.Commands.Tail(["-fn", "1"], pipe, CancellationToken.None);
+    using PipeStream pipeStream = new("a\nb\nc\n"u8.ToArray());
+    Text.TailOutput tailOutput = Text.Commands.Tail(["-fn", "1"], pipeStream, CancellationToken.None);
 
-    result.ExitCode.ShouldBe(0);
-    result.StdoutText.ShouldBe("c\n");
-    result.SavedPath.ShouldBeNull();
-    result.StderrText.ShouldBeEmpty();
+    tailOutput.ExitCode.ShouldBe(0);
+    tailOutput.StdoutText.ShouldBe("c\n");
+    tailOutput.SavedPath.ShouldBeNull();
+    tailOutput.StderrText.ShouldBeEmpty();
     await Task.CompletedTask;
   }
 
@@ -199,12 +199,12 @@ public class Follow_Given_
     try
     {
       string missing = Path.Combine(directory, "gone.txt");
-      using CancellationTokenSource cancel = new();
-      Text.TailOptions options = new() { Follow = true, FollowInterval = TimeSpan.FromMilliseconds(20) };
-      Text.TailOutput result = Text.Commands.Tail(options, [missing], Stream.Null, cancel.Token);
+      using CancellationTokenSource cancelCancellationTokenSource = new();
+      Text.TailOptions tailOptions = new() { Follow = true, FollowInterval = TimeSpan.FromMilliseconds(20) };
+      Text.TailOutput tailOutput = Text.Commands.Tail(tailOptions, [missing], Stream.Null, cancelCancellationTokenSource.Token);
 
-      result.ExitCode.ShouldBe(1);
-      result.StderrText.ShouldBe(
+      tailOutput.ExitCode.ShouldBe(1);
+      tailOutput.StderrText.ShouldBe(
         $"tail: cannot open '{missing}' for reading: No such file or directory\ntail: no files remaining\n");
     }
     finally
@@ -227,12 +227,12 @@ public class Follow_Given_
     return path;
   }
 
-  private static string TextOf(CapturedOutput output)
+  private static string TextOf(CapturedOutput capturedOutput)
   {
-    return Encoding.UTF8.GetString(output.Snapshot());
+    return Encoding.UTF8.GetString(capturedOutput.Snapshot());
   }
 
-  private static async Task WaitFor(Func<bool> done, CapturedOutput stdout, CapturedOutput stderr, string what)
+  private static async Task WaitFor(Func<bool> done, CapturedOutput stdoutCapturedOutput, CapturedOutput stderrCapturedOutput, string what)
   {
     DateTime deadline = DateTime.UtcNow.AddSeconds(3);
     while (!done())
@@ -240,7 +240,7 @@ public class Follow_Given_
       if (DateTime.UtcNow >= deadline)
       {
         throw new TimeoutException(
-          what + " stdout=[" + TextOf(stdout) + "] stderr=[" + TextOf(stderr) + "]");
+          what + " stdout=[" + TextOf(stdoutCapturedOutput) + "] stderr=[" + TextOf(stderrCapturedOutput) + "]");
       }
 
       await Task.Delay(20);
@@ -249,11 +249,11 @@ public class Follow_Given_
 
   private sealed class PipeStream : Stream
   {
-    private readonly MemoryStream Inner;
+    private readonly MemoryStream InnerMemoryStream;
 
     public PipeStream(byte[] data)
     {
-      Inner = new MemoryStream(data);
+      InnerMemoryStream = new MemoryStream(data);
     }
 
     public override bool CanRead => true;
@@ -274,9 +274,9 @@ public class Follow_Given_
     {
     }
 
-    public override int Read(byte[] buffer, int offset, int count) => Inner.Read(buffer, offset, count);
+    public override int Read(byte[] buffer, int offset, int count) => InnerMemoryStream.Read(buffer, offset, count);
 
-    public override int Read(Span<byte> buffer) => Inner.Read(buffer);
+    public override int Read(Span<byte> buffer) => InnerMemoryStream.Read(buffer);
 
     public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
 
@@ -288,7 +288,7 @@ public class Follow_Given_
     {
       if (disposing)
       {
-        Inner.Dispose();
+        InnerMemoryStream.Dispose();
       }
 
       base.Dispose(disposing);
@@ -297,14 +297,14 @@ public class Follow_Given_
 
   private sealed class CapturedOutput : Stream
   {
-    private readonly MemoryStream Inner = new();
+    private readonly MemoryStream InnerMemoryStream = new();
     private readonly object Gate = new();
 
     public byte[] Snapshot()
     {
       lock (Gate)
       {
-        return Inner.ToArray();
+        return InnerMemoryStream.ToArray();
       }
     }
 
@@ -336,7 +336,7 @@ public class Follow_Given_
     {
       lock (Gate)
       {
-        Inner.Write(buffer, offset, count);
+        InnerMemoryStream.Write(buffer, offset, count);
       }
     }
 
@@ -344,7 +344,7 @@ public class Follow_Given_
     {
       if (disposing)
       {
-        Inner.Dispose();
+        InnerMemoryStream.Dispose();
       }
 
       base.Dispose(disposing);

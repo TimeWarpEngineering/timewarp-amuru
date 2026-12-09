@@ -29,19 +29,19 @@ namespace CommandMock_
         CommandMock.Setup("git", "status")
           .Returns("partial output")
           .TimesOut();
-        CommandResult command = Shell.Builder("git")
+        CommandResult commandResult = Shell.Builder("git")
           .WithArguments("status")
           .WithTimeout(TimeSpan.FromSeconds(2))
           .Build();
 
-        CommandOutput output = await command.CaptureAsync();
+        CommandOutput commandOutput = await commandResult.CaptureAsync();
 
-        output.TimedOut.ShouldBeTrue();
-        output.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
-        output.Success.ShouldBeFalse();
-        output.Stdout.ShouldContain("partial output");
-        output.RunTime.ShouldBe(TimeSpan.Zero);
-        command.LastOutput.ShouldBeSameAs(output);
+        commandOutput.TimedOut.ShouldBeTrue();
+        commandOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
+        commandOutput.Success.ShouldBeFalse();
+        commandOutput.Stdout.ShouldContain("partial output");
+        commandOutput.RunTime.ShouldBe(TimeSpan.Zero);
+        commandResult.LastOutput.ShouldBeSameAs(commandOutput);
       }
     }
 
@@ -51,13 +51,13 @@ namespace CommandMock_
       {
         CommandMock.Setup("git", "push").TimesOut();
 
-        TimeoutException exception = await Should.ThrowAsync<TimeoutException>(async () =>
+        TimeoutException timeoutException = await Should.ThrowAsync<TimeoutException>(async () =>
           await Shell.Builder("git")
             .WithArguments("push")
             .WithZeroExitCodeValidation()
             .CaptureAsync());
 
-        exception.Message.ShouldBe("Command timed out and was terminated.");
+        timeoutException.Message.ShouldBe("Command timed out and was terminated.");
       }
     }
 
@@ -67,14 +67,14 @@ namespace CommandMock_
       {
         CommandMock.Setup("git", "fetch").TimesOut();
 
-        TimeoutException exception = await Should.ThrowAsync<TimeoutException>(async () =>
+        TimeoutException timeoutException = await Should.ThrowAsync<TimeoutException>(async () =>
           await Shell.Builder("git")
             .WithArguments("fetch")
             .WithTimeout(TimeSpan.FromSeconds(1))
             .WithZeroExitCodeValidation()
             .CaptureAsync());
 
-        exception.Message.ShouldBe("Command timed out after 1 second and was terminated.");
+        timeoutException.Message.ShouldBe("Command timed out after 1 second and was terminated.");
       }
     }
 
@@ -87,14 +87,14 @@ namespace CommandMock_
           .Returns("nope");
 
         var stopwatch = Stopwatch.StartNew();
-        CommandOutput output = await Shell.Builder("git")
+        CommandOutput commandOutput = await Shell.Builder("git")
           .WithArguments("fetch")
           .WithTimeout(TimeSpan.FromMilliseconds(200))
           .CaptureAsync();
         stopwatch.Stop();
 
-        output.TimedOut.ShouldBeTrue();
-        output.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
+        commandOutput.TimedOut.ShouldBeTrue();
+        commandOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
         stopwatch.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(2));
       }
     }
@@ -107,14 +107,14 @@ namespace CommandMock_
           .Delays(TimeSpan.FromMilliseconds(50))
           .Returns("diff-text");
 
-        CommandOutput output = await Shell.Builder("git")
+        CommandOutput commandOutput = await Shell.Builder("git")
           .WithArguments("diff")
           .WithTimeout(TimeSpan.FromSeconds(2))
           .CaptureAsync();
 
-        output.TimedOut.ShouldBeFalse();
-        output.ExitCode.ShouldBe(0);
-        output.Stdout.ShouldContain("diff-text");
+        commandOutput.TimedOut.ShouldBeFalse();
+        commandOutput.ExitCode.ShouldBe(0);
+        commandOutput.Stdout.ShouldContain("diff-text");
       }
     }
 
@@ -125,15 +125,15 @@ namespace CommandMock_
         CommandMock.Setup("git", "log")
           .Delays(TimeSpan.FromSeconds(5))
           .Returns("log");
-        CommandResult command = Shell.Builder("git")
+        CommandResult commandResult = Shell.Builder("git")
           .WithArguments("log")
           .WithTimeout(TimeSpan.FromSeconds(30))
           .Build();
-        using CancellationTokenSource source = new(TimeSpan.FromMilliseconds(100));
+        using CancellationTokenSource cancellationTokenSource = new(TimeSpan.FromMilliseconds(100));
 
-        await Should.ThrowAsync<OperationCanceledException>(async () => await command.CaptureAsync(source.Token));
+        await Should.ThrowAsync<OperationCanceledException>(async () => await commandResult.CaptureAsync(cancellationTokenSource.Token));
 
-        command.LastOutput.ShouldBeNull();
+        commandResult.LastOutput.ShouldBeNull();
       }
     }
 
@@ -145,10 +145,10 @@ namespace CommandMock_
           .Throws(new InvalidOperationException("boom"))
           .TimesOut();
 
-        CommandOutput output = await Shell.Builder("git").WithArguments("rebase").CaptureAsync();
+        CommandOutput commandOutput = await Shell.Builder("git").WithArguments("rebase").CaptureAsync();
 
-        output.TimedOut.ShouldBeTrue();
-        output.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
+        commandOutput.TimedOut.ShouldBeTrue();
+        commandOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
       }
     }
 
@@ -158,14 +158,14 @@ namespace CommandMock_
       {
         CommandMock.Setup("vim", "file").TimesOut();
 
-        CommandOutput output = await Shell.Builder("vim")
+        CommandOutput commandOutput = await Shell.Builder("vim")
           .WithArguments("file")
           .WithZeroExitCodeValidation()
           .Build()
           .TtyPassthroughAsync();
 
-        output.TimedOut.ShouldBeTrue();
-        output.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
+        commandOutput.TimedOut.ShouldBeTrue();
+        commandOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
       }
     }
 
@@ -176,18 +176,18 @@ namespace CommandMock_
         CommandMock.Setup("git", "show")
           .Returns("line-a\nline-b")
           .TimesOut();
-        CommandResult command = Shell.Builder("git").WithArguments("show").Build();
+        CommandResult commandResult = Shell.Builder("git").WithArguments("show").Build();
         List<string> lines = [];
 
-        await foreach (string line in command.StreamStdoutAsync())
+        await foreach (string line in commandResult.StreamStdoutAsync())
         {
           lines.Add(line);
         }
 
         lines.ShouldBe(["line-a", "line-b"]);
-        command.LastOutput.ShouldNotBeNull();
-        command.LastOutput.TimedOut.ShouldBeTrue();
-        command.LastOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
+        commandResult.LastOutput.ShouldNotBeNull();
+        commandResult.LastOutput.TimedOut.ShouldBeTrue();
+        commandResult.LastOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
       }
     }
 
@@ -198,24 +198,24 @@ namespace CommandMock_
         CommandMock.Setup("git", "show")
           .Returns("kept")
           .TimesOut();
-        CommandResult command = Shell.Builder("git")
+        CommandResult commandResult = Shell.Builder("git")
           .WithArguments("show")
           .WithZeroExitCodeValidation()
           .Build();
         List<string> lines = [];
 
-        TimeoutException exception = await Should.ThrowAsync<TimeoutException>(async () =>
+        TimeoutException timeoutException = await Should.ThrowAsync<TimeoutException>(async () =>
         {
-          await foreach (string line in command.StreamStdoutAsync())
+          await foreach (string line in commandResult.StreamStdoutAsync())
           {
             lines.Add(line);
           }
         });
 
         lines.ShouldBe(["kept"]);
-        exception.Message.ShouldBe("Command timed out and was terminated.");
-        command.LastOutput.ShouldNotBeNull();
-        command.LastOutput.TimedOut.ShouldBeTrue();
+        timeoutException.Message.ShouldBe("Command timed out and was terminated.");
+        commandResult.LastOutput.ShouldNotBeNull();
+        commandResult.LastOutput.TimedOut.ShouldBeTrue();
       }
     }
 

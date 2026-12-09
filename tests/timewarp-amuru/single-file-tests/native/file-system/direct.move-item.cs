@@ -6,6 +6,8 @@
 
 #region Design
 // Naming convention: SUT_Action_Given_Should_Result
+// - ExistingDestinationDirectoryWithOverwrite_Should_ThrowAndPreserve: Destination container exists, so
+//   final path is container/sourceName — already a directory.
 #endregion
 
 #if !JARIBU_MULTI
@@ -117,7 +119,6 @@ namespace Direct_
 
       try
       {
-        // Destination container exists, so final path is container/sourceName — already a directory.
         Should.Throw<IOException>(() => Direct.MoveItem(sourceDir, containerDir, overwrite: true));
 
         Directory.Exists(finalDestination).ShouldBeTrue();

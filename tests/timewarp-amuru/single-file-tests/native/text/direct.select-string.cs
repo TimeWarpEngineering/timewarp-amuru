@@ -35,8 +35,8 @@ public class SelectString_Given_
       regex[0].Match.Success.ShouldBeTrue();
       regex[0].Match.Value.ShouldBe("a.b");
 
-      Text.SelectStringOptions literal = new() { SimpleMatch = true };
-      List<Text.TextMatch> simple = await Collect(Text.Direct.SelectString("a.b", path, literal));
+      Text.SelectStringOptions literalSelectStringOptions = new() { SimpleMatch = true };
+      List<Text.TextMatch> simple = await Collect(Text.Direct.SelectString("a.b", path, literalSelectStringOptions));
       simple.Count.ShouldBe(1);
       simple[0].LineNumber.ShouldBe(1);
     }
@@ -52,8 +52,8 @@ public class SelectString_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "Alpha\n");
-      Text.SelectStringOptions options = new() { CaseInsensitive = true };
-      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("alpha", path, options));
+      Text.SelectStringOptions selectStringOptions = new() { CaseInsensitive = true };
+      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("alpha", path, selectStringOptions));
 
       matches.Count.ShouldBe(1);
       matches[0].Line.ShouldBe("Alpha");
@@ -70,8 +70,8 @@ public class SelectString_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "keep\ndrop\n");
-      Text.SelectStringOptions options = new() { InvertMatch = true };
-      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("drop", path, options));
+      Text.SelectStringOptions selectStringOptions = new() { InvertMatch = true };
+      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("drop", path, selectStringOptions));
 
       matches.Count.ShouldBe(1);
       matches[0].Line.ShouldBe("keep");
@@ -89,8 +89,8 @@ public class SelectString_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a\nb\nhit\nc\nhit\nd\n");
-      Text.SelectStringOptions options = new() { ContextBefore = 1, ContextAfter = 1 };
-      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("hit", path, options));
+      Text.SelectStringOptions selectStringOptions = new() { ContextBefore = 1, ContextAfter = 1 };
+      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("hit", path, selectStringOptions));
 
       matches.Count.ShouldBe(2);
       matches[0].LineNumber.ShouldBe(3);
@@ -112,8 +112,8 @@ public class SelectString_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "aa\nzz\n");
-      Text.SelectStringOptions options = new() { ContextAfter = 1 };
-      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("a", path, options));
+      Text.SelectStringOptions selectStringOptions = new() { ContextAfter = 1 };
+      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("a", path, selectStringOptions));
 
       matches.Count.ShouldBe(2);
       matches[0].Match.Index.ShouldBe(0);
@@ -134,8 +134,8 @@ public class SelectString_Given_
     {
       string first = await WriteAsync(directory, "a.txt", "x\nx\n");
       string second = await WriteAsync(directory, "b.txt", "x\nx\n");
-      Text.SelectStringOptions options = new() { MaxMatches = 1 };
-      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("x", directory, options));
+      Text.SelectStringOptions selectStringOptions = new() { MaxMatches = 1 };
+      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("x", directory, selectStringOptions));
 
       matches.Count.ShouldBe(2);
       matches.Select(match => match.Path).OrderBy(path => path, StringComparer.Ordinal).ShouldBe([first, second]);
@@ -153,8 +153,8 @@ public class SelectString_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "foo\nboo\nzoo\n");
-      Text.SelectStringOptions options = new() { MaxMatches = 2 };
-      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("o", path, options));
+      Text.SelectStringOptions selectStringOptions = new() { MaxMatches = 2 };
+      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("o", path, selectStringOptions));
 
       matches.Select(match => match.LineNumber).ShouldBe([1, 1, 2, 2]);
     }
@@ -171,8 +171,8 @@ public class SelectString_Given_
     {
       string kept = await WriteAsync(directory, "keep.cs", "needle\n");
       await WriteAsync(directory, "skip.txt", "needle\n");
-      Text.SelectStringOptions options = new() { Include = "*.cs" };
-      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("needle", directory, options));
+      Text.SelectStringOptions selectStringOptions = new() { Include = "*.cs" };
+      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("needle", directory, selectStringOptions));
 
       matches.Count.ShouldBe(1);
       matches[0].Path.ShouldBe(kept);
@@ -203,8 +203,8 @@ public class SelectString_Given_
 
   public static async Task Stream_Should_DecodeUtf8AndUseThePathLabel()
   {
-    using MemoryStream stream = new("alpha\nbéta\n"u8.ToArray());
-    List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("b.ta", stream, "memory"));
+    using MemoryStream memoryStream = new("alpha\nbéta\n"u8.ToArray());
+    List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("b.ta", memoryStream, "memory"));
 
     matches.Count.ShouldBe(1);
     matches[0].Path.ShouldBe("memory");
@@ -237,8 +237,8 @@ public class SelectString_Given_
     {
       string kept = await WriteAsync(directory, "keep.txt", "needle\n");
       await WriteAsync(directory, "skip.txt", "needle\n");
-      Text.SelectStringOptions options = new() { Exclude = "skip.txt" };
-      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("needle", directory, options));
+      Text.SelectStringOptions selectStringOptions = new() { Exclude = "skip.txt" };
+      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("needle", directory, selectStringOptions));
 
       matches.Count.ShouldBe(1);
       matches[0].Path.ShouldBe(kept);
@@ -270,8 +270,8 @@ public class SelectString_Given_
 
   public static async Task Reader_Should_UseDashWhenPathIsOmitted()
   {
-    using StringReader reader = new("beta\n");
-    List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("beta", reader));
+    using StringReader stringReader = new("beta\n");
+    List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("beta", stringReader));
 
     matches.Count.ShouldBe(1);
     matches[0].Path.ShouldBe("-");
@@ -297,9 +297,9 @@ public class SelectString_Given_
     string missing = Path.Combine(Path.GetTempPath(), "amuru-text-missing-" + Guid.NewGuid().ToString("N"));
     await Should.ThrowAsync<FileNotFoundException>(async () =>
     {
-      await foreach (Text.TextMatch match in Text.Direct.SelectString("a", missing))
+      await foreach (Text.TextMatch textMatch in Text.Direct.SelectString("a", missing))
       {
-        _ = match;
+        _ = textMatch;
       }
     });
   }
@@ -311,12 +311,12 @@ public class SelectString_Given_
     await Task.CompletedTask;
   }
 
-  private static async Task<List<Text.TextMatch>> Collect(IAsyncEnumerable<Text.TextMatch> matches)
+  private static async Task<List<Text.TextMatch>> Collect(IAsyncEnumerable<Text.TextMatch> matchesAsyncEnumerable)
   {
     List<Text.TextMatch> list = [];
-    await foreach (Text.TextMatch match in matches)
+    await foreach (Text.TextMatch textMatch in matchesAsyncEnumerable)
     {
-      list.Add(match);
+      list.Add(textMatch);
     }
 
     return list;

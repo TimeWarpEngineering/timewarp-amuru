@@ -5,21 +5,14 @@
 #region Design
 // Delegates to Direct.SetLocation. That call mutates process-global
 // Environment.CurrentDirectory; concurrent relative-path work races on it.
+// - SetLocation: Mutates process-global Environment.CurrentDirectory. Concurrent callers that resolve
+//   relative paths race on this process-wide value.
 #endregion
 
 namespace TimeWarp.Amuru.Native.FileSystem;
 
 public static partial class Commands
 {
-  /// <summary>
-  /// Sets the current working directory.
-  /// </summary>
-  /// <param name="path">The new working directory path</param>
-  /// <returns>CommandOutput indicating success or failure</returns>
-  /// <remarks>
-  /// Mutates process-global <see cref="Environment.CurrentDirectory"/>. Concurrent callers
-  /// that resolve relative paths race on this process-wide value.
-  /// </remarks>
   [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Design",
     "CA1031",
@@ -52,18 +45,15 @@ public static partial class Commands
         1
       );
     }
-    catch (Exception ex)
+    catch (Exception exception)
     {
       return new CommandOutput(
         string.Empty,
-        $"SetLocation: {path}: {ex.Message}",
+        $"SetLocation: {path}: {exception.Message}",
         1
       );
     }
   }
 
-  /// <summary>
-  /// Bash-style alias for SetLocation.
-  /// </summary>
   public static CommandOutput Cd(string path) => SetLocation(path);
 }

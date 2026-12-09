@@ -11,35 +11,15 @@
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// Provides cross-platform PATH resolution for finding executables.
-/// On Unix, a match must exist and have an execute bit, approximating <c>which</c>.
-/// On Windows, a match is an existing file selected with PATHEXT, approximating <c>where</c>.
-/// </summary>
 public static class PathResolver
 {
   private static readonly char PathSeparator = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? ';' : ':';
   private static readonly bool IsWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
 
-  /// <summary>
-  /// Finds the first instance of an executable in PATH.
-  /// Returns null if not found.
-  /// </summary>
-  /// <param name="name">The executable name (without extension on Windows).</param>
-  /// <returns>Full path to the executable, or null if not found.</returns>
-  /// <exception cref="ArgumentException">Thrown when name is null or whitespace.</exception>
-  /// <example>
-  /// string? gitPath = PathResolver.ResolveExecutable("git");
-  /// if (gitPath != null)
-  /// {
-  ///   Console.WriteLine($"Git found at: {gitPath}");
-  /// }
-  /// </example>
   public static string? ResolveExecutable(string name)
   {
     ValidateName(name);
 
-    // If name contains path separators, check if it exists directly
     if (ContainsPathSeparator(name))
     {
       return IsExecutableFile(name) ? Path.GetFullPath(name) : null;
@@ -66,26 +46,12 @@ public static class PathResolver
     return null;
   }
 
-  /// <summary>
-  /// Finds all instances of an executable in PATH, in order of precedence.
-  /// </summary>
-  /// <param name="name">The executable name (without extension on Windows).</param>
-  /// <returns>List of full paths to all matching executables.</returns>
-  /// <exception cref="ArgumentException">Thrown when name is null or whitespace.</exception>
-  /// <example>
-  /// IReadOnlyList&lt;string&gt; allDevs = PathResolver.ResolveAllExecutables("dev");
-  /// foreach (string path in allDevs)
-  /// {
-  ///   Console.WriteLine($"Found: {path}");
-  /// }
-  /// </example>
   public static IReadOnlyList<string> ResolveAllExecutables(string name)
   {
     ValidateName(name);
 
     List<string> results = new();
 
-    // If name contains path separators, check if it exists directly
     if (ContainsPathSeparator(name))
     {
       if (IsExecutableFile(name))
@@ -155,7 +121,6 @@ public static class PathResolver
   )]
   private static string? SearchDirectory(string directory, string name, string[] extensions)
   {
-    // Handle relative paths
     string fullPath;
     try
     {
@@ -171,7 +136,6 @@ public static class PathResolver
       return null;
     }
 
-    // On Unix, just check the name directly
     if (!IsWindows)
     {
       string filePath = Path.Combine(fullPath, name);
@@ -183,7 +147,6 @@ public static class PathResolver
       return null;
     }
 
-    // On Windows, try with each extension
     foreach (string ext in extensions)
     {
       string filePath = Path.Combine(fullPath, name + ext);
@@ -193,7 +156,6 @@ public static class PathResolver
       }
     }
 
-    // Also try without extension (in case name already has one)
     string barePath = Path.Combine(fullPath, name);
     if (File.Exists(barePath))
     {
@@ -217,12 +179,12 @@ public static class PathResolver
 
     try
     {
-      UnixFileMode mode = File.GetUnixFileMode(filePath);
-      const UnixFileMode executeBits =
+      UnixFileMode unixFileMode = File.GetUnixFileMode(filePath);
+      const UnixFileMode executeBitsUnixFileMode =
         UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute;
-      return (mode & executeBits) != 0;
+      return (unixFileMode & executeBitsUnixFileMode) != 0;
     }
-    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PlatformNotSupportedException)
+    catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or PlatformNotSupportedException)
     {
       return false;
     }

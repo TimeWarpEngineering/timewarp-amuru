@@ -13,9 +13,9 @@ namespace JsonRpcSessionMachine_;
 
 internal sealed class FakeJsonRpcProcessSeam : TimeWarp.Amuru.JsonRpc.IJsonRpcProcessSeam
 {
-  private readonly TaskCompletionSource StartGate = new(TaskCreationOptions.RunContinuationsAsynchronously);
-  private readonly TaskCompletionSource StopGate = new(TaskCreationOptions.RunContinuationsAsynchronously);
-  private readonly System.Threading.Channels.Channel<ReadItem> Inbound =
+  private readonly TaskCompletionSource StartGateTaskCompletionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
+  private readonly TaskCompletionSource StopGateTaskCompletionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
+  private readonly System.Threading.Channels.Channel<ReadItem> InboundChannel =
     System.Threading.Channels.Channel.CreateUnbounded<ReadItem>();
   private readonly List<string> Written = [];
   private int StartCountValue;
@@ -32,7 +32,7 @@ internal sealed class FakeJsonRpcProcessSeam : TimeWarp.Amuru.JsonRpc.IJsonRpcPr
   {
     if (HoldStart)
     {
-      await StartGate.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+      await StartGateTaskCompletionSource.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
     }
 
     Interlocked.Increment(ref StartCountValue);
@@ -51,13 +51,13 @@ internal sealed class FakeJsonRpcProcessSeam : TimeWarp.Amuru.JsonRpc.IJsonRpcPr
 
   public async Task<string?> ReadFrameAsync(CancellationToken cancellationToken)
   {
-    ReadItem item = await Inbound.Reader.ReadAsync(cancellationToken).ConfigureAwait(false);
-    if (item.Error is not null)
+    ReadItem readItem = await InboundChannel.Reader.ReadAsync(cancellationToken).ConfigureAwait(false);
+    if (readItem.ErrorException is not null)
     {
-      throw item.Error;
+      throw readItem.ErrorException;
     }
 
-    return item.Frame;
+    return readItem.Frame;
   }
 
   public async Task StopAsync(CancellationToken cancellationToken)
@@ -65,7 +65,7 @@ internal sealed class FakeJsonRpcProcessSeam : TimeWarp.Amuru.JsonRpc.IJsonRpcPr
     cancellationToken.ThrowIfCancellationRequested();
     if (Volatile.Read(ref HoldStopValue) == 1)
     {
-      await StopGate.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+      await StopGateTaskCompletionSource.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
     }
 
     Interlocked.Increment(ref StopCountValue);
@@ -73,13 +73,13 @@ internal sealed class FakeJsonRpcProcessSeam : TimeWarp.Amuru.JsonRpc.IJsonRpcPr
 
   public void HoldStop() => Volatile.Write(ref HoldStopValue, 1);
 
-  public void ReleaseStop() => StopGate.TrySetResult();
+  public void ReleaseStop() => StopGateTaskCompletionSource.TrySetResult();
 
-  public void Enqueue(string frame) => Inbound.Writer.TryWrite(new ReadItem(frame, null));
+  public void Enqueue(string frame) => InboundChannel.Writer.TryWrite(new ReadItem(frame, null));
 
-  public void EnqueueEof() => Inbound.Writer.TryWrite(new ReadItem(null, null));
+  public void EnqueueEof() => InboundChannel.Writer.TryWrite(new ReadItem(null, null));
 
-  public void EnqueueFault(Exception exception) => Inbound.Writer.TryWrite(new ReadItem(null, exception));
+  public void EnqueueFault(Exception exception) => InboundChannel.Writer.TryWrite(new ReadItem(null, exception));
 
   public string[] Frames()
   {
@@ -89,5 +89,5 @@ internal sealed class FakeJsonRpcProcessSeam : TimeWarp.Amuru.JsonRpc.IJsonRpcPr
     }
   }
 
-  private readonly record struct ReadItem(string? Frame, Exception? Error);
+  private readonly record struct ReadItem(string? Frame, Exception? ErrorException);
 }

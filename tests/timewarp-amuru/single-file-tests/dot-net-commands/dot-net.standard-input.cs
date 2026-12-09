@@ -29,16 +29,16 @@ namespace DotNetRunBuilder_
         CommandMock.Setup("dotnet", "run", "--file", "app.cs", "--", "serve")
           .Returns("ok");
 
-        DotNetRunBuilder builder = DotNet.Run()
+        DotNetRunBuilder dotNetRunBuilder = DotNet.Run()
           .WithFile("app.cs")
           .WithArguments("serve")
           .WithStandardInput("{\"name\":\"a\"}");
 
-        builder.Build().ToCommandString().ShouldBe("dotnet run --file app.cs -- serve");
+        dotNetRunBuilder.Build().ToCommandString().ShouldBe("dotnet run --file app.cs -- serve");
 
-        CommandOutput output = await builder.Build().CaptureAsync();
+        CommandOutput commandOutput = await dotNetRunBuilder.Build().CaptureAsync();
 
-        output.Stdout.Trim().ShouldBe("ok");
+        commandOutput.Stdout.Trim().ShouldBe("ok");
         CommandMock.GetConfiguredStandardInput("dotnet", "run", "--file", "app.cs", "--", "serve")
           .ShouldBe("{\"name\":\"a\"}");
       }
@@ -91,13 +91,13 @@ namespace DotNetBuilder_
       {
         CommandMock.Setup("dotnet", "--version").Returns("9.0.0");
 
-        DotNetBuilder builder = DotNet.Builder()
+        DotNetBuilder dotNetBuilder = DotNet.Builder()
           .WithArguments("--version")
           .WithStandardInput("payload");
 
-        builder.Build().ToCommandString().ShouldBe("dotnet --version");
+        dotNetBuilder.Build().ToCommandString().ShouldBe("dotnet --version");
 
-        await builder.Build().CaptureAsync();
+        await dotNetBuilder.Build().CaptureAsync();
 
         CommandMock.GetConfiguredStandardInput("dotnet", "--version").ShouldBe("payload");
       }

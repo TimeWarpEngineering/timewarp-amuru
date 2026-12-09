@@ -11,6 +11,10 @@
 // Naming convention: SUT_Action_Given_Should_Result
 // The cases reflect over DotNet, Gh, and Git. A new DotNet or Gh builder with no table row fails
 // here, and so does a row whose method was removed.
+// - EntryPoints: DotNet.Builder() is the raw entry point for arguments no typed builder covers. It has no
+//   verb.
+// - EveryGhSubVerb_Should_BeAMethodOnItsGroup: Each GhRows sub-verb is a method on the group the row's
+//   builder returns, so the replacement text names a real chain: Gh.Run().List() needs GhRunCommand.List.
 #endregion
 
 #if !JARIBU_MULTI
@@ -28,7 +32,6 @@ namespace TypedBuilderTable_
     [ModuleInitializer]
     internal static void Register() => RegisterTests<VerbTable_Given_>();
 
-    // DotNet.Builder() is the raw entry point for arguments no typed builder covers. It has no verb.
     private static readonly string[] EntryPoints = ["Builder"];
 
     public static async Task EveryDotNetBuilder_Should_HaveATableRow()
@@ -91,8 +94,6 @@ namespace TypedBuilderTable_
       await Task.CompletedTask;
     }
 
-    // Each GhRows sub-verb is a method on the group the row's builder returns, so the replacement
-    // text names a real chain: Gh.Run().List() needs GhRunCommand.List.
     public static async Task EveryGhSubVerb_Should_BeAMethodOnItsGroup()
     {
       string[] missing = [.. TypedBuilderTable.GhRows
@@ -106,7 +107,7 @@ namespace TypedBuilderTable_
 
     private static bool HasGroupMethod(string entry, string subVerb)
     {
-      Type group = entry switch
+      Type groupType = entry switch
       {
         "Run" => typeof(GhRunCommand),
         "Auth" => typeof(GhAuthCommand),
@@ -116,7 +117,7 @@ namespace TypedBuilderTable_
         _ => throw new InvalidOperationException($"No group type for Gh.{entry}()"),
       };
 
-      return PublicInstanceMethodNames(group).Contains(subVerb, StringComparer.OrdinalIgnoreCase);
+      return PublicInstanceMethodNames(groupType).Contains(subVerb, StringComparer.OrdinalIgnoreCase);
     }
 
     private static IEnumerable<string> PublicInstanceMethodNames(

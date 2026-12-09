@@ -15,24 +15,15 @@
 
 namespace TimeWarp.Amuru.Native.Text;
 
-/// <summary>
-/// Parses <c>tail</c> arguments into <see cref="TailOptions"/>.
-/// </summary>
 public static class TailParser
 {
   private const string Supported =
     "Supported forms: -N, -n N, -nN, --lines N, --lines=N, +N, -c N, -cN, --bytes N, --bytes=N, -q, -v, -z, -f, --, --help, --version.\n";
 
-  /// <summary>
-  /// Parses <paramref name="arguments"/>.
-  /// </summary>
-  /// <param name="arguments">The argument vector, without the program name.</param>
-  /// <returns>Options and operands, or a usage error.</returns>
-  /// <exception cref="ArgumentNullException">When <paramref name="arguments"/> or an entry is null.</exception>
   public static TailParseResult Parse(IReadOnlyList<string> arguments)
   {
     ArgumentNullException.ThrowIfNull(arguments);
-    TailDraft draft = new();
+    TailDraft tailDraft = new();
     List<string> operands = [];
     bool optionsOpen = true;
     for (int index = 0; index < arguments.Count; index++)
@@ -53,26 +44,26 @@ public static class TailParser
 
       if (token == "--help")
       {
-        draft.Help = true;
-        return Success(draft, []);
+        tailDraft.Help = true;
+        return Success(tailDraft, []);
       }
 
       if (token == "--version")
       {
-        draft.Version = true;
-        return Success(draft, []);
+        tailDraft.Version = true;
+        return Success(tailDraft, []);
       }
 
       string? error = token.StartsWith("--", StringComparison.Ordinal)
-        ? ParseLong(token, arguments, ref index, draft)
-        : ParseShort(token, arguments, ref index, draft);
+        ? ParseLong(token, arguments, ref index, tailDraft)
+        : ParseShort(token, arguments, ref index, tailDraft);
       if (error is not null)
       {
         return Failure(error);
       }
     }
 
-    return Success(draft, operands);
+    return Success(tailDraft, operands);
   }
 
   private static bool IsBareCount(string token)
@@ -108,7 +99,7 @@ public static class TailParser
     return token.Length >= 2 && token[0] == '-' && !char.IsAsciiDigit(token[1]);
   }
 
-  private static string? ParseShort(string token, IReadOnlyList<string> arguments, ref int index, TailDraft draft)
+  private static string? ParseShort(string token, IReadOnlyList<string> arguments, ref int index, TailDraft tailDraft)
   {
     if (token.Length >= 2 && char.IsAsciiDigit(token[1]))
     {
@@ -117,7 +108,7 @@ public static class TailParser
         return $"tail: invalid number of lines: '{token}'\n";
       }
 
-      return draft.SetMeasure(TailUnit.Lines, token, "lines");
+      return tailDraft.SetMeasure(TailUnit.Lines, token, "lines");
     }
 
     for (int cursor = 1; cursor < token.Length; cursor++)
@@ -126,16 +117,16 @@ public static class TailParser
       switch (flag)
       {
         case 'q':
-          draft.Headers = TailHeaders.Never;
+          tailDraft.TailHeaders = TailHeaders.Never;
           break;
         case 'v':
-          draft.Headers = TailHeaders.Always;
+          tailDraft.TailHeaders = TailHeaders.Always;
           break;
         case 'z':
-          draft.ZeroTerminated = true;
+          tailDraft.ZeroTerminated = true;
           break;
         case 'f':
-          draft.Follow = true;
+          tailDraft.Follow = true;
           break;
         case 'n':
         case 'c':
@@ -145,9 +136,9 @@ public static class TailParser
             return $"tail: option '-{flag}' requires an argument\n{Supported}";
           }
 
-          TailUnit unit = flag == 'n' ? TailUnit.Lines : TailUnit.Bytes;
+          TailUnit tailUnit = flag == 'n' ? TailUnit.Lines : TailUnit.Bytes;
           string kind = flag == 'n' ? "lines" : "bytes";
-          return draft.SetMeasure(unit, value, kind);
+          return tailDraft.SetMeasure(tailUnit, value, kind);
         case 's':
           return "tail: -s is not supported; the sleep interval is not set from the command line\n";
         case 'F':
@@ -182,7 +173,7 @@ public static class TailParser
     return arguments[index];
   }
 
-  private static string? ParseLong(string token, IReadOnlyList<string> arguments, ref int index, TailDraft draft)
+  private static string? ParseLong(string token, IReadOnlyList<string> arguments, ref int index, TailDraft tailDraft)
   {
     string body = token[2..];
     string name = body;
@@ -212,8 +203,8 @@ public static class TailParser
           value = arguments[index];
         }
 
-        TailUnit unit = name == "lines" ? TailUnit.Lines : TailUnit.Bytes;
-        return draft.SetMeasure(unit, value ?? string.Empty, name);
+        TailUnit tailUnit = name == "lines" ? TailUnit.Lines : TailUnit.Bytes;
+        return tailDraft.SetMeasure(tailUnit, value ?? string.Empty, name);
       case "quiet":
       case "silent":
         if (hasInline)
@@ -221,7 +212,7 @@ public static class TailParser
           return $"tail: option '--{name}' does not take a value\n{Supported}";
         }
 
-        draft.Headers = TailHeaders.Never;
+        tailDraft.TailHeaders = TailHeaders.Never;
         return null;
       case "verbose":
         if (hasInline)
@@ -229,7 +220,7 @@ public static class TailParser
           return $"tail: option '--verbose' does not take a value\n{Supported}";
         }
 
-        draft.Headers = TailHeaders.Always;
+        tailDraft.TailHeaders = TailHeaders.Always;
         return null;
       case "zero-terminated":
         if (hasInline)
@@ -237,12 +228,12 @@ public static class TailParser
           return $"tail: option '--zero-terminated' does not take a value\n{Supported}";
         }
 
-        draft.ZeroTerminated = true;
+        tailDraft.ZeroTerminated = true;
         return null;
       case "follow":
         if (!hasInline || inline == "descriptor")
         {
-          draft.Follow = true;
+          tailDraft.Follow = true;
           return null;
         }
 
@@ -266,9 +257,9 @@ public static class TailParser
     }
   }
 
-  private static TailParseResult Success(TailDraft draft, IReadOnlyList<string> operands)
+  private static TailParseResult Success(TailDraft tailDraft, IReadOnlyList<string> operands)
   {
-    return new TailParseResult(draft.Build(), operands, null);
+    return new TailParseResult(tailDraft.Build(), operands, null);
   }
 
   private static TailParseResult Failure(string error)
@@ -278,9 +269,9 @@ public static class TailParser
 
   private sealed class TailDraft
   {
-    public TailMeasure Measure { get; private set; } = TailMeasure.LastLines(10);
+    public TailMeasure TailMeasure { get; private set; } = TailMeasure.LastLines(10);
 
-    public TailHeaders Headers { get; set; } = TailHeaders.Auto;
+    public TailHeaders TailHeaders { get; set; } = TailHeaders.Auto;
 
     public bool ZeroTerminated { get; set; }
 
@@ -290,14 +281,14 @@ public static class TailParser
 
     public bool Version { get; set; }
 
-    public string? SetMeasure(TailUnit unit, string text, string kind)
+    public string? SetMeasure(TailUnit tailUnit, string text, string kind)
     {
       if (!TailNumbers.TryParse(text, out long count, out bool fromStart))
       {
         return $"tail: invalid number of {kind}: '{text}'\n";
       }
 
-      Measure = new TailMeasure(unit, count, fromStart);
+      TailMeasure = new TailMeasure(tailUnit, count, fromStart);
       return null;
     }
 
@@ -305,8 +296,8 @@ public static class TailParser
     {
       return new TailOptions
       {
-        Measure = Measure,
-        Headers = Headers,
+        Measure = TailMeasure,
+        Headers = TailHeaders,
         ZeroTerminated = ZeroTerminated,
         Follow = Follow,
         Help = Help,

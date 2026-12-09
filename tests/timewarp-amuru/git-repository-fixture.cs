@@ -11,14 +11,8 @@
 
 namespace TimeWarp.Amuru.Testing;
 
-/// <summary>
-/// Creates and deletes temporary git repositories for tests.
-/// </summary>
 public static class GitRepositoryFixture
 {
-  /// <summary>
-  /// Creates a temporary repository on branch master with a local commit identity.
-  /// </summary>
   public static async Task<string> CreateRepositoryAsync(string name)
   {
     string root = Directory.CreateTempSubdirectory($"amuru-git-{name}-").FullName;
@@ -27,9 +21,6 @@ public static class GitRepositoryFixture
     return root;
   }
 
-  /// <summary>
-  /// Writes a file and commits it in <paramref name="repositoryPath"/>.
-  /// </summary>
   public static async Task CommitFileAsync(
     string repositoryPath,
     string relativePath,
@@ -48,9 +39,6 @@ public static class GitRepositoryFixture
     await RunGitAsync(repositoryPath, "-c", "commit.gpgsign=false", "commit", "-m", message);
   }
 
-  /// <summary>
-  /// Clones <paramref name="sourcePath"/> into a new temporary directory and sets a local commit identity.
-  /// </summary>
   public static async Task<string> CloneAsync(string sourcePath, string name)
   {
     string destination = Directory.CreateTempSubdirectory($"amuru-git-{name}-").FullName;
@@ -59,24 +47,15 @@ public static class GitRepositoryFixture
     return destination;
   }
 
-  /// <summary>
-  /// Runs <c>git rev-parse</c> and returns trimmed stdout.
-  /// </summary>
   public static async Task<string> RevParseAsync(string repositoryPath, params string[] revisionArgs)
   {
     string[] arguments = ["rev-parse", .. revisionArgs];
     return (await RunGitAsync(repositoryPath, arguments)).Trim();
   }
 
-  /// <summary>
-  /// Runs git in <paramref name="repositoryPath"/> and returns stdout.
-  /// </summary>
   public static Task<string> GitAsync(string repositoryPath, params string[] arguments)
     => RunGitAsync(repositoryPath, arguments);
 
-  /// <summary>
-  /// Rewrites a linked worktree's <c>.git</c> gitdir to a path relative to the worktree.
-  /// </summary>
   public static void MakeGitdirRelative(string worktreePath)
   {
     string gitFile = Path.Combine(worktreePath, ".git");
@@ -97,9 +76,6 @@ public static class GitRepositoryFixture
     File.WriteAllText(gitFile, $"gitdir: {relative}{Environment.NewLine}");
   }
 
-  /// <summary>
-  /// Deletes a temporary repository directory when it exists.
-  /// </summary>
   public static void Delete(string? path)
   {
     if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
@@ -124,18 +100,18 @@ public static class GitRepositoryFixture
 
   private static async Task<string> RunGitAsync(string workingDirectory, params string[] arguments)
   {
-    CommandOutput result = await Shell.Builder("git")
+    CommandOutput commandOutput = await Shell.Builder("git")
       .WithArguments(arguments)
       .WithWorkingDirectory(workingDirectory)
       .WithNoValidation()
       .CaptureAsync();
 
-    if (!result.Success)
+    if (!commandOutput.Success)
     {
-      string error = string.IsNullOrWhiteSpace(result.Stderr) ? result.Stdout : result.Stderr;
+      string error = string.IsNullOrWhiteSpace(commandOutput.Stderr) ? commandOutput.Stdout : commandOutput.Stderr;
       throw new InvalidOperationException($"git {string.Join(' ', arguments)} failed: {error.Trim()}");
     }
 
-    return result.Stdout;
+    return commandOutput.Stdout;
   }
 }

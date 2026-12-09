@@ -19,90 +19,49 @@
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// A JSON-RPC 2.0 client for one child process. Requests and responses travel on standard
-/// input and standard output. Standard error stays off that stream.
-/// </summary>
 public sealed class JsonRpcClient : IAsyncDisposable
 {
   private static readonly TimeSpan SettleMargin = TimeSpan.FromSeconds(2);
-  private readonly JsonRpcChildProcess Child;
-  private readonly JsonRpcSessionMachine Machine;
-  private readonly JsonRpcSessionContext Context;
+  private readonly JsonRpcChildProcess JsonRpcChildProcess;
+  private readonly JsonRpcSessionMachine JsonRpcSessionMachine;
+  private readonly JsonRpcSessionContext JsonRpcSessionContext;
   private readonly TimeSpan? RequestTimeout;
-  private readonly JsonSerializerOptions? SerializerOptions;
-  private readonly JsonSerializerContext? SerializerContext;
+  private readonly JsonSerializerOptions? JsonSerializerOptions;
+  private readonly JsonSerializerContext? JsonSerializerContext;
   private long NextId;
   private int Disposed;
 
   private JsonRpcClient
   (
-    JsonRpcChildProcess child,
-    JsonRpcSessionMachine machine,
-    JsonRpcSessionContext context,
+    JsonRpcChildProcess jsonRpcChildProcess,
+    JsonRpcSessionMachine jsonRpcSessionMachine,
+    JsonRpcSessionContext jsonRpcSessionContext,
     TimeSpan? requestTimeout,
-    JsonSerializerOptions? serializerOptions,
-    JsonSerializerContext? serializerContext
+    JsonSerializerOptions? jsonSerializerOptions,
+    JsonSerializerContext? jsonSerializerContext
   )
   {
-    Child = child;
-    Machine = machine;
-    Context = context;
+    JsonRpcChildProcess = jsonRpcChildProcess;
+    JsonRpcSessionMachine = jsonRpcSessionMachine;
+    JsonRpcSessionContext = jsonRpcSessionContext;
     RequestTimeout = requestTimeout;
-    SerializerOptions = serializerOptions;
-    SerializerContext = serializerContext;
+    JsonSerializerOptions = jsonSerializerOptions;
+    JsonSerializerContext = jsonSerializerContext;
   }
 
-  /// <summary>
-  /// Gets how the child exited, once that status is known.
-  /// <see cref="ProcessExitStatus.Signal"/> is set when a signal terminated the child.
-  /// <see cref="ProcessExitStatus.Canceled"/> is set when shutdown killed the child because the
-  /// grace period elapsed or the caller cancelled.
-  /// </summary>
-  public ProcessExitStatus? ExitStatus => Child.ExitStatus;
+  [TypeStemIdentifier("Shipped public API name")]
+  public ProcessExitStatus? ExitStatus => JsonRpcChildProcess.ProcessExitStatus;
 
-  /// <summary>
-  /// Sends a request that has no parameters.
-  /// </summary>
-  /// <typeparam name="TResult">The result type</typeparam>
-  /// <param name="method">The JSON-RPC method name</param>
-  /// <returns>The deserialized result. Null when the response result is JSON null and the type allows it.</returns>
-  /// <exception cref="JsonRpcException">The response is an error, the session refused the request, the serializer has no metadata for the parameter or result type, or the result could not be read.</exception>
-  /// <exception cref="TimeoutException">The request exceeded the timeout from <see cref="ShellBuilder.WithTimeout"/>.</exception>
-  /// <exception cref="OperationCanceledException">The caller's cancellation token fired.</exception>
   public Task<TResult?> SendAsync<TResult>(string method)
   {
     return SendAsync<TResult>(method, CancellationToken.None);
   }
 
-  /// <summary>
-  /// Sends a request that has no parameters.
-  /// </summary>
-  /// <typeparam name="TResult">The result type</typeparam>
-  /// <param name="method">The JSON-RPC method name</param>
-  /// <param name="cancellationToken">Cancels the wait for the response</param>
-  /// <returns>The deserialized result. Null when the response result is JSON null and the type allows it.</returns>
-  /// <exception cref="JsonRpcException">The response is an error, the session refused the request, the serializer has no metadata for the parameter or result type, or the result could not be read.</exception>
-  /// <exception cref="TimeoutException">The request exceeded the timeout from <see cref="ShellBuilder.WithTimeout"/>.</exception>
-  /// <exception cref="OperationCanceledException">The caller's cancellation token fired.</exception>
   public Task<TResult?> SendAsync<TResult>(string method, CancellationToken cancellationToken)
   {
     return SendAsync<object?, TResult>(method, null, cancellationToken);
   }
 
-  /// <summary>
-  /// Sends one request and waits for the correlated response.
-  /// A null parameter value omits the params member.
-  /// </summary>
-  /// <typeparam name="TParams">The parameter type</typeparam>
-  /// <typeparam name="TResult">The result type</typeparam>
-  /// <param name="method">The JSON-RPC method name</param>
-  /// <param name="parameters">The parameters. Null omits the params member.</param>
-  /// <param name="cancellationToken">Cancels the wait for the response</param>
-  /// <returns>The deserialized result. Null when the response result is JSON null and the type allows it.</returns>
-  /// <exception cref="JsonRpcException">The response is an error, the session refused the request, the serializer has no metadata for the parameter or result type, or the result could not be read.</exception>
-  /// <exception cref="TimeoutException">The request exceeded the timeout from <see cref="ShellBuilder.WithTimeout"/>.</exception>
-  /// <exception cref="OperationCanceledException">The caller's cancellation token fired.</exception>
   public async Task<TResult?> SendAsync<TParams, TResult>
   (
     string method,
@@ -115,19 +74,19 @@ public sealed class JsonRpcClient : IAsyncDisposable
     cancellationToken.ThrowIfCancellationRequested();
     string id = Interlocked.Increment(ref NextId).ToString(CultureInfo.InvariantCulture);
     string? paramsJson = SerializeParams(parameters);
-    JsonRpcRequest request = new(id, method, paramsJson);
-    MachineStep sent = await Machine.SendAsync(new Send(request.Id, request.Method, request.ParamsJson))
+    JsonRpcRequest jsonRpcRequest = new(id, method, paramsJson);
+    MachineStep sentMachineStep = await JsonRpcSessionMachine.SendAsync(new Send(jsonRpcRequest.Id, jsonRpcRequest.Method, jsonRpcRequest.ParamsJson))
       .ConfigureAwait(false);
-    ThrowIfRefused(sent);
-    if (!Context.InFlight.TryGetValue(id, out JsonRpcInFlight? entry))
+    ThrowIfRefused(sentMachineStep);
+    if (!JsonRpcSessionContext.InFlight.TryGetValue(id, out JsonRpcInFlight? entryJsonRpcInFlight))
     {
       throw new JsonRpcException("the request was not accepted");
     }
 
-    JsonRpcInFlightStatus status = await WaitForEntryAsync(entry, id, method, cancellationToken).ConfigureAwait(false);
+    JsonRpcInFlightStatus jsonRpcInFlightStatus = await WaitForEntryAsync(entryJsonRpcInFlight, id, method, cancellationToken).ConfigureAwait(false);
     try
     {
-      return ReadOutcome<TResult>(status, entry.Payload, method);
+      return ReadOutcome<TResult>(jsonRpcInFlightStatus, entryJsonRpcInFlight.Payload, method);
     }
     finally
     {
@@ -135,41 +94,16 @@ public sealed class JsonRpcClient : IAsyncDisposable
     }
   }
 
-  /// <summary>
-  /// Sends a notification. The frame has no id, and the client does not wait for a response.
-  /// </summary>
-  /// <param name="method">The JSON-RPC method name</param>
-  /// <exception cref="JsonRpcException">The session refused the notification.</exception>
-  /// <exception cref="ObjectDisposedException">The client has been disposed.</exception>
   public Task NotifyAsync(string method)
   {
     return NotifyAsync<object?>(method, null, CancellationToken.None);
   }
 
-  /// <summary>
-  /// Sends a notification. The frame has no id, and the client does not wait for a response.
-  /// </summary>
-  /// <param name="method">The JSON-RPC method name</param>
-  /// <param name="cancellationToken">Cancels the call before the session accepts it</param>
-  /// <exception cref="JsonRpcException">The session refused the notification.</exception>
-  /// <exception cref="ObjectDisposedException">The client has been disposed.</exception>
-  /// <exception cref="OperationCanceledException">The caller's cancellation token fired.</exception>
   public Task NotifyAsync(string method, CancellationToken cancellationToken)
   {
     return NotifyAsync<object?>(method, null, cancellationToken);
   }
 
-  /// <summary>
-  /// Sends a notification. The frame has no id, and the client does not wait for a response.
-  /// A null parameter value omits the params member.
-  /// </summary>
-  /// <typeparam name="TParams">The parameter type</typeparam>
-  /// <param name="method">The JSON-RPC method name</param>
-  /// <param name="parameters">The parameters. Null omits the params member.</param>
-  /// <param name="cancellationToken">Cancels the call before the session accepts it</param>
-  /// <exception cref="JsonRpcException">The session refused the notification, or the serializer has no metadata for the parameter type.</exception>
-  /// <exception cref="ObjectDisposedException">The client has been disposed.</exception>
-  /// <exception cref="OperationCanceledException">The caller's cancellation token fired.</exception>
   public async Task NotifyAsync<TParams>
   (
     string method,
@@ -181,14 +115,10 @@ public sealed class JsonRpcClient : IAsyncDisposable
     ObjectDisposedException.ThrowIf(Volatile.Read(ref Disposed) != 0, this);
     cancellationToken.ThrowIfCancellationRequested();
     string? paramsJson = SerializeParams(parameters);
-    MachineStep sent = await Machine.SendAsync(new Notify(method, paramsJson)).ConfigureAwait(false);
-    ThrowIfRefused(sent);
+    MachineStep sentMachineStep = await JsonRpcSessionMachine.SendAsync(new Notify(method, paramsJson)).ConfigureAwait(false);
+    ThrowIfRefused(sentMachineStep);
   }
 
-  /// <summary>
-  /// Stops the child and releases the session.
-  /// The wait for the session to settle is bounded by the shutdown grace plus a short margin.
-  /// </summary>
   public async ValueTask DisposeAsync()
   {
     if (Interlocked.Exchange(ref Disposed, 1) != 0)
@@ -196,107 +126,107 @@ public sealed class JsonRpcClient : IAsyncDisposable
       return;
     }
 
-    MachineStep step = await Machine.SendAsync(new Dispose()).ConfigureAwait(false);
-    if (step.Outcome == MachineStepOutcome.Refused)
+    MachineStep machineStep = await JsonRpcSessionMachine.SendAsync(new Dispose()).ConfigureAwait(false);
+    if (machineStep.MachineStepOutcome == MachineStepOutcome.Refused)
     {
-      await Child.StopAsync(CancellationToken.None).ConfigureAwait(false);
+      await JsonRpcChildProcess.StopAsync(CancellationToken.None).ConfigureAwait(false);
       return;
     }
 
     try
     {
-      await Context.Settled.WaitAsync(Child.Grace + SettleMargin).ConfigureAwait(false);
+      await JsonRpcSessionContext.Settled.WaitAsync(JsonRpcChildProcess.Grace + SettleMargin).ConfigureAwait(false);
     }
     catch (TimeoutException)
     {
-      await Child.StopAsync(CancellationToken.None).ConfigureAwait(false);
+      await JsonRpcChildProcess.StopAsync(CancellationToken.None).ConfigureAwait(false);
     }
   }
 
   internal static async Task<JsonRpcClient> StartAsync
   (
-    JsonRpcChildProcess child,
+    JsonRpcChildProcess jsonRpcChildProcess,
     TimeSpan? requestTimeout,
-    JsonSerializerOptions? serializerOptions,
-    JsonSerializerContext? serializerContext,
+    JsonSerializerOptions? jsonSerializerOptions,
+    JsonSerializerContext? jsonSerializerContext,
     CancellationToken cancellationToken
   )
   {
-    JsonRpcSessionMachine machine = new();
-    JsonRpcSessionContext context = new(child, machine);
-    machine.Start(context);
-    JsonRpcClient client = new(child, machine, context, requestTimeout, serializerOptions, serializerContext);
+    JsonRpcSessionMachine jsonRpcSessionMachine = new();
+    JsonRpcSessionContext jsonRpcSessionContext = new(jsonRpcChildProcess, jsonRpcSessionMachine);
+    jsonRpcSessionMachine.Start(jsonRpcSessionContext);
+    JsonRpcClient jsonRpcClient = new(jsonRpcChildProcess, jsonRpcSessionMachine, jsonRpcSessionContext, requestTimeout, jsonSerializerOptions, jsonSerializerContext);
     try
     {
-      MachineStep step = await machine.SendAsync(new Start()).ConfigureAwait(false);
-      ThrowIfRefused(step);
-      await WaitForReadyOrSettledAsync(context, cancellationToken).ConfigureAwait(false);
-      await WaitUntilStatePublishedAsync(machine).ConfigureAwait(false);
-      if (machine.State != JsonRpcSessionState.Ready)
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new Start()).ConfigureAwait(false);
+      ThrowIfRefused(machineStep);
+      await WaitForReadyOrSettledAsync(jsonRpcSessionContext, cancellationToken).ConfigureAwait(false);
+      await WaitUntilStatePublishedAsync(jsonRpcSessionMachine).ConfigureAwait(false);
+      if (jsonRpcSessionMachine.State != JsonRpcSessionState.Ready)
       {
-        throw new JsonRpcException(context.FaultReason ?? "the child did not become ready");
+        throw new JsonRpcException(jsonRpcSessionContext.FaultReason ?? "the child did not become ready");
       }
 
-      return client;
+      return jsonRpcClient;
     }
     catch
     {
-      if (machine.State == JsonRpcSessionState.Starting)
+      if (jsonRpcSessionMachine.State == JsonRpcSessionState.Starting)
       {
         try
         {
-          await Task.WhenAny(context.Ready, context.Settled)
-            .WaitAsync(child.Grace + SettleMargin, CancellationToken.None)
+          await Task.WhenAny(jsonRpcSessionContext.Ready, jsonRpcSessionContext.Settled)
+            .WaitAsync(jsonRpcChildProcess.Grace + SettleMargin, CancellationToken.None)
             .ConfigureAwait(false);
         }
         catch (TimeoutException)
         {
         }
 
-        await WaitUntilStatePublishedAsync(machine).ConfigureAwait(false);
+        await WaitUntilStatePublishedAsync(jsonRpcSessionMachine).ConfigureAwait(false);
       }
 
-      await client.DisposeAsync().ConfigureAwait(false);
+      await jsonRpcClient.DisposeAsync().ConfigureAwait(false);
       throw;
     }
   }
 
   private async Task<JsonRpcInFlightStatus> WaitForEntryAsync
   (
-    JsonRpcInFlight entry,
+    JsonRpcInFlight entryJsonRpcInFlight,
     string id,
     string method,
     CancellationToken cancellationToken
   )
   {
-    using CancellationTokenSource timeout = new();
+    using CancellationTokenSource timeoutCancellationTokenSource = new();
     if (RequestTimeout is TimeSpan limit)
     {
-      timeout.CancelAfter(limit);
+      timeoutCancellationTokenSource.CancelAfter(limit);
     }
 
-    using var linked = CancellationTokenSource.CreateLinkedTokenSource
+    using var linkedCancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource
     (
       cancellationToken,
-      timeout.Token
+      timeoutCancellationTokenSource.Token
     );
     try
     {
-      return await entry.Completion.WaitAsync(linked.Token).ConfigureAwait(false);
+      return await entryJsonRpcInFlight.Completion.WaitAsync(linkedCancellationTokenSource.Token).ConfigureAwait(false);
     }
-    catch (OperationCanceledException exception)
+    catch (OperationCanceledException operationCanceledException)
     {
-      if (!entry.Completion.IsCompleted)
+      if (!entryJsonRpcInFlight.Completion.IsCompleted)
       {
-        await Machine.SendAsync(new RequestTimeout(id)).ConfigureAwait(false);
+        await JsonRpcSessionMachine.SendAsync(new RequestTimeout(id)).ConfigureAwait(false);
       }
 
-      if (entry.Completion.IsCompletedSuccessfully)
+      if (entryJsonRpcInFlight.Completion.IsCompletedSuccessfully)
       {
-        JsonRpcInFlightStatus status = await entry.Completion.ConfigureAwait(false);
-        if (status is JsonRpcInFlightStatus.Completed or JsonRpcInFlightStatus.Failed)
+        JsonRpcInFlightStatus jsonRpcInFlightStatus = await entryJsonRpcInFlight.Completion.ConfigureAwait(false);
+        if (jsonRpcInFlightStatus is JsonRpcInFlightStatus.Completed or JsonRpcInFlightStatus.Failed)
         {
-          return status;
+          return jsonRpcInFlightStatus;
         }
       }
 
@@ -306,13 +236,13 @@ public sealed class JsonRpcClient : IAsyncDisposable
         throw;
       }
 
-      throw new TimeoutException($"the JSON-RPC request '{method}' timed out.", exception);
+      throw new TimeoutException($"the JSON-RPC request '{method}' timed out.", operationCanceledException);
     }
   }
 
-  private TResult? ReadOutcome<TResult>(JsonRpcInFlightStatus status, string? payload, string method)
+  private TResult? ReadOutcome<TResult>(JsonRpcInFlightStatus jsonRpcInFlightStatus, string? payload, string method)
   {
-    switch (status)
+    switch (jsonRpcInFlightStatus)
     {
       case JsonRpcInFlightStatus.Completed:
         return ReadCompleted<TResult>(payload);
@@ -334,13 +264,13 @@ public sealed class JsonRpcClient : IAsyncDisposable
 
     try
     {
-      JsonRpcParsedResponse parsed = JsonRpcMessages.Parse(payload);
-      if (parsed.Error is not null)
+      JsonRpcParsedResponse jsonRpcParsedResponse = JsonRpcMessages.Parse(payload);
+      if (jsonRpcParsedResponse.JsonRpcError is not null)
       {
-        throw new JsonRpcException(parsed.Error);
+        throw new JsonRpcException(jsonRpcParsedResponse.JsonRpcError);
       }
 
-      return DeserializeResult<TResult>(parsed.ResultJson ?? "null");
+      return DeserializeResult<TResult>(jsonRpcParsedResponse.ResultJson ?? "null");
     }
     catch (Exception exception) when (exception is JsonException or InvalidOperationException or NotSupportedException)
     {
@@ -350,12 +280,12 @@ public sealed class JsonRpcClient : IAsyncDisposable
 
   private async Task ReleaseFinishedAsync(string id)
   {
-    if (!Context.ContainsFinished(id))
+    if (!JsonRpcSessionContext.ContainsFinished(id))
     {
       return;
     }
 
-    await Machine.SendAsync(new Release(id)).ConfigureAwait(false);
+    await JsonRpcSessionMachine.SendAsync(new Release(id)).ConfigureAwait(false);
   }
 
   private string? SerializeParams<T>(T? value)
@@ -382,49 +312,49 @@ public sealed class JsonRpcClient : IAsyncDisposable
 
   private JsonTypeInfo TypeInfo(Type type)
   {
-    if (SerializerContext is not null)
+    if (JsonSerializerContext is not null)
     {
-      JsonTypeInfo? resolved = SerializerContext.GetTypeInfo(type);
-      if (resolved is null)
+      JsonTypeInfo? resolvedJsonTypeInfo = JsonSerializerContext.GetTypeInfo(type);
+      if (resolvedJsonTypeInfo is null)
       {
         throw new NotSupportedException($"the serializer context has no metadata for {type.FullName}");
       }
 
-      return resolved;
+      return resolvedJsonTypeInfo;
     }
 
-    if (SerializerOptions is null)
+    if (JsonSerializerOptions is null)
     {
       throw new InvalidOperationException("no JSON serializer was configured");
     }
 
-    return SerializerOptions.GetTypeInfo(type);
+    return JsonSerializerOptions.GetTypeInfo(type);
   }
 
-  private static void ThrowIfRefused(MachineStep step)
+  private static void ThrowIfRefused(MachineStep machineStep)
   {
-    if (step.Outcome == MachineStepOutcome.Refused)
+    if (machineStep.MachineStepOutcome == MachineStepOutcome.Refused)
     {
-      throw new JsonRpcException(step.Reason ?? "the JSON-RPC session refused the signal");
+      throw new JsonRpcException(machineStep.Reason ?? "the JSON-RPC session refused the signal");
     }
   }
 
   private static async Task WaitForReadyOrSettledAsync
   (
-    JsonRpcSessionContext context,
+    JsonRpcSessionContext jsonRpcSessionContext,
     CancellationToken cancellationToken
   )
   {
-    Task completed = await Task.WhenAny(context.Ready, context.Settled)
+    Task completed = await Task.WhenAny(jsonRpcSessionContext.Ready, jsonRpcSessionContext.Settled)
       .WaitAsync(cancellationToken)
       .ConfigureAwait(false);
     await completed.ConfigureAwait(false);
   }
 
-  private static async Task WaitUntilStatePublishedAsync(JsonRpcSessionMachine machine)
+  private static async Task WaitUntilStatePublishedAsync(JsonRpcSessionMachine jsonRpcSessionMachine)
   {
     DateTime deadline = DateTime.UtcNow.AddSeconds(2);
-    while (machine.State is JsonRpcSessionState.Starting or JsonRpcSessionState.Stopping)
+    while (jsonRpcSessionMachine.State is JsonRpcSessionState.Starting or JsonRpcSessionState.Stopping)
     {
       if (DateTime.UtcNow > deadline)
       {

@@ -29,12 +29,12 @@ public class Aliases_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "alpha\n");
-      CommandOutput hit = Grep("alpha", path);
-      CommandOutput miss = Grep("missing", path);
+      CommandOutput hitCommandOutput = Grep("alpha", path);
+      CommandOutput missCommandOutput = Grep("missing", path);
 
-      hit.ExitCode.ShouldBe(0);
-      hit.Stdout.ShouldBe($"{path}:1:alpha");
-      miss.ExitCode.ShouldBe(1);
+      hitCommandOutput.ExitCode.ShouldBe(0);
+      hitCommandOutput.Stdout.ShouldBe($"{path}:1:alpha");
+      missCommandOutput.ExitCode.ShouldBe(1);
     }
     finally
     {
@@ -48,10 +48,10 @@ public class Aliases_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "alpha\n");
-      CommandOutput result = Sed("alpha", "beta", path);
+      CommandOutput commandOutput = Sed("alpha", "beta", path);
 
-      result.ExitCode.ShouldBe(0);
-      result.Stdout.ShouldBe($"{path}: 1 replacement(s)");
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.Stdout.ShouldBe($"{path}: 1 replacement(s)");
       (await File.ReadAllTextAsync(path)).ShouldBe("beta\n");
     }
     finally
@@ -67,9 +67,9 @@ public class Aliases_Given_
     {
       string path = await WriteAsync(directory, "notes.txt", "alpha\nbeta\n");
       List<TimeWarp.Amuru.Native.Text.TextMatch> matches = [];
-      await foreach (TimeWarp.Amuru.Native.Text.TextMatch match in GrepDirect("beta", path))
+      await foreach (TimeWarp.Amuru.Native.Text.TextMatch textMatch in GrepDirect("beta", path))
       {
-        matches.Add(match);
+        matches.Add(textMatch);
       }
 
       matches.Count.ShouldBe(1);
@@ -88,9 +88,9 @@ public class Aliases_Given_
     {
       string path = await WriteAsync(directory, "notes.txt", "alpha\n");
       List<TimeWarp.Amuru.Native.Text.ReplaceResult> results = [];
-      await foreach (TimeWarp.Amuru.Native.Text.ReplaceResult result in SedDirect("alpha", "beta", path))
+      await foreach (TimeWarp.Amuru.Native.Text.ReplaceResult replaceResult in SedDirect("alpha", "beta", path))
       {
-        results.Add(result);
+        results.Add(replaceResult);
       }
 
       results.Count.ShouldBe(1);
@@ -109,10 +109,10 @@ public class Aliases_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a\nb\nc\n");
-      TimeWarp.Amuru.Native.Text.TailOutput result = Tail("-n", "1", path);
+      TimeWarp.Amuru.Native.Text.TailOutput tailOutput = Tail("-n", "1", path);
 
-      result.ExitCode.ShouldBe(0);
-      result.StdoutText.ShouldBe("c\n");
+      tailOutput.ExitCode.ShouldBe(0);
+      tailOutput.StdoutText.ShouldBe("c\n");
     }
     finally
     {
@@ -126,13 +126,13 @@ public class Aliases_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a\nb\nc\n");
-      TimeWarp.Amuru.Native.Text.TailOptions options = new()
+      TimeWarp.Amuru.Native.Text.TailOptions tailOptions = new()
       {
         Measure = TimeWarp.Amuru.Native.Text.TailMeasure.LastBytes(2)
       };
-      TimeWarp.Amuru.Native.Text.TailOutput result = Tail(options, path);
+      TimeWarp.Amuru.Native.Text.TailOutput tailOutput = Tail(tailOptions, path);
 
-      result.StdoutText.ShouldBe("c\n");
+      tailOutput.StdoutText.ShouldBe("c\n");
     }
     finally
     {
@@ -146,22 +146,22 @@ public class Aliases_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a\nb\nc\n");
-      using MemoryStream stdout = new();
-      using MemoryStream stderr = new();
-      TimeWarp.Amuru.Native.Text.TailOptions options = new()
+      using MemoryStream stdoutMemoryStream = new();
+      using MemoryStream stderrMemoryStream = new();
+      TimeWarp.Amuru.Native.Text.TailOptions tailOptions = new()
       {
         Measure = TimeWarp.Amuru.Native.Text.TailMeasure.LastLines(1)
       };
-      TimeWarp.Amuru.Native.Text.TailRunResult result = TailDirect(
-        options,
+      TimeWarp.Amuru.Native.Text.TailRunResult tailRunResult = TailDirect(
+        tailOptions,
         [path],
         Stream.Null,
-        stdout,
-        stderr);
+        stdoutMemoryStream,
+        stderrMemoryStream);
 
-      result.ExitCode.ShouldBe(0);
-      Encoding.UTF8.GetString(stdout.ToArray()).ShouldBe("c\n");
-      stderr.Length.ShouldBe(0);
+      tailRunResult.ExitCode.ShouldBe(0);
+      Encoding.UTF8.GetString(stdoutMemoryStream.ToArray()).ShouldBe("c\n");
+      stderrMemoryStream.Length.ShouldBe(0);
     }
     finally
     {

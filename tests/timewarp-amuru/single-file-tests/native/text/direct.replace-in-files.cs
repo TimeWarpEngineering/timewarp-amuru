@@ -53,8 +53,8 @@ public class ReplaceInFiles_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a.b axb\n");
-      Text.ReplaceInFilesOptions options = new() { SimpleMatch = true };
-      await Collect(Text.Direct.ReplaceInFiles("a.b", "hit", path, options));
+      Text.ReplaceInFilesOptions replaceInFilesOptions = new() { SimpleMatch = true };
+      await Collect(Text.Direct.ReplaceInFiles("a.b", "hit", path, replaceInFilesOptions));
       (await File.ReadAllTextAsync(path)).ShouldBe("hit axb\n");
     }
     finally
@@ -69,8 +69,8 @@ public class ReplaceInFiles_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "aaa");
-      Text.ReplaceInFilesOptions options = new() { MaxReplacements = 2 };
-      List<Text.ReplaceResult> results = await Collect(Text.Direct.ReplaceInFiles("a", "b", path, options));
+      Text.ReplaceInFilesOptions replaceInFilesOptions = new() { MaxReplacements = 2 };
+      List<Text.ReplaceResult> results = await Collect(Text.Direct.ReplaceInFiles("a", "b", path, replaceInFilesOptions));
 
       results[0].ReplacementCount.ShouldBe(2);
       (await File.ReadAllTextAsync(path)).ShouldBe("bba");
@@ -88,8 +88,8 @@ public class ReplaceInFiles_Given_
     {
       string first = await WriteAsync(directory, "a.txt", "aaa");
       string second = await WriteAsync(directory, "b.txt", "aaa");
-      Text.ReplaceInFilesOptions options = new() { MaxReplacements = 1 };
-      List<Text.ReplaceResult> results = await Collect(Text.Direct.ReplaceInFiles("a", "b", directory, options));
+      Text.ReplaceInFilesOptions replaceInFilesOptions = new() { MaxReplacements = 1 };
+      List<Text.ReplaceResult> results = await Collect(Text.Direct.ReplaceInFiles("a", "b", directory, replaceInFilesOptions));
 
       results.Count.ShouldBe(2);
       results.ShouldAllBe(result => result.ReplacementCount == 1);
@@ -108,8 +108,8 @@ public class ReplaceInFiles_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "FOO foo\n");
-      Text.ReplaceInFilesOptions options = new() { CaseInsensitive = true };
-      await Collect(Text.Direct.ReplaceInFiles("foo", "bar", path, options));
+      Text.ReplaceInFilesOptions replaceInFilesOptions = new() { CaseInsensitive = true };
+      await Collect(Text.Direct.ReplaceInFiles("foo", "bar", path, replaceInFilesOptions));
       (await File.ReadAllTextAsync(path)).ShouldBe("bar bar\n");
     }
     finally
@@ -124,8 +124,8 @@ public class ReplaceInFiles_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a\nb\n");
-      Text.ReplaceInFilesOptions options = new() { Singleline = true };
-      await Collect(Text.Direct.ReplaceInFiles("a.b", "X", path, options));
+      Text.ReplaceInFilesOptions replaceInFilesOptions = new() { Singleline = true };
+      await Collect(Text.Direct.ReplaceInFiles("a.b", "X", path, replaceInFilesOptions));
       (await File.ReadAllTextAsync(path)).ShouldBe("X\n");
     }
     finally
@@ -140,8 +140,8 @@ public class ReplaceInFiles_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "foo\nbar\n");
-      Text.ReplaceInFilesOptions options = new() { Multiline = true };
-      await Collect(Text.Direct.ReplaceInFiles("^bar", "baz", path, options));
+      Text.ReplaceInFilesOptions replaceInFilesOptions = new() { Multiline = true };
+      await Collect(Text.Direct.ReplaceInFiles("^bar", "baz", path, replaceInFilesOptions));
       (await File.ReadAllTextAsync(path)).ShouldBe("foo\nbaz\n");
     }
     finally
@@ -158,9 +158,9 @@ public class ReplaceInFiles_Given_
       string path = await WriteAsync(directory, "notes.txt", "alpha\n");
       byte[] before = await File.ReadAllBytesAsync(path);
       DateTime stamp = Stamp(path);
-      Text.ReplaceInFilesOptions options = new() { DryRun = true, Backup = true };
+      Text.ReplaceInFilesOptions replaceInFilesOptions = new() { DryRun = true, Backup = true };
       List<Text.ReplaceResult> results = await Collect(
-        Text.Direct.ReplaceInFiles("alpha", "beta", path, options));
+        Text.Direct.ReplaceInFiles("alpha", "beta", path, replaceInFilesOptions));
 
       results.Count.ShouldBe(1);
       results[0].Changed.ShouldBeTrue();
@@ -185,8 +185,8 @@ public class ReplaceInFiles_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "alpha\n");
-      Text.ReplaceInFilesOptions options = new() { Backup = true };
-      List<Text.ReplaceResult> results = await Collect(Text.Direct.ReplaceInFiles("alpha", "beta", path, options));
+      Text.ReplaceInFilesOptions replaceInFilesOptions = new() { Backup = true };
+      List<Text.ReplaceResult> results = await Collect(Text.Direct.ReplaceInFiles("alpha", "beta", path, replaceInFilesOptions));
 
       results[0].BackupPath.ShouldBe(path + ".bak");
       (await File.ReadAllTextAsync(path)).ShouldBe("beta\n");
@@ -285,12 +285,12 @@ public class ReplaceInFiles_Given_
     try
     {
       string path = Path.Combine(directory, "notes.txt");
-      Encoding utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
-      await File.WriteAllBytesAsync(path, utf8.GetBytes("hello café\n"));
+      Encoding utf8Encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+      await File.WriteAllBytesAsync(path, utf8Encoding.GetBytes("hello café\n"));
       await Collect(Text.Direct.ReplaceInFiles("hello", "hi", path));
       byte[] updated = await File.ReadAllBytesAsync(path);
 
-      updated.ShouldBe(utf8.GetBytes("hi café\n"));
+      updated.ShouldBe(utf8Encoding.GetBytes("hi café\n"));
       updated[0].ShouldNotBe((byte)0xEF);
     }
     finally
@@ -325,8 +325,8 @@ public class ReplaceInFiles_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "alpha\n");
-      Text.ReplaceInFilesOptions options = new() { Backup = true };
-      List<Text.ReplaceResult> results = await Collect(Text.Direct.ReplaceInFiles("missing", "beta", path, options));
+      Text.ReplaceInFilesOptions replaceInFilesOptions = new() { Backup = true };
+      List<Text.ReplaceResult> results = await Collect(Text.Direct.ReplaceInFiles("missing", "beta", path, replaceInFilesOptions));
 
       results[0].BackupPath.ShouldBeNull();
       File.Exists(path + ".bak").ShouldBeFalse();
@@ -399,10 +399,10 @@ public class ReplaceInFiles_Given_
       byte[] original = [0x63, 0x61, 0x66, 0xE9, 0x0A, 0x66, 0x6F, 0x6F, 0x0A];
       await File.WriteAllBytesAsync(path, original);
 
-      InvalidDataException exception = await Should.ThrowAsync<InvalidDataException>(
+      InvalidDataException invalidDataException = await Should.ThrowAsync<InvalidDataException>(
         async () => await Collect(Text.Direct.ReplaceInFiles("foo", "bar", path)));
 
-      exception.Message.ShouldContain(path);
+      invalidDataException.Message.ShouldContain(path);
       (await File.ReadAllBytesAsync(path)).ShouldBe(original);
     }
     finally
@@ -482,12 +482,12 @@ public class ReplaceInFiles_Given_
     }
   }
 
-  private static async Task<List<Text.ReplaceResult>> Collect(IAsyncEnumerable<Text.ReplaceResult> results)
+  private static async Task<List<Text.ReplaceResult>> Collect(IAsyncEnumerable<Text.ReplaceResult> resultsAsyncEnumerable)
   {
     List<Text.ReplaceResult> list = [];
-    await foreach (Text.ReplaceResult result in results)
+    await foreach (Text.ReplaceResult replaceResult in resultsAsyncEnumerable)
     {
-      list.Add(result);
+      list.Add(replaceResult);
     }
 
     return list;

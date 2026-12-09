@@ -79,59 +79,88 @@
 //   The timeout path cannot use that event for the exit code: ListenAsync yields ExitedCommandEvent only after
 //   ExecuteAsync returns a result, and a graceful cancellation throws instead. It reads the process exit event
 //   and keeps one unread line, the same backpressure as ListenAsync.
+// - File: Choose methods based on interaction model: - Non-interactive terminal output: RunAsync -
+//   Non-interactive data processing: CaptureAsync - Non-interactive logging + capture: RunAndCaptureAsync -
+//   Interactive stream-based tools like fzf: PassthroughAsync or SelectAsync - True TTY applications like
+//   vim/nano/edit: TtyPassthroughAsync - Large outputs: StreamStdoutAsync / StreamStderrAsync /
+//   StreamCombinedAsync
+// - File: Most behavior is implemented with CliWrap pipes and event streams. TtyPassthroughAsync is the
+//   intentional exception: it uses Process/ProcessStartInfo because true TTY inheritance cannot be
+//   expressed through redirected pipes. That raw-process boundary is a core implementation detail, not a
+//   preferred public pattern.
+// - CommandResult: The instance is immutable aside from LastOutput. Execution methods may be called
+//   concurrently. Each call returns its own result. LastOutput is the most recent execution on this
+//   instance. It is not meaningful when the same instance executes concurrently. Prefer the returned
+//   CommandOutput.
+// - MockExecutable: Original executable/arguments as provided at construction, used for mock matching.
+//   CliWrap's Arguments property is an escaped string; re-splitting it breaks on arguments containing
+//   spaces, so the raw array must be carried through (null for piped compositions).
+// - ConfiguredStandardInput: Null: caller owns stdin. A string, including empty, is already attached to the
+//   CliWrap command.
+// - IsPipeline: True for Pipe compositions: the upstream stage owns stdin of the last stage.
+// - ResolveMockSetup: Piped compositions drop MockExecutable. Do not fall back to CliWrap's last-stage
+//   identity — Setup("grep", "World") would otherwise match `echo … | grep World`.
+// - ListenWithTimeoutAsync: The caller token is already the ListenAsync argument. None avoids linking a
+//   second token.
+// - ListenWithTimeoutAsync: ListenAsync awaits the command task again while disposing. A caller
+//   cancellation stored on that task surfaces here. The loop above already propagated it.
+// - PassthroughAsync: This method uses CliWrap's stream piping which does NOT preserve TTY characteristics.
+//   For TUI applications like vim, nano, or edit that require a real TTY, use TtyPassthroughAsync instead.
+//   Use this method for: - Interactive filter tools like fzf - Simple interactive prompts - Commands that
+//   don't check isatty() Use TtyPassthroughAsync for: - Full-screen TUI editors (vim, nano, edit) - SSH
+//   sessions with terminal allocation - Applications that call isatty() to verify terminal When standard
+//   input was configured (including an empty string, which is immediate EOF), that text is the child's
+//   stdin. Stdout and stderr still go to the console. Console stdin is opened only when no standard input
+//   was configured. For a Pipe(string, string[]) composition, the upstream stage stays the stdin. Caveat:
+//   when stdin comes from the console, a child that exits without draining it can leave a pending console
+//   read that swallows the parent's next line of input. Prefer TtyPassthroughAsync (stream inheritance, no
+//   pending reads) when the child may ignore stdin.
+// - PassthroughAsync: Keep a configured string pipe (including empty) or the upstream pipe stage. Replace
+//   stdin only when the caller owns it.
+// - TtyPassthroughAsync: Use this method for TUI applications like vim, nano, edit, etc. that require a
+//   real terminal (TTY) to function properly. These applications check isatty() and fail when
+//   stdin/stdout/stderr are pipes. Note: Output cannot be captured with this method since streams are not
+//   redirected. Use PassthroughAsync for non-TUI interactive commands where you want stream access.
+//   Configured standard input is refused. Redirecting only stdin would make isatty fail on that stream, and
+//   leaving stdin inherited would discard the configured text. Validation options do not apply here: this
+//   method never throws on a non-zero exit code (even with WithZeroExitCodeValidation); inspect the
+//   returned CommandOutput's ExitCode/Success instead. A child that exits during the grace period keeps its
+//   own exit code, and CommandOutput.TimedOut stays false. On Unix an unhandled SIGINT is exit 130 and is
+//   that exit, not a timeout. When the grace period elapses the result is CommandOutput.TimedOut and exit
+//   TimeoutExitCode, with no exception. On Linux and macOS the child receives SIGINT when the timeout
+//   elapses, then a tree kill after the grace period. Windows non-console children receive no SIGINT, so
+//   the grace period ends in that kill.
+// - TtyPassthroughAsync: CRITICAL: Do NOT redirect any streams - this preserves TTY inheritance
+// - TtyPassthroughAsync: Caller variables, then the current span unless the caller set or removed it (start
+//   time).
+// - TtyPassthroughAsync: The forceful token fired after the grace period. Kill again in case the callback
+//   lost the race.
+// - SelectAsync: Mock resolution happens outside the graceful-degradation try below so strict-mode
+//   violations and configured mock exceptions propagate to the test instead of being swallowed.
+// - SelectAsync: Configure command: - stdout is captured (for the result) - stderr goes to console (for
+//   interactive UI) - stdin comes from pipeline or was already configured
+// - SelectAsync: Cancellation must remain observable so callers can distinguish "user cancelled" from "user
+//   selected nothing"
+// - SelectAsync: Validation / command-execution failures propagate; only TtyPassthroughAsync is exempt.
+// - SelectAsync: Graceful degradation - return empty string on failure
+// - PipeCore: Command creation failures return null command (graceful degradation)
+// - StreamToFileAsync: CliWrap pumps stdout and stderr concurrently; two PipeTarget.ToStream targets
+//   sharing one FileStream race and corrupt the file (FileStream is not thread-safe). Serialize line writes
+//   under a lock instead; interleaving granularity is one line.
 #endregion
 
 #region Execution Modes
-// Choose methods based on interaction model:
-// - Non-interactive terminal output: RunAsync
-// - Non-interactive data processing: CaptureAsync
-// - Non-interactive logging + capture: RunAndCaptureAsync
-// - Interactive stream-based tools like fzf: PassthroughAsync or SelectAsync
-// - True TTY applications like vim/nano/edit: TtyPassthroughAsync
-// - Large outputs: StreamStdoutAsync / StreamStderrAsync / StreamCombinedAsync
 #endregion
 
 #region Implementation Boundaries
-// Most behavior is implemented with CliWrap pipes and event streams.
-// TtyPassthroughAsync is the intentional exception: it uses Process/ProcessStartInfo
-// because true TTY inheritance cannot be expressed through redirected pipes.
-// That raw-process boundary is a core implementation detail, not a preferred public pattern.
 #endregion
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// The execution surface over a built command: run, capture, stream, pipe, select,
-/// and passthrough behaviors from one fluent object. Create via <see cref="Shell.Builder"/>
-/// (then <c>Build()</c>) or <see cref="Shell.Run"/>.
-/// A configured timeout sends the graceful signal, then waits for the grace period.
-/// A child that exits during that wait keeps its own exit code and <see cref="CommandOutput.TimedOut"/> stays false.
-/// On Unix an unhandled SIGINT is exit 130 and is that same kind of exit, not a timeout.
-/// The grace-period kill ends the command with <see cref="CommandOutput.TimedOut"/> and
-/// <see cref="TimeoutExitCode"/>. Strict validation throws <see cref="TimeoutException"/> for that kill,
-/// and <see cref="CliWrap.Exceptions.CommandExecutionException"/> for any other non-zero exit.
-/// <see cref="TtyPassthroughAsync"/> reports the kill and does not throw.
-/// Cancelling the caller's token throws <see cref="OperationCanceledException"/> and leaves <see cref="LastOutput"/> unchanged.
-/// </summary>
-/// <remarks>
-/// The instance is immutable aside from <see cref="LastOutput"/>.
-/// Execution methods may be called concurrently. Each call returns its own result.
-/// <see cref="LastOutput"/> is the most recent execution on this instance.
-/// It is not meaningful when the same instance executes concurrently. Prefer the returned <see cref="CommandOutput"/>.
-/// </remarks>
 public partial class CommandResult
 {
-  /// <summary>
-  /// Exit code reported when a command never ran (invalid construction, failed pipe composition).
-  /// Distinguishes never-ran from a successful (0) or tool-reported non-zero exit.
-  /// </summary>
   public const int NeverRanExitCode = -1;
 
-  /// <summary>
-  /// Exit code reported when the grace period elapses and the child is killed. Matches GNU timeout.
-  /// A child that exits during the grace period keeps its own code. This constant is not that code.
-  /// On Unix a child that dies from an unhandled SIGINT exits 130, and that exit is not a timeout.
-  /// </summary>
   public const int TimeoutExitCode = 124;
 
   private const string TtyConfiguredStandardInputMessage =
@@ -140,55 +169,32 @@ public partial class CommandResult
   private const string TtyPipelineMessage =
     "TtyPassthroughAsync cannot run a pipeline; the upstream stage would be dropped";
 
-  // Singleton for failed commands to avoid creating multiple identical null instances
   internal static readonly CommandResult NullCommandResult = new(null);
 
-  // Property to access Command from other CommandResult instances in Pipe() method
   private Command? InternalCommand { get; }
 
-  // Original executable/arguments as provided at construction, used for mock matching.
-  // CliWrap's Arguments property is an escaped string; re-splitting it breaks on arguments
-  // containing spaces, so the raw array must be carried through (null for piped compositions).
   private string? MockExecutable { get; }
   private string[]? MockArguments { get; }
-  // Null: caller owns stdin. A string, including empty, is already attached to the CliWrap command.
   private string? ConfiguredStandardInput { get; }
-  // True for Pipe compositions: the upstream stage owns stdin of the last stage.
   private bool IsPipeline { get; }
 
   private TimeSpan? Timeout { get; }
   private TimeSpan TimeoutGracePeriod { get; }
-  private CommandResultValidation Validation { get; }
+  private CommandResultValidation CommandResultValidation { get; }
 
-  /// <summary>
-  /// Outcome of the most recent execution on this instance that produced a result, including a timeout result
-  /// (set before a strict <see cref="TimeoutException"/> is thrown). Null before that first result.
-  /// Streaming methods set this when the enumerator finishes; a stream abandoned before completion does not set it.
-  /// It is not updated when the caller cancels or when any other exception escapes
-  /// (for example a strict non-zero exit <c>CommandExecutionException</c> or a mock that throws).
-  /// Not meaningful when the same instance executes concurrently: the last writer wins.
-  /// Prefer the <see cref="CommandOutput"/> returned by the call.
-  /// Stream methods that do not return <see cref="CommandOutput"/> record exit code, timeout, and runtime here.
-  /// </summary>
+  [TypeStemIdentifier("Shipped public API name")]
   public CommandOutput? LastOutput { get; private set; }
 
-  /// <summary>
-  /// Resolves the mock setup for this command, if mocking is enabled in the current context.
-  /// Records the call on a match. In strict mode (the default), an unmatched command throws
-  /// instead of falling through to real execution.
-  /// </summary>
   private Testing.MockSetupData? ResolveMockSetup()
   {
-    if (Testing.CommandMock.State is not { } state || InternalCommand == null)
+    if (Testing.CommandMock.MockState is not { } mockState || InternalCommand == null)
     {
       return null;
     }
 
-    // Piped compositions drop MockExecutable. Do not fall back to CliWrap's last-stage
-    // identity — Setup("grep", "World") would otherwise match `echo … | grep World`.
     if (MockExecutable is null)
     {
-      if (state.Behavior == Testing.MockBehavior.Strict)
+      if (mockState.MockBehavior == Testing.MockBehavior.Strict)
       {
         throw new InvalidOperationException(
           "CommandMock strict mode: Pipe compositions bypass mock matching. " +
@@ -201,13 +207,13 @@ public partial class CommandResult
     string executable = MockExecutable;
     string[] arguments = MockArguments ?? [];
 
-    if (state.TryGetSetup(executable, arguments, out Testing.MockSetupData? setupData) && setupData != null)
+    if (mockState.TryGetSetup(executable, arguments, out Testing.MockSetupData? mockSetupData) && mockSetupData != null)
     {
-      state.RecordCall(executable, arguments, StandardInputForMock());
-      return setupData;
+      mockState.RecordCall(executable, arguments, StandardInputForMock());
+      return mockSetupData;
     }
 
-    if (state.Behavior == Testing.MockBehavior.Strict)
+    if (mockState.MockBehavior == Testing.MockBehavior.Strict)
     {
       string argumentText = arguments.Length > 0 ? " " + string.Join(' ', arguments) : string.Empty;
       throw new InvalidOperationException(
@@ -218,16 +224,16 @@ public partial class CommandResult
     return null;
   }
 
-  private static async Task ApplyMockPreludeAsync(Testing.MockSetupData setupData, CancellationToken cancellationToken)
+  private static async Task ApplyMockPreludeAsync(Testing.MockSetupData mockSetupData, CancellationToken cancellationToken)
   {
-    if (setupData.Delay.HasValue)
+    if (mockSetupData.Delay.HasValue)
     {
-      await Task.Delay(setupData.Delay.Value, cancellationToken).ConfigureAwait(false);
+      await Task.Delay(mockSetupData.Delay.Value, cancellationToken).ConfigureAwait(false);
     }
 
-    if (setupData.Exception != null)
+    if (mockSetupData.Exception != null)
     {
-      throw setupData.Exception;
+      throw mockSetupData.Exception;
     }
   }
 
@@ -275,11 +281,11 @@ public partial class CommandResult
   }
 
   private static CommandResultValidation MergeValidation(
-    CommandResultValidation upstream,
-    CommandResultValidation? stage)
+    CommandResultValidation upstreamCommandResultValidation,
+    CommandResultValidation? stageCommandResultValidation)
   {
-    CommandResultValidation resolvedStage = stage ?? CommandResultValidation.None;
-    if (upstream == CommandResultValidation.ZeroExitCode || resolvedStage == CommandResultValidation.ZeroExitCode)
+    CommandResultValidation resolvedStageCommandResultValidation = stageCommandResultValidation ?? CommandResultValidation.None;
+    if (upstreamCommandResultValidation == CommandResultValidation.ZeroExitCode || resolvedStageCommandResultValidation == CommandResultValidation.ZeroExitCode)
     {
       return CommandResultValidation.ZeroExitCode;
     }
@@ -298,10 +304,10 @@ public partial class CommandResult
     return "Command timed out and was terminated.";
   }
 
-  private CommandOutput Remember(CommandOutput output)
+  private CommandOutput Remember(CommandOutput commandOutput)
   {
-    LastOutput = output;
-    return output;
+    LastOutput = commandOutput;
+    return commandOutput;
   }
 
   private CommandOutput RememberTimeout(string stdout, string stderr, TimeSpan runTime, bool throwOnStrictTimeout)
@@ -311,15 +317,15 @@ public partial class CommandResult
       throwOnStrictTimeout);
   }
 
-  private CommandOutput RememberTimeout(CommandOutput output, bool throwOnStrictTimeout)
+  private CommandOutput RememberTimeout(CommandOutput commandOutput, bool throwOnStrictTimeout)
   {
-    LastOutput = output;
-    if (throwOnStrictTimeout && Validation == CommandResultValidation.ZeroExitCode)
+    LastOutput = commandOutput;
+    if (throwOnStrictTimeout && CommandResultValidation == CommandResultValidation.ZeroExitCode)
     {
       throw new TimeoutException(DescribeTimeout());
     }
 
-    return output;
+    return commandOutput;
   }
 
   private readonly struct CliExecution
@@ -332,42 +338,42 @@ public partial class CommandResult
   private async Task<CliExecution> ExecuteCliAsync(
     Command command,
     CancellationToken cancellationToken,
-    CancellationToken abandonToken = default)
+    CancellationToken abandonTokenCancellationToken = default)
   {
     var stopwatch = Stopwatch.StartNew();
-    using var session = new TimeoutSession(Timeout, TimeoutGracePeriod, cancellationToken, abandonToken);
-    ProcessExitCapture? capture = null;
+    using var timeoutSession = new TimeoutSession(Timeout, TimeoutGracePeriod, cancellationToken, abandonTokenCancellationToken);
+    ProcessExitCapture? processExitCapture = null;
     try
     {
-      CliWrap.CommandResult result;
-      if (session.HasTimeout)
+      CliWrap.CommandResult commandResult;
+      if (timeoutSession.HasTimeout)
       {
-        capture = new ProcessExitCapture(session.NoteChildExit);
-        result = await command.ExecuteAsync
+        processExitCapture = new ProcessExitCapture(timeoutSession.NoteChildExit);
+        commandResult = await command.ExecuteAsync
         (
           configureProcessStartInfo: null,
-          configureProcess: capture.Attach,
-          forcefulCancellationToken: session.ForcefulToken,
-          gracefulCancellationToken: session.GracefulToken
+          configureProcess: processExitCapture.Attach,
+          forcefulCancellationToken: timeoutSession.ForcefulTokenCancellationToken,
+          gracefulCancellationToken: timeoutSession.GracefulTokenCancellationToken
         ).ConfigureAwait(false);
       }
       else
       {
-        result = await command.ExecuteAsync(cancellationToken).ConfigureAwait(false);
+        commandResult = await command.ExecuteAsync(cancellationToken).ConfigureAwait(false);
       }
 
       stopwatch.Stop();
       return new CliExecution
       {
-        ExitCode = result.ExitCode,
-        RunTime = result.RunTime
+        ExitCode = commandResult.ExitCode,
+        RunTime = commandResult.RunTime
       };
     }
-    catch (OperationCanceledException exception) when (session.CallerCancelled)
+    catch (OperationCanceledException operationCanceledException) when (timeoutSession.CallerCancelled)
     {
-      throw PropagateCallerCancellation(exception, cancellationToken);
+      throw PropagateCallerCancellation(operationCanceledException, cancellationToken);
     }
-    catch (OperationCanceledException) when (session.GraceElapsed && !session.ChildExitedBeforeDeadline)
+    catch (OperationCanceledException) when (timeoutSession.GraceElapsed && !timeoutSession.ChildExitedBeforeDeadline)
     {
       stopwatch.Stop();
       return new CliExecution
@@ -377,20 +383,20 @@ public partial class CommandResult
         RunTime = stopwatch.Elapsed
       };
     }
-    catch (OperationCanceledException) when (session.Abandoned)
+    catch (OperationCanceledException) when (timeoutSession.Abandoned)
     {
       throw;
     }
-    catch (OperationCanceledException) when (session.GracefulSignaled || session.ChildExitedBeforeDeadline)
+    catch (OperationCanceledException) when (timeoutSession.GracefulSignaled || timeoutSession.ChildExitedBeforeDeadline)
     {
       stopwatch.Stop();
-      if (capture is null)
+      if (processExitCapture is null)
       {
         throw new InvalidOperationException(
           "The child exited during the timeout grace period, and its exit code was not captured.");
       }
 
-      int exitCode = await capture.ReadExitCodeAsync().ConfigureAwait(false);
+      int exitCode = await processExitCapture.ReadExitCodeAsync().ConfigureAwait(false);
       ThrowIfStrictNonZero(command, exitCode);
       return new CliExecution
       {
@@ -402,7 +408,7 @@ public partial class CommandResult
 
   private void ThrowIfStrictNonZero(Command command, int exitCode)
   {
-    if (Validation != CommandResultValidation.ZeroExitCode || exitCode == 0)
+    if (CommandResultValidation != CommandResultValidation.ZeroExitCode || exitCode == 0)
     {
       return;
     }
@@ -415,37 +421,37 @@ public partial class CommandResult
         + ").");
   }
 
-  private CommandOutput FinishCli(CliExecution execution, string stdout, string stderr, bool throwOnStrictTimeout)
+  private CommandOutput FinishCli(CliExecution cliExecution, string stdout, string stderr, bool throwOnStrictTimeout)
   {
-    if (execution.TimedOut)
+    if (cliExecution.TimedOut)
     {
-      return RememberTimeout(stdout, stderr, execution.RunTime, throwOnStrictTimeout);
+      return RememberTimeout(stdout, stderr, cliExecution.RunTime, throwOnStrictTimeout);
     }
 
-    return Remember(new CommandOutput(stdout, stderr, execution.ExitCode) { RunTime = execution.RunTime });
+    return Remember(new CommandOutput(stdout, stderr, cliExecution.ExitCode) { RunTime = cliExecution.RunTime });
   }
 
-  private CommandOutput FinishCli(CliExecution execution, IReadOnlyList<OutputLine> lines, bool throwOnStrictTimeout)
+  private CommandOutput FinishCli(CliExecution cliExecution, IReadOnlyList<OutputLine> lines, bool throwOnStrictTimeout)
   {
-    if (execution.TimedOut)
+    if (cliExecution.TimedOut)
     {
-      return RememberTimeout(new CommandOutput(lines, TimeoutExitCode) { RunTime = execution.RunTime, TimedOut = true }, throwOnStrictTimeout);
+      return RememberTimeout(new CommandOutput(lines, TimeoutExitCode) { RunTime = cliExecution.RunTime, TimedOut = true }, throwOnStrictTimeout);
     }
 
-    return Remember(new CommandOutput(lines, execution.ExitCode) { RunTime = execution.RunTime });
+    return Remember(new CommandOutput(lines, cliExecution.ExitCode) { RunTime = cliExecution.RunTime });
   }
 
   private readonly struct MockExecution
   {
     public bool Handled { get; init; }
     public bool TimedOut { get; init; }
-    public Testing.MockSetupData? Setup { get; init; }
+    public Testing.MockSetupData? MockSetupData { get; init; }
   }
 
   private async Task<MockExecution> TryExecuteMockAsync(CancellationToken cancellationToken)
   {
-    Testing.MockSetupData? setup = ResolveMockSetup();
-    if (setup is null)
+    Testing.MockSetupData? mockSetupData = ResolveMockSetup();
+    if (mockSetupData is null)
     {
       return default;
     }
@@ -453,32 +459,32 @@ public partial class CommandResult
     cancellationToken.ThrowIfCancellationRequested();
     CreateMockTeeFile();
 
-    bool timesOut = setup.TimesOut
-      || (Timeout is TimeSpan timeout && setup.Delay is TimeSpan delay && delay >= timeout);
+    bool timesOut = mockSetupData.TimesOut
+      || (Timeout is TimeSpan timeout && mockSetupData.Delay is TimeSpan delay && delay >= timeout);
     if (timesOut)
     {
-      await WaitForMockTimeoutAsync(setup, cancellationToken).ConfigureAwait(false);
-      await WriteMockTeeAsync(setup).ConfigureAwait(false);
+      await WaitForMockTimeoutAsync(mockSetupData, cancellationToken).ConfigureAwait(false);
+      await WriteMockTeeAsync(mockSetupData).ConfigureAwait(false);
       return new MockExecution
       {
         Handled = true,
         TimedOut = true,
-        Setup = setup
+        MockSetupData = mockSetupData
       };
     }
 
-    await ApplyMockPreludeAsync(setup, cancellationToken).ConfigureAwait(false);
-    await WriteMockTeeAsync(setup).ConfigureAwait(false);
+    await ApplyMockPreludeAsync(mockSetupData, cancellationToken).ConfigureAwait(false);
+    await WriteMockTeeAsync(mockSetupData).ConfigureAwait(false);
     return new MockExecution
     {
       Handled = true,
-      Setup = setup
+      MockSetupData = mockSetupData
     };
   }
 
-  private async Task WaitForMockTimeoutAsync(Testing.MockSetupData setup, CancellationToken cancellationToken)
+  private async Task WaitForMockTimeoutAsync(Testing.MockSetupData mockSetupData, CancellationToken cancellationToken)
   {
-    TimeSpan wait = setup.Delay ?? TimeSpan.Zero;
+    TimeSpan wait = mockSetupData.Delay ?? TimeSpan.Zero;
     if (Timeout is TimeSpan timeout && wait > timeout)
     {
       wait = timeout;
@@ -493,44 +499,44 @@ public partial class CommandResult
   }
 
   private CommandOutput CompleteMock(
-    Testing.MockSetupData setup,
+    Testing.MockSetupData mockSetupData,
     bool timedOut,
     bool throwOnStrictTimeout,
     bool includeText)
   {
-    string stdout = includeText ? setup.Stdout ?? string.Empty : string.Empty;
-    string stderr = includeText ? setup.Stderr ?? string.Empty : string.Empty;
+    string stdout = includeText ? mockSetupData.Stdout ?? string.Empty : string.Empty;
+    string stderr = includeText ? mockSetupData.Stderr ?? string.Empty : string.Empty;
     if (timedOut)
     {
       return RememberTimeout(stdout, stderr, TimeSpan.Zero, throwOnStrictTimeout);
     }
 
-    return Remember(new CommandOutput(stdout, stderr, setup.ExitCode));
+    return Remember(new CommandOutput(stdout, stderr, mockSetupData.ExitCode));
   }
 
-  private static async Task WriteMockToTerminalAsync(Testing.MockSetupData setup)
+  private static async Task WriteMockToTerminalAsync(Testing.MockSetupData mockSetupData)
   {
-    if (!string.IsNullOrEmpty(setup.Stdout))
+    if (!string.IsNullOrEmpty(mockSetupData.Stdout))
     {
-      await TimeWarpTerminal.Default.WriteLineAsync(setup.Stdout).ConfigureAwait(false);
+      await TimeWarpTerminal.Default.WriteLineAsync(mockSetupData.Stdout).ConfigureAwait(false);
     }
 
-    if (!string.IsNullOrEmpty(setup.Stderr))
+    if (!string.IsNullOrEmpty(mockSetupData.Stderr))
     {
-      await TimeWarpTerminal.Default.WriteErrorLineAsync(setup.Stderr).ConfigureAwait(false);
+      await TimeWarpTerminal.Default.WriteErrorLineAsync(mockSetupData.Stderr).ConfigureAwait(false);
     }
   }
 
   private static OperationCanceledException PropagateCallerCancellation(
-    OperationCanceledException exception,
+    OperationCanceledException operationCanceledException,
     CancellationToken cancellationToken)
   {
-    if (exception.CancellationToken == cancellationToken)
+    if (operationCanceledException.CancellationToken == cancellationToken)
     {
-      return exception;
+      return operationCanceledException;
     }
 
-    return new OperationCanceledException(exception.Message, exception, cancellationToken);
+    return new OperationCanceledException(operationCanceledException.Message, operationCanceledException, cancellationToken);
   }
 
   private async IAsyncEnumerable<CommandEvent> ListenWithTimeoutAsync(
@@ -547,10 +553,9 @@ public partial class CommandResult
     }
 
     var stopwatch = Stopwatch.StartNew();
-    IAsyncEnumerable<CommandEvent> events = StartTeeCommand().ListenAsync(cancellationToken);
+    IAsyncEnumerable<CommandEvent> eventsAsyncEnumerable = StartTeeCommand().ListenAsync(cancellationToken);
 
-    // The caller token is already the ListenAsync argument. None avoids linking a second token.
-    IAsyncEnumerator<CommandEvent> enumerator = events.GetAsyncEnumerator(CancellationToken.None);
+    IAsyncEnumerator<CommandEvent> asyncEnumerator = eventsAsyncEnumerable.GetAsyncEnumerator(CancellationToken.None);
     try
     {
       int exitCode = 0;
@@ -559,11 +564,11 @@ public partial class CommandResult
         bool moved;
         try
         {
-          moved = await enumerator.MoveNextAsync().ConfigureAwait(false);
+          moved = await asyncEnumerator.MoveNextAsync().ConfigureAwait(false);
         }
-        catch (OperationCanceledException exception) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException operationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-          throw PropagateCallerCancellation(exception, cancellationToken);
+          throw PropagateCallerCancellation(operationCanceledException, cancellationToken);
         }
 
         if (!moved)
@@ -571,12 +576,12 @@ public partial class CommandResult
           break;
         }
 
-        if (enumerator.Current is ExitedCommandEvent exited)
+        if (asyncEnumerator.Current is ExitedCommandEvent exitedCommandEvent)
         {
-          exitCode = exited.ExitCode;
+          exitCode = exitedCommandEvent.ExitCode;
         }
 
-        yield return enumerator.Current;
+        yield return asyncEnumerator.Current;
       }
 
       stopwatch.Stop();
@@ -584,11 +589,9 @@ public partial class CommandResult
     }
     finally
     {
-      // ListenAsync awaits the command task again while disposing. A caller cancellation stored
-      // on that task surfaces here. The loop above already propagated it.
       try
       {
-        await enumerator.DisposeAsync().ConfigureAwait(false);
+        await asyncEnumerator.DisposeAsync().ConfigureAwait(false);
       }
       catch (OperationCanceledException)
       {
@@ -596,44 +599,6 @@ public partial class CommandResult
     }
   }
 
-  /// <summary>
-  /// Passes the command through to the console by piping stdin/stdout/stderr streams.
-  /// This allows interactive commands like fzf to work with user input and terminal UI.
-  /// </summary>
-  /// <remarks>
-  /// <para>
-  /// This method uses CliWrap's stream piping which does NOT preserve TTY characteristics.
-  /// For TUI applications like vim, nano, or edit that require a real TTY, use
-  /// <see cref="TtyPassthroughAsync"/> instead.
-  /// </para>
-  /// <para>
-  /// Use this method for:
-  /// - Interactive filter tools like fzf
-  /// - Simple interactive prompts
-  /// - Commands that don't check isatty()
-  /// </para>
-  /// <para>
-  /// Use TtyPassthroughAsync for:
-  /// - Full-screen TUI editors (vim, nano, edit)
-  /// - SSH sessions with terminal allocation
-  /// - Applications that call isatty() to verify terminal
-  /// </para>
-  /// <para>
-  /// When standard input was configured (including an empty string, which is immediate EOF),
-  /// that text is the child's stdin. Stdout and stderr still go to the console.
-  /// Console stdin is opened only when no standard input was configured. For a
-  /// <see cref="Pipe(string, string[])"/> composition, the upstream stage stays the stdin.
-  /// </para>
-  /// <para>
-  /// Caveat: when stdin comes from the console, a child that exits without draining it can leave
-  /// a pending console read that swallows the parent's next line of input.
-  /// Prefer TtyPassthroughAsync (stream inheritance, no pending reads) when the child may
-  /// ignore stdin.
-  /// </para>
-  /// </remarks>
-  /// <param name="cancellationToken">Cancellation token for the operation</param>
-  /// <returns>The execution result (output strings will be empty since output goes to console)</returns>
-  /// <exception cref="TimeoutException">Strict validation is set and the command exceeded its timeout.</exception>
   public async Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
   {
     if (InternalCommand == null)
@@ -641,88 +606,45 @@ public partial class CommandResult
       return Remember(CommandOutput.Empty(NeverRanExitCode));
     }
 
-    MockExecution mock = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
-    if (mock is { Handled: true, Setup: { } setup })
+    MockExecution mockExecution = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
+    if (mockExecution is { Handled: true, MockSetupData: { } mockSetupData })
     {
-      await WriteMockToTerminalAsync(setup).ConfigureAwait(false);
-      return CompleteMock(setup, mock.TimedOut, throwOnStrictTimeout: true, includeText: false);
+      await WriteMockToTerminalAsync(mockSetupData).ConfigureAwait(false);
+      return CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: false);
     }
 
-    // Open console streams for interactive piping
-    Stream stdOut = TimeWarpTerminal.Default.OpenStandardOutput();
-    await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable stdOutScope = stdOut.ConfigureAwait(false);
-    Stream stdErr = TimeWarpTerminal.Default.OpenStandardError();
-    await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable stdErrScope = stdErr.ConfigureAwait(false);
+    Stream stdOutStream = TimeWarpTerminal.Default.OpenStandardOutput();
+    await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable stdOutScopeConfiguredAsyncDisposable = stdOutStream.ConfigureAwait(false);
+    Stream stdErrStream = TimeWarpTerminal.Default.OpenStandardError();
+    await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable stdErrScopeConfiguredAsyncDisposable = stdErrStream.ConfigureAwait(false);
 
-    // Keep a configured string pipe (including empty) or the upstream pipe stage.
-    // Replace stdin only when the caller owns it.
     Command interactiveCommand = StartCommand()
-      .WithStandardOutputPipe(WithTeeStandardOutput(PipeTarget.ToStream(stdOut)))
-      .WithStandardErrorPipe(PipeTarget.ToStream(stdErr));
+      .WithStandardOutputPipe(WithTeeStandardOutput(PipeTarget.ToStream(stdOutStream)))
+      .WithStandardErrorPipe(PipeTarget.ToStream(stdErrStream));
 
-    Stream? stdIn = null;
+    Stream? stdInStream = null;
     if (!HasConfiguredStandardInput && !IsPipeline)
     {
-      stdIn = TimeWarpTerminal.Default.OpenStandardInput();
-      interactiveCommand = interactiveCommand.WithStandardInputPipe(PipeSource.FromStream(stdIn));
+      stdInStream = TimeWarpTerminal.Default.OpenStandardInput();
+      interactiveCommand = interactiveCommand.WithStandardInputPipe(PipeSource.FromStream(stdInStream));
     }
 
-    CliExecution execution;
+    CliExecution cliExecution;
     try
     {
-      execution = await ExecuteCliAsync(interactiveCommand, cancellationToken).ConfigureAwait(false);
+      cliExecution = await ExecuteCliAsync(interactiveCommand, cancellationToken).ConfigureAwait(false);
     }
     finally
     {
-      if (stdIn is not null)
+      if (stdInStream is not null)
       {
-        await stdIn.DisposeAsync().ConfigureAwait(false);
+        await stdInStream.DisposeAsync().ConfigureAwait(false);
       }
     }
 
-    return FinishCli(execution, string.Empty, string.Empty, throwOnStrictTimeout: true);
+    return FinishCli(cliExecution, string.Empty, string.Empty, throwOnStrictTimeout: true);
   }
 
-  /// <summary>
-  /// Executes the command with true TTY passthrough for TUI applications.
-  /// Unlike PassthroughAsync which pipes Console streams, this method
-  /// uses Process.Start directly without any stream redirection, allowing
-  /// the child process to inherit the terminal's TTY characteristics.
-  /// </summary>
-  /// <remarks>
-  /// <para>
-  /// Use this method for TUI applications like vim, nano, edit, etc. that
-  /// require a real terminal (TTY) to function properly. These applications
-  /// check isatty() and fail when stdin/stdout/stderr are pipes.
-  /// </para>
-  /// <para>
-  /// Note: Output cannot be captured with this method since streams are
-  /// not redirected. Use PassthroughAsync for non-TUI interactive commands
-  /// where you want stream access.
-  /// </para>
-  /// <para>
-  /// Configured standard input is refused. Redirecting only stdin would make isatty fail on
-  /// that stream, and leaving stdin inherited would discard the configured text.
-  /// </para>
-  /// <para>
-  /// Validation options do not apply here: this method never throws on a
-  /// non-zero exit code (even with WithZeroExitCodeValidation); inspect
-  /// the returned CommandOutput's ExitCode/Success instead.
-  /// A child that exits during the grace period keeps its own exit code, and <see cref="CommandOutput.TimedOut"/> stays false.
-  /// On Unix an unhandled SIGINT is exit 130 and is that exit, not a timeout.
-  /// When the grace period elapses the result is <see cref="CommandOutput.TimedOut"/> and exit
-  /// <see cref="TimeoutExitCode"/>, with no exception.
-  /// On Linux and macOS the child receives SIGINT when the timeout elapses, then a tree kill after the grace period.
-  /// Windows non-console children receive no SIGINT, so the grace period ends in that kill.
-  /// </para>
-  /// </remarks>
-  /// <param name="cancellationToken">Cancellation token for the operation</param>
-  /// <exception cref="InvalidOperationException">
-  /// Standard input was configured. The message is
-  /// "TtyPassthroughAsync requires console stdin; configured standard input cannot be used with a TTY".
-  /// Also thrown for a <see cref="Pipe(string, string[])"/> composition, which this method cannot run.
-  /// </exception>
-  /// <returns>The execution result (output strings will be empty since streams are inherited)</returns>
   public async Task<CommandOutput> TtyPassthroughAsync(CancellationToken cancellationToken = default)
   {
     if (InternalCommand == null)
@@ -737,10 +659,10 @@ public partial class CommandResult
       throw new InvalidOperationException(TtyPipelineMessage);
     }
 
-    MockExecution mock = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
-    if (mock is { Handled: true, Setup: { } setup })
+    MockExecution mockExecution = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
+    if (mockExecution is { Handled: true, MockSetupData: { } mockSetupData })
     {
-      return CompleteMock(setup, mock.TimedOut, throwOnStrictTimeout: false, includeText: false);
+      return CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: false, includeText: false);
     }
 
     DateTimeOffset startTime = DateTimeOffset.Now;
@@ -756,44 +678,41 @@ public partial class CommandResult
           ? null
           : InternalCommand.WorkingDirPath,
         UseShellExecute = false,
-        // CRITICAL: Do NOT redirect any streams - this preserves TTY inheritance
         RedirectStandardInput = false,
         RedirectStandardOutput = false,
         RedirectStandardError = false
       }
     };
 
-    // Caller variables, then the current span unless the caller set or removed it (start time).
     FillTtyEnvironment(process.StartInfo.EnvironmentVariables);
 
     process.Start();
 #pragma warning restore RS0030
 
-    using var session = new TimeoutSession(Timeout, TimeoutGracePeriod, cancellationToken);
-    using CancellationTokenRegistration gracefulRegistration = session.GracefulToken.CanBeCanceled
-      ? session.GracefulToken.Register(() => TryInterrupt(process))
+    using var timeoutSession = new TimeoutSession(Timeout, TimeoutGracePeriod, cancellationToken);
+    using CancellationTokenRegistration gracefulRegistrationCancellationTokenRegistration = timeoutSession.GracefulTokenCancellationToken.CanBeCanceled
+      ? timeoutSession.GracefulTokenCancellationToken.Register(() => TryInterrupt(process))
       : default;
-    using CancellationTokenRegistration forcefulRegistration = session.ForcefulToken.CanBeCanceled
-      ? session.ForcefulToken.Register(() => TryKill(process))
+    using CancellationTokenRegistration forcefulRegistrationCancellationTokenRegistration = timeoutSession.ForcefulTokenCancellationToken.CanBeCanceled
+      ? timeoutSession.ForcefulTokenCancellationToken.Register(() => TryKill(process))
       : default;
 
     try
     {
-      await process.WaitForExitAsync(session.ForcefulToken).ConfigureAwait(false);
+      await process.WaitForExitAsync(timeoutSession.ForcefulTokenCancellationToken).ConfigureAwait(false);
     }
-    catch (OperationCanceledException exception) when (session.CallerCancelled)
+    catch (OperationCanceledException operationCanceledException) when (timeoutSession.CallerCancelled)
     {
       await WaitForExitAfterKillAsync(process).ConfigureAwait(false);
-      throw PropagateCallerCancellation(exception, cancellationToken);
+      throw PropagateCallerCancellation(operationCanceledException, cancellationToken);
     }
-    catch (OperationCanceledException) when (session.TimedOut)
+    catch (OperationCanceledException) when (timeoutSession.TimedOut)
     {
-      // The forceful token fired after the grace period. Kill again in case the callback lost the race.
       await WaitForExitAfterKillAsync(process).ConfigureAwait(false);
     }
 
     TimeSpan runTime = DateTimeOffset.Now - startTime;
-    if (session.TimedOut)
+    if (timeoutSession.TimedOut)
     {
       return RememberTimeout(string.Empty, string.Empty, runTime, throwOnStrictTimeout: false);
     }
@@ -801,13 +720,6 @@ public partial class CommandResult
     return Remember(new CommandOutput(string.Empty, string.Empty, process.ExitCode) { RunTime = runTime });
   }
 
-  /// <summary>
-  /// Executes an interactive selection command and returns the selected value.
-  /// This is ideal for commands like fzf where the UI is rendered to stderr but the selection is written to stdout.
-  /// </summary>
-  /// <param name="cancellationToken">Cancellation token for the operation</param>
-  /// <returns>The selected value from the interactive command</returns>
-  /// <exception cref="TimeoutException">Strict validation is set and the command exceeded its timeout.</exception>
   [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Design",
     "CA1031",
@@ -821,95 +733,60 @@ public partial class CommandResult
       return string.Empty;
     }
 
-    // Mock resolution happens outside the graceful-degradation try below so strict-mode
-    // violations and configured mock exceptions propagate to the test instead of being swallowed.
-    MockExecution mock = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
-    if (mock is { Handled: true, Setup: { } setup })
+    MockExecution mockExecution = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
+    if (mockExecution is { Handled: true, MockSetupData: { } mockSetupData })
     {
-      CommandOutput output = CompleteMock(setup, mock.TimedOut, throwOnStrictTimeout: true, includeText: true);
-      return output.Stdout.TrimEnd('\n', '\r');
+      CommandOutput commandOutput = CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: true);
+      return commandOutput.Stdout.TrimEnd('\n', '\r');
     }
 
-    // Use StringBuilder to capture output
-    StringBuilder outputBuilder = new();
-    Stream stdErr = TimeWarpTerminal.Default.OpenStandardError();
-    await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable stdErrScope = stdErr.ConfigureAwait(false);
+    StringBuilder outputBuilderStringBuilder = new();
+    Stream stdErrStream = TimeWarpTerminal.Default.OpenStandardError();
+    await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable stdErrScopeConfiguredAsyncDisposable = stdErrStream.ConfigureAwait(false);
 
-    // Configure command:
-    // - stdout is captured (for the result)
-    // - stderr goes to console (for interactive UI)
-    // - stdin comes from pipeline or was already configured
     Command interactiveCommand = StartCommand()
-      .WithStandardOutputPipe(WithTeeStandardOutput(PipeTarget.ToStringBuilder(outputBuilder)))
-      .WithStandardErrorPipe(PipeTarget.ToStream(stdErr));
+      .WithStandardOutputPipe(WithTeeStandardOutput(PipeTarget.ToStringBuilder(outputBuilderStringBuilder)))
+      .WithStandardErrorPipe(PipeTarget.ToStream(stdErrStream));
 
-    CliExecution execution;
+    CliExecution cliExecution;
     try
     {
-      execution = await ExecuteCliAsync(interactiveCommand, cancellationToken).ConfigureAwait(false);
+      cliExecution = await ExecuteCliAsync(interactiveCommand, cancellationToken).ConfigureAwait(false);
     }
     catch (OperationCanceledException)
     {
-      // Cancellation must remain observable so callers can distinguish
-      // "user cancelled" from "user selected nothing"
       throw;
     }
     catch (CliWrap.Exceptions.CommandExecutionException)
     {
-      // Validation / command-execution failures propagate; only TtyPassthroughAsync is exempt.
       throw;
     }
     catch
     {
-      // Graceful degradation - return empty string on failure
       return string.Empty;
     }
 
-    CommandOutput captured = FinishCli(
-      execution,
-      outputBuilder.ToString(),
+    CommandOutput capturedCommandOutput = FinishCli(
+      cliExecution,
+      outputBuilderStringBuilder.ToString(),
       string.Empty,
       throwOnStrictTimeout: true);
-    return captured.Stdout.TrimEnd('\n', '\r');
+    return capturedCommandOutput.Stdout.TrimEnd('\n', '\r');
   }
 
-  /// <summary>
-  /// Chains this command's stdout into another command, shell-pipe style.
-  /// The pipeline keeps this command's timeout, grace period, and validation.
-  /// Composition never throws: an invalid stage yields a command that reports
-  /// <see cref="NeverRanExitCode"/> when executed. Pipe compositions bypass
-  /// <see cref="Testing.CommandMock"/> matching (use loose mode when testing pipelines).
-  /// </summary>
-  /// <param name="executable">The next command in the pipeline</param>
-  /// <param name="arguments">Arguments for the next command</param>
-  /// <returns>A CommandResult representing the composed pipeline</returns>
   public CommandResult Pipe
   (
     string executable,
     params string[]? arguments
   )
   {
-    return PipeCore(executable, arguments, options: null);
+    return PipeCore(executable, arguments, commandOptions: null);
   }
 
-  /// <summary>
-  /// Chains this command's stdout into another command and applies <paramref name="options"/>
-  /// to that stage (working directory, environment, validation, and timeout).
-  /// The pipeline uses the shorter timeout. Its grace period comes from that shorter side.
-  /// Equal timeouts keep the smaller grace period. Zero-exit validation on either stage makes the pipeline strict.
-  /// Composition never throws: an invalid stage yields a command that reports
-  /// <see cref="NeverRanExitCode"/> when executed. Pipe compositions bypass
-  /// <see cref="Testing.CommandMock"/> matching (use loose mode when testing pipelines).
-  /// Upstream configured standard input stays the pipeline stdin.
-  /// </summary>
-  /// <param name="executable">The next command in the pipeline</param>
-  /// <param name="options">Options applied to the next stage</param>
-  /// <param name="arguments">Arguments for the next command</param>
-  /// <returns>A CommandResult representing the composed pipeline</returns>
   public CommandResult Pipe
   (
     string executable,
-    CommandOptions options,
+    [TypeStemIdentifier("Shipped public API name")] CommandOptions options,
     params string[]? arguments
   )
   {
@@ -926,10 +803,9 @@ public partial class CommandResult
   (
     string executable,
     string[]? arguments,
-    CommandOptions? options
+    CommandOptions? commandOptions
   )
   {
-    // Input validation
     if (InternalCommand == null)
     {
       return NullCommandResult;
@@ -942,28 +818,25 @@ public partial class CommandResult
 
     try
     {
-      // Use Run() to create the next command instead of duplicating logic
-      CommandResult nextCommandResult = options is null
+      CommandResult nextCommandResult = commandOptions is null
         ? CommandExtensions.Run(executable, arguments)
-        : CommandExtensions.Run(executable, arguments, options);
+        : CommandExtensions.Run(executable, arguments, commandOptions);
 
-      // If Run() failed, it returned a CommandResult with null Command
       if (nextCommandResult.InternalCommand == null)
       {
         return NullCommandResult;
       }
 
-      // Chain commands using CliWrap's pipe operator
       Command pipedCommand = InternalCommand | nextCommandResult.InternalCommand;
 
-      TimeSpan? stageTimeout = options?.Timeout;
+      TimeSpan? stageTimeout = commandOptions?.Timeout;
       TimeSpan? sharedTimeout = MergeTimeout(Timeout, stageTimeout);
-      TimeSpan sharedGrace = options is null
+      TimeSpan sharedGrace = commandOptions is null
         ? TimeoutGracePeriod
-        : GraceForSharedTimeout(Timeout, TimeoutGracePeriod, stageTimeout, options.TimeoutGracePeriod, sharedTimeout);
-      CommandResultValidation sharedValidation = options is null
-        ? Validation
-        : MergeValidation(Validation, options.Validation);
+        : GraceForSharedTimeout(Timeout, TimeoutGracePeriod, stageTimeout, commandOptions.TimeoutGracePeriod, sharedTimeout);
+      CommandResultValidation sharedValidationCommandResultValidation = commandOptions is null
+        ? CommandResultValidation
+        : MergeValidation(CommandResultValidation, commandOptions.CommandResultValidation);
 
       return new CommandResult(
         pipedCommand,
@@ -973,31 +846,19 @@ public partial class CommandResult
         mockArguments: null,
         sharedTimeout,
         sharedGrace,
-        sharedValidation,
+        sharedValidationCommandResultValidation,
         StandardInputFile,
         StandardOutputTeeFile,
         StagesForPipe(nextCommandResult.InternalCommand));
     }
     catch
     {
-      // Command creation failures return null command (graceful degradation)
       return NullCommandResult;
     }
   }
 
-  /// <summary>
-  /// Returns the command string that would be executed, useful for debugging.
-  /// </summary>
-  /// <returns>The command string in the format "executable arguments", or "[No command]" if no command is configured</returns>
   public string ToCommandString() => InternalCommand?.ToString() ?? "[No command]";
 
-  /// <summary>
-  /// Executes the command and streams output to the console in real-time.
-  /// This is the default behavior matching shell execution (80% use case).
-  /// </summary>
-  /// <param name="cancellationToken">Cancellation token for the operation</param>
-  /// <returns>The exit code of the command</returns>
-  /// <exception cref="TimeoutException">Strict validation is set and the command exceeded its timeout.</exception>
   public async Task<int> RunAsync(CancellationToken cancellationToken = default)
   {
     if (InternalCommand == null)
@@ -1005,29 +866,21 @@ public partial class CommandResult
       return Remember(CommandOutput.Empty(NeverRanExitCode)).ExitCode;
     }
 
-    MockExecution mock = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
-    if (mock is { Handled: true, Setup: { } setup })
+    MockExecution mockExecution = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
+    if (mockExecution is { Handled: true, MockSetupData: { } mockSetupData })
     {
-      await WriteMockToTerminalAsync(setup).ConfigureAwait(false);
-      return CompleteMock(setup, mock.TimedOut, throwOnStrictTimeout: true, includeText: false).ExitCode;
+      await WriteMockToTerminalAsync(mockSetupData).ConfigureAwait(false);
+      return CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: false).ExitCode;
     }
 
-    // Stream to terminal using CliWrap's pipe targets
     Command consoleCommand = StartCommand()
       .WithStandardOutputPipe(WithTeeStandardOutput(PipeTarget.ToDelegate(line => TimeWarpTerminal.Default.WriteLine(line))))
       .WithStandardErrorPipe(PipeTarget.ToDelegate(line => TimeWarpTerminal.Default.WriteErrorLine(line)));
 
-    CliExecution execution = await ExecuteCliAsync(consoleCommand, cancellationToken).ConfigureAwait(false);
-    return FinishCli(execution, string.Empty, string.Empty, throwOnStrictTimeout: true).ExitCode;
+    CliExecution cliExecution = await ExecuteCliAsync(consoleCommand, cancellationToken).ConfigureAwait(false);
+    return FinishCli(cliExecution, string.Empty, string.Empty, throwOnStrictTimeout: true).ExitCode;
   }
 
-  /// <summary>
-  /// Executes the command, streams output to console AND captures it.
-  /// Useful for debugging/logging scenarios where you want to see output and save it.
-  /// </summary>
-  /// <param name="cancellationToken">Cancellation token for the operation</param>
-  /// <returns>CommandOutput with stdout, stderr, combined output and exit code</returns>
-  /// <exception cref="TimeoutException">Strict validation is set and the command exceeded its timeout.</exception>
   public async Task<CommandOutput> RunAndCaptureAsync(CancellationToken cancellationToken = default)
   {
     if (InternalCommand == null)
@@ -1035,43 +888,34 @@ public partial class CommandResult
       return Remember(CommandOutput.Empty(NeverRanExitCode));
     }
 
-    MockExecution mock = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
-    if (mock is { Handled: true, Setup: { } setup })
+    MockExecution mockExecution = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
+    if (mockExecution is { Handled: true, MockSetupData: { } mockSetupData })
     {
-      await WriteMockToTerminalAsync(setup).ConfigureAwait(false);
-      return CompleteMock(setup, mock.TimedOut, throwOnStrictTimeout: true, includeText: true);
+      await WriteMockToTerminalAsync(mockSetupData).ConfigureAwait(false);
+      return CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: true);
     }
 
-    // Use StringBuilders to capture output while also streaming to console
-    StringBuilder stdOutBuilder = new();
-    StringBuilder stdErrBuilder = new();
+    StringBuilder stdOutBuilderStringBuilder = new();
+    StringBuilder stdErrBuilderStringBuilder = new();
 
-    // Create pipe targets that both stream to terminal AND capture
-    var stdOutTarget = PipeTarget.Merge(
+    var stdOutTargetPipeTarget = PipeTarget.Merge(
       PipeTarget.ToDelegate(line => TimeWarpTerminal.Default.WriteLine(line)),
-      PipeTarget.ToStringBuilder(stdOutBuilder)
+      PipeTarget.ToStringBuilder(stdOutBuilderStringBuilder)
     );
 
-    var stdErrTarget = PipeTarget.Merge(
+    var stdErrTargetPipeTarget = PipeTarget.Merge(
       PipeTarget.ToDelegate(line => TimeWarpTerminal.Default.WriteErrorLine(line)),
-      PipeTarget.ToStringBuilder(stdErrBuilder)
+      PipeTarget.ToStringBuilder(stdErrBuilderStringBuilder)
     );
 
     Command captureCommand = StartCommand()
-      .WithStandardOutputPipe(WithTeeStandardOutput(stdOutTarget))
-      .WithStandardErrorPipe(stdErrTarget);
+      .WithStandardOutputPipe(WithTeeStandardOutput(stdOutTargetPipeTarget))
+      .WithStandardErrorPipe(stdErrTargetPipeTarget);
 
-    CliExecution execution = await ExecuteCliAsync(captureCommand, cancellationToken).ConfigureAwait(false);
-    return FinishCli(execution, stdOutBuilder.ToString(), stdErrBuilder.ToString(), throwOnStrictTimeout: true);
+    CliExecution cliExecution = await ExecuteCliAsync(captureCommand, cancellationToken).ConfigureAwait(false);
+    return FinishCli(cliExecution, stdOutBuilderStringBuilder.ToString(), stdErrBuilderStringBuilder.ToString(), throwOnStrictTimeout: true);
   }
 
-  /// <summary>
-  /// Executes the command silently and captures all output.
-  /// No output is written to the console.
-  /// </summary>
-  /// <param name="cancellationToken">Cancellation token for the operation</param>
-  /// <returns>CommandOutput with stdout, stderr, combined output and exit code</returns>
-  /// <exception cref="TimeoutException">Strict validation is set and the command exceeded its timeout.</exception>
   public async Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
   {
     if (InternalCommand == null)
@@ -1079,13 +923,12 @@ public partial class CommandResult
       return Remember(CommandOutput.Empty(NeverRanExitCode));
     }
 
-    MockExecution mock = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
-    if (mock is { Handled: true, Setup: { } setup })
+    MockExecution mockExecution = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
+    if (mockExecution is { Handled: true, MockSetupData: { } mockSetupData })
     {
-      return CompleteMock(setup, mock.TimedOut, throwOnStrictTimeout: true, includeText: true);
+      return CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: true);
     }
 
-    // Capture both stdout and stderr with timestamps
     List<OutputLine> outputLines = [];
     Lock outputLock = new();
 
@@ -1105,16 +948,10 @@ public partial class CommandResult
         }
       }));
 
-    CliExecution execution = await ExecuteCliAsync(captureCommand, cancellationToken).ConfigureAwait(false);
-    return FinishCli(execution, outputLines, throwOnStrictTimeout: true);
+    CliExecution cliExecution = await ExecuteCliAsync(captureCommand, cancellationToken).ConfigureAwait(false);
+    return FinishCli(cliExecution, outputLines, throwOnStrictTimeout: true);
   }
 
-  /// <summary>
-  /// Executes the command and streams stdout lines without buffering.
-  /// </summary>
-  /// <param name="cancellationToken">Cancellation token for the operation</param>
-  /// <returns>An async enumerable of stdout lines</returns>
-  /// <exception cref="TimeoutException">Strict validation is set and the command exceeded its timeout. <see cref="LastOutput"/> is set before the exception.</exception>
   public async IAsyncEnumerable<string> StreamStdoutAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
   {
     if (InternalCommand == null)
@@ -1123,33 +960,27 @@ public partial class CommandResult
       yield break;
     }
 
-    MockExecution mock = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
-    if (mock is { Handled: true, Setup: { } setup })
+    MockExecution mockExecution = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
+    if (mockExecution is { Handled: true, MockSetupData: { } mockSetupData })
     {
-      foreach (string line in SplitMockLines(setup.Stdout))
+      foreach (string line in SplitMockLines(mockSetupData.Stdout))
       {
         yield return line;
       }
 
-      _ = CompleteMock(setup, mock.TimedOut, throwOnStrictTimeout: true, includeText: true);
+      _ = CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: true);
       yield break;
     }
 
-    await foreach (CommandEvent evt in ListenWithTimeoutAsync(cancellationToken).ConfigureAwait(false))
+    await foreach (CommandEvent commandEvent in ListenWithTimeoutAsync(cancellationToken).ConfigureAwait(false))
     {
-      if (evt is StandardOutputCommandEvent stdOut)
+      if (commandEvent is StandardOutputCommandEvent standardOutputCommandEvent)
       {
-        yield return stdOut.Text;
+        yield return standardOutputCommandEvent.Text;
       }
     }
   }
 
-  /// <summary>
-  /// Executes the command and streams stderr lines without buffering.
-  /// </summary>
-  /// <param name="cancellationToken">Cancellation token for the operation</param>
-  /// <returns>An async enumerable of stderr lines</returns>
-  /// <exception cref="TimeoutException">Strict validation is set and the command exceeded its timeout. <see cref="LastOutput"/> is set before the exception.</exception>
   public async IAsyncEnumerable<string> StreamStderrAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
   {
     if (InternalCommand == null)
@@ -1158,33 +989,27 @@ public partial class CommandResult
       yield break;
     }
 
-    MockExecution mock = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
-    if (mock is { Handled: true, Setup: { } setup })
+    MockExecution mockExecution = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
+    if (mockExecution is { Handled: true, MockSetupData: { } mockSetupData })
     {
-      foreach (string line in SplitMockLines(setup.Stderr))
+      foreach (string line in SplitMockLines(mockSetupData.Stderr))
       {
         yield return line;
       }
 
-      _ = CompleteMock(setup, mock.TimedOut, throwOnStrictTimeout: true, includeText: true);
+      _ = CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: true);
       yield break;
     }
 
-    await foreach (CommandEvent evt in ListenWithTimeoutAsync(cancellationToken).ConfigureAwait(false))
+    await foreach (CommandEvent commandEvent in ListenWithTimeoutAsync(cancellationToken).ConfigureAwait(false))
     {
-      if (evt is StandardErrorCommandEvent stdErr)
+      if (commandEvent is StandardErrorCommandEvent standardErrorCommandEvent)
       {
-        yield return stdErr.Text;
+        yield return standardErrorCommandEvent.Text;
       }
     }
   }
 
-  /// <summary>
-  /// Executes the command and streams combined output with source information.
-  /// </summary>
-  /// <param name="cancellationToken">Cancellation token for the operation</param>
-  /// <returns>An async enumerable of OutputLine objects</returns>
-  /// <exception cref="TimeoutException">Strict validation is set and the command exceeded its timeout. <see cref="LastOutput"/> is set before the exception.</exception>
   public async IAsyncEnumerable<OutputLine> StreamCombinedAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
   {
     if (InternalCommand == null)
@@ -1193,43 +1018,36 @@ public partial class CommandResult
       yield break;
     }
 
-    MockExecution mock = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
-    if (mock is { Handled: true, Setup: { } setup })
+    MockExecution mockExecution = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
+    if (mockExecution is { Handled: true, MockSetupData: { } mockSetupData })
     {
-      foreach (string line in SplitMockLines(setup.Stdout))
+      foreach (string line in SplitMockLines(mockSetupData.Stdout))
       {
         yield return new OutputLine(line, false);
       }
 
-      foreach (string line in SplitMockLines(setup.Stderr))
+      foreach (string line in SplitMockLines(mockSetupData.Stderr))
       {
         yield return new OutputLine(line, true);
       }
 
-      _ = CompleteMock(setup, mock.TimedOut, throwOnStrictTimeout: true, includeText: true);
+      _ = CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: true);
       yield break;
     }
 
-    await foreach (CommandEvent evt in ListenWithTimeoutAsync(cancellationToken).ConfigureAwait(false))
+    await foreach (CommandEvent commandEvent in ListenWithTimeoutAsync(cancellationToken).ConfigureAwait(false))
     {
-      if (evt is StandardOutputCommandEvent stdOut)
+      if (commandEvent is StandardOutputCommandEvent standardOutputCommandEvent)
       {
-        yield return new OutputLine(stdOut.Text, false);
+        yield return new OutputLine(standardOutputCommandEvent.Text, false);
       }
-      else if (evt is StandardErrorCommandEvent stdErr)
+      else if (commandEvent is StandardErrorCommandEvent standardErrorCommandEvent)
       {
-        yield return new OutputLine(stdErr.Text, true);
+        yield return new OutputLine(standardErrorCommandEvent.Text, true);
       }
     }
   }
 
-  /// <summary>
-  /// Executes the command and streams output directly to a file without buffering.
-  /// </summary>
-  /// <param name="filePath">Path to the output file</param>
-  /// <param name="cancellationToken">Cancellation token for the operation</param>
-  /// <returns>A task that completes when the command finishes</returns>
-  /// <exception cref="TimeoutException">Strict validation is set and the command exceeded its timeout.</exception>
   public async Task StreamToFileAsync(string filePath, CancellationToken cancellationToken = default)
   {
     if (InternalCommand == null)
@@ -1238,25 +1056,22 @@ public partial class CommandResult
       return;
     }
 
-    MockExecution mock = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
-    if (mock is { Handled: true, Setup: { } setup })
+    MockExecution mockExecution = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
+    if (mockExecution is { Handled: true, MockSetupData: { } mockSetupData })
     {
       await File.WriteAllTextAsync(
         filePath,
-        (setup.Stdout ?? string.Empty) + (setup.Stderr ?? string.Empty),
+        (mockSetupData.Stdout ?? string.Empty) + (mockSetupData.Stderr ?? string.Empty),
         cancellationToken).ConfigureAwait(false);
-      _ = CompleteMock(setup, mock.TimedOut, throwOnStrictTimeout: true, includeText: true);
+      _ = CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: true);
       return;
     }
 
     FileStream fileStream = File.Create(filePath);
-    await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable fileStreamScope = fileStream.ConfigureAwait(false);
-    StreamWriter writer = new(fileStream);
-    await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable writerScope = writer.ConfigureAwait(false);
+    await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable fileStreamScopeConfiguredAsyncDisposable = fileStream.ConfigureAwait(false);
+    StreamWriter streamWriter = new(fileStream);
+    await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable writerScopeConfiguredAsyncDisposable = streamWriter.ConfigureAwait(false);
 
-    // CliWrap pumps stdout and stderr concurrently; two PipeTarget.ToStream targets
-    // sharing one FileStream race and corrupt the file (FileStream is not thread-safe).
-    // Serialize line writes under a lock instead; interleaving granularity is one line.
     Lock writeLock = new();
 
     Command fileCommand = StartCommand()
@@ -1264,18 +1079,18 @@ public partial class CommandResult
       {
         using (writeLock.EnterScope())
         {
-          writer.WriteLine(line);
+          streamWriter.WriteLine(line);
         }
       })))
       .WithStandardErrorPipe(PipeTarget.ToDelegate(line =>
       {
         using (writeLock.EnterScope())
         {
-          writer.WriteLine(line);
+          streamWriter.WriteLine(line);
         }
       }));
 
-    CliExecution execution = await ExecuteCliAsync(fileCommand, cancellationToken).ConfigureAwait(false);
-    _ = FinishCli(execution, string.Empty, string.Empty, throwOnStrictTimeout: true);
+    CliExecution cliExecution = await ExecuteCliAsync(fileCommand, cancellationToken).ConfigureAwait(false);
+    _ = FinishCli(cliExecution, string.Empty, string.Empty, throwOnStrictTimeout: true);
   }
 }

@@ -172,10 +172,10 @@ namespace DotNet_
 
     public static async Task WithArtifactsPathBlank_Should_Throw()
     {
-      DotNetBuildBuilder builder = DotNet.Build();
+      DotNetBuildBuilder dotNetBuildBuilder = DotNet.Build();
 
-      Should.Throw<ArgumentException>(() => builder.WithArtifactsPath(""));
-      Should.Throw<ArgumentException>(() => builder.WithArtifactsPath(" "));
+      Should.Throw<ArgumentException>(() => dotNetBuildBuilder.WithArtifactsPath(""));
+      Should.Throw<ArgumentException>(() => dotNetBuildBuilder.WithArtifactsPath(" "));
 
       await Task.CompletedTask;
     }
@@ -209,15 +209,15 @@ namespace DotNet_
           .Delays(TimeSpan.FromSeconds(5))
           .Returns("built");
 
-        CommandOutput output = await DotNet.Build()
+        CommandOutput commandOutput = await DotNet.Build()
           .WithProject("app.csproj")
           .WithTimeout(TimeSpan.FromMilliseconds(200))
           .WithTimeoutGracePeriod(TimeSpan.Zero)
           .Build()
           .CaptureAsync();
 
-        output.TimedOut.ShouldBeTrue();
-        output.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
+        commandOutput.TimedOut.ShouldBeTrue();
+        commandOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
       }
     }
   }

@@ -28,9 +28,9 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.CopyItem(source, destination);
+        CommandOutput commandOutput = Commands.CopyItem(source, destination);
 
-        result.Success.ShouldBeTrue();
+        commandOutput.Success.ShouldBeTrue();
         File.Exists(destination).ShouldBeTrue();
         (await File.ReadAllTextAsync(destination)).ShouldBe("copied");
       }
@@ -55,9 +55,9 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.CopyItem(sourceDir, destDir, recursive: true);
+        CommandOutput commandOutput = Commands.CopyItem(sourceDir, destDir, recursive: true);
 
-        result.Success.ShouldBeTrue();
+        commandOutput.Success.ShouldBeTrue();
         File.Exists(Path.Combine(destDir, "a.txt")).ShouldBeTrue();
         File.Exists(Path.Combine(destDir, "sub", "b.txt")).ShouldBeTrue();
       }
@@ -79,10 +79,10 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.CopyItem(sourceDir, destDir);
+        CommandOutput commandOutput = Commands.CopyItem(sourceDir, destDir);
 
-        result.Success.ShouldBeFalse();
-        result.Stderr.ShouldContain("is a directory");
+        commandOutput.Success.ShouldBeFalse();
+        commandOutput.Stderr.ShouldContain("is a directory");
         Directory.Exists(destDir).ShouldBeFalse();
       }
       finally
@@ -100,9 +100,9 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.CopyItem(source, destination);
+        CommandOutput commandOutput = Commands.CopyItem(source, destination);
 
-        result.Success.ShouldBeFalse();
+        commandOutput.Success.ShouldBeFalse();
         (await File.ReadAllTextAsync(destination)).ShouldBe("old");
       }
       finally
@@ -121,9 +121,9 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.CopyItem(source, destination, overwrite: true);
+        CommandOutput commandOutput = Commands.CopyItem(source, destination, overwrite: true);
 
-        result.Success.ShouldBeTrue();
+        commandOutput.Success.ShouldBeTrue();
         (await File.ReadAllTextAsync(destination)).ShouldBe("new");
       }
       finally
@@ -138,11 +138,11 @@ namespace Commands_
       string missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
       string destination = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
 
-      CommandOutput result = Commands.CopyItem(missing, destination);
+      CommandOutput commandOutput = Commands.CopyItem(missing, destination);
 
-      result.Success.ShouldBeFalse();
-      result.Stderr.ShouldContain("No such file");
-      result.ExitCode.ShouldBe(1);
+      commandOutput.Success.ShouldBeFalse();
+      commandOutput.Stderr.ShouldContain("No such file");
+      commandOutput.ExitCode.ShouldBe(1);
 
       await Task.CompletedTask;
     }
@@ -158,9 +158,9 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.CopyItem(Path.Combine(sourceDir, "*.txt"), destDir);
+        CommandOutput commandOutput = Commands.CopyItem(Path.Combine(sourceDir, "*.txt"), destDir);
 
-        result.Success.ShouldBeTrue();
+        commandOutput.Success.ShouldBeTrue();
         File.Exists(Path.Combine(destDir, "keep.txt")).ShouldBeTrue();
         File.Exists(Path.Combine(destDir, "skip.log")).ShouldBeFalse();
       }

@@ -33,19 +33,19 @@ namespace CommandOptions_
       Should.Throw<ArgumentOutOfRangeException>(() =>
         new CommandOptions().WithTimeoutGracePeriod(TimeSpan.FromMilliseconds(-1)));
 
-      CommandOptions options = new CommandOptions().WithTimeoutGracePeriod(TimeSpan.Zero);
+      CommandOptions commandOptions = new CommandOptions().WithTimeoutGracePeriod(TimeSpan.Zero);
 
-      options.TimeoutGracePeriod.ShouldBe(TimeSpan.Zero);
+      commandOptions.TimeoutGracePeriod.ShouldBe(TimeSpan.Zero);
       return Task.CompletedTask;
     }
 
     public static Task DefaultGrace_Should_BeFiveSeconds()
     {
-      CommandOptions options = new();
+      CommandOptions commandOptions = new();
 
-      options.Timeout.ShouldBeNull();
-      options.TimeoutGracePeriod.ShouldBe(CommandOptions.DefaultTimeoutGracePeriod);
-      options.TimeoutGracePeriod.ShouldBe(TimeSpan.FromSeconds(5));
+      commandOptions.Timeout.ShouldBeNull();
+      commandOptions.TimeoutGracePeriod.ShouldBe(CommandOptions.DefaultTimeoutGracePeriod);
+      commandOptions.TimeoutGracePeriod.ShouldBe(TimeSpan.FromSeconds(5));
       return Task.CompletedTask;
     }
 
@@ -54,14 +54,14 @@ namespace CommandOptions_
       string directory = Directory.CreateTempSubdirectory("amuru-timeout-options-").FullName;
       try
       {
-        CommandOptions options = new CommandOptions()
+        CommandOptions commandOptions = new CommandOptions()
           .WithTimeout(TimeSpan.FromSeconds(2))
           .WithTimeoutGracePeriod(TimeSpan.FromSeconds(1))
           .WithWorkingDirectory(directory);
 
-        options.Timeout.ShouldBe(TimeSpan.FromSeconds(2));
-        options.TimeoutGracePeriod.ShouldBe(TimeSpan.FromSeconds(1));
-        options.WorkingDirectory.ShouldBe(directory);
+        commandOptions.Timeout.ShouldBe(TimeSpan.FromSeconds(2));
+        commandOptions.TimeoutGracePeriod.ShouldBe(TimeSpan.FromSeconds(1));
+        commandOptions.WorkingDirectory.ShouldBe(directory);
       }
       finally
       {

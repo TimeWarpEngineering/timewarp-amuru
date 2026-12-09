@@ -20,16 +20,16 @@ using FileSystem = TimeWarp.Amuru.Native.FileSystem;
 
 internal readonly record struct TextFileQuery(string? NameGlob, string? Include, string? Exclude)
 {
-  public static TextFileQuery From(SelectStringOptions options)
+  public static TextFileQuery From(SelectStringOptions selectStringOptions)
   {
-    ArgumentNullException.ThrowIfNull(options);
-    return new TextFileQuery(null, options.Include, options.Exclude);
+    ArgumentNullException.ThrowIfNull(selectStringOptions);
+    return new TextFileQuery(null, selectStringOptions.Include, selectStringOptions.Exclude);
   }
 
-  public static TextFileQuery From(ReplaceInFilesOptions options)
+  public static TextFileQuery From(ReplaceInFilesOptions replaceInFilesOptions)
   {
-    ArgumentNullException.ThrowIfNull(options);
-    return new TextFileQuery(null, options.Include, options.Exclude);
+    ArgumentNullException.ThrowIfNull(replaceInFilesOptions);
+    return new TextFileQuery(null, replaceInFilesOptions.Include, replaceInFilesOptions.Exclude);
   }
 
   public static TextFileQuery FromGlob(string globPattern, string? include, string? exclude)
@@ -38,7 +38,7 @@ internal readonly record struct TextFileQuery(string? NameGlob, string? Include,
     return new TextFileQuery(globPattern, include, exclude);
   }
 
-  public FileSystem.FindCriteria? Criteria
+  public FileSystem.FindCriteria? FindCriteria
   {
     get
     {
@@ -50,10 +50,7 @@ internal readonly record struct TextFileQuery(string? NameGlob, string? Include,
   public string? ExtraInclude => NameGlob is null ? null : Include;
 }
 
-/// <summary>
-/// One step of a Commands walk: a file to process, or a path that could not be read.
-/// </summary>
-internal readonly record struct TextFileItem(string Path, Exception? Error);
+internal readonly record struct TextFileItem(string Path, Exception? ErrorException);
 
 internal static class TextFiles
 {
@@ -83,36 +80,36 @@ internal static class TextFiles
     return list;
   }
 
-  public static IEnumerable<TextFileItem> Enumerate(string path, TextFileQuery query)
+  public static IEnumerable<TextFileItem> Enumerate(string path, TextFileQuery textFileQuery)
   {
-    return Enumerate([path], query);
+    return Enumerate([path], textFileQuery);
   }
 
-  public static IEnumerable<TextFileItem> Enumerate(IEnumerable<string> paths, TextFileQuery query)
+  public static IEnumerable<TextFileItem> Enumerate(IEnumerable<string> paths, TextFileQuery textFileQuery)
   {
     ArgumentNullException.ThrowIfNull(paths);
     foreach (string path in paths)
     {
       string? full = null;
-      Exception? error = null;
+      Exception? errorException = null;
       try
       {
         full = RequireExisting(path);
       }
-      catch (FileNotFoundException exception)
+      catch (FileNotFoundException fileNotFoundException)
       {
-        error = exception;
+        errorException = fileNotFoundException;
       }
 
       if (full is null)
       {
-        yield return new TextFileItem(path, error);
+        yield return new TextFileItem(path, errorException);
         continue;
       }
 
       if (File.Exists(full))
       {
-        if (AcceptsFile(Path.GetDirectoryName(full) ?? full, new FileInfo(full), query.Include, query.Exclude))
+        if (AcceptsFile(Path.GetDirectoryName(full) ?? full, new FileInfo(full), textFileQuery.Include, textFileQuery.Exclude))
         {
           yield return new TextFileItem(full, null);
         }
@@ -120,29 +117,29 @@ internal static class TextFiles
         continue;
       }
 
-      foreach (TextFileItem item in WalkDirectory(full, new DirectoryInfo(full), query))
+      foreach (TextFileItem textFileItem in WalkDirectory(full, new DirectoryInfo(full), textFileQuery))
       {
-        yield return item;
+        yield return textFileItem;
       }
     }
   }
 
-  public static IEnumerable<TextFileItem> EnumerateGlob(string root, TextFileQuery query)
+  public static IEnumerable<TextFileItem> EnumerateGlob(string root, TextFileQuery textFileQuery)
   {
     string full = RequireDirectory(root);
-    return WalkDirectory(full, new DirectoryInfo(full), query);
+    return WalkDirectory(full, new DirectoryInfo(full), textFileQuery);
   }
 
   public static async IAsyncEnumerable<string> EnumerateAsync(
     string path,
-    TextFileQuery query,
+    TextFileQuery textFileQuery,
     [EnumeratorCancellation] CancellationToken cancellationToken = default)
   {
     string full = RequireExisting(path);
     cancellationToken.ThrowIfCancellationRequested();
     if (File.Exists(full))
     {
-      if (AcceptsFile(Path.GetDirectoryName(full) ?? full, new FileInfo(full), query.Include, query.Exclude))
+      if (AcceptsFile(Path.GetDirectoryName(full) ?? full, new FileInfo(full), textFileQuery.Include, textFileQuery.Exclude))
       {
         yield return full;
       }
@@ -150,7 +147,7 @@ internal static class TextFiles
       yield break;
     }
 
-    await foreach (string file in EnumerateDirectoryAsync(full, query, cancellationToken).ConfigureAwait(false))
+    await foreach (string file in EnumerateDirectoryAsync(full, textFileQuery, cancellationToken).ConfigureAwait(false))
     {
       yield return file;
     }
@@ -158,14 +155,14 @@ internal static class TextFiles
 
   public static async IAsyncEnumerable<string> EnumerateAsync(
     IEnumerable<string> paths,
-    TextFileQuery query,
+    TextFileQuery textFileQuery,
     [EnumeratorCancellation] CancellationToken cancellationToken = default)
   {
     ArgumentNullException.ThrowIfNull(paths);
     foreach (string path in paths)
     {
       cancellationToken.ThrowIfCancellationRequested();
-      await foreach (string file in EnumerateAsync(path, query, cancellationToken).ConfigureAwait(false))
+      await foreach (string file in EnumerateAsync(path, textFileQuery, cancellationToken).ConfigureAwait(false))
       {
         yield return file;
       }
@@ -174,27 +171,27 @@ internal static class TextFiles
 
   public static IAsyncEnumerable<string> EnumerateGlobAsync(
     string root,
-    TextFileQuery query,
+    TextFileQuery textFileQuery,
     CancellationToken cancellationToken = default)
   {
     string full = RequireDirectory(root);
-    return EnumerateDirectoryAsync(full, query, cancellationToken);
+    return EnumerateDirectoryAsync(full, textFileQuery, cancellationToken);
   }
 
-  public static bool AcceptsFile(string root, FileSystemInfo entry, string? include, string? exclude)
+  public static bool AcceptsFile(string root, FileSystemInfo entryFileSystemInfo, string? include, string? exclude)
   {
-    ArgumentNullException.ThrowIfNull(entry);
-    if (entry is not FileInfo)
+    ArgumentNullException.ThrowIfNull(entryFileSystemInfo);
+    if (entryFileSystemInfo is not FileInfo)
     {
       return false;
     }
 
-    if (include is not null && !Matches(root, entry, include))
+    if (include is not null && !Matches(root, entryFileSystemInfo, include))
     {
       return false;
     }
 
-    if (exclude is not null && Matches(root, entry, exclude))
+    if (exclude is not null && Matches(root, entryFileSystemInfo, exclude))
     {
       return false;
     }
@@ -202,71 +199,71 @@ internal static class TextFiles
     return true;
   }
 
-  private static IEnumerable<TextFileItem> WalkDirectory(string root, DirectoryInfo directory, TextFileQuery query)
+  private static IEnumerable<TextFileItem> WalkDirectory(string root, DirectoryInfo directoryInfo, TextFileQuery textFileQuery)
   {
     List<FileSystemInfo> entries = [];
-    Exception? error = null;
+    Exception? errorException = null;
     try
     {
-      entries.AddRange(directory.EnumerateFileSystemInfos("*", FileSystem.FileSystemWalk.CreateEnumerationOptions()));
+      entries.AddRange(directoryInfo.EnumerateFileSystemInfos("*", FileSystem.FileSystemWalk.CreateEnumerationOptions()));
     }
     catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
     {
-      error = exception;
+      errorException = exception;
     }
 
-    if (error is not null)
+    if (errorException is not null)
     {
-      yield return new TextFileItem(directory.FullName, error);
+      yield return new TextFileItem(directoryInfo.FullName, errorException);
       yield break;
     }
 
-    FileSystem.FindCriteria? criteria = query.Criteria;
-    foreach (FileSystemInfo entry in entries)
+    FileSystem.FindCriteria? findCriteria = textFileQuery.FindCriteria;
+    foreach (FileSystemInfo entryFileSystemInfo in entries)
     {
-      if (entry is DirectoryInfo child)
+      if (entryFileSystemInfo is DirectoryInfo childDirectoryInfo)
       {
-        if (FileSystem.FileSystemWalk.IsReparsePoint(child))
+        if (FileSystem.FileSystemWalk.IsReparsePoint(childDirectoryInfo))
         {
           continue;
         }
 
-        foreach (TextFileItem item in WalkDirectory(root, child, query))
+        foreach (TextFileItem textFileItem in WalkDirectory(root, childDirectoryInfo, textFileQuery))
         {
-          yield return item;
+          yield return textFileItem;
         }
 
         continue;
       }
 
-      if (criteria is not null && !FileSystem.FileSystemWalk.MatchesCriteria(entry, root, criteria))
+      if (findCriteria is not null && !FileSystem.FileSystemWalk.MatchesCriteria(entryFileSystemInfo, root, findCriteria))
       {
         continue;
       }
 
-      if (!AcceptsFile(root, entry, query.ExtraInclude, query.Exclude))
+      if (!AcceptsFile(root, entryFileSystemInfo, textFileQuery.ExtraInclude, textFileQuery.Exclude))
       {
         continue;
       }
 
-      yield return new TextFileItem(entry.FullName, null);
+      yield return new TextFileItem(entryFileSystemInfo.FullName, null);
     }
   }
 
   private static async IAsyncEnumerable<string> EnumerateDirectoryAsync(
     string root,
-    TextFileQuery query,
+    TextFileQuery textFileQuery,
     [EnumeratorCancellation] CancellationToken cancellationToken)
   {
-    await foreach (FileSystemInfo entry in FileSystem.Direct.FindItem(root, query.Criteria, cancellationToken)
+    await foreach (FileSystemInfo entryFileSystemInfo in FileSystem.Direct.FindItem(root, textFileQuery.FindCriteria, cancellationToken)
       .ConfigureAwait(false))
     {
-      if (!AcceptsFile(root, entry, query.ExtraInclude, query.Exclude))
+      if (!AcceptsFile(root, entryFileSystemInfo, textFileQuery.ExtraInclude, textFileQuery.Exclude))
       {
         continue;
       }
 
-      yield return entry.FullName;
+      yield return entryFileSystemInfo.FullName;
     }
   }
 
@@ -282,12 +279,12 @@ internal static class TextFiles
     return full;
   }
 
-  private static bool Matches(string root, FileSystemInfo entry, string pattern)
+  private static bool Matches(string root, FileSystemInfo entryFileSystemInfo, string pattern)
   {
     bool nameOnly = !pattern.Contains('/', StringComparison.Ordinal)
       && !pattern.Contains('\\', StringComparison.Ordinal)
       && !pattern.Contains("**", StringComparison.Ordinal);
-    string candidate = nameOnly ? entry.Name : FileSystem.FileSystemWalk.RelativePath(root, entry.FullName);
+    string candidate = nameOnly ? entryFileSystemInfo.Name : FileSystem.FileSystemWalk.RelativePath(root, entryFileSystemInfo.FullName);
     return FileSystem.GlobMatcher.IsMatch(candidate, pattern);
   }
 }

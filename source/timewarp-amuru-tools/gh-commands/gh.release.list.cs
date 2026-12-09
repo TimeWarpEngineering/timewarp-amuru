@@ -4,9 +4,6 @@
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// Fluent builder for <c>gh release list</c>.
-/// </summary>
 public sealed class GhReleaseListBuilder : GhListCommandBuilder<GhReleaseListBuilder>
 {
   private bool ExcludeDrafts;
@@ -16,20 +13,12 @@ public sealed class GhReleaseListBuilder : GhListCommandBuilder<GhReleaseListBui
   {
   }
 
-  /// <summary>
-  /// Leaves out draft releases (<c>--exclude-drafts</c>).
-  /// </summary>
-  /// <returns>The builder instance for method chaining</returns>
   public GhReleaseListBuilder WithExcludeDrafts()
   {
     ExcludeDrafts = true;
     return this;
   }
 
-  /// <summary>
-  /// Leaves out prereleases (<c>--exclude-pre-releases</c>).
-  /// </summary>
-  /// <returns>The builder instance for method chaining</returns>
   public GhReleaseListBuilder WithExcludePreReleases()
   {
     ExcludePreReleases = true;

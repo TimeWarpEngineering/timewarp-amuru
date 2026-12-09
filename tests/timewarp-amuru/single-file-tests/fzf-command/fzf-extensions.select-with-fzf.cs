@@ -8,6 +8,8 @@
 // Naming convention: SUT_Action_Given_Should_Result
 // A stand-in fzf executable prints its argv. ToCommandString cannot see this:
 // the old ExtractFzfArguments stub still built a command string of plain "fzf".
+// - FilterOption_Should_FilterRealFzfMatches: ConfiguredOptions_Should_ReachTheFzfProcess covers option
+//   pass-through on machines that do not have the fzf binary.
 #endregion
 
 #if !JARIBU_MULTI
@@ -30,14 +32,14 @@ namespace FzfExtensions_
       {
         CliConfiguration.SetCommandPath("fzf", mockFzfPath);
 
-        CommandOutput output = await Shell.Builder("printf")
+        CommandOutput commandOutput = await Shell.Builder("printf")
           .WithArguments("%s", "alpha\nbeta\nalpine\n")
           .Build()
           .SelectWithFzf(fzf => fzf.WithMulti().WithHeight(20).WithPrompt("Select output: "))
           .CaptureAsync();
 
-        output.Success.ShouldBeTrue(output.Stderr);
-        string[] lines = output.GetLines();
+        commandOutput.Success.ShouldBeTrue(commandOutput.Stderr);
+        string[] lines = commandOutput.GetLines();
         lines.ShouldContain("--multi");
         lines.ShouldContain("--height=20");
         lines.ShouldContain("--prompt=Select output: ");
@@ -56,8 +58,6 @@ namespace FzfExtensions_
     {
       if (ResolveFzf() is null)
       {
-        // ConfiguredOptions_Should_ReachTheFzfProcess covers option pass-through
-        // on machines that do not have the fzf binary.
         return;
       }
 
@@ -65,14 +65,14 @@ namespace FzfExtensions_
       {
         CliConfiguration.ClearCommandPath("fzf");
 
-        CommandOutput output = await Shell.Builder("printf")
+        CommandOutput commandOutput = await Shell.Builder("printf")
           .WithArguments("%s", "alpha\nbeta\nalpine\n")
           .Build()
           .SelectWithFzf(fzf => fzf.WithFilter("alp").WithPrintQuery().WithHeight(20))
           .CaptureAsync();
 
-        output.Success.ShouldBeTrue(output.Stderr);
-        string[] lines = output.GetLines();
+        commandOutput.Success.ShouldBeTrue(commandOutput.Stderr);
+        string[] lines = commandOutput.GetLines();
         lines[0].ShouldBe("alp");
         lines.ShouldContain("alpha");
         lines.ShouldContain("alpine");
@@ -107,7 +107,7 @@ namespace FzfExtensions_
       {
         CliConfiguration.SetCommandPath("fzf", mockFzfPath);
 
-        CommandOutput output = await Shell.Builder("printf")
+        CommandOutput commandOutput = await Shell.Builder("printf")
           .WithArguments("%s", "alpha\n")
           .Build()
           .SelectWithFzf(fzf => fzf
@@ -116,8 +116,8 @@ namespace FzfExtensions_
             .WithMulti())
           .CaptureAsync();
 
-        output.Success.ShouldBeTrue(output.Stderr);
-        string[] lines = output.GetLines();
+        commandOutput.Success.ShouldBeTrue(commandOutput.Stderr);
+        string[] lines = commandOutput.GetLines();
         lines.ShouldContain(root);
         lines.ShouldContain("stage-ok");
         lines.ShouldContain("--multi");

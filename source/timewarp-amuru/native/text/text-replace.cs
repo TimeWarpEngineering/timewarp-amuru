@@ -26,42 +26,42 @@ internal static class TextReplace
     Regex regex,
     string replacement,
     string path,
-    ReplaceInFilesOptions options)
+    ReplaceInFilesOptions replaceInFilesOptions)
   {
     ArgumentNullException.ThrowIfNull(regex);
     ArgumentNullException.ThrowIfNull(replacement);
-    ArgumentNullException.ThrowIfNull(options);
+    ArgumentNullException.ThrowIfNull(replaceInFilesOptions);
     byte[] bytes = File.ReadAllBytes(path);
-    ReplacePlan plan = Plan(regex, replacement, path, bytes, options);
-    if (!plan.Changed || options.DryRun)
+    ReplacePlan replacePlan = Plan(regex, replacement, path, bytes, replaceInFilesOptions);
+    if (!replacePlan.Changed || replaceInFilesOptions.DryRun)
     {
-      return ToResult(plan, backupPath: null);
+      return ToResult(replacePlan, backupPath: null);
     }
 
-    string? backupPath = Commit(path, ResolveTarget(path), plan.Encoded, options.Backup);
-    return ToResult(plan, backupPath);
+    string? backupPath = Commit(path, ResolveTarget(path), replacePlan.Encoded, replaceInFilesOptions.Backup);
+    return ToResult(replacePlan, backupPath);
   }
 
   public static async Task<ReplaceResult> ReplaceFileAsync(
     Regex regex,
     string replacement,
     string path,
-    ReplaceInFilesOptions options,
+    ReplaceInFilesOptions replaceInFilesOptions,
     CancellationToken cancellationToken)
   {
     ArgumentNullException.ThrowIfNull(regex);
     ArgumentNullException.ThrowIfNull(replacement);
-    ArgumentNullException.ThrowIfNull(options);
+    ArgumentNullException.ThrowIfNull(replaceInFilesOptions);
     byte[] bytes = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
-    ReplacePlan plan = Plan(regex, replacement, path, bytes, options);
-    if (!plan.Changed || options.DryRun)
+    ReplacePlan replacePlan = Plan(regex, replacement, path, bytes, replaceInFilesOptions);
+    if (!replacePlan.Changed || replaceInFilesOptions.DryRun)
     {
-      return ToResult(plan, backupPath: null);
+      return ToResult(replacePlan, backupPath: null);
     }
 
-    string? backupPath = await CommitAsync(path, ResolveTarget(path), plan.Encoded, options.Backup, cancellationToken)
+    string? backupPath = await CommitAsync(path, ResolveTarget(path), replacePlan.Encoded, replaceInFilesOptions.Backup, cancellationToken)
       .ConfigureAwait(false);
-    return ToResult(plan, backupPath);
+    return ToResult(replacePlan, backupPath);
   }
 
   private static ReplacePlan Plan(
@@ -69,15 +69,15 @@ internal static class TextReplace
     string replacement,
     string path,
     byte[] bytes,
-    ReplaceInFilesOptions options)
+    ReplaceInFilesOptions replaceInFilesOptions)
   {
-    var encoding = TextFileEncoding.Detect(bytes);
-    if (encoding.IsBinary(bytes))
+    var textFileEncoding = TextFileEncoding.Detect(bytes);
+    if (textFileEncoding.IsBinary(bytes))
     {
       return new ReplacePlan(path, 0, Changed: false, [], []);
     }
 
-    string original = Decode(encoding, bytes, path);
+    string original = Decode(textFileEncoding, bytes, path);
     var newlineStyle = NewlineStyle.Detect(original);
     string normalized = newlineStyle.ToLineFeed(original);
     int count = 0;
@@ -85,7 +85,7 @@ internal static class TextReplace
       normalized,
       match =>
       {
-        if (options.MaxReplacements is int limit && count >= limit)
+        if (replaceInFilesOptions.MaxReplacements is int limit && count >= limit)
         {
           return match.Value;
         }
@@ -96,63 +96,63 @@ internal static class TextReplace
 
     string updated = newlineStyle.Apply(replaced);
     bool changed = count > 0 && !string.Equals(updated, original, StringComparison.Ordinal);
-    IReadOnlyList<string> preview = options.DryRun && changed
+    IReadOnlyList<string> preview = replaceInFilesOptions.DryRun && changed
       ? TextDiff.Unified(path, original, updated)
       : [];
-    byte[] encoded = changed ? Encode(encoding, updated, path) : [];
+    byte[] encoded = changed ? Encode(textFileEncoding, updated, path) : [];
     return new ReplacePlan(path, count, changed, preview, encoded);
   }
 
-  private static string Decode(TextFileEncoding encoding, byte[] bytes, string path)
+  private static string Decode(TextFileEncoding textFileEncoding, byte[] bytes, string path)
   {
     try
     {
-      return encoding.GetString(bytes);
+      return textFileEncoding.GetString(bytes);
     }
-    catch (DecoderFallbackException exception)
+    catch (DecoderFallbackException decoderFallbackException)
     {
-      string reason = $"not valid {encoding.Encoding.WebName} text";
-      InvalidDataException invalid = new($"ReplaceInFiles: {path}: {reason}", exception);
-      invalid.Data[TextCommand.ReasonKey] = reason;
-      throw invalid;
+      string reason = $"not valid {textFileEncoding.Encoding.WebName} text";
+      InvalidDataException invalidDataException = new($"ReplaceInFiles: {path}: {reason}", decoderFallbackException);
+      invalidDataException.Data[TextCommand.ReasonKey] = reason;
+      throw invalidDataException;
     }
   }
 
-  private static byte[] Encode(TextFileEncoding encoding, string text, string path)
+  private static byte[] Encode(TextFileEncoding textFileEncoding, string text, string path)
   {
     try
     {
-      return encoding.GetBytes(text);
+      return textFileEncoding.GetBytes(text);
     }
-    catch (EncoderFallbackException exception)
+    catch (EncoderFallbackException encoderFallbackException)
     {
-      string reason = $"replacement produced invalid {encoding.Encoding.WebName} text";
-      InvalidDataException invalid = new($"ReplaceInFiles: {path}: {reason}", exception);
-      invalid.Data[TextCommand.ReasonKey] = reason;
-      throw invalid;
+      string reason = $"replacement produced invalid {textFileEncoding.Encoding.WebName} text";
+      InvalidDataException invalidDataException = new($"ReplaceInFiles: {path}: {reason}", encoderFallbackException);
+      invalidDataException.Data[TextCommand.ReasonKey] = reason;
+      throw invalidDataException;
     }
   }
 
   private static string ResolveTarget(string path)
   {
-    FileInfo file = new(path);
-    if (file.LinkTarget is null)
+    FileInfo fileInfo = new(path);
+    if (fileInfo.LinkTarget is null)
     {
       return path;
     }
 
-    FileSystemInfo? target = file.ResolveLinkTarget(returnFinalTarget: true);
-    return target?.FullName ?? path;
+    FileSystemInfo? targetFileSystemInfo = fileInfo.ResolveLinkTarget(returnFinalTarget: true);
+    return targetFileSystemInfo?.FullName ?? path;
   }
 
-  private static ReplaceResult ToResult(ReplacePlan plan, string? backupPath)
+  private static ReplaceResult ToResult(ReplacePlan replacePlan, string? backupPath)
   {
     return new ReplaceResult
     {
-      Path = plan.Path,
-      ReplacementCount = plan.Count,
-      Changed = plan.Changed,
-      Preview = plan.Preview,
+      Path = replacePlan.Path,
+      ReplacementCount = replacePlan.Count,
+      Changed = replacePlan.Changed,
+      Preview = replacePlan.Preview,
       BackupPath = backupPath
     };
   }

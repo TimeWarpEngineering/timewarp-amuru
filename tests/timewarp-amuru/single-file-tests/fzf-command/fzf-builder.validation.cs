@@ -8,6 +8,8 @@
 // Filter mode is non-interactive. A query that matches nothing exits 1 without waiting for a terminal.
 // Needs a real fzf binary: the test returns early when fzf is not on PATH (CI runners lack it),
 // matching the guard used by fzf-extensions.select-with-fzf.cs.
+// - FilterMiss_Should_ReportFailureUnlessZeroExitValidation: dot-net.validation.cs proves the shared
+//   validation contract on machines without fzf.
 #endregion
 
 #if !JARIBU_MULTI
@@ -27,20 +29,19 @@ namespace FzfBuilder_
     {
       if (ResolveFzf() is null)
       {
-        // dot-net.validation.cs proves the shared validation contract on machines without fzf.
         return;
       }
 
       CliConfiguration.ClearCommandPath("fzf");
 
-      CommandOutput output = await Fzf.Builder()
+      CommandOutput commandOutput = await Fzf.Builder()
         .WithFilter("no-such-item")
         .FromInput("alpha", "beta")
         .Build()
         .CaptureAsync();
 
-      output.Success.ShouldBeFalse();
-      output.ExitCode.ShouldNotBe(0);
+      commandOutput.Success.ShouldBeFalse();
+      commandOutput.ExitCode.ShouldNotBe(0);
 
       await Should.ThrowAsync<CliWrap.Exceptions.CommandExecutionException>(async () =>
         await Fzf.Builder()

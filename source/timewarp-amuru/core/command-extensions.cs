@@ -17,19 +17,18 @@
 //   no items does not fall through to the terminal.
 // - standardInputFile, when set, replaces the string form and is attached as PipeSource.FromFile.
 //   The stdout tee file is not a CliWrap setting; it is carried on CommandResult and applied per execution mode.
+// - File: This file is responsible for: - validating executable/options input before command construction -
+//   normalizing arguments for .NET file-based app execution - creating the underlying CliWrap command -
+//   attaching execution options and standard input. It is not responsible for: - running commands -
+//   capturing output - interactive passthrough or TTY behavior - streaming output
+// - Run: Preserve the caller's logical command identity for mock matching before path override and before
+//   the ".cs on Windows" rewrite of executable/arguments.
+// - Run: Insert -- at the beginning of arguments to prevent dotnet from intercepting them
+// - Run: Direct execution of a .cs file relies on the Unix shebang + exec bit; Windows has neither, so
+//   route through the dotnet host there (dotnet <script.cs> -- <args>).
 #endregion
 
 #region Responsibilities
-// This file is responsible for:
-// - validating executable/options input before command construction
-// - normalizing arguments for .NET file-based app execution
-// - creating the underlying CliWrap command
-// - attaching execution options and standard input
-// It is not responsible for:
-// - running commands
-// - capturing output
-// - interactive passthrough or TTY behavior
-// - streaming output
 #endregion
 
 namespace TimeWarp.Amuru;
@@ -57,7 +56,6 @@ internal static class CommandExtensions
     string? standardOutputTeeFile = null
   )
   {
-    // Input validation
     if (string.IsNullOrWhiteSpace(executable))
     {
       return CommandResult.NullCommandResult;
@@ -68,23 +66,16 @@ internal static class CommandExtensions
       return CommandResult.NullCommandResult;
     }
 
-    // Preserve the caller's logical command identity for mock matching before path
-    // override and before the ".cs on Windows" rewrite of executable/arguments.
     string mockExecutable = executable;
     string[] mockArguments = arguments ?? [];
 
-    // Check for configured command path override
     executable = CliConfiguration.GetCommandPath(executable);
 
-    // Handle .cs script files specially
     if (executable.EndsWith(CSharpScriptExtension, StringComparison.OrdinalIgnoreCase))
     {
-      // Insert -- at the beginning of arguments to prevent dotnet from intercepting them
       List<string> newArgs = ["--", .. (arguments ?? [])];
       arguments = [.. newArgs];
 
-      // Direct execution of a .cs file relies on the Unix shebang + exec bit; Windows has
-      // neither, so route through the dotnet host there (dotnet <script.cs> -- <args>).
       if (OperatingSystem.IsWindows())
       {
         arguments = [executable, .. arguments];
@@ -95,10 +86,8 @@ internal static class CommandExtensions
     Command cliCommand = CliWrap.Cli.Wrap(executable)
       .WithArguments(arguments ?? []);
 
-    // Apply configuration options
     cliCommand = commandOptions.ApplyTo(cliCommand);
 
-    // Apply standard input if provided. A file takes the place of the string form.
     if (standardInputFile is not null)
     {
       standardInput = null;

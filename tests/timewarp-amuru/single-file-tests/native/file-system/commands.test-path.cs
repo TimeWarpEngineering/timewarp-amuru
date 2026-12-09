@@ -61,10 +61,10 @@ namespace Commands_
     {
       string missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
 
-      CommandOutput result = Commands.TestPath(missing);
+      CommandOutput commandOutput = Commands.TestPath(missing);
 
-      result.Success.ShouldBeFalse();
-      result.ExitCode.ShouldBe(1);
+      commandOutput.Success.ShouldBeFalse();
+      commandOutput.ExitCode.ShouldBe(1);
 
       await Task.CompletedTask;
     }

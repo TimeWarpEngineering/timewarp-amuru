@@ -27,20 +27,17 @@ namespace ScriptContext_
     {
       string originalDir = Directory.GetCurrentDirectory();
 
-      // Navigate to parent directory (one level up from script)
-      using (var context = ScriptContext.FromRelativePath(".."))
+      using (var scriptContext = ScriptContext.FromRelativePath(".."))
       {
         string currentDir = Directory.GetCurrentDirectory();
 
         currentDir.ShouldNotBe(originalDir, "Directory should change when using FromRelativePath");
 
-        // Current directory should be the parent of the script directory
-        string expectedParent = Path.GetDirectoryName(context.ScriptDirectory) ?? "";
+        string expectedParent = Path.GetDirectoryName(scriptContext.ScriptDirectory) ?? "";
 
         currentDir.ShouldBe(expectedParent, "Should be in parent directory");
       }
 
-      // Verify restoration
       string restoredDir = Directory.GetCurrentDirectory();
       restoredDir.ShouldBe(originalDir, "Directory should be restored after FromRelativePath disposal");
 
@@ -54,7 +51,7 @@ namespace ScriptContext_
 
       try
       {
-        using (var outer = ScriptContext.FromEntryPoint(changeToScriptDirectory: false))
+        using (var outerScriptContext = ScriptContext.FromEntryPoint(changeToScriptDirectory: false))
         {
           string missing = "missing-script-context-" + Guid.NewGuid().ToString("N");
           Should.Throw<DirectoryNotFoundException>(() =>
@@ -63,7 +60,7 @@ namespace ScriptContext_
               onExit: () => orphanOnExit = true));
 
           Directory.GetCurrentDirectory().ShouldBe(originalDir);
-          outer.ScriptDirectory.ShouldNotBeNull();
+          outerScriptContext.ScriptDirectory.ShouldNotBeNull();
         }
       }
       finally

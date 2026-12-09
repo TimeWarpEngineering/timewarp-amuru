@@ -14,6 +14,22 @@
 // by that API, so the pragma case expects none.
 // The editorconfig case parses a real .editorconfig with AnalyzerConfigSet and feeds its tree
 // options to the compilation, which is how the compiler applies severity overrides.
+// - GhRowShapes_Should_EachNameTheirBuilder: One call per GhRows shape. A new row needs a line here and a
+//   builder on Gh.
+// - GhSubVerbLaterInTheLine_Should_MatchOnlyTheSecondArgument: The gh sub-verb is the second argument;
+//   "list" later in the line is a value.
+// - GitHelperShapes_Should_EachNameTheirHelper: One call per Git helper, in the shape that helper runs
+//   (git.*.cs in TimeWarp.Amuru.Tools), then constant forms of the SetUpstreamAsync and
+//   GetCommitsAheadAsync argv.
+// - GitOtherOperations_Should_NotReport: each line is a git call whose operation the named helper does
+//   not run.
+// - GitNearHelperShapes_Should_NotReport: argv shapes close to a helper's that the helper does not run.
+// - GitIncompleteArguments_Should_NotReport: Arguments the analyzer cannot see in full: a spread, an array
+//   variable, a builder kept for later, or a later WithArguments that extends the call.
+// - PragmaDisable_Should_SuppressTheError: The directive is sample source compiled by AnalyzeAsync, not a
+//   suppression in this file. It is assembled from PragmaWarning so the repo's suppression audit does not
+//   count it.
+// - References: The runfile output folder holds the TimeWarp.Amuru.dll this test was built against.
 #endregion
 
 #if !JARIBU_MULTI
@@ -160,7 +176,6 @@ namespace ShellBuilderAnalyzer_
       diagnostics[3].GetMessage(CultureInfo.InvariantCulture).ShouldContain("Use Gh.Pr().View()");
     }
 
-    // One call per GhRows shape. A new row needs a line here and a builder on Gh.
     public static async Task GhRowShapes_Should_EachNameTheirBuilder()
     {
       string body = string.Join(
@@ -194,7 +209,6 @@ namespace ShellBuilderAnalyzer_
       diagnostics.ShouldBeEmpty();
     }
 
-    // The gh sub-verb is the second argument; "list" later in the line is a value.
     public static async Task GhSubVerbLaterInTheLine_Should_MatchOnlyTheSecondArgument()
     {
       Diagnostic diagnostic = (await AnalyzeAsync(
@@ -246,8 +260,6 @@ namespace ShellBuilderAnalyzer_
         .ShouldBe("""Use Git.WorktreeAddAsync() (TimeWarp.Amuru.Tools) instead of Shell.Builder("git") with "worktree add <path> <branch>" """.TrimEnd());
     }
 
-    // One call per Git helper, in the shape that helper runs (git.*.cs in TimeWarp.Amuru.Tools),
-    // then constant forms of the SetUpstreamAsync and GetCommitsAheadAsync argv (review round 2).
     public static async Task GitHelperShapes_Should_EachNameTheirHelper()
     {
       ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
@@ -288,7 +300,6 @@ namespace ShellBuilderAnalyzer_
       GitHelperTable.Rows.Select(row => row.Method).ShouldBe(expected.Distinct(), ignoreOrder: true);
     }
 
-    // Review round 1, M1: each line is a git call whose operation the named helper does not run.
     public static async Task GitOtherOperations_Should_NotReport()
     {
       ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
@@ -320,7 +331,6 @@ namespace ShellBuilderAnalyzer_
       diagnostics.ShouldBeEmpty(string.Join(Environment.NewLine, diagnostics));
     }
 
-    // Review round 2, M2-M4: argv shapes close to a helper's that the helper does not run.
     public static async Task GitNearHelperShapes_Should_NotReport()
     {
       ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
@@ -342,8 +352,6 @@ namespace ShellBuilderAnalyzer_
       diagnostics.ShouldBeEmpty(string.Join(Environment.NewLine, diagnostics));
     }
 
-    // Arguments the analyzer cannot see in full: a spread, an array variable, a builder kept for
-    // later, or a later WithArguments that extends the call.
     public static async Task GitIncompleteArguments_Should_NotReport()
     {
       ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
@@ -381,8 +389,6 @@ namespace ShellBuilderAnalyzer_
 
     public static async Task PragmaDisable_Should_SuppressTheError()
     {
-      // The directive is sample source compiled by AnalyzeAsync, not a suppression in this file.
-      // It is assembled from PragmaWarning so the repo's suppression audit does not count it.
       ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
         $"""
         // A raw dotnet shell is the point of this call.
@@ -417,29 +423,29 @@ namespace ShellBuilderAnalyzer_
         }
         """;
 
-      SyntaxTree tree = CSharpSyntaxTree.ParseText(
+      SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(
         source,
         new CSharpParseOptions(LanguageVersion.Preview),
         path: sourcePath);
 
-      CSharpCompilationOptions options = new(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable);
+      CSharpCompilationOptions cSharpCompilationOptions = new(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable);
       if (editorConfig is not null)
       {
-        var config = AnalyzerConfig.Parse(editorConfig, Path.Combine(directory, ".editorconfig"));
-        AnalyzerConfigOptionsResult result = AnalyzerConfigSet.Create(ImmutableArray.Create(config)).GetOptionsForSourcePath(sourcePath);
-        options = options.WithSyntaxTreeOptionsProvider(new TreeOptions(result.TreeOptions));
+        var analyzerConfig = AnalyzerConfig.Parse(editorConfig, Path.Combine(directory, ".editorconfig"));
+        AnalyzerConfigOptionsResult analyzerConfigOptionsResult = AnalyzerConfigSet.Create(ImmutableArray.Create(analyzerConfig)).GetOptionsForSourcePath(sourcePath);
+        cSharpCompilationOptions = cSharpCompilationOptions.WithSyntaxTreeOptionsProvider(new TreeOptions(analyzerConfigOptionsResult.TreeOptions));
       }
 
-      var compilation = CSharpCompilation.Create(
+      var cSharpCompilation = CSharpCompilation.Create(
         "AnalyzerSample",
-        [tree],
+        [syntaxTree],
         References(),
-        options);
+        cSharpCompilationOptions);
 
-      ImmutableArray<Diagnostic> compileErrors = [.. compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error)];
+      ImmutableArray<Diagnostic> compileErrors = [.. cSharpCompilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error)];
       compileErrors.ShouldBeEmpty(string.Join(Environment.NewLine, compileErrors));
 
-      ImmutableArray<Diagnostic> diagnostics = await compilation
+      ImmutableArray<Diagnostic> diagnostics = await cSharpCompilation
         .WithAnalyzers([new ShellBuilderAnalyzer()])
         .GetAnalyzerDiagnosticsAsync();
 
@@ -454,7 +460,6 @@ namespace ShellBuilderAnalyzer_
         .Where(path => Path.GetFileName(path).StartsWith("System.", StringComparison.Ordinal) ||
           Path.GetFileName(path) is "mscorlib.dll" or "netstandard.dll")
         .Select(path => MetadataReference.CreateFromFile(path))];
-      // The runfile output folder holds the TimeWarp.Amuru.dll this test was built against.
       string amuru = $"{typeof(Shell).Assembly.GetName().Name}.dll";
       references.Add(MetadataReference.CreateFromFile(Path.Combine(AppContext.BaseDirectory, amuru)));
       return references;

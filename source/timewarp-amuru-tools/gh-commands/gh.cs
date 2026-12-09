@@ -11,16 +11,8 @@
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// Fluent API for GitHub CLI (<c>gh</c>) commands. Each execution opens a span on
-/// <see cref="ActivitySourceName"/>.
-/// </summary>
 public static partial class Gh
 {
-  /// <summary>
-  /// The <see cref="System.Diagnostics.ActivitySource"/> name the gh spans are created on. Add it to
-  /// the tracer provider (for example Nuru's <c>UseTelemetry</c> activity sources) to export them.
-  /// </summary>
   public const string ActivitySourceName = "TimeWarp.Amuru.Gh";
 
   internal const string Executable = "gh";

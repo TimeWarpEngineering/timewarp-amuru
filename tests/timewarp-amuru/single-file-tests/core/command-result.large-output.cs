@@ -62,12 +62,12 @@ namespace CommandResult_
       long streamBaseline = GC.GetTotalMemory(true);
       long retainedPeak = streamBaseline;
       long unforcedPeak = streamBaseline;
-      CommandResult command = Seq(TwoMillion);
+      CommandResult commandResult = Seq(TwoMillion);
       int count = 0;
       string? first = null;
       string? last = null;
 
-      await foreach (string line in command.StreamStdoutAsync())
+      await foreach (string line in commandResult.StreamStdoutAsync())
       {
         if (count == 0)
         {
@@ -135,11 +135,11 @@ namespace CommandResult_
         return;
       }
 
-      CommandResult command = Python(LongLineScript);
-      CommandOutput output = await command.CaptureAsync();
-      output.ExitCode.ShouldBe(0);
-      output.Success.ShouldBeTrue();
-      string[] lines = output.GetLines();
+      CommandResult commandResult = Python(LongLineScript);
+      CommandOutput commandOutput = await commandResult.CaptureAsync();
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.Success.ShouldBeTrue();
+      string[] lines = commandOutput.GetLines();
       lines.Length.ShouldBe(1);
       lines[0].Length.ShouldBe(LongLineLength);
       lines[0].All(character => character == 'x').ShouldBeTrue();
@@ -167,14 +167,14 @@ namespace CommandResult_
         return;
       }
 
-      CommandOutput output = await WithSilentConsoleAsync(() =>
+      CommandOutput commandOutput = await WithSilentConsoleAsync(() =>
         Python(InterleavedScript).RunAndCaptureAsync());
 
-      output.ExitCode.ShouldBe(0);
-      output.Success.ShouldBeTrue();
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.Success.ShouldBeTrue();
 
-      string[] stdout = output.GetStdoutLines();
-      string[] stderr = output.GetStderrLines();
+      string[] stdout = commandOutput.GetStdoutLines();
+      string[] stderr = commandOutput.GetStderrLines();
       stdout.Length.ShouldBe(InterleavedCount);
       stderr.Length.ShouldBe(InterleavedCount);
       stdout[0].ShouldBe("o0");
@@ -182,7 +182,7 @@ namespace CommandResult_
       stderr[0].ShouldBe("e0");
       stderr[InterleavedCount - 1].ShouldBe("e199999");
 
-      IReadOnlyList<OutputLine> lines = output.OutputLines;
+      IReadOnlyList<OutputLine> lines = commandOutput.OutputLines;
       lines.Count.ShouldBe(InterleavedCount * 2);
       lines.Take(InterleavedCount).All(line => !line.IsError).ShouldBeTrue();
       lines.Skip(InterleavedCount).All(line => line.IsError).ShouldBeTrue();
@@ -210,23 +210,23 @@ namespace CommandResult_
     {
       Collect();
       long before = GC.GetTotalMemory(true);
-      CommandOutput output = await Seq(TwoMillion).CaptureAsync();
-      string[] lines = output.GetLines();
+      CommandOutput commandOutput = await Seq(TwoMillion).CaptureAsync();
+      string[] lines = commandOutput.GetLines();
       lines.Length.ShouldBe(TwoMillion);
       lines[0].ShouldBe("1");
       lines[TwoMillion - 1].ShouldBe("2000000");
-      output.ExitCode.ShouldBe(0);
-      output.Success.ShouldBeTrue();
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.Success.ShouldBeTrue();
       long after = GC.GetTotalMemory(true);
       GC.KeepAlive(lines);
-      GC.KeepAlive(output);
+      GC.KeepAlive(commandOutput);
       return after - before;
     }
 
     private static async Task<T> WithSilentConsoleAsync<T>(Func<Task<T>> action)
     {
-      TextWriter stdout = TimeWarpTerminal.Default.Out;
-      TextWriter stderr = TimeWarpTerminal.Default.Error;
+      TextWriter stdoutTextWriter = TimeWarpTerminal.Default.Out;
+      TextWriter stderrTextWriter = TimeWarpTerminal.Default.Error;
       try
       {
         TimeWarpTerminal.Default.SetOut(TextWriter.Null);
@@ -235,8 +235,8 @@ namespace CommandResult_
       }
       finally
       {
-        TimeWarpTerminal.Default.SetOut(stdout);
-        TimeWarpTerminal.Default.SetError(stderr);
+        TimeWarpTerminal.Default.SetOut(stdoutTextWriter);
+        TimeWarpTerminal.Default.SetError(stderrTextWriter);
       }
     }
 

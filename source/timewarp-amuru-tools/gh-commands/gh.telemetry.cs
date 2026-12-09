@@ -10,13 +10,11 @@
 // --repo value, the api endpoint path (query cut off), the exit code, and the elapsed time.
 // Never argv, stdout, stderr, field values, bodies, tokens, or exception text. A failed run sets
 // Error status with the exit code; a thrown exception sets Error with the exception type name only.
+// - EndpointPath: A full URL keeps only its path, so user info, host, and query never reach a tag.
 #endregion
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// Span creation and tagging for <see cref="Gh"/> builders.
-/// </summary>
 internal static class GhTelemetry
 {
   internal const string CommandTag = "gh.command";
@@ -25,17 +23,11 @@ internal static class GhTelemetry
   internal const string ExitCodeTag = "gh.exit_code";
   internal const string ElapsedTag = "gh.elapsed_ms";
 
-  private static readonly ActivitySource Source = new(Gh.ActivitySourceName);
+  private static readonly ActivitySource ActivitySource = new(Gh.ActivitySourceName);
 
-  /// <summary>
-  /// Starts the span for one gh execution, or returns null when no listener samples it.
-  /// </summary>
-  /// <param name="command">The command words, for example <c>run list</c>.</param>
-  /// <param name="repository">The --repo value, if any.</param>
-  /// <param name="apiEndpoint">The api endpoint, if this is <c>gh api</c>.</param>
   internal static Activity? Start(string command, string? repository, string? apiEndpoint)
   {
-    Activity? activity = Source.StartActivity($"{Gh.Executable} {command}", ActivityKind.Client);
+    Activity? activity = ActivitySource.StartActivity($"{Gh.Executable} {command}", ActivityKind.Client);
     if (activity is null)
     {
       return null;
@@ -56,9 +48,6 @@ internal static class GhTelemetry
     return activity;
   }
 
-  /// <summary>
-  /// Records the exit code and elapsed time of a finished run.
-  /// </summary>
   internal static void Complete(Activity? activity, int exitCode, TimeSpan elapsed)
   {
     if (activity is null)
@@ -74,9 +63,6 @@ internal static class GhTelemetry
     }
   }
 
-  /// <summary>
-  /// Records a run that threw. Only the exception type name is exported.
-  /// </summary>
   internal static void Fail(Activity? activity, Exception exception, TimeSpan elapsed)
   {
     if (activity is null)
@@ -88,9 +74,6 @@ internal static class GhTelemetry
     activity.SetStatus(ActivityStatusCode.Error, exception.GetType().Name);
   }
 
-  /// <summary>
-  /// The endpoint path: no query string, fragment, scheme, host, or user info. Null when there is no endpoint.
-  /// </summary>
   internal static string? EndpointPath(string? endpoint)
   {
     if (string.IsNullOrWhiteSpace(endpoint))
@@ -100,7 +83,6 @@ internal static class GhTelemetry
 
     string trimmed = endpoint.Trim();
 
-    // A full URL keeps only its path, so user info, host, and query never reach a tag.
     if (Uri.TryCreate(trimmed, UriKind.Absolute, out Uri? uri) && uri.Scheme is "http" or "https")
     {
       return uri.AbsolutePath;

@@ -16,6 +16,8 @@
 // Seed: CsCheck reads CsCheck_Seed (CI pins it in the workflow). A failure message carries the
 // shrunk case's seed, and the catch below prints it with the pinned seed for replay.
 // CsCheck's Faster is not used here; timing checks are flaky on CI runners.
+// - EdgeCharacters: Characters that a quoting layer has to treat specially on Windows or a POSIX shell.
+// - Print: Escaped form so a failure report shows control characters and the list boundaries.
 #endregion
 
 #if !JARIBU_MULTI
@@ -32,19 +34,18 @@ namespace ShellBuilder_
     [ModuleInitializer]
     internal static void Register() => RegisterTests<WithArgumentsRoundTrip_Given_>();
 
-    // Characters that a quoting layer has to treat specially on Windows or a POSIX shell.
     private const string EdgeCharacters = " \t\n\r\"'\\`$&|;<>(){}[]*?!#~%^=,@";
 
-    private static readonly Gen<string> ArgumentPiece = Gen.Frequency(
+    private static readonly Gen<string> ArgumentPieceGen = Gen.Frequency(
       (4, Gen.Char[' ', '~'].Select(character => character.ToString())),
       (4, Gen.Char[EdgeCharacters].Select(character => character.ToString())),
       (1, Gen.Char[' ', '퟿'].Select(character => character.ToString())),
       (1, Gen.Int[0x10000, 0x10FFFF].Select(char.ConvertFromUtf32))
     );
 
-    private static readonly Gen<string> Argument = ArgumentPiece.Array[0, 12].Select(string.Concat);
+    private static readonly Gen<string> ArgumentGen = ArgumentPieceGen.Array[0, 12].Select(string.Concat);
 
-    private static readonly Gen<string[]> ArgumentList = Argument.Array[0, 6];
+    private static readonly Gen<string[]> ArgumentListGen = ArgumentGen.Array[0, 6];
 
     public static async Task KnownEdgeCases_Should_ReachChildUnchanged()
     {
@@ -107,7 +108,7 @@ namespace ShellBuilder_
       string echo = await ArgvEchoPathAsync();
       try
       {
-        await ArgumentList.SampleAsync(
+        await ArgumentListGen.SampleAsync(
           async arguments =>
           {
             string[] received = await EchoAsync(echo, arguments);
@@ -118,11 +119,11 @@ namespace ShellBuilder_
           print: Print
         );
       }
-      catch (CsCheckException exception)
+      catch (CsCheckException csCheckException)
       {
         string pinned = Environment.GetEnvironmentVariable("CsCheck_Seed") ?? "(unset)";
         await TimeWarpTerminal.Default.WriteLineAsync(
-          $"CsCheck failure. Pinned CsCheck_Seed={pinned}. Replay the shrunk case with the seed in: {exception.Message}"
+          $"CsCheck failure. Pinned CsCheck_Seed={pinned}. Replay the shrunk case with the seed in: {csCheckException.Message}"
         );
         throw;
       }
@@ -130,18 +131,18 @@ namespace ShellBuilder_
 
     private static async Task<string[]> EchoAsync(string echo, string[] arguments)
     {
-      CommandOutput output = await Shell.Builder(echo)
+      CommandOutput commandOutput = await Shell.Builder(echo)
         .WithArguments(arguments)
         .WithNoValidation()
         .CaptureAsync();
-      if (output.ExitCode != 0)
+      if (commandOutput.ExitCode != 0)
       {
-        throw new InvalidOperationException($"argv-echo exited {output.ExitCode}: {output.Stderr}");
+        throw new InvalidOperationException($"argv-echo exited {commandOutput.ExitCode}: {commandOutput.Stderr}");
       }
 
-      string[] lines = output.Stdout.Split('\n');
+      string[] lines = commandOutput.Stdout.Split('\n');
       int count = int.Parse(lines[0], System.Globalization.CultureInfo.InvariantCulture);
-      lines.Length.ShouldBe(count + 2, $"argv-echo report: {output.Stdout}");
+      lines.Length.ShouldBe(count + 2, $"argv-echo report: {commandOutput.Stdout}");
       lines[count + 1].ShouldBe("end");
       string[] received = new string[count];
       for (int index = 0; index < count; index++)
@@ -152,16 +153,15 @@ namespace ShellBuilder_
       return received;
     }
 
-    // Escaped form so a failure report shows control characters and the list boundaries.
     private static string Print(string[] arguments) =>
       "[" + string.Join(", ", arguments.Select(Quote)) + "]";
 
     private static string Quote(string argument)
     {
-      System.Text.StringBuilder quoted = new("\"");
+      System.Text.StringBuilder quotedStringBuilder = new("\"");
       foreach (char character in argument)
       {
-        quoted.Append(character switch
+        quotedStringBuilder.Append(character switch
         {
           '"' => "\\\"",
           '\\' => "\\\\",
@@ -172,7 +172,7 @@ namespace ShellBuilder_
         });
       }
 
-      return quoted.Append('"').ToString();
+      return quotedStringBuilder.Append('"').ToString();
     }
 
     private static async Task<string> ArgvEchoPathAsync()
@@ -188,16 +188,16 @@ namespace ShellBuilder_
       }
 
       Directory.CreateDirectory(outDir);
-      CommandOutput output = await DotNet.Build(source)
+      CommandOutput commandOutput = await DotNet.Build(source)
         .WithOutput(outDir)
         .WithConfiguration("Release")
         .WithNoLogo()
         .WithVerbosity("q")
         .WithNoValidation()
         .CaptureAsync();
-      if (output.ExitCode != 0)
+      if (commandOutput.ExitCode != 0)
       {
-        throw new InvalidOperationException(output.Combined);
+        throw new InvalidOperationException(commandOutput.Combined);
       }
 
       return built;

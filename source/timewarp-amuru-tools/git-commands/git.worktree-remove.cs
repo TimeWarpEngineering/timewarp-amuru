@@ -13,35 +13,10 @@
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// Represents the result of removing a git worktree.
-/// </summary>
-/// <param name="Success">True if worktree was removed successfully, false otherwise.</param>
-/// <param name="ErrorMessage">Error message if failed (null if succeeded).</param>
 public record GitWorktreeRemoveResult(bool Success, string? ErrorMessage);
 
-/// <summary>
-/// Git operations - WorktreeRemove implementation.
-/// </summary>
 public static partial class Git
 {
-  /// <summary>
-  /// Removes a git worktree from the repository.
-  /// The worktree path must be a valid worktree linked to the repository.
-  /// </summary>
-  /// <param name="worktreePath">The path to the worktree to remove.</param>
-  /// <param name="force">If true, forces removal of the worktree even if it has uncommitted changes.</param>
-  /// <param name="cancellationToken">Cancellation token for the operation.</param>
-  /// <returns>GitWorktreeRemoveResult containing success status and any error message.</returns>
-  /// <example>
-  /// GitWorktreeRemoveResult result = await Git.WorktreeRemoveAsync("/path/to/worktree");
-  /// if (result.Success)
-  /// {
-  ///   Console.WriteLine("Worktree removed successfully");
-  /// }
-  ///
-  /// GitWorktreeRemoveResult forceResult = await Git.WorktreeRemoveAsync("/path/to/worktree", force: true);
-  /// </example>
   public static async Task<GitWorktreeRemoveResult> WorktreeRemoveAsync(
     string worktreePath,
     bool force = false,
@@ -63,21 +38,18 @@ public static partial class Git
 
     arguments.Add(worktreePath);
 
-    CommandOutput result = await GitBuilder(mainRepoPath, arguments.ToArray())
+    CommandOutput commandOutput = await GitBuilder(mainRepoPath, arguments.ToArray())
       .CaptureAsync(cancellationToken)
       .ConfigureAwait(false);
 
-    if (result.Success)
+    if (commandOutput.Success)
     {
       return new GitWorktreeRemoveResult(true, null);
     }
 
-    return new GitWorktreeRemoveResult(false, ErrorTextOr(result, "Failed to remove worktree"));
+    return new GitWorktreeRemoveResult(false, ErrorTextOr(commandOutput, "Failed to remove worktree"));
   }
 
-  /// <summary>
-  /// Resolves the main repository path from a linked worktree's <c>.git</c> file.
-  /// </summary>
   [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Design",
     "CA1031",
@@ -113,19 +85,19 @@ public static partial class Git
           gitdir = Path.GetFullPath(Path.Combine(worktreePath, gitdir));
         }
 
-        DirectoryInfo perWorktreeGitDir = new(gitdir);
-        DirectoryInfo? commonGitDir = perWorktreeGitDir.Parent?.Parent;
-        if (commonGitDir == null)
+        DirectoryInfo perWorktreeGitDirDirectoryInfo = new(gitdir);
+        DirectoryInfo? commonGitDirDirectoryInfo = perWorktreeGitDirDirectoryInfo.Parent?.Parent;
+        if (commonGitDirDirectoryInfo == null)
         {
           return null;
         }
 
-        if (string.Equals(commonGitDir.Name, ".git", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(commonGitDirDirectoryInfo.Name, ".git", StringComparison.OrdinalIgnoreCase))
         {
-          return commonGitDir.Parent?.FullName;
+          return commonGitDirDirectoryInfo.Parent?.FullName;
         }
 
-        return commonGitDir.FullName;
+        return commonGitDirDirectoryInfo.FullName;
       }
     }
     catch (Exception)

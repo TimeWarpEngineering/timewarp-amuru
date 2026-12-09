@@ -9,9 +9,6 @@
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// Fluent builder for <c>gh pr view</c>.
-/// </summary>
 public sealed class GhPrViewBuilder : GhJsonCommandBuilder<GhPrViewBuilder>
 {
   private readonly string? Selector;
@@ -22,33 +19,23 @@ public sealed class GhPrViewBuilder : GhJsonCommandBuilder<GhPrViewBuilder>
     Selector = selector;
   }
 
-  /// <summary>
-  /// Includes comments with <c>--comments</c>.
-  /// </summary>
-  /// <returns>The builder instance for method chaining</returns>
   public GhPrViewBuilder WithComments()
   {
     Comments = true;
     return this;
   }
 
-  /// <summary>
-  /// Runs <c>gh pr view --json</c> with <see cref="GhPullRequest.JsonFields"/> inside a gh span and
-  /// returns the pull request. Any <c>--json</c> fields or <c>--jq</c> set earlier are replaced.
-  /// </summary>
-  /// <param name="cancellationToken">Cancellation token for the operation</param>
-  /// <returns>The pull request, or Success false when gh failed</returns>
   public async Task<GhPullRequestViewResult> ViewPullRequestAsync(CancellationToken cancellationToken = default)
   {
     UseJsonFields(GhPullRequest.JsonFields);
-    CommandOutput output = await CaptureAsync(cancellationToken).ConfigureAwait(false);
-    if (!output.Success)
+    CommandOutput commandOutput = await CaptureAsync(cancellationToken).ConfigureAwait(false);
+    if (!commandOutput.Success)
     {
-      return new GhPullRequestViewResult(false, null, output);
+      return new GhPullRequestViewResult(false, null, commandOutput);
     }
 
-    GhPullRequest? pullRequest = GhJson.Deserialize(output.Stdout, GhJsonContext.Default.GhPullRequest);
-    return new GhPullRequestViewResult(pullRequest is not null, pullRequest, output);
+    GhPullRequest? ghPullRequest = GhJson.Deserialize(commandOutput.Stdout, GhJsonContext.Default.GhPullRequest);
+    return new GhPullRequestViewResult(ghPullRequest is not null, ghPullRequest, commandOutput);
   }
 
   private protected override void AppendVerbArguments(List<string> arguments)

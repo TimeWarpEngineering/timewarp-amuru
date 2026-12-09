@@ -27,12 +27,12 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.GetItemProperty(path);
+        CommandOutput commandOutput = Commands.GetItemProperty(path);
 
-        result.Success.ShouldBeTrue();
-        result.Stdout.ShouldContain("Type: File");
-        result.Stdout.ShouldContain("Size: 5");
-        result.Stdout.ShouldContain("Modified:");
+        commandOutput.Success.ShouldBeTrue();
+        commandOutput.Stdout.ShouldContain("Type: File");
+        commandOutput.Stdout.ShouldContain("Size: 5");
+        commandOutput.Stdout.ShouldContain("Modified:");
       }
       finally
       {
@@ -47,10 +47,10 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.Stat(path);
+        CommandOutput commandOutput = Commands.Stat(path);
 
-        result.Success.ShouldBeTrue();
-        result.Stdout.ShouldContain("Type: Directory");
+        commandOutput.Success.ShouldBeTrue();
+        commandOutput.Stdout.ShouldContain("Type: Directory");
       }
       finally
       {
@@ -64,10 +64,10 @@ namespace Commands_
     {
       string missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
 
-      CommandOutput result = Commands.GetItemProperty(missing);
+      CommandOutput commandOutput = Commands.GetItemProperty(missing);
 
-      result.Success.ShouldBeFalse();
-      result.Stderr.ShouldContain("No such file");
+      commandOutput.Success.ShouldBeFalse();
+      commandOutput.Stderr.ShouldContain("No such file");
 
       await Task.CompletedTask;
     }
@@ -84,18 +84,18 @@ namespace Commands_
         {
           File.CreateSymbolicLink(link, target);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
           throw new InvalidOperationException(
             "Symlink creation is required for this test. Run on Unix or enable Windows Developer Mode.",
-            ex);
+            exception);
         }
 
-        CommandOutput result = Commands.GetItemProperty(link);
+        CommandOutput commandOutput = Commands.GetItemProperty(link);
 
-        result.Success.ShouldBeTrue();
-        result.Stdout.ShouldContain("LinkTarget:");
-        result.Stdout.ShouldContain(Path.GetFileName(target));
+        commandOutput.Success.ShouldBeTrue();
+        commandOutput.Stdout.ShouldContain("LinkTarget:");
+        commandOutput.Stdout.ShouldContain(Path.GetFileName(target));
       }
       finally
       {

@@ -26,18 +26,8 @@ namespace TimeWarp.Amuru.Analyzers;
 // verbs the org calls, and there is no gap list for gh.
 #endregion
 
-/// <summary>
-/// One command line shape and the typed builder that replaces it.
-/// </summary>
 public sealed class TypedBuilderRow
 {
-  /// <summary>
-  /// Creates a row.
-  /// </summary>
-  /// <param name="verb">The first argument, for example <c>run</c> or <c>--version</c>.</param>
-  /// <param name="subVerb">A later argument that must also appear, or null.</param>
-  /// <param name="replacement">The replacement as shown in the diagnostic, for example <c>DotNet.Run()</c>.</param>
-  /// <param name="methods">The public static method names on DotNet that the replacement names.</param>
   public TypedBuilderRow(string verb, string? subVerb, string replacement, params string[] methods)
   {
     Verb = verb;
@@ -46,32 +36,19 @@ public sealed class TypedBuilderRow
     Methods = [.. methods];
   }
 
-  /// <summary>The first argument.</summary>
   public string Verb { get; }
 
-  /// <summary>A later argument that must also appear, or null for a verb-only row.</summary>
   public string? SubVerb { get; }
 
-  /// <summary>The replacement text used in the diagnostic message.</summary>
   public string Replacement { get; }
 
-  /// <summary>The method names on DotNet that the replacement names.</summary>
   public ImmutableArray<string> Methods { get; }
 }
 
-/// <summary>
-/// Verb-to-builder tables for <c>dotnet</c> and <c>gh</c>.
-/// </summary>
 public static class TypedBuilderTable
 {
-  /// <summary>
-  /// The argument that ends option parsing. Sub-verbs after it belong to the child program.
-  /// </summary>
   private const string EndOfOptions = "--";
 
-  /// <summary>
-  /// dotnet verbs that have a typed builder on <c>DotNet</c> in TimeWarp.Amuru.Tools.
-  /// </summary>
   public static ImmutableArray<TypedBuilderRow> DotNetRows { get; } =
   [
     new("add", "package", "DotNet.AddPackage()", "AddPackage"),
@@ -109,9 +86,6 @@ public static class TypedBuilderTable
     new("--version", null, "DotNet.WithVersion()", "WithVersion"),
   ];
 
-  /// <summary>
-  /// gh command shapes that have a typed builder on <c>Gh</c> in TimeWarp.Amuru.Tools.
-  /// </summary>
   public static ImmutableArray<TypedBuilderRow> GhRows { get; } =
   [
     new("api", null, "Gh.Api()", "Api"),
@@ -129,9 +103,6 @@ public static class TypedBuilderTable
     new("run", "list", "Gh.Run().List()", "Run"),
   ];
 
-  /// <summary>
-  /// dotnet SDK verbs with no typed builder yet. Remove a verb when its builder lands.
-  /// </summary>
   public static ImmutableArray<string> DotNetGapVerbs { get; } =
   [
     "--diagnostics",
@@ -151,12 +122,6 @@ public static class TypedBuilderTable
     "vstest",
   ];
 
-  /// <summary>
-  /// Finds the row for a command line, or null when no row matches.
-  /// </summary>
-  /// <param name="rows">The table to search.</param>
-  /// <param name="arguments">The leading arguments that are compile-time constants, in order.</param>
-  /// <returns>The matching row, or null.</returns>
   public static TypedBuilderRow? Find(ImmutableArray<TypedBuilderRow> rows, IReadOnlyList<string> arguments)
   {
     if (arguments is null || arguments.Count == 0)
@@ -165,34 +130,27 @@ public static class TypedBuilderTable
     }
 
     string verb = arguments[0];
-    TypedBuilderRow? verbOnly = null;
-    foreach (TypedBuilderRow row in rows)
+    TypedBuilderRow? verbOnlyTypedBuilderRow = null;
+    foreach (TypedBuilderRow typedBuilderRow in rows)
     {
-      if (!string.Equals(row.Verb, verb, StringComparison.Ordinal))
+      if (!string.Equals(typedBuilderRow.Verb, verb, StringComparison.Ordinal))
       {
         continue;
       }
 
-      if (row.SubVerb is null)
+      if (typedBuilderRow.SubVerb is null)
       {
-        verbOnly = row;
+        verbOnlyTypedBuilderRow = typedBuilderRow;
       }
-      else if (HasSubVerb(arguments, row.SubVerb))
+      else if (HasSubVerb(arguments, typedBuilderRow.SubVerb))
       {
-        return row;
+        return typedBuilderRow;
       }
     }
 
-    return verbOnly;
+    return verbOnlyTypedBuilderRow;
   }
 
-  /// <summary>
-  /// Finds the row whose verb is the first argument and whose sub-verb, when set, is the second.
-  /// Used for gh, where the sub-verb has a fixed position.
-  /// </summary>
-  /// <param name="rows">The table to search.</param>
-  /// <param name="arguments">The leading arguments that are compile-time constants, in order.</param>
-  /// <returns>The matching row, or null.</returns>
   public static TypedBuilderRow? FindAtSecond(ImmutableArray<TypedBuilderRow> rows, IReadOnlyList<string> arguments)
   {
     if (arguments is null || arguments.Count == 0)
@@ -202,33 +160,27 @@ public static class TypedBuilderTable
 
     string verb = arguments[0];
     string? second = arguments.Count > 1 ? arguments[1] : null;
-    foreach (TypedBuilderRow row in rows)
+    foreach (TypedBuilderRow typedBuilderRow in rows)
     {
-      if (!string.Equals(row.Verb, verb, StringComparison.Ordinal))
+      if (!string.Equals(typedBuilderRow.Verb, verb, StringComparison.Ordinal))
       {
         continue;
       }
 
-      if (row.SubVerb is null || string.Equals(row.SubVerb, second, StringComparison.Ordinal))
+      if (typedBuilderRow.SubVerb is null || string.Equals(typedBuilderRow.SubVerb, second, StringComparison.Ordinal))
       {
-        return row;
+        return typedBuilderRow;
       }
     }
 
     return null;
   }
 
-  /// <summary>
-  /// True when some row in the table starts with this verb.
-  /// </summary>
-  /// <param name="rows">The table to search.</param>
-  /// <param name="verb">The first argument.</param>
-  /// <returns>True when the verb is known to the table.</returns>
   public static bool HasVerb(ImmutableArray<TypedBuilderRow> rows, string verb)
   {
-    foreach (TypedBuilderRow row in rows)
+    foreach (TypedBuilderRow typedBuilderRow in rows)
     {
-      if (string.Equals(row.Verb, verb, StringComparison.Ordinal))
+      if (string.Equals(typedBuilderRow.Verb, verb, StringComparison.Ordinal))
       {
         return true;
       }
@@ -237,11 +189,6 @@ public static class TypedBuilderTable
     return false;
   }
 
-  /// <summary>
-  /// True when the verb is a dotnet SDK verb with no typed builder yet.
-  /// </summary>
-  /// <param name="verb">The first argument.</param>
-  /// <returns>True when the verb is on the known-gap list.</returns>
   public static bool IsDotNetGap(string verb) => DotNetGapVerbs.Contains(verb, StringComparer.Ordinal);
 
   private static bool HasSubVerb(IReadOnlyList<string> arguments, string subVerb)

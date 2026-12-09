@@ -35,9 +35,9 @@ namespace Git_
         clone = await GitRepositoryFixture.CloneAsync(origin, "update-checked-out-clone");
         await GitRepositoryFixture.CommitFileAsync(origin, "b.txt", "b", "B");
 
-        GitBranchUpdateResult result = await Git.UpdateBranchAsync("master", clone);
+        GitBranchUpdateResult gitBranchUpdateResult = await Git.UpdateBranchAsync("master", clone);
 
-        result.Success.ShouldBeTrue(result.ErrorMessage);
+        gitBranchUpdateResult.Success.ShouldBeTrue(gitBranchUpdateResult.ErrorMessage);
         string originHead = await GitRepositoryFixture.RevParseAsync(origin, "HEAD");
         string cloneHead = await GitRepositoryFixture.RevParseAsync(clone, "HEAD");
         cloneHead.ShouldBe(originHead);
@@ -69,9 +69,9 @@ namespace Git_
         await GitRepositoryFixture.CommitFileAsync(origin, "f.txt", "f2", "F2");
         await GitRepositoryFixture.GitAsync(origin, "checkout", "master");
 
-        GitBranchUpdateResult result = await Git.UpdateBranchAsync("feature", clone);
+        GitBranchUpdateResult gitBranchUpdateResult = await Git.UpdateBranchAsync("feature", clone);
 
-        result.Success.ShouldBeTrue(result.ErrorMessage);
+        gitBranchUpdateResult.Success.ShouldBeTrue(gitBranchUpdateResult.ErrorMessage);
         string branch = await GitRepositoryFixture.RevParseAsync(clone, "--abbrev-ref", "HEAD");
         branch.ShouldBe("master");
         string cloneFeature = await GitRepositoryFixture.RevParseAsync(clone, "refs/heads/feature");
@@ -98,10 +98,10 @@ namespace Git_
         await GitRepositoryFixture.GitAsync(parent, "clone", "--bare", origin, bareClone);
         await GitRepositoryFixture.CommitFileAsync(origin, "b.txt", "b", "B");
 
-        GitBranchUpdateResult result = await Git.UpdateBranchAsync("master", bareClone);
+        GitBranchUpdateResult gitBranchUpdateResult = await Git.UpdateBranchAsync("master", bareClone);
 
-        result.Success.ShouldBeTrue(result.ErrorMessage);
-        result.BranchPath.ShouldBeNull();
+        gitBranchUpdateResult.Success.ShouldBeTrue(gitBranchUpdateResult.ErrorMessage);
+        gitBranchUpdateResult.BranchPath.ShouldBeNull();
         string originHead = await GitRepositoryFixture.RevParseAsync(origin, "HEAD");
         string bareMaster = await GitRepositoryFixture.RevParseAsync(bareClone, "refs/heads/master");
         bareMaster.ShouldBe(originHead);
@@ -132,11 +132,11 @@ namespace Git_
         await GitRepositoryFixture.CommitFileAsync(origin, "f.txt", "f", "F");
         await GitRepositoryFixture.GitAsync(origin, "checkout", "master");
 
-        GitBranchUpdateResult result = await Git.UpdateBranchAsync("feature", clone);
+        GitBranchUpdateResult gitBranchUpdateResult = await Git.UpdateBranchAsync("feature", clone);
 
-        result.Success.ShouldBeTrue(result.ErrorMessage);
-        result.BranchPath.ShouldNotBeNull();
-        Path.GetFullPath(result.BranchPath!).TrimEnd('/').ShouldBe(Path.GetFullPath(worktreePath).TrimEnd('/'));
+        gitBranchUpdateResult.Success.ShouldBeTrue(gitBranchUpdateResult.ErrorMessage);
+        gitBranchUpdateResult.BranchPath.ShouldNotBeNull();
+        Path.GetFullPath(gitBranchUpdateResult.BranchPath!).TrimEnd('/').ShouldBe(Path.GetFullPath(worktreePath).TrimEnd('/'));
         string worktreeHead = await GitRepositoryFixture.RevParseAsync(worktreePath, "HEAD");
         string originFeature = await GitRepositoryFixture.RevParseAsync(origin, "refs/heads/feature");
         worktreeHead.ShouldBe(originFeature);

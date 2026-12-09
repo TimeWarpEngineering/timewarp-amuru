@@ -12,17 +12,9 @@ namespace TimeWarp.Amuru;
 
 public static partial class Gh
 {
-  /// <summary>
-  /// Creates a builder for <c>gh api &lt;endpoint&gt;</c>.
-  /// </summary>
-  /// <param name="endpoint">The REST path (for example <c>repos/{owner}/{repo}/actions/runs/1/artifacts</c>) or <c>graphql</c></param>
-  /// <returns>A builder for an authenticated GitHub API request</returns>
   public static GhApiBuilder Api(string endpoint) => new(endpoint);
 }
 
-/// <summary>
-/// Fluent builder for <c>gh api</c>.
-/// </summary>
 public sealed class GhApiBuilder : GhCommandBuilder<GhApiBuilder>
 {
   private readonly string Endpoint;
@@ -45,23 +37,12 @@ public sealed class GhApiBuilder : GhCommandBuilder<GhApiBuilder>
 
   private protected override string? ApiEndpoint => Endpoint;
 
-  /// <summary>
-  /// Sets the HTTP method with <c>--method</c>. gh defaults to GET, or POST when fields are given.
-  /// </summary>
-  /// <param name="method">The HTTP method, for example <c>POST</c></param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhApiBuilder WithMethod(string method)
   {
     Method = method;
     return this;
   }
 
-  /// <summary>
-  /// Adds a string parameter with <c>-f key=value</c>. The value is never tagged or logged.
-  /// </summary>
-  /// <param name="key">The parameter name</param>
-  /// <param name="value">The string value</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhApiBuilder WithRawField(string key, string value)
   {
     Fields.Add("-f");
@@ -69,13 +50,6 @@ public sealed class GhApiBuilder : GhCommandBuilder<GhApiBuilder>
     return this;
   }
 
-  /// <summary>
-  /// Adds a typed parameter with <c>-F key=value</c> (true, false, null, integers, or <c>@file</c>).
-  /// The value is never tagged or logged.
-  /// </summary>
-  /// <param name="key">The parameter name</param>
-  /// <param name="value">The typed value</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhApiBuilder WithField(string key, string value)
   {
     Fields.Add("-F");
@@ -83,84 +57,48 @@ public sealed class GhApiBuilder : GhCommandBuilder<GhApiBuilder>
     return this;
   }
 
-  /// <summary>
-  /// Adds a request header with <c>-H key:value</c>.
-  /// </summary>
-  /// <param name="header">The header, for example <c>Accept: application/vnd.github+json</c></param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhApiBuilder WithHeader(string header)
   {
     Headers.Add(header);
     return this;
   }
 
-  /// <summary>
-  /// Sends a file as the request body with <c>--input</c> (<c>-</c> reads standard input).
-  /// </summary>
-  /// <param name="path">The body file path</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhApiBuilder WithInput(string path)
   {
     Input = path;
     return this;
   }
 
-  /// <summary>
-  /// Filters the response with <c>--jq</c>.
-  /// </summary>
-  /// <param name="expression">The jq expression</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhApiBuilder WithJq(string expression)
   {
     JqExpression = expression;
     return this;
   }
 
-  /// <summary>
-  /// Targets another GitHub host with <c>--hostname</c>.
-  /// </summary>
-  /// <param name="hostname">The host, for example <c>github.example.com</c></param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhApiBuilder WithHostname(string hostname)
   {
     Hostname = hostname;
     return this;
   }
 
-  /// <summary>
-  /// Fetches every page with <c>--paginate</c>.
-  /// </summary>
-  /// <returns>The builder instance for method chaining</returns>
   public GhApiBuilder WithPaginate()
   {
     Paginate = true;
     return this;
   }
 
-  /// <summary>
-  /// With <see cref="WithPaginate"/>, returns one array of all pages (<c>--slurp</c>).
-  /// </summary>
-  /// <returns>The builder instance for method chaining</returns>
   public GhApiBuilder WithSlurp()
   {
     Slurp = true;
     return this;
   }
 
-  /// <summary>
-  /// Suppresses the response body with <c>--silent</c>.
-  /// </summary>
-  /// <returns>The builder instance for method chaining</returns>
   public GhApiBuilder WithSilent()
   {
     Silent = true;
     return this;
   }
 
-  /// <summary>
-  /// Includes the status line and headers with <c>--include</c>.
-  /// </summary>
-  /// <returns>The builder instance for method chaining</returns>
   public GhApiBuilder WithInclude()
   {
     Include = true;

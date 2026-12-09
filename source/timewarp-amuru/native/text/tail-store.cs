@@ -18,7 +18,7 @@ namespace TimeWarp.Amuru.Native.Text;
 
 internal static class TailStore
 {
-  private const UnixFileMode SharedParentMode =
+  private const UnixFileMode SharedParentModeUnixFileMode =
     UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
     | UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.GroupExecute
     | UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute
@@ -27,20 +27,20 @@ internal static class TailStore
   private static readonly TimeSpan CleanupInterval = TimeSpan.FromHours(1);
   private static readonly TimeSpan MaxAge = TimeSpan.FromHours(24);
 
-  public static bool TryCreate(TailOptions options, out FileStream? stream, out string? path)
+  public static bool TryCreate(TailOptions tailOptions, out FileStream? fileStream, out string? path)
   {
-    ArgumentNullException.ThrowIfNull(options);
-    stream = null;
+    ArgumentNullException.ThrowIfNull(tailOptions);
+    fileStream = null;
     path = null;
     string directory;
-    if (string.IsNullOrWhiteSpace(options.StreamDirectory))
+    if (string.IsNullOrWhiteSpace(tailOptions.StreamDirectory))
     {
       directory = DefaultDirectory();
       EnsureSharedParent();
     }
     else
     {
-      directory = options.StreamDirectory;
+      directory = tailOptions.StreamDirectory;
     }
 
     try
@@ -51,7 +51,7 @@ internal static class TailStore
       string stamp = DateTime.UtcNow.ToString("yyyyMMdd'T'HHmmssfff'Z'", CultureInfo.InvariantCulture);
       string name = $"tail-{stamp}-{Environment.ProcessId}-{Guid.NewGuid().ToString("N")[..8]}";
       path = Path.Combine(directory, name);
-      FileStreamOptions file = new()
+      FileStreamOptions fileStreamOptions = new()
       {
         Mode = FileMode.CreateNew,
         Access = FileAccess.Write,
@@ -59,16 +59,16 @@ internal static class TailStore
       };
       if (!OperatingSystem.IsWindows())
       {
-        file.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        fileStreamOptions.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
       }
 
-      stream = new CopyStream(path, file);
+      fileStream = new CopyStream(path, fileStreamOptions);
       return true;
     }
     catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
     {
-      stream?.Dispose();
-      stream = null;
+      fileStream?.Dispose();
+      fileStream = null;
       if (path is not null)
       {
         try
@@ -107,7 +107,7 @@ internal static class TailStore
       }
 
       Directory.CreateDirectory(parent);
-      File.SetUnixFileMode(parent, SharedParentMode);
+      File.SetUnixFileMode(parent, SharedParentModeUnixFileMode);
     }
     catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
     {
@@ -185,8 +185,8 @@ internal static class TailStore
 
   private sealed class CopyStream : FileStream
   {
-    public CopyStream(string path, FileStreamOptions options)
-      : base(path, options)
+    public CopyStream(string path, FileStreamOptions fileStreamOptions)
+      : base(path, fileStreamOptions)
     {
     }
 

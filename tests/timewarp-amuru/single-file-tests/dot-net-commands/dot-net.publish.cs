@@ -160,10 +160,10 @@ namespace DotNet_
 
     public static async Task WithArtifactsPathBlank_Should_Throw()
     {
-      DotNetPublishBuilder builder = DotNet.Publish();
+      DotNetPublishBuilder dotNetPublishBuilder = DotNet.Publish();
 
-      Should.Throw<ArgumentException>(() => builder.WithArtifactsPath(""));
-      Should.Throw<ArgumentException>(() => builder.WithArtifactsPath(" "));
+      Should.Throw<ArgumentException>(() => dotNetPublishBuilder.WithArtifactsPath(""));
+      Should.Throw<ArgumentException>(() => dotNetPublishBuilder.WithArtifactsPath(" "));
 
       await Task.CompletedTask;
     }

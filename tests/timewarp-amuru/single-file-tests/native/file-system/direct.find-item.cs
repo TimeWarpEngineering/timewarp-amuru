@@ -31,9 +31,9 @@ namespace Direct_
       try
       {
         List<string> names = [];
-        await foreach (FileSystemInfo entry in Direct.FindItem(root, new FindCriteria { Name = "*.cs" }))
+        await foreach (FileSystemInfo entryFileSystemInfo in Direct.FindItem(root, new FindCriteria { Name = "*.cs" }))
         {
-          names.Add(entry.Name);
+          names.Add(entryFileSystemInfo.Name);
         }
 
         names.ShouldContain("one.cs");
@@ -57,17 +57,17 @@ namespace Direct_
 
       try
       {
-        using CancellationTokenSource cts = new();
+        using CancellationTokenSource cancellationTokenSource = new();
         List<FileSystemInfo> readEntries = [];
 
         await Should.ThrowAsync<OperationCanceledException>(async () =>
         {
-          await foreach (FileSystemInfo entry in Direct.FindItem(root).WithCancellation(cts.Token))
+          await foreach (FileSystemInfo entryFileSystemInfo in Direct.FindItem(root).WithCancellation(cancellationTokenSource.Token))
           {
-            readEntries.Add(entry);
+            readEntries.Add(entryFileSystemInfo);
             if (readEntries.Count == 1)
             {
-              await cts.CancelAsync();
+              await cancellationTokenSource.CancelAsync();
             }
           }
         });

@@ -13,12 +13,12 @@
     <!-- Test-only: property-based tests under tests/. Never referenced by product code. -->
     <PackageVersion Include="CsCheck" Version="5.0.1" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
-    <PackageVersion Include="TimeWarp.Build.Tasks" Version="2.0.1-beta.2" />
+    <PackageVersion Include="TimeWarp.Build.Tasks" Version="2.0.1-beta.3" />
     <PackageVersion Include="TimeWarp.Jaribu" Version="1.0.0-beta.20" />
-    <PackageVersion Include="TimeWarp.Ramani" Version="1.0.0-beta.27" />
-    <PackageVersion Include="TimeWarp.Nuru" Version="4.0.0-beta.20" />
-    <PackageVersion Include="TimeWarp.Nuru.DevCli" Version="4.0.0-beta.20" />
-    <PackageVersion Include="TimeWarp.Terminal" Version="2.0.0-beta.6" />
+    <PackageVersion Include="TimeWarp.Ramani" Version="1.0.0-beta.28" />
+    <PackageVersion Include="TimeWarp.Nuru" Version="4.0.0-beta.21" />
+    <PackageVersion Include="TimeWarp.Nuru.DevCli" Version="4.0.0-beta.21" />
+    <PackageVersion Include="TimeWarp.Terminal" Version="2.0.0-beta.7" />
     <!-- Analyzers -->
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
     <PackageVersion Include="Roslynator.CodeAnalysis.Analyzers" Version="5.0.1" />
@@ -31,7 +31,7 @@
          Same pin as timewarp-jaribu-analyzers. Amuru targets net11.0, so consumers compile with
          the .NET 11 SDK compiler (Roslyn 5.12). -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
-    <PackageVersion Include="TimeWarp.SourceGenerators" Version="1.0.0-beta.21" />
+    <PackageVersion Include="TimeWarp.SourceGenerators" Version="1.0.0-beta.22" />
     <!-- Self pins: consumed by .githooks runfiles (#:package TimeWarp.Amuru[.Tools]) under CPM -->
     
     

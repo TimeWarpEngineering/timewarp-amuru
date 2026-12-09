@@ -26,9 +26,9 @@ namespace Direct_
 
       try
       {
-        FileSystemInfo info = Direct.NewItem(path, ItemType.File);
+        FileSystemInfo fileSystemInfo = Direct.NewItem(path, ItemType.File);
 
-        info.Exists.ShouldBeTrue();
+        fileSystemInfo.Exists.ShouldBeTrue();
         File.Exists(path).ShouldBeTrue();
       }
       finally

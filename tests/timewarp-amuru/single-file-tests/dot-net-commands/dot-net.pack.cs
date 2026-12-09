@@ -159,10 +159,10 @@ namespace DotNet_
 
     public static async Task WithArtifactsPathBlank_Should_Throw()
     {
-      DotNetPackBuilder builder = DotNet.Pack();
+      DotNetPackBuilder dotNetPackBuilder = DotNet.Pack();
 
-      Should.Throw<ArgumentException>(() => builder.WithArtifactsPath(""));
-      Should.Throw<ArgumentException>(() => builder.WithArtifactsPath(" "));
+      Should.Throw<ArgumentException>(() => dotNetPackBuilder.WithArtifactsPath(""));
+      Should.Throw<ArgumentException>(() => dotNetPackBuilder.WithArtifactsPath(" "));
 
       await Task.CompletedTask;
     }

@@ -25,9 +25,9 @@ namespace DotNet_
 
     public static async Task BasicBuilder_Should_CreateBuilder()
     {
-      DotNetWorkloadBuilder workloadBuilder = DotNet.Workload();
+      DotNetWorkloadBuilder dotNetWorkloadBuilder = DotNet.Workload();
 
-      workloadBuilder.ShouldNotBeNull();
+      dotNetWorkloadBuilder.ShouldNotBeNull();
 
       await Task.CompletedTask;
     }

@@ -44,7 +44,7 @@ internal sealed class CommandCompletionContext
 
   public int ExitCode { get; private set; }
 
-  public CommandOutput? LastOutput { get; private set; }
+  public CommandOutput? LastOutputCommandOutput { get; private set; }
 
   public IReadOnlyList<string> Order => Steps;
 
@@ -67,19 +67,19 @@ internal sealed class CommandCompletionContext
     Steps.Add(MockMatch);
   }
 
-  public void NoteExit(ChildExited signal)
+  public void NoteExit(ChildExited signalChildExited)
   {
-    ExitCode = signal.ExitCode;
+    ExitCode = signalChildExited.ExitCode;
   }
 
   public void RememberExit()
   {
-    LastOutput = new CommandOutput(string.Empty, string.Empty, ExitCode);
+    LastOutputCommandOutput = new CommandOutput(string.Empty, string.Empty, ExitCode);
   }
 
   public void RememberTimeout()
   {
-    LastOutput = new CommandOutput(string.Empty, string.Empty, CommandResult.TimeoutExitCode)
+    LastOutputCommandOutput = new CommandOutput(string.Empty, string.Empty, CommandResult.TimeoutExitCode)
     {
       TimedOut = true
     };

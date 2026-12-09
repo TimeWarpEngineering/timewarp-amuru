@@ -29,12 +29,12 @@ namespace ShellBuilder_
         string input = Path.Combine(directory, "prompt.txt");
         await File.WriteAllTextAsync(input, "Hello World\nGoodbye Moon\n");
 
-        CommandOutput output = await Shell.Builder("grep")
+        CommandOutput commandOutput = await Shell.Builder("grep")
           .WithArguments("World")
           .WithStandardInputFile(input)
           .CaptureAsync();
 
-        output.Stdout.ShouldBe("Hello World");
+        commandOutput.Stdout.ShouldBe("Hello World");
       }
       finally
       {
@@ -50,12 +50,12 @@ namespace ShellBuilder_
         string input = Path.Combine(directory, "prompt.txt");
         await File.WriteAllTextAsync(input, new string('x', 300 * 1024));
 
-        CommandOutput output = await Shell.Builder("wc")
+        CommandOutput commandOutput = await Shell.Builder("wc")
           .WithArguments("-c")
           .WithStandardInputFile(input)
           .CaptureAsync();
 
-        output.Stdout.Trim().ShouldBe((300 * 1024).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        commandOutput.Stdout.Trim().ShouldBe((300 * 1024).ToString(System.Globalization.CultureInfo.InvariantCulture));
       }
       finally
       {
@@ -71,12 +71,12 @@ namespace ShellBuilder_
         string input = Path.Combine(directory, "prompt.txt");
         await File.WriteAllTextAsync(input, "from file");
 
-        CommandOutput output = await Shell.Builder("cat")
+        CommandOutput commandOutput = await Shell.Builder("cat")
           .WithStandardInputFile(input)
           .WithStandardInput("from text")
           .CaptureAsync();
 
-        output.Stdout.ShouldBe("from text");
+        commandOutput.Stdout.ShouldBe("from text");
       }
       finally
       {
@@ -92,12 +92,12 @@ namespace ShellBuilder_
         string input = Path.Combine(directory, "prompt.txt");
         await File.WriteAllTextAsync(input, "from file");
 
-        CommandOutput output = await Shell.Builder("cat")
+        CommandOutput commandOutput = await Shell.Builder("cat")
           .WithStandardInput("from text")
           .WithStandardInputFile(input)
           .CaptureAsync();
 
-        output.Stdout.ShouldBe("from file");
+        commandOutput.Stdout.ShouldBe("from file");
       }
       finally
       {
@@ -129,12 +129,12 @@ namespace ShellBuilder_
         string tee = Path.Combine(directory, "out.txt");
         await File.WriteAllTextAsync(input, "echoed without newline");
 
-        CommandOutput output = await Shell.Builder("cat")
+        CommandOutput commandOutput = await Shell.Builder("cat")
           .WithStandardInputFile(input)
           .WithStandardOutputTee(tee)
           .CaptureAsync();
 
-        output.Stdout.ShouldBe("echoed without newline");
+        commandOutput.Stdout.ShouldBe("echoed without newline");
         (await File.ReadAllTextAsync(tee)).ShouldBe("echoed without newline");
       }
       finally
@@ -181,12 +181,12 @@ namespace ShellBuilder_
         {
           CommandMock.Setup("agent", "run").Returns("ok");
 
-          CommandOutput output = await Shell.Builder("agent")
+          CommandOutput commandOutput = await Shell.Builder("agent")
             .WithArguments("run")
             .WithStandardInputFile(input)
             .CaptureAsync();
 
-          output.Stdout.ShouldBe("ok");
+          commandOutput.Stdout.ShouldBe("ok");
           CommandMock.GetConfiguredStandardInput("agent", "run").ShouldBe("prompt body");
         }
       }

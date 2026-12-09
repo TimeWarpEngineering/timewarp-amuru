@@ -4,9 +4,6 @@
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// Fluent builder for <c>gh run download</c>.
-/// </summary>
 public sealed class GhRunDownloadBuilder : GhRepoCommandBuilder<GhRunDownloadBuilder>
 {
   private readonly string? RunId;
@@ -19,33 +16,18 @@ public sealed class GhRunDownloadBuilder : GhRepoCommandBuilder<GhRunDownloadBui
     RunId = runId;
   }
 
-  /// <summary>
-  /// Downloads only artifacts with this name (<c>--name</c>). Repeat for more names.
-  /// </summary>
-  /// <param name="name">The artifact name</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhRunDownloadBuilder WithName(string name)
   {
     Names.Add(name);
     return this;
   }
 
-  /// <summary>
-  /// Downloads artifacts that match a glob (<c>--pattern</c>). Repeat for more patterns.
-  /// </summary>
-  /// <param name="pattern">The glob pattern</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhRunDownloadBuilder WithPattern(string pattern)
   {
     Patterns.Add(pattern);
     return this;
   }
 
-  /// <summary>
-  /// Sets the directory to download into (<c>--dir</c>).
-  /// </summary>
-  /// <param name="directory">The target directory</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhRunDownloadBuilder WithDirectory(string directory)
   {
     Directory = directory;

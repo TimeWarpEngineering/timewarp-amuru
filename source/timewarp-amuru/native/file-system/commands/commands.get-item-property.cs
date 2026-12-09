@@ -11,11 +11,6 @@ namespace TimeWarp.Amuru.Native.FileSystem;
 
 public static partial class Commands
 {
-  /// <summary>
-  /// Returns file-system metadata as CommandOutput.
-  /// </summary>
-  /// <param name="path">Path to inspect.</param>
-  /// <returns>CommandOutput with metadata in stdout, or error in stderr.</returns>
   public static CommandOutput GetItemProperty(string path)
   {
     return Invoke("GetItemProperty", path, () =>
@@ -39,8 +34,5 @@ public static partial class Commands
     });
   }
 
-  /// <summary>
-  /// Bash-style alias for GetItemProperty.
-  /// </summary>
   public static CommandOutput Stat(string path) => GetItemProperty(path);
 }

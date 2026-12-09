@@ -35,17 +35,17 @@ namespace Direct_
           await File.WriteAllTextAsync(Path.Combine(testDir, $"file{i}.txt"), $"content{i}");
         }
 
-        using CancellationTokenSource cts = new();
+        using CancellationTokenSource cancellationTokenSource = new();
         List<FileSystemInfo> readEntries = [];
 
         await Should.ThrowAsync<OperationCanceledException>(async () =>
         {
-          await foreach (FileSystemInfo entry in Direct.GetChildItem(testDir).WithCancellation(cts.Token))
+          await foreach (FileSystemInfo entryFileSystemInfo in Direct.GetChildItem(testDir).WithCancellation(cancellationTokenSource.Token))
           {
-            readEntries.Add(entry);
+            readEntries.Add(entryFileSystemInfo);
             if (readEntries.Count == 1)
             {
-              await cts.CancelAsync();
+              await cancellationTokenSource.CancelAsync();
             }
           }
         });
@@ -69,12 +69,12 @@ namespace Direct_
       try
       {
         List<string> names = [];
-        await foreach (FileSystemInfo entry in Direct.GetChildItem(
+        await foreach (FileSystemInfo entryFileSystemInfo in Direct.GetChildItem(
           testDir,
           recursive: true,
           pattern: "*.cs"))
         {
-          names.Add(entry.Name);
+          names.Add(entryFileSystemInfo.Name);
         }
 
         names.ShouldContain("a.cs");

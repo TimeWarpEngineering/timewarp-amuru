@@ -10,47 +10,18 @@
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// Represents the result of detecting the default branch.
-/// </summary>
-/// <param name="Success">True if detection succeeded, false otherwise.</param>
-/// <param name="BranchName">The detected branch name (null if failed).</param>
-/// <param name="ErrorMessage">Error message if failed (null if succeeded).</param>
 public record GitDefaultBranchResult(bool Success, string? BranchName, string? ErrorMessage);
 
-/// <summary>
-/// Git operations - GetDefaultBranch implementation.
-/// </summary>
 public static partial class Git
 {
-  /// <summary>
-  /// Auto-detects the default branch of the repository at the process working directory.
-  /// </summary>
-  /// <param name="cancellationToken">Cancellation token for the operation.</param>
-  /// <returns>GitDefaultBranchResult containing success status, branch name, and any error message.</returns>
   public static Task<GitDefaultBranchResult> GetDefaultBranchAsync(CancellationToken cancellationToken = default)
     => GetDefaultBranchAsync(repositoryPath: null, cancellationToken);
 
-  /// <summary>
-  /// Auto-detects the default branch of the repository.
-  /// First tries to read the symbolic ref for origin/HEAD, then falls back to checking
-  /// for common branch names (main, master, dev).
-  /// </summary>
-  /// <param name="repositoryPath">Repository to inspect. Null uses the process working directory.</param>
-  /// <param name="cancellationToken">Cancellation token for the operation.</param>
-  /// <returns>GitDefaultBranchResult containing success status, branch name, and any error message.</returns>
-  /// <example>
-  /// GitDefaultBranchResult result = await Git.GetDefaultBranchAsync("/path/to/repo");
-  /// if (result.Success)
-  /// {
-  ///   Console.WriteLine($"Default branch: {result.BranchName}");
-  /// }
-  /// </example>
   public static async Task<GitDefaultBranchResult> GetDefaultBranchAsync(
     string? repositoryPath,
     CancellationToken cancellationToken = default)
   {
-    CommandOutput symbolicRefResult = await GitBuilder(
+    CommandOutput symbolicRefResultCommandOutput = await GitBuilder(
         repositoryPath,
         "symbolic-ref",
         "refs/remotes/origin/HEAD",
@@ -58,9 +29,9 @@ public static partial class Git
       .CaptureAsync(cancellationToken)
       .ConfigureAwait(false);
 
-    if (symbolicRefResult.Success)
+    if (symbolicRefResultCommandOutput.Success)
     {
-      string? branchName = BranchFromOriginHead(symbolicRefResult.Stdout);
+      string? branchName = BranchFromOriginHead(symbolicRefResultCommandOutput.Stdout);
       if (branchName is not null)
       {
         return new GitDefaultBranchResult(true, branchName, null);
@@ -70,7 +41,7 @@ public static partial class Git
     string[] commonBranches = ["main", "master", "dev"];
     foreach (string branch in commonBranches)
     {
-      CommandOutput existsResult = await GitBuilder(
+      CommandOutput existsResultCommandOutput = await GitBuilder(
           repositoryPath,
           "show-ref",
           "--verify",
@@ -79,7 +50,7 @@ public static partial class Git
         .CaptureAsync(cancellationToken)
         .ConfigureAwait(false);
 
-      if (existsResult.Success)
+      if (existsResultCommandOutput.Success)
       {
         return new GitDefaultBranchResult(true, branch, null);
       }
@@ -91,9 +62,6 @@ public static partial class Git
       "Could not detect default branch. No origin/HEAD and no common branch names (main, master, dev) found.");
   }
 
-  /// <summary>
-  /// Strips one leading <c>origin/</c> from <c>git symbolic-ref --short</c> output.
-  /// </summary>
   private static string? BranchFromOriginHead(string symbolicRefOutput)
   {
     string trimmed = symbolicRefOutput.Trim();

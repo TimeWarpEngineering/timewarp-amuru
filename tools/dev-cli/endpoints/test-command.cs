@@ -2,6 +2,10 @@
 // Test command - runs the integration test suite
 #endregion
 
+#region Design
+// - Handle: DotNet.Run carries the dotnet command span and TRACEPARENT into the suite.
+#endregion
+
 using static DevCli.ProcessHelpers;
 
 namespace DevCli.Endpoints;
@@ -37,12 +41,11 @@ public sealed class TestCommand : ICommand<Unit>
       try
       {
         Directory.SetCurrentDirectory(testsDir);
-        // DotNet.Run carries the dotnet command span and TRACEPARENT into the suite (task 150).
-        CommandOutput output = await DotNet.Run()
+        CommandOutput commandOutput = await DotNet.Run()
           .WithFile(runTestsPath)
           .WithNoValidation()
           .CaptureAsync(cancellationToken);
-        int exitCode = await WriteOutputAsync(output);
+        int exitCode = await WriteOutputAsync(commandOutput);
 
         if (exitCode != 0)
         {

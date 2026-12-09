@@ -2,6 +2,10 @@
 // Build command - builds the TimeWarp.Amuru project
 #endregion
 
+#region Design
+// - Handle: DotNet.Build tags this command span with build.command and build.configuration.
+#endregion
+
 namespace DevCli.Endpoints;
 
 [NuruRoute("build", Description = "Build the TimeWarp.Amuru project")]
@@ -31,20 +35,19 @@ public sealed class BuildCommand : ICommand<Unit>
         Environment.Exit(1);
       }
 
-      // DotNet.Build tags this command span with build.command and build.configuration (task 144).
-      CommandOutput output = await DotNet.Build(solutionPath)
+      CommandOutput commandOutput = await DotNet.Build(solutionPath)
         .WithConfiguration("Release")
         .WithVerbosity(verbosity)
         .WithNoValidation()
         .CaptureAsync(cancellationToken);
 
-      if (!string.IsNullOrEmpty(output.Stdout))
-        await TimeWarpTerminal.Default.WriteLineAsync(output.Stdout);
+      if (!string.IsNullOrEmpty(commandOutput.Stdout))
+        await TimeWarpTerminal.Default.WriteLineAsync(commandOutput.Stdout);
 
-      if (!string.IsNullOrEmpty(output.Stderr))
-        await TimeWarpTerminal.Default.WriteErrorLineAsync(output.Stderr);
+      if (!string.IsNullOrEmpty(commandOutput.Stderr))
+        await TimeWarpTerminal.Default.WriteErrorLineAsync(commandOutput.Stderr);
 
-      int exitCode = output.ExitCode;
+      int exitCode = commandOutput.ExitCode;
 
       if (exitCode != 0)
       {

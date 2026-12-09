@@ -25,9 +25,9 @@ namespace DotNet_
 
     public static async Task BasicBuilder_Should_CreateBuilder()
     {
-      DotNetWatchBuilder watchBuilder = DotNet.Watch();
+      DotNetWatchBuilder dotNetWatchBuilder = DotNet.Watch();
 
-      watchBuilder.ShouldNotBeNull();
+      dotNetWatchBuilder.ShouldNotBeNull();
 
       await Task.CompletedTask;
     }

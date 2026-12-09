@@ -9,6 +9,8 @@
 // SUT: FzfBuilder (the builder class)
 // Action: FromInput (the input source methods: FromInput, FromFiles, FromCommand)
 // Tests verify input sources are configured correctly
+// - WorkingDirectoryAndEnvironment_Should_NotAppearInCommand: Note: Working directory and environment
+//   variables don't appear in ToCommandString()
 #endregion
 
 #if !JARIBU_MULTI
@@ -77,7 +79,6 @@ namespace FzfBuilder_
 
     public static async Task WorkingDirectoryAndEnvironment_Should_NotAppearInCommand()
     {
-      // Note: Working directory and environment variables don't appear in ToCommandString()
       string command = Fzf.Builder()
         .WithWorkingDirectory("/tmp")
         .WithEnvironmentVariable("FZF_DEFAULT_OPTS", "--height 40%")
@@ -198,14 +199,14 @@ namespace FzfBuilder_
       {
         CliConfiguration.SetCommandPath("fzf", mockPath);
 
-        CommandOutput output = await Fzf.Builder()
+        CommandOutput commandOutput = await Fzf.Builder()
           .WithWorkingDirectory(root)
           .WithEnvironmentVariable("FZF_STAGE_MARKER", "stage-ok")
           .FromCommand("printf %s hi")
           .CaptureAsync();
 
-        output.Success.ShouldBeTrue(output.Stderr);
-        string[] lines = output.GetLines();
+        commandOutput.Success.ShouldBeTrue(commandOutput.Stderr);
+        string[] lines = commandOutput.GetLines();
         lines.ShouldContain(root);
         lines.ShouldContain("stage-ok");
       }

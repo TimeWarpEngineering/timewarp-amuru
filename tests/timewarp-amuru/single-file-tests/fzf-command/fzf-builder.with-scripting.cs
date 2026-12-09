@@ -44,9 +44,8 @@ namespace FzfBuilder_
 
     public static async Task FilterMode_Should_AddFlag()
     {
-      // This tests that the command builds correctly even if fzf might not be installed
       string command = Fzf.Builder()
-        .WithFilter("test")  // Use filter mode to avoid interactive requirement
+        .WithFilter("test")
         .FromInput("test1", "test2", "test3")
         .Build()
         .ToCommandString();

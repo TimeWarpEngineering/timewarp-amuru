@@ -57,12 +57,12 @@ public sealed class VerifySamplesCommand : ICommand<Unit>
         string relativePath = Path.GetRelativePath(repoRoot, sampleFile);
         Terminal.WriteLine($"  Compiling: {relativePath}");
 
-        CommandOutput output = await DotNet.Build(sampleFile)
+        CommandOutput commandOutput = await DotNet.Build(sampleFile)
           .WithConfiguration("Release")
           .WithVerbosity("minimal")
           .WithNoValidation()
           .CaptureAsync(cancellationToken);
-        int exitCode = await WriteOutputAsync(output);
+        int exitCode = await WriteOutputAsync(commandOutput);
 
         if (exitCode != 0)
         {

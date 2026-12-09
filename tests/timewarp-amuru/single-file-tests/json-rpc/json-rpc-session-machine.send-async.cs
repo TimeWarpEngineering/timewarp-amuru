@@ -21,7 +21,6 @@ return await RunAllTests();
 
 namespace JsonRpcSessionMachine_
 {
-
   using System.Text.Json;
   using TimeWarp.Amuru.JsonRpc;
   using TimeWarp.Ramani;
@@ -36,9 +35,9 @@ namespace JsonRpcSessionMachine_
 
     public static async Task Definition_Should_Build()
     {
-      StateMachineDefinition definition = JsonRpcSessionMachine.Definition();
+      StateMachineDefinition stateMachineDefinition = JsonRpcSessionMachine.Definition();
 
-      definition.Name.ShouldBe("json-rpc-session");
+      stateMachineDefinition.Name.ShouldBe("json-rpc-session");
       await Task.CompletedTask;
     }
 
@@ -47,10 +46,10 @@ namespace JsonRpcSessionMachine_
       string frame = JsonRpcFrames.WriteRequest("9", "initialize", """{"x":1}""");
 
       frame.ShouldEndWith("\n");
-      using var document = JsonDocument.Parse(frame.TrimEnd('\n'));
-      document.RootElement.GetProperty("jsonrpc").GetString().ShouldBe("2.0");
-      document.RootElement.GetProperty("method").GetString().ShouldBe("initialize");
-      document.RootElement.GetProperty("params").GetProperty("x").GetInt32().ShouldBe(1);
+      using var jsonDocument = JsonDocument.Parse(frame.TrimEnd('\n'));
+      jsonDocument.RootElement.GetProperty("jsonrpc").GetString().ShouldBe("2.0");
+      jsonDocument.RootElement.GetProperty("method").GetString().ShouldBe("initialize");
+      jsonDocument.RootElement.GetProperty("params").GetProperty("x").GetInt32().ShouldBe(1);
       JsonRpcFrames.TryReadId(frame, out string id).ShouldBeTrue();
       id.ShouldBe("9");
       JsonRpcFrames.TryReadId("""{"id":3}""", out string numeric).ShouldBeTrue();
@@ -61,402 +60,402 @@ namespace JsonRpcSessionMachine_
 
     public static async Task Idle_Start_Should_EnterStarting()
     {
-      (JsonRpcSessionMachine machine, _, FakeJsonRpcProcessSeam seam) = Create(holdStart: true);
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = Create(holdStart: true);
 
-      MachineStep step = await machine.SendAsync(new Start());
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new Start());
 
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      step.Configuration.ActiveStates.ShouldBe(["Starting"]);
-      machine.State.ShouldBe(JsonRpcSessionState.Starting);
-      seam.StartCount.ShouldBe(0);
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      machineStep.MachineConfiguration.ActiveStates.ShouldBe(["Starting"]);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Starting);
+      fakeJsonRpcProcessSeam.StartCount.ShouldBe(0);
     }
 
     public static async Task Idle_IllegalSignals_Should_BeRefused()
     {
-      (JsonRpcSessionMachine machine, _, _) = Create();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = Create();
 
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Idle, new Started(), "the child has not started");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Idle, new Send("1", "m", null), "the child is not ready");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Idle, new Response("1", "{}"), "the child is not ready");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Idle, new RequestTimeout("1"), "the child is not ready");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Idle, new Release("1"), "the child is not running");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Idle, new ChildExited(), "the child is not running");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Idle, new ReadFault(), "the child is not running");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Idle, new Dispose(), "the child is not running");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Idle, new Started(), "the child has not started");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Idle, new Send("1", "m", null), "the child is not ready");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Idle, new Response("1", "{}"), "the child is not ready");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Idle, new RequestTimeout("1"), "the child is not ready");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Idle, new Release("1"), "the child is not running");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Idle, new ChildExited(), "the child is not running");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Idle, new ReadFault(), "the child is not running");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Idle, new Dispose(), "the child is not running");
     }
 
     public static async Task Starting_Completion_Should_EnterReadyWithoutHostStarted()
     {
-      (JsonRpcSessionMachine machine, _, FakeJsonRpcProcessSeam seam) = Create();
-      StepLog log = new();
-      machine.StepObserver = log;
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = Create();
+      StepLog stepLog = new();
+      jsonRpcSessionMachine.MachineStepObserver = stepLog;
 
-      MachineStep step = await machine.SendAsync(new Start());
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new Start());
 
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      await UntilAsync(() => machine.State == JsonRpcSessionState.Ready);
-      seam.StartCount.ShouldBe(1);
-      log.Snapshot().ShouldContain(candidate => candidate.Signal is Started && candidate.Outcome == MachineStepOutcome.Taken);
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      await UntilAsync(() => jsonRpcSessionMachine.State == JsonRpcSessionState.Ready);
+      fakeJsonRpcProcessSeam.StartCount.ShouldBe(1);
+      stepLog.Snapshot().ShouldContain(candidate => candidate.Signal is Started && candidate.MachineStepOutcome == MachineStepOutcome.Taken);
     }
 
     public static async Task Starting_Send_Should_RefuseBecauseTheChildIsNotReady()
     {
-      (JsonRpcSessionMachine machine, _, _) = await StartingAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await StartingAsync();
 
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Starting, new Send("1", "m", null), "the child is not ready");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Starting, new Send("1", "m", null), "the child is not ready");
     }
 
     public static async Task Starting_SecondStart_Should_Refuse()
     {
-      (JsonRpcSessionMachine machine, _, _) = await StartingAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await StartingAsync();
 
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Starting, new Start(), "the child is starting");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Starting, new Start(), "the child is starting");
     }
 
     public static async Task Starting_ChildExited_Should_EnterExited()
     {
-      (JsonRpcSessionMachine machine, _, _) = await StartingAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await StartingAsync();
 
-      MachineStep step = await machine.SendAsync(new ChildExited());
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new ChildExited());
 
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      step.Configuration.ActiveStates.ShouldBe(["Exited"]);
-      machine.State.ShouldBe(JsonRpcSessionState.Exited);
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      machineStep.MachineConfiguration.ActiveStates.ShouldBe(["Exited"]);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Exited);
     }
 
     public static async Task Starting_ReadFault_Should_EnterFaulted()
     {
-      (JsonRpcSessionMachine machine, _, _) = await StartingAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await StartingAsync();
 
-      MachineStep step = await machine.SendAsync(new ReadFault());
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new ReadFault());
 
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      machine.State.ShouldBe(JsonRpcSessionState.Faulted);
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Faulted);
     }
 
     public static async Task Starting_OtherSignals_Should_BeRefused()
     {
-      (JsonRpcSessionMachine machine, _, _) = await StartingAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await StartingAsync();
 
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Starting, new Response("1", "{}"), "the child is not ready");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Starting, new RequestTimeout("1"), "the child is not ready");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Starting, new Release("1"), "the child is not ready");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Starting, new Dispose(), "the child is not ready");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Starting, new Response("1", "{}"), "the child is not ready");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Starting, new RequestTimeout("1"), "the child is not ready");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Starting, new Release("1"), "the child is not ready");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Starting, new Dispose(), "the child is not ready");
     }
 
     public static async Task Ready_Send_Should_RecordTheIdAndWriteTheFrame()
     {
-      (JsonRpcSessionMachine machine, JsonRpcSessionContext context, FakeJsonRpcProcessSeam seam) = await ReadyAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = await ReadyAsync();
 
-      MachineStep step = await machine.SendAsync(new Send("7", "tools/list", """{"cursor":"0"}"""));
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new Send("7", "tools/list", """{"cursor":"0"}"""));
 
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      machine.State.ShouldBe(JsonRpcSessionState.Ready);
-      context.InFlight["7"].Status.ShouldBe(JsonRpcInFlightStatus.Pending);
-      await UntilAsync(() => seam.Frames().Length == 1);
-      string frame = seam.Frames()[0];
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Ready);
+      jsonRpcSessionContext.InFlight["7"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Pending);
+      await UntilAsync(() => fakeJsonRpcProcessSeam.Frames().Length == 1);
+      string frame = fakeJsonRpcProcessSeam.Frames()[0];
       frame.ShouldEndWith("\n");
-      using var document = JsonDocument.Parse(frame.TrimEnd('\n'));
-      document.RootElement.GetProperty("id").GetString().ShouldBe("7");
-      document.RootElement.GetProperty("method").GetString().ShouldBe("tools/list");
-      document.RootElement.GetProperty("params").GetProperty("cursor").GetString().ShouldBe("0");
+      using var jsonDocument = JsonDocument.Parse(frame.TrimEnd('\n'));
+      jsonDocument.RootElement.GetProperty("id").GetString().ShouldBe("7");
+      jsonDocument.RootElement.GetProperty("method").GetString().ShouldBe("tools/list");
+      jsonDocument.RootElement.GetProperty("params").GetProperty("cursor").GetString().ShouldBe("0");
     }
 
     public static async Task Ready_OverlappingSends_Should_StayReady()
     {
-      (JsonRpcSessionMachine machine, JsonRpcSessionContext context, _) = await ReadyAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, _) = await ReadyAsync();
 
-      MachineStep first = await machine.SendAsync(new Send("a", "one", null));
-      MachineStep second = await machine.SendAsync(new Send("b", "two", null));
+      MachineStep firstMachineStep = await jsonRpcSessionMachine.SendAsync(new Send("a", "one", null));
+      MachineStep secondMachineStep = await jsonRpcSessionMachine.SendAsync(new Send("b", "two", null));
 
-      first.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      second.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      machine.State.ShouldBe(JsonRpcSessionState.Ready);
-      context.InFlight.Count.ShouldBe(2);
+      firstMachineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      secondMachineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Ready);
+      jsonRpcSessionContext.InFlight.Count.ShouldBe(2);
     }
 
     public static async Task Ready_Response_Should_CompleteTheId()
     {
-      (JsonRpcSessionMachine machine, JsonRpcSessionContext context, _) = await ReadyAsync();
-      await machine.SendAsync(new Send("7", "tools/list", null));
+      (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, _) = await ReadyAsync();
+      await jsonRpcSessionMachine.SendAsync(new Send("7", "tools/list", null));
 
-      MachineStep step = await machine.SendAsync(new Response("7", """{"id":"7","result":1}"""));
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new Response("7", """{"id":"7","result":1}"""));
 
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      machine.State.ShouldBe(JsonRpcSessionState.Ready);
-      context.InFlight["7"].Status.ShouldBe(JsonRpcInFlightStatus.Completed);
-      context.InFlight["7"].Payload.ShouldBe("""{"id":"7","result":1}""");
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Ready);
+      jsonRpcSessionContext.InFlight["7"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Completed);
+      jsonRpcSessionContext.InFlight["7"].Payload.ShouldBe("""{"id":"7","result":1}""");
     }
 
     public static async Task Ready_UnknownResponse_Should_Refuse()
     {
-      (JsonRpcSessionMachine machine, _, _) = await ReadyAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await ReadyAsync();
 
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Ready, new Response("missing", "{}"), "unknown request id");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Ready, new Response("missing", "{}"), "unknown request id");
     }
 
     public static async Task Ready_RequestTimeout_Should_CompleteTheIdAndStayReady()
     {
-      (JsonRpcSessionMachine machine, JsonRpcSessionContext context, _) = await ReadyAsync();
-      await machine.SendAsync(new Send("7", "tools/list", null));
-      await machine.SendAsync(new Send("8", "tools/call", null));
+      (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, _) = await ReadyAsync();
+      await jsonRpcSessionMachine.SendAsync(new Send("7", "tools/list", null));
+      await jsonRpcSessionMachine.SendAsync(new Send("8", "tools/call", null));
 
-      MachineStep step = await machine.SendAsync(new RequestTimeout("7"));
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new RequestTimeout("7"));
 
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      machine.State.ShouldBe(JsonRpcSessionState.Ready);
-      context.InFlight["7"].Status.ShouldBe(JsonRpcInFlightStatus.TimedOut);
-      context.InFlight["8"].Status.ShouldBe(JsonRpcInFlightStatus.Pending);
-      MachineStep again = await machine.SendAsync(new Send("9", "ping", null));
-      again.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      machine.State.ShouldBe(JsonRpcSessionState.Ready);
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Ready);
+      jsonRpcSessionContext.InFlight["7"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.TimedOut);
+      jsonRpcSessionContext.InFlight["8"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Pending);
+      MachineStep againMachineStep = await jsonRpcSessionMachine.SendAsync(new Send("9", "ping", null));
+      againMachineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Ready);
     }
 
     public static async Task Ready_UnknownRequestTimeout_Should_Refuse()
     {
-      (JsonRpcSessionMachine machine, _, _) = await ReadyAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await ReadyAsync();
 
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Ready, new RequestTimeout("missing"), "unknown request id");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Ready, new RequestTimeout("missing"), "unknown request id");
     }
 
     public static async Task Ready_ChildExited_Should_FailEveryInFlightId()
     {
-      (JsonRpcSessionMachine machine, JsonRpcSessionContext context, _) = await ReadyAsync();
-      await machine.SendAsync(new Send("a", "one", null));
-      await machine.SendAsync(new Send("b", "two", null));
+      (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, _) = await ReadyAsync();
+      await jsonRpcSessionMachine.SendAsync(new Send("a", "one", null));
+      await jsonRpcSessionMachine.SendAsync(new Send("b", "two", null));
 
-      MachineStep step = await machine.SendAsync(new ChildExited());
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new ChildExited());
 
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      step.Configuration.ActiveStates.ShouldBe(["Exited"]);
-      machine.State.ShouldBe(JsonRpcSessionState.Exited);
-      context.InFlight["a"].Status.ShouldBe(JsonRpcInFlightStatus.Failed);
-      context.InFlight["b"].Status.ShouldBe(JsonRpcInFlightStatus.Failed);
-      context.InFlight["a"].Payload.ShouldBe("the child exited");
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      machineStep.MachineConfiguration.ActiveStates.ShouldBe(["Exited"]);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Exited);
+      jsonRpcSessionContext.InFlight["a"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
+      jsonRpcSessionContext.InFlight["b"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
+      jsonRpcSessionContext.InFlight["a"].Payload.ShouldBe("the child exited");
     }
 
     public static async Task Ready_Dispose_Should_EnterStoppingAndStopTheSeam()
     {
-      (JsonRpcSessionMachine machine, _, FakeJsonRpcProcessSeam seam) = await ReadyAsync();
-      seam.HoldStop();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = await ReadyAsync();
+      fakeJsonRpcProcessSeam.HoldStop();
 
-      MachineStep step = await machine.SendAsync(new Dispose());
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new Dispose());
 
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      machine.State.ShouldBe(JsonRpcSessionState.Stopping);
-      seam.ReleaseStop();
-      await UntilAsync(() => seam.StopCount == 1);
-      await UntilAsync(() => machine.State == JsonRpcSessionState.Exited);
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Stopping);
+      fakeJsonRpcProcessSeam.ReleaseStop();
+      await UntilAsync(() => fakeJsonRpcProcessSeam.StopCount == 1);
+      await UntilAsync(() => jsonRpcSessionMachine.State == JsonRpcSessionState.Exited);
     }
 
     public static async Task Ready_ReadFault_Should_EnterFaulted()
     {
-      (JsonRpcSessionMachine machine, JsonRpcSessionContext context, _) = await ReadyAsync();
-      await machine.SendAsync(new Send("7", "tools/list", null));
+      (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, _) = await ReadyAsync();
+      await jsonRpcSessionMachine.SendAsync(new Send("7", "tools/list", null));
 
-      MachineStep step = await machine.SendAsync(new ReadFault());
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new ReadFault());
 
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      machine.State.ShouldBe(JsonRpcSessionState.Faulted);
-      context.InFlight["7"].Status.ShouldBe(JsonRpcInFlightStatus.Failed);
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Faulted);
+      jsonRpcSessionContext.InFlight["7"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
     }
 
     public static async Task Ready_ReadException_Should_FaultTheSession()
     {
-      (JsonRpcSessionMachine machine, _, FakeJsonRpcProcessSeam seam) = await ReadyAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = await ReadyAsync();
 
-      seam.EnqueueFault(new InvalidOperationException("broken pipe"));
+      fakeJsonRpcProcessSeam.EnqueueFault(new InvalidOperationException("broken pipe"));
 
-      await UntilAsync(() => machine.State == JsonRpcSessionState.Faulted);
+      await UntilAsync(() => jsonRpcSessionMachine.State == JsonRpcSessionState.Faulted);
     }
 
     public static async Task Ready_InboundFrame_Should_CompleteTheId()
     {
-      (JsonRpcSessionMachine machine, JsonRpcSessionContext context, FakeJsonRpcProcessSeam seam) = await ReadyAsync();
-      await machine.SendAsync(new Send("7", "tools/list", null));
-      await UntilAsync(() => seam.Frames().Length == 1);
+      (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = await ReadyAsync();
+      await jsonRpcSessionMachine.SendAsync(new Send("7", "tools/list", null));
+      await UntilAsync(() => fakeJsonRpcProcessSeam.Frames().Length == 1);
 
-      seam.Enqueue("""{"jsonrpc":"2.0","id":"7","result":true}""");
+      fakeJsonRpcProcessSeam.Enqueue("""{"jsonrpc":"2.0","id":"7","result":true}""");
 
-      await UntilAsync(() => context.InFlight["7"].Status == JsonRpcInFlightStatus.Completed);
-      machine.State.ShouldBe(JsonRpcSessionState.Ready);
-      context.InFlight["7"].Payload.ShouldBe("""{"jsonrpc":"2.0","id":"7","result":true}""");
+      await UntilAsync(() => jsonRpcSessionContext.InFlight["7"].JsonRpcInFlightStatus == JsonRpcInFlightStatus.Completed);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Ready);
+      jsonRpcSessionContext.InFlight["7"].Payload.ShouldBe("""{"jsonrpc":"2.0","id":"7","result":true}""");
     }
 
     public static async Task Ready_EndOfStream_Should_FailInFlightIds()
     {
-      (JsonRpcSessionMachine machine, JsonRpcSessionContext context, FakeJsonRpcProcessSeam seam) = await ReadyAsync();
-      await machine.SendAsync(new Send("a", "one", null));
-      await machine.SendAsync(new Send("b", "two", null));
-      await UntilAsync(() => seam.Frames().Length == 2);
+      (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = await ReadyAsync();
+      await jsonRpcSessionMachine.SendAsync(new Send("a", "one", null));
+      await jsonRpcSessionMachine.SendAsync(new Send("b", "two", null));
+      await UntilAsync(() => fakeJsonRpcProcessSeam.Frames().Length == 2);
 
-      seam.EnqueueEof();
+      fakeJsonRpcProcessSeam.EnqueueEof();
 
-      await UntilAsync(() => machine.State == JsonRpcSessionState.Exited);
-      context.InFlight["a"].Status.ShouldBe(JsonRpcInFlightStatus.Failed);
-      context.InFlight["b"].Status.ShouldBe(JsonRpcInFlightStatus.Failed);
+      await UntilAsync(() => jsonRpcSessionMachine.State == JsonRpcSessionState.Exited);
+      jsonRpcSessionContext.InFlight["a"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
+      jsonRpcSessionContext.InFlight["b"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
     }
 
     public static async Task Ready_Start_Should_RefuseBecauseAlreadyRunning()
     {
-      (JsonRpcSessionMachine machine, _, _) = await ReadyAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await ReadyAsync();
 
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Ready, new Start(), "already running");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Ready, new Started(), "already running");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Ready, new Start(), "already running");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Ready, new Started(), "already running");
     }
 
     public static async Task Stopping_ChildExitedFromReadyRequest_Should_FailTheId()
     {
-      (JsonRpcSessionMachine machine, JsonRpcSessionContext context, FakeJsonRpcProcessSeam seam) = await ReadyAsync();
-      await machine.SendAsync(new Send("7", "tools/list", null));
-      seam.HoldStop();
-      MachineStep dispose = await machine.SendAsync(new Dispose());
-      dispose.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      machine.State.ShouldBe(JsonRpcSessionState.Stopping);
+      (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = await ReadyAsync();
+      await jsonRpcSessionMachine.SendAsync(new Send("7", "tools/list", null));
+      fakeJsonRpcProcessSeam.HoldStop();
+      MachineStep disposeMachineStep = await jsonRpcSessionMachine.SendAsync(new Dispose());
+      disposeMachineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Stopping);
 
-      MachineStep step = await machine.SendAsync(new ChildExited());
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new ChildExited());
 
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      machine.State.ShouldBe(JsonRpcSessionState.Exited);
-      context.InFlight["7"].Status.ShouldBe(JsonRpcInFlightStatus.Failed);
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Exited);
+      jsonRpcSessionContext.InFlight["7"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
     }
 
     public static async Task Stopping_ReadFault_Should_EnterFaulted()
     {
-      (JsonRpcSessionMachine machine, _, _) = await StoppingAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await StoppingAsync();
 
-      MachineStep step = await machine.SendAsync(new ReadFault());
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new ReadFault());
 
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      machine.State.ShouldBe(JsonRpcSessionState.Faulted);
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Faulted);
     }
 
     public static async Task Stopping_Send_Should_Refuse()
     {
-      (JsonRpcSessionMachine machine, _, _) = await StoppingAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await StoppingAsync();
 
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Stopping, new Send("1", "m", null), "the child is stopping");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Stopping, new Send("1", "m", null), "the child is stopping");
     }
 
     public static async Task Stopping_OtherSignals_Should_BeRefused()
     {
-      (JsonRpcSessionMachine machine, _, _) = await StoppingAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await StoppingAsync();
 
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Stopping, new Start(), "the child is stopping");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Stopping, new Started(), "the child is stopping");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Stopping, new Response("1", "{}"), "the child is stopping");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Stopping, new RequestTimeout("1"), "the child is stopping");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Stopping, new Release("1"), "the request is not finished");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Stopping, new Dispose(), "the child is stopping");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Stopping, new Start(), "the child is stopping");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Stopping, new Started(), "the child is stopping");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Stopping, new Response("1", "{}"), "the child is stopping");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Stopping, new RequestTimeout("1"), "the child is stopping");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Stopping, new Release("1"), "the request is not finished");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Stopping, new Dispose(), "the child is stopping");
     }
 
     public static async Task Exited_SendAndStart_Should_BeRefused()
     {
-      (JsonRpcSessionMachine machine, _, _) = await ExitedAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await ExitedAsync();
 
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Exited, new Send("1", "m", null), "the child has exited");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Exited, new Start(), "the child has exited");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new Send("1", "m", null), "the child has exited");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new Start(), "the child has exited");
     }
 
     public static async Task Exited_OtherSignals_Should_BeRefused()
     {
-      (JsonRpcSessionMachine machine, _, _) = await ExitedAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await ExitedAsync();
 
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Exited, new Started(), "the child has exited");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Exited, new Response("1", "{}"), "the child has exited");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Exited, new RequestTimeout("1"), "the child has exited");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Exited, new Release("1"), "the request is not finished");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Exited, new ChildExited(), "the child has exited");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Exited, new ReadFault(), "the child has exited");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Exited, new Dispose(), "the child has exited");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new Started(), "the child has exited");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new Response("1", "{}"), "the child has exited");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new RequestTimeout("1"), "the child has exited");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new Release("1"), "the request is not finished");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new ChildExited(), "the child has exited");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new ReadFault(), "the child has exited");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new Dispose(), "the child has exited");
     }
 
     public static async Task Faulted_SendAndStart_Should_BeRefused()
     {
-      (JsonRpcSessionMachine machine, _, _) = await FaultedAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await FaultedAsync();
 
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Faulted, new Send("1", "m", null), "the session is faulted");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Faulted, new Start(), "the session is faulted");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new Send("1", "m", null), "the session is faulted");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new Start(), "the session is faulted");
     }
 
     public static async Task Faulted_OtherSignals_Should_BeRefused()
     {
-      (JsonRpcSessionMachine machine, _, _) = await FaultedAsync();
+      (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await FaultedAsync();
 
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Faulted, new Started(), "the session is faulted");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Faulted, new Response("1", "{}"), "the session is faulted");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Faulted, new RequestTimeout("1"), "the session is faulted");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Faulted, new Release("1"), "the request is not finished");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Faulted, new ChildExited(), "the session is faulted");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Faulted, new ReadFault(), "the session is faulted");
-      await AssertRefusedAsync(machine, JsonRpcSessionState.Faulted, new Dispose(), "the session is faulted");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new Started(), "the session is faulted");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new Response("1", "{}"), "the session is faulted");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new RequestTimeout("1"), "the session is faulted");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new Release("1"), "the request is not finished");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new ChildExited(), "the session is faulted");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new ReadFault(), "the session is faulted");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new Dispose(), "the session is faulted");
     }
 
     private static (JsonRpcSessionMachine Machine, JsonRpcSessionContext Context, FakeJsonRpcProcessSeam Seam) Create(bool holdStart = false)
     {
-      FakeJsonRpcProcessSeam seam = new() { HoldStart = holdStart };
-      JsonRpcSessionMachine machine = new();
-      JsonRpcSessionContext context = new(seam, machine);
-      machine.Start(context);
-      return (machine, context, seam);
+      FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam = new() { HoldStart = holdStart };
+      JsonRpcSessionMachine jsonRpcSessionMachine = new();
+      JsonRpcSessionContext jsonRpcSessionContext = new(fakeJsonRpcProcessSeam, jsonRpcSessionMachine);
+      jsonRpcSessionMachine.Start(jsonRpcSessionContext);
+      return (jsonRpcSessionMachine, jsonRpcSessionContext, fakeJsonRpcProcessSeam);
     }
 
     private static async Task<(JsonRpcSessionMachine Machine, JsonRpcSessionContext Context, FakeJsonRpcProcessSeam Seam)> StartingAsync()
     {
-      (JsonRpcSessionMachine machine, JsonRpcSessionContext context, FakeJsonRpcProcessSeam seam) = Create(holdStart: true);
-      MachineStep step = await machine.SendAsync(new Start());
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      machine.State.ShouldBe(JsonRpcSessionState.Starting);
-      return (machine, context, seam);
+      (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = Create(holdStart: true);
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new Start());
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Starting);
+      return (jsonRpcSessionMachine, jsonRpcSessionContext, fakeJsonRpcProcessSeam);
     }
 
     private static async Task<(JsonRpcSessionMachine Machine, JsonRpcSessionContext Context, FakeJsonRpcProcessSeam Seam)> ReadyAsync()
     {
-      (JsonRpcSessionMachine machine, JsonRpcSessionContext context, FakeJsonRpcProcessSeam seam) = Create();
-      MachineStep step = await machine.SendAsync(new Start());
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      await UntilAsync(() => machine.State == JsonRpcSessionState.Ready);
-      return (machine, context, seam);
+      (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = Create();
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new Start());
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      await UntilAsync(() => jsonRpcSessionMachine.State == JsonRpcSessionState.Ready);
+      return (jsonRpcSessionMachine, jsonRpcSessionContext, fakeJsonRpcProcessSeam);
     }
 
     private static async Task<(JsonRpcSessionMachine Machine, JsonRpcSessionContext Context, FakeJsonRpcProcessSeam Seam)> StoppingAsync()
     {
-      (JsonRpcSessionMachine machine, JsonRpcSessionContext context, FakeJsonRpcProcessSeam seam) = await ReadyAsync();
-      seam.HoldStop();
-      MachineStep step = await machine.SendAsync(new Dispose());
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      machine.State.ShouldBe(JsonRpcSessionState.Stopping);
-      return (machine, context, seam);
+      (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = await ReadyAsync();
+      fakeJsonRpcProcessSeam.HoldStop();
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new Dispose());
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Stopping);
+      return (jsonRpcSessionMachine, jsonRpcSessionContext, fakeJsonRpcProcessSeam);
     }
 
     private static async Task<(JsonRpcSessionMachine Machine, JsonRpcSessionContext Context, FakeJsonRpcProcessSeam Seam)> ExitedAsync()
     {
-      (JsonRpcSessionMachine machine, JsonRpcSessionContext context, FakeJsonRpcProcessSeam seam) = await ReadyAsync();
-      MachineStep step = await machine.SendAsync(new ChildExited());
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      return (machine, context, seam);
+      (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = await ReadyAsync();
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new ChildExited());
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      return (jsonRpcSessionMachine, jsonRpcSessionContext, fakeJsonRpcProcessSeam);
     }
 
     private static async Task<(JsonRpcSessionMachine Machine, JsonRpcSessionContext Context, FakeJsonRpcProcessSeam Seam)> FaultedAsync()
     {
-      (JsonRpcSessionMachine machine, JsonRpcSessionContext context, FakeJsonRpcProcessSeam seam) = await ReadyAsync();
-      MachineStep step = await machine.SendAsync(new ReadFault());
-      step.Outcome.ShouldBe(MachineStepOutcome.Taken);
-      return (machine, context, seam);
+      (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = await ReadyAsync();
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new ReadFault());
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
+      return (jsonRpcSessionMachine, jsonRpcSessionContext, fakeJsonRpcProcessSeam);
     }
 
     private static async Task AssertRefusedAsync
     (
-      JsonRpcSessionMachine machine,
-      JsonRpcSessionState state,
+      JsonRpcSessionMachine jsonRpcSessionMachine,
+      JsonRpcSessionState jsonRpcSessionState,
       ISignal signal,
       string reason
     )
     {
-      MachineStep step = await machine.SendAsync(signal);
-      step.Outcome.ShouldBe(MachineStepOutcome.Refused);
-      step.Reason.ShouldBe(reason);
-      machine.State.ShouldBe(state);
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(signal);
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Refused);
+      machineStep.Reason.ShouldBe(reason);
+      jsonRpcSessionMachine.State.ShouldBe(jsonRpcSessionState);
     }
 
     private static async Task UntilAsync(Func<bool> condition)

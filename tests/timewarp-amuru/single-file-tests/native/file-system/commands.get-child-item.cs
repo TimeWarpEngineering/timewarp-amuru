@@ -34,13 +34,13 @@ namespace Commands_
         await File.WriteAllTextAsync(Path.Combine(testDir, "file2.txt"), "content2");
         Directory.CreateDirectory(Path.Combine(testDir, "subdir"));
 
-        CommandOutput result = Commands.GetChildItem(testDir);
+        CommandOutput commandOutput = Commands.GetChildItem(testDir);
 
-        result.Success.ShouldBeTrue();
-        result.Stdout.ShouldContain("file1.txt");
-        result.Stdout.ShouldContain("file2.txt");
-        result.Stdout.ShouldContain("subdir");
-        result.ExitCode.ShouldBe(0);
+        commandOutput.Success.ShouldBeTrue();
+        commandOutput.Stdout.ShouldContain("file1.txt");
+        commandOutput.Stdout.ShouldContain("file2.txt");
+        commandOutput.Stdout.ShouldContain("subdir");
+        commandOutput.ExitCode.ShouldBe(0);
       }
       finally
       {
@@ -52,11 +52,11 @@ namespace Commands_
     {
       string nonExistentDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
 
-      CommandOutput result = Commands.GetChildItem(nonExistentDir);
+      CommandOutput commandOutput = Commands.GetChildItem(nonExistentDir);
 
-      result.Success.ShouldBeFalse();
-      result.Stderr.ShouldContain("No such file");
-      result.ExitCode.ShouldBe(1);
+      commandOutput.Success.ShouldBeFalse();
+      commandOutput.Stderr.ShouldContain("No such file");
+      commandOutput.ExitCode.ShouldBe(1);
 
       await Task.CompletedTask;
     }
@@ -71,11 +71,11 @@ namespace Commands_
         await File.WriteAllTextAsync(Path.Combine(testDir, "keep.txt"), "k");
         await File.WriteAllTextAsync(Path.Combine(testDir, "skip.log"), "s");
 
-        CommandOutput result = Commands.GetChildItem(Path.Combine(testDir, "*.txt"));
+        CommandOutput commandOutput = Commands.GetChildItem(Path.Combine(testDir, "*.txt"));
 
-        result.Success.ShouldBeTrue();
-        result.Stdout.ShouldContain("keep.txt");
-        result.Stdout.ShouldNotContain("skip.log");
+        commandOutput.Success.ShouldBeTrue();
+        commandOutput.Stdout.ShouldContain("keep.txt");
+        commandOutput.Stdout.ShouldNotContain("skip.log");
       }
       finally
       {
@@ -95,21 +95,21 @@ namespace Commands_
         await File.WriteAllTextAsync(Path.Combine(testDir, "sub", "skip.log"), "s");
         await File.WriteAllTextAsync(Path.Combine(testDir, ".secret"), "h");
 
-        CommandOutput recursive = Commands.GetChildItem(testDir, recursive: true, pattern: "*.txt");
-        recursive.Success.ShouldBeTrue();
-        recursive.Stdout.ShouldContain("root.txt");
-        recursive.Stdout.ShouldContain("nested.txt");
-        recursive.Stdout.ShouldNotContain("skip.log");
+        CommandOutput recursiveCommandOutput = Commands.GetChildItem(testDir, recursive: true, pattern: "*.txt");
+        recursiveCommandOutput.Success.ShouldBeTrue();
+        recursiveCommandOutput.Stdout.ShouldContain("root.txt");
+        recursiveCommandOutput.Stdout.ShouldContain("nested.txt");
+        recursiveCommandOutput.Stdout.ShouldNotContain("skip.log");
 
-        CommandOutput excluded = Commands.GetChildItem(testDir, recursive: true, exclude: "*.log");
-        excluded.Success.ShouldBeTrue();
-        excluded.Stdout.ShouldNotContain("skip.log");
-        excluded.Stdout.ShouldContain("root.txt");
+        CommandOutput excludedCommandOutput = Commands.GetChildItem(testDir, recursive: true, exclude: "*.log");
+        excludedCommandOutput.Success.ShouldBeTrue();
+        excludedCommandOutput.Stdout.ShouldNotContain("skip.log");
+        excludedCommandOutput.Stdout.ShouldContain("root.txt");
 
-        CommandOutput visible = Commands.GetChildItem(testDir, includeHidden: false);
-        visible.Success.ShouldBeTrue();
-        visible.Stdout.ShouldNotContain(".secret");
-        visible.Stdout.ShouldContain("root.txt");
+        CommandOutput visibleCommandOutput = Commands.GetChildItem(testDir, includeHidden: false);
+        visibleCommandOutput.Success.ShouldBeTrue();
+        visibleCommandOutput.Stdout.ShouldNotContain(".secret");
+        visibleCommandOutput.Stdout.ShouldContain("root.txt");
       }
       finally
       {

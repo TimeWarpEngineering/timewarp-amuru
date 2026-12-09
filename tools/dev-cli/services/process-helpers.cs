@@ -12,16 +12,16 @@ namespace DevCli;
 
 public static class ProcessHelpers
 {
-  public static async Task<int> WriteOutputAsync(CommandOutput output)
+  public static async Task<int> WriteOutputAsync(CommandOutput commandOutput)
   {
-    ArgumentNullException.ThrowIfNull(output);
+    ArgumentNullException.ThrowIfNull(commandOutput);
 
-    if (!string.IsNullOrEmpty(output.Stdout))
-      await TimeWarpTerminal.Default.WriteLineAsync(output.Stdout);
+    if (!string.IsNullOrEmpty(commandOutput.Stdout))
+      await TimeWarpTerminal.Default.WriteLineAsync(commandOutput.Stdout);
 
-    if (!string.IsNullOrEmpty(output.Stderr))
-      await TimeWarpTerminal.Default.WriteErrorLineAsync(output.Stderr);
+    if (!string.IsNullOrEmpty(commandOutput.Stderr))
+      await TimeWarpTerminal.Default.WriteErrorLineAsync(commandOutput.Stderr);
 
-    return output.ExitCode;
+    return commandOutput.ExitCode;
   }
 }

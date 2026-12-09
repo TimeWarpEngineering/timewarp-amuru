@@ -118,13 +118,13 @@ namespace DotNet_
 
     public static async Task WithProjectAndWithFile_Should_Throw()
     {
-      DotNetRunBuilder builder = DotNet.Run().WithProject("test.csproj");
+      DotNetRunBuilder dotNetRunBuilder = DotNet.Run().WithProject("test.csproj");
 
-      Should.Throw<InvalidOperationException>(() => builder.WithFile("app.cs"));
+      Should.Throw<InvalidOperationException>(() => dotNetRunBuilder.WithFile("app.cs"));
 
-      DotNetRunBuilder fileBuilder = DotNet.Run().WithFile("app.cs");
+      DotNetRunBuilder fileBuilderDotNetRunBuilder = DotNet.Run().WithFile("app.cs");
 
-      Should.Throw<InvalidOperationException>(() => fileBuilder.WithProject("test.csproj"));
+      Should.Throw<InvalidOperationException>(() => fileBuilderDotNetRunBuilder.WithProject("test.csproj"));
 
       await Task.CompletedTask;
     }
@@ -161,10 +161,10 @@ namespace DotNet_
 
     public static async Task WithArtifactsPathBlank_Should_Throw()
     {
-      DotNetRunBuilder builder = DotNet.Run();
+      DotNetRunBuilder dotNetRunBuilder = DotNet.Run();
 
-      Should.Throw<ArgumentException>(() => builder.WithArtifactsPath(""));
-      Should.Throw<ArgumentException>(() => builder.WithArtifactsPath(" "));
+      Should.Throw<ArgumentException>(() => dotNetRunBuilder.WithArtifactsPath(""));
+      Should.Throw<ArgumentException>(() => dotNetRunBuilder.WithArtifactsPath(" "));
 
       await Task.CompletedTask;
     }
@@ -198,15 +198,15 @@ namespace DotNet_
           .Delays(TimeSpan.FromSeconds(5))
           .Returns("ran");
 
-        CommandOutput output = await DotNet.Run()
+        CommandOutput commandOutput = await DotNet.Run()
           .WithFile("app.cs")
           .WithTimeout(TimeSpan.FromMilliseconds(200))
           .WithTimeoutGracePeriod(TimeSpan.Zero)
           .Build()
           .CaptureAsync();
 
-        output.TimedOut.ShouldBeTrue();
-        output.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
+        commandOutput.TimedOut.ShouldBeTrue();
+        commandOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
       }
     }
   }

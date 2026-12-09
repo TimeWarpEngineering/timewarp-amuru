@@ -30,10 +30,10 @@ namespace Git_
         CommandMock.Setup("git", "remote", "set-head", "origin", "--auto")
           .Returns("origin/HEAD set to main");
 
-        GitSetRemoteHeadResult result = await Git.SetRemoteHeadAutoAsync("/path/to/repo.git");
+        GitSetRemoteHeadResult gitSetRemoteHeadResult = await Git.SetRemoteHeadAutoAsync("/path/to/repo.git");
 
-        result.Success.ShouldBeTrue();
-        result.ErrorMessage.ShouldBeNull();
+        gitSetRemoteHeadResult.Success.ShouldBeTrue();
+        gitSetRemoteHeadResult.ErrorMessage.ShouldBeNull();
       }
 
       await Task.CompletedTask;
@@ -46,11 +46,11 @@ namespace Git_
         CommandMock.Setup("git", "remote", "set-head", "origin", "--auto")
           .ReturnsError("fatal: not a git repository", 128);
 
-        GitSetRemoteHeadResult result = await Git.SetRemoteHeadAutoAsync("/path/to/repo.git");
+        GitSetRemoteHeadResult gitSetRemoteHeadResult = await Git.SetRemoteHeadAutoAsync("/path/to/repo.git");
 
-        result.Success.ShouldBeFalse();
-        result.ErrorMessage.ShouldNotBeNull();
-        result.ErrorMessage!.ShouldContain("not a git repository");
+        gitSetRemoteHeadResult.Success.ShouldBeFalse();
+        gitSetRemoteHeadResult.ErrorMessage.ShouldNotBeNull();
+        gitSetRemoteHeadResult.ErrorMessage!.ShouldContain("not a git repository");
       }
 
       await Task.CompletedTask;

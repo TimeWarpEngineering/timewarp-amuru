@@ -70,8 +70,8 @@ internal static class FileSystemWalk
     string? excludePattern)
   {
     string root = NormalizePath(rootPath);
-    DirectoryInfo directory = new(root);
-    if (!directory.Exists)
+    DirectoryInfo directoryInfo = new(root);
+    if (!directoryInfo.Exists)
     {
       throw new DirectoryNotFoundException($"Path not found: {root}");
     }
@@ -81,74 +81,74 @@ internal static class FileSystemWalk
       && !includePattern.Contains('\\', StringComparison.Ordinal)
       && !includePattern.Contains("**", StringComparison.Ordinal);
 
-    foreach (FileSystemInfo entry in Walk(directory, recursive, includeHidden))
+    foreach (FileSystemInfo entryFileSystemInfo in Walk(directoryInfo, recursive, includeHidden))
     {
-      if (!MatchesPattern(entry, root, includePattern, matchNameOnly, isExclude: false))
+      if (!MatchesPattern(entryFileSystemInfo, root, includePattern, matchNameOnly, isExclude: false))
       {
         continue;
       }
 
       if (excludePattern is not null
-        && MatchesPattern(entry, root, excludePattern, matchNameOnly: false, isExclude: true))
+        && MatchesPattern(entryFileSystemInfo, root, excludePattern, matchNameOnly: false, isExclude: true))
       {
         continue;
       }
 
-      yield return entry;
+      yield return entryFileSystemInfo;
     }
   }
 
-  public static bool MatchesCriteria(FileSystemInfo entry, string root, FindCriteria criteria)
+  public static bool MatchesCriteria(FileSystemInfo entryFileSystemInfo, string root, FindCriteria findCriteria)
   {
-    ArgumentNullException.ThrowIfNull(entry);
-    ArgumentNullException.ThrowIfNull(criteria);
+    ArgumentNullException.ThrowIfNull(entryFileSystemInfo);
+    ArgumentNullException.ThrowIfNull(findCriteria);
 
-    if (criteria.Name is not null)
+    if (findCriteria.Name is not null)
     {
-      bool nameOnly = !criteria.Name.Contains('/', StringComparison.Ordinal)
-        && !criteria.Name.Contains('\\', StringComparison.Ordinal)
-        && !criteria.Name.Contains("**", StringComparison.Ordinal);
-      if (!MatchesPattern(entry, root, criteria.Name, nameOnly, isExclude: false))
+      bool nameOnly = !findCriteria.Name.Contains('/', StringComparison.Ordinal)
+        && !findCriteria.Name.Contains('\\', StringComparison.Ordinal)
+        && !findCriteria.Name.Contains("**", StringComparison.Ordinal);
+      if (!MatchesPattern(entryFileSystemInfo, root, findCriteria.Name, nameOnly, isExclude: false))
       {
         return false;
       }
     }
 
-    bool sizeFilter = criteria.MinSize.HasValue || criteria.MaxSize.HasValue;
+    bool sizeFilter = findCriteria.MinSize.HasValue || findCriteria.MaxSize.HasValue;
     if (sizeFilter)
     {
-      if (entry is not FileInfo fileInfo)
+      if (entryFileSystemInfo is not FileInfo fileInfo)
       {
         return false;
       }
 
       long length = fileInfo.Length;
-      if (criteria.MinSize.HasValue && length < criteria.MinSize.Value)
+      if (findCriteria.MinSize.HasValue && length < findCriteria.MinSize.Value)
       {
         return false;
       }
 
-      if (criteria.MaxSize.HasValue && length > criteria.MaxSize.Value)
+      if (findCriteria.MaxSize.HasValue && length > findCriteria.MaxSize.Value)
       {
         return false;
       }
     }
 
-    DateTimeOffset lastWrite = new(entry.LastWriteTime);
-    if (criteria.ModifiedAfter.HasValue && lastWrite < criteria.ModifiedAfter.Value)
+    DateTimeOffset lastWrite = new(entryFileSystemInfo.LastWriteTime);
+    if (findCriteria.ModifiedAfter.HasValue && lastWrite < findCriteria.ModifiedAfter.Value)
     {
       return false;
     }
 
-    if (criteria.ModifiedBefore.HasValue && lastWrite > criteria.ModifiedBefore.Value)
+    if (findCriteria.ModifiedBefore.HasValue && lastWrite > findCriteria.ModifiedBefore.Value)
     {
       return false;
     }
 
-    if (criteria.Attributes.HasValue)
+    if (findCriteria.Attributes.HasValue)
     {
-      FileAttributes required = criteria.Attributes.Value;
-      if ((entry.Attributes & required) != required)
+      FileAttributes requiredFileAttributes = findCriteria.Attributes.Value;
+      if ((entryFileSystemInfo.Attributes & requiredFileAttributes) != requiredFileAttributes)
       {
         return false;
       }
@@ -191,35 +191,35 @@ internal static class FileSystemWalk
   }
 
   private static IEnumerable<FileSystemInfo> Walk(
-    DirectoryInfo directory,
+    DirectoryInfo directoryInfo,
     bool recursive,
     bool includeHidden)
   {
     EnumerationOptions enumerationOptions = CreateEnumerationOptions();
 
-    foreach (FileSystemInfo entry in directory.EnumerateFileSystemInfos("*", enumerationOptions))
+    foreach (FileSystemInfo entryFileSystemInfo in directoryInfo.EnumerateFileSystemInfos("*", enumerationOptions))
     {
-      if (!includeHidden && IsHidden(entry))
+      if (!includeHidden && IsHidden(entryFileSystemInfo))
       {
         continue;
       }
 
-      yield return entry;
+      yield return entryFileSystemInfo;
 
       if (recursive
-        && entry is DirectoryInfo childDirectory
-        && !IsReparsePoint(entry))
+        && entryFileSystemInfo is DirectoryInfo childDirectoryInfo
+        && !IsReparsePoint(entryFileSystemInfo))
       {
-        foreach (FileSystemInfo child in Walk(childDirectory, recursive: true, includeHidden))
+        foreach (FileSystemInfo childFileSystemInfo in Walk(childDirectoryInfo, recursive: true, includeHidden))
         {
-          yield return child;
+          yield return childFileSystemInfo;
         }
       }
     }
   }
 
   private static bool MatchesPattern(
-    FileSystemInfo entry,
+    FileSystemInfo entryFileSystemInfo,
     string root,
     string? pattern,
     bool matchNameOnly,
@@ -231,14 +231,14 @@ internal static class FileSystemWalk
     }
 
     string candidate = matchNameOnly
-      ? entry.Name
-      : RelativePath(root, entry.FullName);
+      ? entryFileSystemInfo.Name
+      : RelativePath(root, entryFileSystemInfo.FullName);
 
     if (isExclude && !pattern.Contains('/', StringComparison.Ordinal)
       && !pattern.Contains('\\', StringComparison.Ordinal)
       && !pattern.Contains("**", StringComparison.Ordinal))
     {
-      candidate = entry.Name;
+      candidate = entryFileSystemInfo.Name;
     }
 
     return GlobMatcher.IsMatch(candidate, pattern);

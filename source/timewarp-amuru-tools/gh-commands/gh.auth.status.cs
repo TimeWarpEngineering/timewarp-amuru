@@ -12,9 +12,6 @@
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// Fluent builder for <c>gh auth status</c>.
-/// </summary>
 public sealed class GhAuthStatusBuilder : GhCommandBuilder<GhAuthStatusBuilder>
 {
   private const string SuccessState = "success";
@@ -27,44 +24,29 @@ public sealed class GhAuthStatusBuilder : GhCommandBuilder<GhAuthStatusBuilder>
   {
   }
 
-  /// <summary>
-  /// Checks only one host with <c>--hostname</c>.
-  /// </summary>
-  /// <param name="hostname">The host, for example <c>github.com</c></param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhAuthStatusBuilder WithHostname(string hostname)
   {
     Hostname = hostname;
     return this;
   }
 
-  /// <summary>
-  /// Shows only the active account with <c>--active</c>.
-  /// </summary>
-  /// <returns>The builder instance for method chaining</returns>
   public GhAuthStatusBuilder WithActive()
   {
     Active = true;
     return this;
   }
 
-  /// <summary>
-  /// Runs <c>gh auth status --json hosts</c> inside a gh span and reports whether the active
-  /// account is signed in.
-  /// </summary>
-  /// <param name="cancellationToken">Cancellation token for the operation</param>
-  /// <returns>The signed-in flag, host, and login</returns>
   public async Task<GhAuthStatus> GetStatusAsync(CancellationToken cancellationToken = default)
   {
     Json = true;
-    CommandOutput output = await CaptureAsync(cancellationToken).ConfigureAwait(false);
-    if (!output.Success)
+    CommandOutput commandOutput = await CaptureAsync(cancellationToken).ConfigureAwait(false);
+    if (!commandOutput.Success)
     {
-      return new GhAuthStatus(false, Hostname, null, output);
+      return new GhAuthStatus(false, Hostname, null, commandOutput);
     }
 
-    GhAuthStatusDocument? document = GhJson.Deserialize(output.Stdout, GhJsonContext.Default.GhAuthStatusDocument);
-    return Read(document, Hostname, output);
+    GhAuthStatusDocument? ghAuthStatusDocument = GhJson.Deserialize(commandOutput.Stdout, GhJsonContext.Default.GhAuthStatusDocument);
+    return Read(ghAuthStatusDocument, Hostname, commandOutput);
   }
 
   private protected override void AppendArguments(List<string> arguments)
@@ -78,17 +60,17 @@ public sealed class GhAuthStatusBuilder : GhCommandBuilder<GhAuthStatusBuilder>
     }
   }
 
-  private static GhAuthStatus Read(GhAuthStatusDocument? document, string? hostname, CommandOutput output)
+  private static GhAuthStatus Read(GhAuthStatusDocument? ghAuthStatusDocument, string? hostname, CommandOutput commandOutput)
   {
-    Dictionary<string, List<GhAuthAccount>> hosts = document?.Hosts ?? [];
+    Dictionary<string, List<GhAuthAccount>> hosts = ghAuthStatusDocument?.Hosts ?? [];
     string? host = hostname;
     if (host is null)
     {
-      foreach (KeyValuePair<string, List<GhAuthAccount>> entry in hosts)
+      foreach (KeyValuePair<string, List<GhAuthAccount>> entryKeyValuePair in hosts)
       {
-        if (entry.Value.Exists(account => account.Active))
+        if (entryKeyValuePair.Value.Exists(account => account.Active))
         {
-          host = entry.Key;
+          host = entryKeyValuePair.Key;
           break;
         }
       }
@@ -98,11 +80,11 @@ public sealed class GhAuthStatusBuilder : GhCommandBuilder<GhAuthStatusBuilder>
 
     if (host is null || !hosts.TryGetValue(host, out List<GhAuthAccount>? accounts))
     {
-      return new GhAuthStatus(false, host, null, output);
+      return new GhAuthStatus(false, host, null, commandOutput);
     }
 
-    GhAuthAccount? active = accounts.Find(account => account.Active);
-    bool signedIn = active is not null && string.Equals(active.State, SuccessState, StringComparison.OrdinalIgnoreCase);
-    return new GhAuthStatus(signedIn, host, active?.Login, output);
+    GhAuthAccount? activeGhAuthAccount = accounts.Find(account => account.Active);
+    bool signedIn = activeGhAuthAccount is not null && string.Equals(activeGhAuthAccount.State, SuccessState, StringComparison.OrdinalIgnoreCase);
+    return new GhAuthStatus(signedIn, host, activeGhAuthAccount?.Login, commandOutput);
   }
 }

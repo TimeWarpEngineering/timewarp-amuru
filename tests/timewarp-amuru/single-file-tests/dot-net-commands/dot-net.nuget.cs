@@ -10,6 +10,8 @@
 // Action: NuGet (the method being tested)
 // Tests verify command string generation for NuGet push, delete, verify, sources, and locals
 // The push api key test starts its own Activity and checks no tag or event on it carries either key (task 151).
+// - PushApiKeys_Should_NotAppearInAnyActivityTag: The key is on the command line, so the guard is not
+//   vacuous: Build() saw it.
 #endregion
 
 #if !JARIBU_MULTI
@@ -26,9 +28,9 @@ namespace DotNet_
 
     public static async Task BasicBuilder_Should_CreateBuilder()
     {
-      DotNetNuGetBuilder nugetBuilder = DotNet.NuGet();
+      DotNetNuGetBuilder nugetBuilderDotNetNuGetBuilder = DotNet.NuGet();
 
-      nugetBuilder.ShouldNotBeNull();
+      nugetBuilderDotNetNuGetBuilder.ShouldNotBeNull();
 
       await Task.CompletedTask;
     }
@@ -79,12 +81,12 @@ namespace DotNet_
 
     public static async Task DeleteWithInteractiveAndNonInteractive_Should_Throw()
     {
-      DotNetNuGetDeleteBuilder builder = DotNet.NuGet()
+      DotNetNuGetDeleteBuilder dotNetNuGetDeleteBuilder = DotNet.NuGet()
         .Delete("MyPackage", "1.0.0")
         .WithInteractive()
         .WithNonInteractive();
 
-      Should.Throw<InvalidOperationException>(() => builder.Build());
+      Should.Throw<InvalidOperationException>(() => dotNetNuGetDeleteBuilder.Build());
 
       await Task.CompletedTask;
     }
@@ -234,28 +236,27 @@ namespace DotNet_
       using Activity activity = new("nuget-push-telemetry-test");
       activity.Start();
 
-      CommandResult result = DotNet.NuGet()
+      CommandResult commandResult = DotNet.NuGet()
         .Push("package.nupkg")
         .WithSource("https://api.nuget.org/v3/index.json")
         .WithApiKey(PushApiKey)
         .WithSymbolApiKey(SymbolApiKey)
         .Build();
 
-      // The key is on the command line, so the guard is not vacuous: Build() saw it.
-      result.ToCommandString().ShouldContain(PushApiKey);
+      commandResult.ToCommandString().ShouldContain(PushApiKey);
 
-      foreach (KeyValuePair<string, object?> tag in activity.TagObjects)
+      foreach (KeyValuePair<string, object?> tagKeyValuePair in activity.TagObjects)
       {
-        string text = tag.Key + "=" + (tag.Value?.ToString() ?? string.Empty);
+        string text = tagKeyValuePair.Key + "=" + (tagKeyValuePair.Value?.ToString() ?? string.Empty);
         text.ShouldNotContain(PushApiKey);
         text.ShouldNotContain(SymbolApiKey);
       }
 
       foreach (ActivityEvent activityEvent in activity.Events)
       {
-        foreach (KeyValuePair<string, object?> tag in activityEvent.Tags)
+        foreach (KeyValuePair<string, object?> tagKeyValuePair in activityEvent.Tags)
         {
-          string text = tag.Key + "=" + (tag.Value?.ToString() ?? string.Empty);
+          string text = tagKeyValuePair.Key + "=" + (tagKeyValuePair.Value?.ToString() ?? string.Empty);
           text.ShouldNotContain(PushApiKey);
           text.ShouldNotContain(SymbolApiKey);
         }

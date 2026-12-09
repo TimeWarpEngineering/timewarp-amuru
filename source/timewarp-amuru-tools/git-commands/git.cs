@@ -11,37 +11,34 @@
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// Fluent API for Git operations, providing strongly-typed access to common git utilities.
-/// </summary>
 public static partial class Git
 {
   private static ShellBuilder GitBuilder(string? repositoryPath, params string[] arguments)
   {
-    ShellBuilder builder = Shell.Builder("git")
+    ShellBuilder shellBuilder = Shell.Builder("git")
       .WithArguments(arguments)
       .WithNoValidation();
 
     if (!string.IsNullOrWhiteSpace(repositoryPath))
     {
-      builder = builder.WithWorkingDirectory(repositoryPath);
+      shellBuilder = shellBuilder.WithWorkingDirectory(repositoryPath);
     }
 
-    return builder;
+    return shellBuilder;
   }
 
-  private static string ErrorText(CommandOutput result)
+  private static string ErrorText(CommandOutput commandOutput)
   {
-    string errorMessage = string.IsNullOrWhiteSpace(result.Stderr)
-      ? result.Stdout
-      : result.Stderr;
+    string errorMessage = string.IsNullOrWhiteSpace(commandOutput.Stderr)
+      ? commandOutput.Stdout
+      : commandOutput.Stderr;
 
     return errorMessage.Trim();
   }
 
-  private static string ErrorTextOr(CommandOutput result, string fallback)
+  private static string ErrorTextOr(CommandOutput commandOutput, string fallback)
   {
-    string errorText = ErrorText(result);
+    string errorText = ErrorText(commandOutput);
     return string.IsNullOrWhiteSpace(errorText) ? fallback : errorText;
   }
 }

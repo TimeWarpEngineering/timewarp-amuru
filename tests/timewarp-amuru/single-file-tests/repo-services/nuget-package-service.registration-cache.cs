@@ -18,7 +18,7 @@ namespace NuGetPackageService_
 
     public static async Task RepeatSearchAndLatest_Should_DownloadTheWalkOnce()
     {
-      using RecordingHandler handler = new(static (request, _) =>
+      using RecordingHandler recordingHandler = new(static (request, _) =>
       {
         string uri = request.RequestUri!.AbsoluteUri;
         if (uri.EndsWith("/index.json", StringComparison.Ordinal))
@@ -46,32 +46,32 @@ namespace NuGetPackageService_
           """));
       });
 
-      NuGetPackageService service = new(handler);
+      NuGetPackageService nuGetPackageService = new(recordingHandler);
 
-      NuGetSearchResult? search = await service.SearchAsync("Contoso.Widget");
-      PackageVersionInfo? latest = await service.GetLatestVersionsAsync("contoso.widget");
-      NuGetSearchResult? again = await service.SearchAsync("CONTOSO.WIDGET");
+      NuGetSearchResult? nuGetSearchResult = await nuGetPackageService.SearchAsync("Contoso.Widget");
+      PackageVersionInfo? latestPackageVersionInfo = await nuGetPackageService.GetLatestVersionsAsync("contoso.widget");
+      NuGetSearchResult? againNuGetSearchResult = await nuGetPackageService.SearchAsync("CONTOSO.WIDGET");
 
-      search.ShouldNotBeNull();
-      again.ShouldNotBeNull();
-      search.Versions.Count.ShouldBe(6);
-      again.Versions.Select(static version => version.Version).ShouldBe(search.Versions.Select(static version => version.Version));
-      Version(search, "2.0.0").Listed.ShouldBeFalse();
-      Version(search, "4.0.0-beta").Listed.ShouldBeFalse();
-      Version(search, "1.5.0").Listed.ShouldBeTrue();
-      Version(search, "1.2.0").Listed.ShouldBeTrue();
-      Version(search, "3.0.0-beta").Listed.ShouldBeTrue();
-      latest.ShouldNotBeNull();
-      latest.StableVersion.ShouldBe("1.5.0");
-      latest.PrereleaseVersion.ShouldBe("3.0.0-beta");
-      handler.RequestCount.ShouldBe(2);
-      handler.RequestUris.ShouldContain("https://api.nuget.org/v3/registration5-gz-semver2/contoso.widget/index.json");
-      handler.RequestUris.ShouldContain("https://registration.test/contoso.widget/page.json");
+      nuGetSearchResult.ShouldNotBeNull();
+      againNuGetSearchResult.ShouldNotBeNull();
+      nuGetSearchResult.Versions.Count.ShouldBe(6);
+      againNuGetSearchResult.Versions.Select(static version => version.Version).ShouldBe(nuGetSearchResult.Versions.Select(static version => version.Version));
+      Version(nuGetSearchResult, "2.0.0").Listed.ShouldBeFalse();
+      Version(nuGetSearchResult, "4.0.0-beta").Listed.ShouldBeFalse();
+      Version(nuGetSearchResult, "1.5.0").Listed.ShouldBeTrue();
+      Version(nuGetSearchResult, "1.2.0").Listed.ShouldBeTrue();
+      Version(nuGetSearchResult, "3.0.0-beta").Listed.ShouldBeTrue();
+      latestPackageVersionInfo.ShouldNotBeNull();
+      latestPackageVersionInfo.StableVersion.ShouldBe("1.5.0");
+      latestPackageVersionInfo.PrereleaseVersion.ShouldBe("3.0.0-beta");
+      recordingHandler.RequestCount.ShouldBe(2);
+      recordingHandler.RequestUris.ShouldContain("https://api.nuget.org/v3/registration5-gz-semver2/contoso.widget/index.json");
+      recordingHandler.RequestUris.ShouldContain("https://registration.test/contoso.widget/page.json");
     }
 
     public static async Task UnlistedOnly_Should_ReturnNullLatestAndKeepSearchVersions()
     {
-      using RecordingHandler handler = new(static (_, _) => Task.FromResult(Json("""
+      using RecordingHandler recordingHandler = new(static (_, _) => Task.FromResult(Json("""
         {
           "items": [
             {
@@ -83,36 +83,36 @@ namespace NuGetPackageService_
           ]
         }
         """)));
-      NuGetPackageService service = new(handler);
+      NuGetPackageService nuGetPackageService = new(recordingHandler);
 
-      PackageVersionInfo? latest = await service.GetLatestVersionsAsync("Contoso.Widget");
-      NuGetSearchResult? search = await service.SearchAsync("Contoso.Widget");
+      PackageVersionInfo? latestPackageVersionInfo = await nuGetPackageService.GetLatestVersionsAsync("Contoso.Widget");
+      NuGetSearchResult? nuGetSearchResult = await nuGetPackageService.SearchAsync("Contoso.Widget");
 
-      latest.ShouldBeNull();
-      search.ShouldNotBeNull();
-      search.Versions.Count.ShouldBe(2);
-      search.Versions.All(static version => !version.Listed).ShouldBeTrue();
-      handler.RequestCount.ShouldBe(1);
+      latestPackageVersionInfo.ShouldBeNull();
+      nuGetSearchResult.ShouldNotBeNull();
+      nuGetSearchResult.Versions.Count.ShouldBe(2);
+      nuGetSearchResult.Versions.All(static version => !version.Listed).ShouldBeTrue();
+      recordingHandler.RequestCount.ShouldBe(1);
     }
 
     public static async Task NotFound_Should_ReturnNullAndLetTheNextCallRetry()
     {
-      using RecordingHandler handler = new(static (_, _) =>
+      using RecordingHandler recordingHandler = new(static (_, _) =>
         Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NotFound)));
-      NuGetPackageService service = new(handler);
+      NuGetPackageService nuGetPackageService = new(recordingHandler);
 
-      NuGetSearchResult? search = await service.SearchAsync("Missing.Pkg");
-      PackageVersionInfo? latest = await service.GetLatestVersionsAsync("missing.pkg");
+      NuGetSearchResult? nuGetSearchResult = await nuGetPackageService.SearchAsync("Missing.Pkg");
+      PackageVersionInfo? latestPackageVersionInfo = await nuGetPackageService.GetLatestVersionsAsync("missing.pkg");
 
-      search.ShouldBeNull();
-      latest.ShouldBeNull();
-      handler.RequestCount.ShouldBe(2);
+      nuGetSearchResult.ShouldBeNull();
+      latestPackageVersionInfo.ShouldBeNull();
+      recordingHandler.RequestCount.ShouldBe(2);
     }
 
     public static async Task FailedRead_Should_ThrowAndLetTheNextCallRetry()
     {
       int calls = 0;
-      using RecordingHandler handler = new((_, _) =>
+      using RecordingHandler recordingHandler = new((_, _) =>
       {
         int call = Interlocked.Increment(ref calls);
         if (call == 1)
@@ -128,33 +128,33 @@ namespace NuGetPackageService_
           }
           """));
       });
-      NuGetPackageService service = new(handler);
+      NuGetPackageService nuGetPackageService = new(recordingHandler);
 
       Exception? exception = null;
       try
       {
-        await service.SearchAsync("Contoso.Flaky");
+        await nuGetPackageService.SearchAsync("Contoso.Flaky");
       }
-      catch (HttpRequestException ex)
+      catch (HttpRequestException httpRequestException)
       {
-        exception = ex;
+        exception = httpRequestException;
       }
 
       exception.ShouldBeOfType<HttpRequestException>();
 
-      NuGetSearchResult? result = await service.SearchAsync("Contoso.Flaky");
-      result.ShouldNotBeNull();
-      result.Versions.Count.ShouldBe(1);
-      result.Versions[0].Version.ShouldBe("1.2.3");
-      handler.RequestCount.ShouldBe(2);
+      NuGetSearchResult? nuGetSearchResult = await nuGetPackageService.SearchAsync("Contoso.Flaky");
+      nuGetSearchResult.ShouldNotBeNull();
+      nuGetSearchResult.Versions.Count.ShouldBe(1);
+      nuGetSearchResult.Versions[0].Version.ShouldBe("1.2.3");
+      recordingHandler.RequestCount.ShouldBe(2);
     }
 
     public static async Task ConcurrentCallers_Should_ShareOneInFlightRead()
     {
-      TaskCompletionSource<bool> release = new(TaskCreationOptions.RunContinuationsAsynchronously);
-      using RecordingHandler handler = new(async (_, _) =>
+      TaskCompletionSource<bool> releaseTaskCompletionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
+      using RecordingHandler recordingHandler = new(async (_, _) =>
       {
-        await release.Task;
+        await releaseTaskCompletionSource.Task;
         return Json("""
           {
             "items": [
@@ -163,41 +163,41 @@ namespace NuGetPackageService_
           }
           """);
       });
-      NuGetPackageService service = new(handler);
+      NuGetPackageService nuGetPackageService = new(recordingHandler);
 
       try
       {
-        Task<NuGetSearchResult?> first = service.SearchAsync("Contoso.Widget");
-        Task<PackageVersionInfo?> second = service.GetLatestVersionsAsync("Contoso.Widget");
-        await WaitUntilAsync(() => handler.RequestCount >= 1);
+        Task<NuGetSearchResult?> first = nuGetPackageService.SearchAsync("Contoso.Widget");
+        Task<PackageVersionInfo?> second = nuGetPackageService.GetLatestVersionsAsync("Contoso.Widget");
+        await WaitUntilAsync(() => recordingHandler.RequestCount >= 1);
         await Task.Delay(50);
-        handler.RequestCount.ShouldBe(1);
-        release.TrySetResult(true);
+        recordingHandler.RequestCount.ShouldBe(1);
+        releaseTaskCompletionSource.TrySetResult(true);
 
-        NuGetSearchResult? search = await first;
-        PackageVersionInfo? latest = await second;
-        search.ShouldNotBeNull();
-        latest.ShouldNotBeNull();
-        latest.StableVersion.ShouldBe("9.9.9");
-        search.Versions.Count.ShouldBe(1);
-        handler.RequestCount.ShouldBe(1);
+        NuGetSearchResult? nuGetSearchResult = await first;
+        PackageVersionInfo? latestPackageVersionInfo = await second;
+        nuGetSearchResult.ShouldNotBeNull();
+        latestPackageVersionInfo.ShouldNotBeNull();
+        latestPackageVersionInfo.StableVersion.ShouldBe("9.9.9");
+        nuGetSearchResult.Versions.Count.ShouldBe(1);
+        recordingHandler.RequestCount.ShouldBe(1);
       }
       finally
       {
-        release.TrySetResult(true);
+        releaseTaskCompletionSource.TrySetResult(true);
       }
     }
 
     public static async Task InFlightNotFound_Should_ShareOneRequestAndLetALaterCallRetry()
     {
-      TaskCompletionSource<bool> release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+      TaskCompletionSource<bool> releaseTaskCompletionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
       int calls = 0;
-      using RecordingHandler handler = new(async (_, _) =>
+      using RecordingHandler recordingHandler = new(async (_, _) =>
       {
         int call = Interlocked.Increment(ref calls);
         if (call == 1)
         {
-          await release.Task;
+          await releaseTaskCompletionSource.Task;
           return new HttpResponseMessage(System.Net.HttpStatusCode.NotFound);
         }
 
@@ -209,40 +209,40 @@ namespace NuGetPackageService_
           }
           """);
       });
-      NuGetPackageService service = new(handler);
+      NuGetPackageService nuGetPackageService = new(recordingHandler);
 
       try
       {
-        Task<NuGetSearchResult?> first = service.SearchAsync("Contoso.Missing");
-        Task<PackageVersionInfo?> second = service.GetLatestVersionsAsync("contoso.missing");
+        Task<NuGetSearchResult?> first = nuGetPackageService.SearchAsync("Contoso.Missing");
+        Task<PackageVersionInfo?> second = nuGetPackageService.GetLatestVersionsAsync("contoso.missing");
         await WaitUntilAsync(() => Volatile.Read(ref calls) >= 1);
         calls.ShouldBe(1);
-        release.TrySetResult(true);
+        releaseTaskCompletionSource.TrySetResult(true);
 
-        NuGetSearchResult? search = await first;
-        PackageVersionInfo? latest = await second;
-        search.ShouldBeNull();
-        latest.ShouldBeNull();
+        NuGetSearchResult? nuGetSearchResult = await first;
+        PackageVersionInfo? latestPackageVersionInfo = await second;
+        nuGetSearchResult.ShouldBeNull();
+        latestPackageVersionInfo.ShouldBeNull();
 
-        PackageVersionInfo? retried = await service.GetLatestVersionsAsync("Contoso.Missing");
-        retried.ShouldNotBeNull();
-        retried.StableVersion.ShouldBe("1.0.0");
+        PackageVersionInfo? retriedPackageVersionInfo = await nuGetPackageService.GetLatestVersionsAsync("Contoso.Missing");
+        retriedPackageVersionInfo.ShouldNotBeNull();
+        retriedPackageVersionInfo.StableVersion.ShouldBe("1.0.0");
         calls.ShouldBe(2);
       }
       finally
       {
-        release.TrySetResult(true);
+        releaseTaskCompletionSource.TrySetResult(true);
       }
     }
 
     public static async Task CallerCancel_Should_LeaveTheSharedReadForTheOtherCaller()
     {
-      TaskCompletionSource<bool> release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+      TaskCompletionSource<bool> releaseTaskCompletionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
       bool sharedTokenCanBeCanceled = true;
-      using RecordingHandler handler = new(async (_, cancellationToken) =>
+      using RecordingHandler recordingHandler = new(async (_, cancellationToken) =>
       {
         sharedTokenCanBeCanceled = cancellationToken.CanBeCanceled;
-        await release.Task;
+        await releaseTaskCompletionSource.Task;
         return Json("""
           {
             "items": [
@@ -251,62 +251,62 @@ namespace NuGetPackageService_
           }
           """);
       });
-      NuGetPackageService service = new(handler);
-      using CancellationTokenSource source = new();
+      NuGetPackageService nuGetPackageService = new(recordingHandler);
+      using CancellationTokenSource cancellationTokenSource = new();
 
       try
       {
-        Task<NuGetSearchResult?> cancelled = service.SearchAsync("Contoso.Widget", source.Token);
-        Task<PackageVersionInfo?> other = service.GetLatestVersionsAsync("Contoso.Widget");
-        await WaitUntilAsync(() => handler.RequestCount >= 1);
-        await source.CancelAsync();
+        Task<NuGetSearchResult?> cancelled = nuGetPackageService.SearchAsync("Contoso.Widget", cancellationTokenSource.Token);
+        Task<PackageVersionInfo?> other = nuGetPackageService.GetLatestVersionsAsync("Contoso.Widget");
+        await WaitUntilAsync(() => recordingHandler.RequestCount >= 1);
+        await cancellationTokenSource.CancelAsync();
 
         Exception? exception = null;
         try
         {
           await cancelled;
         }
-        catch (OperationCanceledException ex)
+        catch (OperationCanceledException operationCanceledException)
         {
-          exception = ex;
+          exception = operationCanceledException;
         }
 
         exception.ShouldNotBeNull();
         exception.ShouldBeAssignableTo<OperationCanceledException>();
-        release.TrySetResult(true);
+        releaseTaskCompletionSource.TrySetResult(true);
 
-        PackageVersionInfo? latest = await other;
-        latest.ShouldNotBeNull();
-        latest.StableVersion.ShouldBe("1.0.0");
+        PackageVersionInfo? latestPackageVersionInfo = await other;
+        latestPackageVersionInfo.ShouldNotBeNull();
+        latestPackageVersionInfo.StableVersion.ShouldBe("1.0.0");
 
-        NuGetSearchResult? again = await service.SearchAsync("Contoso.Widget");
-        again.ShouldNotBeNull();
-        handler.RequestCount.ShouldBe(1);
+        NuGetSearchResult? againNuGetSearchResult = await nuGetPackageService.SearchAsync("Contoso.Widget");
+        againNuGetSearchResult.ShouldNotBeNull();
+        recordingHandler.RequestCount.ShouldBe(1);
         sharedTokenCanBeCanceled.ShouldBeFalse();
       }
       finally
       {
-        release.TrySetResult(true);
+        releaseTaskCompletionSource.TrySetResult(true);
       }
     }
 
     public static async Task EmptyPackageId_Should_ThrowWithoutARequest()
     {
-      using RecordingHandler handler = new(static (_, _) => Task.FromResult(Json("{}")));
-      NuGetPackageService service = new(handler);
+      using RecordingHandler recordingHandler = new(static (_, _) => Task.FromResult(Json("{}")));
+      NuGetPackageService nuGetPackageService = new(recordingHandler);
 
       Exception? exception = null;
       try
       {
-        await service.SearchAsync("");
+        await nuGetPackageService.SearchAsync("");
       }
-      catch (ArgumentException ex)
+      catch (ArgumentException argumentException)
       {
-        exception = ex;
+        exception = argumentException;
       }
 
       exception.ShouldBeOfType<ArgumentException>();
-      handler.RequestCount.ShouldBe(0);
+      recordingHandler.RequestCount.ShouldBe(0);
     }
 
     public static Task NullHandler_Should_Throw()
@@ -316,17 +316,17 @@ namespace NuGetPackageService_
       {
         _ = new NuGetPackageService(null!);
       }
-      catch (ArgumentNullException ex)
+      catch (ArgumentNullException argumentNullException)
       {
-        exception = ex;
+        exception = argumentNullException;
       }
 
       exception.ShouldBeOfType<ArgumentNullException>();
       return Task.CompletedTask;
     }
 
-    private static NuGetPackageVersion Version(NuGetSearchResult result, string version) =>
-      result.Versions.Single(entry => entry.Version == version);
+    private static NuGetPackageVersion Version(NuGetSearchResult nuGetSearchResult, string version) =>
+      nuGetSearchResult.Versions.Single(entry => entry.Version == version);
 
     private static HttpResponseMessage Json(string json)
     {
@@ -338,10 +338,10 @@ namespace NuGetPackageService_
 
     private static async Task WaitUntilAsync(Func<bool> condition)
     {
-      using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(5));
+      using CancellationTokenSource timeoutCancellationTokenSource = new(TimeSpan.FromSeconds(5));
       while (!condition())
       {
-        await Task.Delay(10, timeout.Token);
+        await Task.Delay(10, timeoutCancellationTokenSource.Token);
       }
     }
 
