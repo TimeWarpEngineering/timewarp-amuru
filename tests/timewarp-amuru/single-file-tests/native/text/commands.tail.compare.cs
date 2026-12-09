@@ -175,7 +175,7 @@ public class Compare_Given_
   }
 
   private static int TailState;
-  private static readonly SemaphoreSlim TailGate = new(1, 1);
+  private static readonly SemaphoreSlim TailGateSemaphoreSlim = new(1, 1);
 
   private static async Task<bool> SystemTailExists()
   {
@@ -184,7 +184,7 @@ public class Compare_Given_
       return TailState > 0;
     }
 
-    await TailGate.WaitAsync();
+    await TailGateSemaphoreSlim.WaitAsync();
     try
     {
       if (TailState != 0)
@@ -198,7 +198,7 @@ public class Compare_Given_
     }
     finally
     {
-      TailGate.Release();
+      TailGateSemaphoreSlim.Release();
     }
   }
 
@@ -206,15 +206,15 @@ public class Compare_Given_
   {
     try
     {
-      using MemoryStream versionOut = new();
-      using MemoryStream versionErr = new();
-      CommandResult result = await Cli.Wrap("tail")
+      using MemoryStream versionOutMemoryStream = new();
+      using MemoryStream versionErrMemoryStream = new();
+      CommandResult commandResult = await Cli.Wrap("tail")
         .WithArguments(["--version"])
-        .WithStandardOutputPipe(PipeTarget.ToStream(versionOut))
-        .WithStandardErrorPipe(PipeTarget.ToStream(versionErr))
+        .WithStandardOutputPipe(PipeTarget.ToStream(versionOutMemoryStream))
+        .WithStandardErrorPipe(PipeTarget.ToStream(versionErrMemoryStream))
         .WithValidation(CommandResultValidation.None)
         .ExecuteAsync();
-      if (result.ExitCode == 0)
+      if (commandResult.ExitCode == 0)
       {
         return true;
       }
@@ -225,9 +225,9 @@ public class Compare_Given_
       }
 
       throw new InvalidOperationException(
-        "tail --version exited " + result.ExitCode
-        + " stdout=" + Encoding.UTF8.GetString(versionOut.ToArray())
-        + " stderr=" + Encoding.UTF8.GetString(versionErr.ToArray()));
+        "tail --version exited " + commandResult.ExitCode
+        + " stdout=" + Encoding.UTF8.GetString(versionOutMemoryStream.ToArray())
+        + " stderr=" + Encoding.UTF8.GetString(versionErrMemoryStream.ToArray()));
     }
     catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or FileNotFoundException)
     {
@@ -242,27 +242,27 @@ public class Compare_Given_
 
   private static async Task Compare(string[] arguments, byte[]? stdin, bool compareStderr = false)
   {
-    using MemoryStream expectedOut = new();
-    using MemoryStream expectedErr = new();
+    using MemoryStream expectedOutMemoryStream = new();
+    using MemoryStream expectedErrMemoryStream = new();
     Command command = Cli.Wrap("tail")
       .WithArguments(arguments)
-      .WithStandardOutputPipe(PipeTarget.ToStream(expectedOut))
-      .WithStandardErrorPipe(PipeTarget.ToStream(expectedErr))
+      .WithStandardOutputPipe(PipeTarget.ToStream(expectedOutMemoryStream))
+      .WithStandardErrorPipe(PipeTarget.ToStream(expectedErrMemoryStream))
       .WithValidation(CommandResultValidation.None);
     if (stdin is not null)
     {
       command = command.WithStandardInputPipe(PipeSource.FromBytes(stdin));
     }
 
-    CommandResult system = await command.ExecuteAsync();
-    using MemoryStream input = new(stdin ?? []);
-    Text.TailOutput ours = Text.Commands.Tail(arguments, input, CancellationToken.None);
+    CommandResult systemCommandResult = await command.ExecuteAsync();
+    using MemoryStream inputMemoryStream = new(stdin ?? []);
+    Text.TailOutput oursTailOutput = Text.Commands.Tail(arguments, inputMemoryStream, CancellationToken.None);
     string label = arguments.Length == 0 ? "(no arguments)" : string.Join(' ', arguments);
-    ours.ExitCode.ShouldBe(system.ExitCode, label);
-    ours.Stdout.ToArray().ShouldBe(expectedOut.ToArray(), label);
+    oursTailOutput.ExitCode.ShouldBe(systemCommandResult.ExitCode, label);
+    oursTailOutput.Stdout.ToArray().ShouldBe(expectedOutMemoryStream.ToArray(), label);
     if (compareStderr)
     {
-      ours.Stderr.ToArray().ShouldBe(expectedErr.ToArray(), label);
+      oursTailOutput.Stderr.ToArray().ShouldBe(expectedErrMemoryStream.ToArray(), label);
     }
 
     if (stdin is null)
@@ -270,26 +270,26 @@ public class Compare_Given_
       return;
     }
 
-    using PipeStream pipe = new(stdin);
-    Text.TailParseResult parsed = Text.TailParser.Parse(arguments);
-    Text.TailOutput piped = parsed.Success
-      ? Text.Commands.Tail(parsed.Options with { SaveStream = false }, parsed.Operands, pipe, CancellationToken.None)
-      : Text.Commands.Tail(arguments, pipe, CancellationToken.None);
+    using PipeStream pipeStream = new(stdin);
+    Text.TailParseResult parsedTailParseResult = Text.TailParser.Parse(arguments);
+    Text.TailOutput pipedTailOutput = parsedTailParseResult.Success
+      ? Text.Commands.Tail(parsedTailParseResult.Options with { SaveStream = false }, parsedTailParseResult.Operands, pipeStream, CancellationToken.None)
+      : Text.Commands.Tail(arguments, pipeStream, CancellationToken.None);
     string pipeLabel = label + " (pipe)";
-    piped.ExitCode.ShouldBe(system.ExitCode, pipeLabel);
-    piped.Stdout.ToArray().ShouldBe(expectedOut.ToArray(), pipeLabel);
+    pipedTailOutput.ExitCode.ShouldBe(systemCommandResult.ExitCode, pipeLabel);
+    pipedTailOutput.Stdout.ToArray().ShouldBe(expectedOutMemoryStream.ToArray(), pipeLabel);
   }
 
   private static byte[] SampleLines(int count)
   {
-    using MemoryStream stream = new();
+    using MemoryStream memoryStream = new();
     for (int line = 1; line <= count; line++)
     {
-      stream.Write(Encoding.ASCII.GetBytes(line.ToString(CultureInfo.InvariantCulture)));
-      stream.WriteByte((byte)'\n');
+      memoryStream.Write(Encoding.ASCII.GetBytes(line.ToString(CultureInfo.InvariantCulture)));
+      memoryStream.WriteByte((byte)'\n');
     }
 
-    return stream.ToArray();
+    return memoryStream.ToArray();
   }
 
   private static string NewDirectory()
@@ -308,11 +308,11 @@ public class Compare_Given_
 
   private sealed class PipeStream : Stream
   {
-    private readonly MemoryStream Inner;
+    private readonly MemoryStream InnerMemoryStream;
 
     public PipeStream(byte[] data)
     {
-      Inner = new MemoryStream(data);
+      InnerMemoryStream = new MemoryStream(data);
     }
 
     public override bool CanRead => true;
@@ -333,9 +333,9 @@ public class Compare_Given_
     {
     }
 
-    public override int Read(byte[] buffer, int offset, int count) => Inner.Read(buffer, offset, count);
+    public override int Read(byte[] buffer, int offset, int count) => InnerMemoryStream.Read(buffer, offset, count);
 
-    public override int Read(Span<byte> buffer) => Inner.Read(buffer);
+    public override int Read(Span<byte> buffer) => InnerMemoryStream.Read(buffer);
 
     public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
 
@@ -347,7 +347,7 @@ public class Compare_Given_
     {
       if (disposing)
       {
-        Inner.Dispose();
+        InnerMemoryStream.Dispose();
       }
 
       base.Dispose(disposing);

@@ -25,11 +25,11 @@ namespace ShellBuilder_
     {
       List<OutputLine> lines = [];
 
-      await foreach (OutputLine line in Shell.Builder("sh")
+      await foreach (OutputLine outputLine in Shell.Builder("sh")
         .WithArguments("-c", "echo 'line1' && echo 'line2' && echo 'error' >&2")
         .StreamCombinedAsync())
       {
-        lines.Add(line);
+        lines.Add(outputLine);
       }
 
       lines.Count.ShouldBeGreaterThanOrEqualTo(3);
@@ -71,27 +71,26 @@ namespace ShellBuilder_
 
     public static async Task StreamCombined_Should_SupportCancellation()
     {
-      using CancellationTokenSource cts = new();
+      using CancellationTokenSource cancellationTokenSource = new();
       List<OutputLine> lines = [];
 
-      IAsyncEnumerable<OutputLine> stream = Shell.Builder("sh")
+      IAsyncEnumerable<OutputLine> streamAsyncEnumerable = Shell.Builder("sh")
         .WithArguments("-c", "for i in 1 2 3 4 5; do echo $i; sleep 0.1; done")
         .StreamCombinedAsync();
 
       try
       {
-        await foreach (OutputLine line in stream.WithCancellation(cts.Token))
+        await foreach (OutputLine outputLine in streamAsyncEnumerable.WithCancellation(cancellationTokenSource.Token))
         {
-          lines.Add(line);
+          lines.Add(outputLine);
           if (lines.Count >= 2)
           {
-            await cts.CancelAsync();
+            await cancellationTokenSource.CancelAsync();
           }
         }
       }
       catch (OperationCanceledException)
       {
-        // Expected
       }
 
       lines.Count.ShouldBeGreaterThanOrEqualTo(2);

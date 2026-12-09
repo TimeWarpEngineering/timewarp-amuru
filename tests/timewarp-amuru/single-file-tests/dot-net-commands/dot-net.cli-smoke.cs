@@ -116,7 +116,7 @@ namespace DotNet_
       string directory = CreatePinnedEmptyDirectory();
       try
       {
-        CommandResult command = DotNet.Test()
+        CommandResult commandResult = DotNet.Test()
           .WithTerminalLogger("off")
           .WithCollect("XPlat Code Coverage")
           .WithWorkingDirectory(directory)
@@ -124,15 +124,15 @@ namespace DotNet_
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
           .Build();
 
-        string commandText = command.ToCommandString();
+        string commandText = commandResult.ToCommandString();
         commandText.ShouldContain("--tl:off");
         commandText.ShouldContain("--collect");
         commandText.ShouldContain("XPlat Code Coverage");
 
-        CommandOutput output = await command.CaptureAsync();
-        output.Combined.ShouldContain("MSB1003");
-        output.Combined.ShouldNotContain("MSB1009");
-        output.Combined.ShouldNotContain("Required argument missing for option: '--collect'");
+        CommandOutput commandOutput = await commandResult.CaptureAsync();
+        commandOutput.Combined.ShouldContain("MSB1003");
+        commandOutput.Combined.ShouldNotContain("MSB1009");
+        commandOutput.Combined.ShouldNotContain("Required argument missing for option: '--collect'");
       }
       finally
       {
@@ -143,7 +143,7 @@ namespace DotNet_
     [Timeout(60000)]
     public static async Task DevCerts_Should_RunCheck()
     {
-      CommandOutput output = await DotNet.DevCerts()
+      CommandOutput commandOutput = await DotNet.DevCerts()
         .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
         .Https()
         .WithCheck()
@@ -151,9 +151,9 @@ namespace DotNet_
         .Build()
         .CaptureAsync();
 
-      output.ExitCode.ShouldBeGreaterThanOrEqualTo(0);
-      output.Combined.ShouldNotContain("Specify --help");
-      output.Combined.ShouldNotContain("--export");
+      commandOutput.ExitCode.ShouldBeGreaterThanOrEqualTo(0);
+      commandOutput.Combined.ShouldNotContain("Specify --help");
+      commandOutput.Combined.ShouldNotContain("--export");
     }
 
     [Timeout(60000)]
@@ -165,21 +165,21 @@ namespace DotNet_
         "timewarp-amuru-tools",
         "timewarp-amuru-tools.csproj");
 
-      CommandResult command = DotNet.NuGet()
+      CommandResult commandResult = DotNet.NuGet()
         .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
         .Why("TimeWarp.Amuru.NotADependency")
         .WithProject(project)
         .WithFramework("net11.0")
         .Build();
 
-      string commandText = command.ToCommandString();
+      string commandText = commandResult.ToCommandString();
       commandText.ShouldNotContain("--project");
       commandText.ShouldContain(project);
       commandText.ShouldContain("--framework net11.0");
 
-      CommandOutput output = await command.CaptureAsync();
-      output.Combined.ShouldContain("does not have a dependency");
-      output.Combined.ShouldNotContain("--project");
+      CommandOutput commandOutput = await commandResult.CaptureAsync();
+      commandOutput.Combined.ShouldContain("does not have a dependency");
+      commandOutput.Combined.ShouldNotContain("--project");
     }
 
     [Timeout(60000)]
@@ -188,21 +188,21 @@ namespace DotNet_
       string directory = CreatePinnedEmptyDirectory();
       try
       {
-        CommandResult command = DotNet.NuGet()
+        CommandResult commandResult = DotNet.NuGet()
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
           .Delete("NotARealPackage", "0.0.1")
           .WithSource(directory)
           .WithNonInteractive()
           .Build();
 
-        string commandText = command.ToCommandString();
+        string commandText = commandResult.ToCommandString();
         commandText.ShouldContain("--non-interactive");
         commandText.ShouldNotContain("--configfile");
 
-        using CancellationTokenSource cancellation = new(TimeSpan.FromSeconds(30));
-        CommandOutput output = await command.CaptureAsync(cancellation.Token);
-        output.Success.ShouldBeFalse();
-        output.Combined.ShouldContain("Not Found");
+        using CancellationTokenSource cancellationTokenSource = new(TimeSpan.FromSeconds(30));
+        CommandOutput commandOutput = await commandResult.CaptureAsync(cancellationTokenSource.Token);
+        commandOutput.Success.ShouldBeFalse();
+        commandOutput.Combined.ShouldContain("Not Found");
       }
       finally
       {
@@ -216,7 +216,7 @@ namespace DotNet_
       string directory = CreatePinnedEmptyDirectory();
       try
       {
-        CommandResult command = DotNet.Watch()
+        CommandResult commandResult = DotNet.Watch()
           .WithList()
           .WithWorkingDirectory(directory)
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
@@ -224,10 +224,10 @@ namespace DotNet_
           .Run()
           .Build();
 
-        command.ToCommandString().ShouldBe("dotnet watch --list run");
+        commandResult.ToCommandString().ShouldBe("dotnet watch --list run");
 
-        CommandOutput output = await command.CaptureAsync();
-        output.Combined.ShouldContain("Could not find a MSBuild project file");
+        CommandOutput commandOutput = await commandResult.CaptureAsync();
+        commandOutput.Combined.ShouldContain("Could not find a MSBuild project file");
       }
       finally
       {
@@ -241,7 +241,7 @@ namespace DotNet_
       string directory = CreatePinnedEmptyDirectory();
       try
       {
-        CommandResult command = DotNet.Tool()
+        CommandResult commandResult = DotNet.Tool()
           .WithWorkingDirectory(directory)
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
@@ -250,12 +250,12 @@ namespace DotNet_
           .WithToolPath(directory)
           .Build();
 
-        command.ToCommandString().ShouldContain("--tool-path");
+        commandResult.ToCommandString().ShouldContain("--tool-path");
 
-        CommandOutput output = await command.CaptureAsync();
-        output.Success.ShouldBeTrue();
-        output.Stdout.ShouldContain("Package Id");
-        output.Combined.ShouldNotContain("Unrecognized");
+        CommandOutput commandOutput = await commandResult.CaptureAsync();
+        commandOutput.Success.ShouldBeTrue();
+        commandOutput.Stdout.ShouldContain("Package Id");
+        commandOutput.Combined.ShouldNotContain("Unrecognized");
       }
       finally
       {
@@ -269,7 +269,7 @@ namespace DotNet_
       string directory = CreatePinnedEmptyDirectory();
       try
       {
-        CommandResult command = DotNet.Tool()
+        CommandResult commandResult = DotNet.Tool()
           .WithWorkingDirectory(directory)
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
@@ -277,12 +277,12 @@ namespace DotNet_
           .Restore()
           .Build();
 
-        command.ToCommandString().ShouldBe("dotnet tool restore");
+        commandResult.ToCommandString().ShouldBe("dotnet tool restore");
 
-        CommandOutput output = await command.CaptureAsync();
-        output.ExitCode.ShouldBe(0);
-        output.Combined.ShouldContain("Cannot find a manifest file");
-        output.Combined.ShouldContain("No tools were restored.");
+        CommandOutput commandOutput = await commandResult.CaptureAsync();
+        commandOutput.ExitCode.ShouldBe(0);
+        commandOutput.Combined.ShouldContain("Cannot find a manifest file");
+        commandOutput.Combined.ShouldContain("No tools were restored.");
       }
       finally
       {
@@ -296,7 +296,7 @@ namespace DotNet_
       string directory = CreatePinnedEmptyDirectory();
       try
       {
-        CommandResult command = DotNet.Tool()
+        CommandResult commandResult = DotNet.Tool()
           .WithWorkingDirectory(directory)
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
@@ -304,11 +304,11 @@ namespace DotNet_
           .Run("not-a-real-tool")
           .Build();
 
-        command.ToCommandString().ShouldBe("dotnet tool run not-a-real-tool");
+        commandResult.ToCommandString().ShouldBe("dotnet tool run not-a-real-tool");
 
-        CommandOutput output = await command.CaptureAsync();
-        output.Success.ShouldBeFalse();
-        output.Combined.ShouldContain("Cannot find a tool in the manifest file that has a command named 'not-a-real-tool'");
+        CommandOutput commandOutput = await commandResult.CaptureAsync();
+        commandOutput.Success.ShouldBeFalse();
+        commandOutput.Combined.ShouldContain("Cannot find a tool in the manifest file that has a command named 'not-a-real-tool'");
       }
       finally
       {
@@ -319,7 +319,7 @@ namespace DotNet_
     [Timeout(60000)]
     public static async Task ToolSearch_Should_AcceptDetailSkipAndTake()
     {
-      CommandResult command = DotNet.Tool()
+      CommandResult commandResult = DotNet.Tool()
         .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
         .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
         .WithEnvironmentVariable("DOTNET_CLI_UI_LANGUAGE", "en")
@@ -330,11 +330,11 @@ namespace DotNet_
         .WithPrerelease()
         .Build();
 
-      command.ToCommandString().ShouldBe("dotnet tool search zzznone-amuru --detail --skip 0 --take 1 --prerelease");
+      commandResult.ToCommandString().ShouldBe("dotnet tool search zzznone-amuru --detail --skip 0 --take 1 --prerelease");
 
-      CommandOutput output = await command.CaptureAsync();
-      output.ExitCode.ShouldBe(0);
-      output.Combined.ShouldContain("Could not find any results.");
+      CommandOutput commandOutput = await commandResult.CaptureAsync();
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.Combined.ShouldContain("Could not find any results.");
     }
 
     [Timeout(60000)]
@@ -343,7 +343,7 @@ namespace DotNet_
       string directory = CreatePinnedEmptyDirectory();
       try
       {
-        CommandResult command = DotNet.Tool()
+        CommandResult commandResult = DotNet.Tool()
           .WithWorkingDirectory(directory)
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
@@ -352,13 +352,13 @@ namespace DotNet_
           .WithToolPath(directory)
           .Build();
 
-        command.ToCommandString().ShouldContain("tool uninstall");
-        command.ToCommandString().ShouldContain("--tool-path");
+        commandResult.ToCommandString().ShouldContain("tool uninstall");
+        commandResult.ToCommandString().ShouldContain("--tool-path");
 
-        CommandOutput output = await command.CaptureAsync();
-        output.Success.ShouldBeFalse();
-        output.Combined.ShouldContain("could not be found");
-        output.Combined.ShouldNotContain("Unrecognized");
+        CommandOutput commandOutput = await commandResult.CaptureAsync();
+        commandOutput.Success.ShouldBeFalse();
+        commandOutput.Combined.ShouldContain("could not be found");
+        commandOutput.Combined.ShouldNotContain("Unrecognized");
       }
       finally
       {
@@ -374,7 +374,7 @@ namespace DotNet_
       try
       {
         string toolPath = Path.Combine(directory, "tools");
-        CommandResult command = DotNet.Tool()
+        CommandResult commandResult = DotNet.Tool()
           .WithWorkingDirectory(directory)
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
@@ -385,17 +385,17 @@ namespace DotNet_
           .WithIgnoreFailedSources()
           .Build();
 
-        string commandText = command.ToCommandString();
+        string commandText = commandResult.ToCommandString();
         commandText.ShouldContain("tool install");
         commandText.ShouldContain("--configfile");
         commandText.ShouldContain("--ignore-failed-sources");
 
-        CommandOutput output = await command.CaptureAsync();
-        output.Success.ShouldBeFalse();
-        output.Combined.ShouldContain("is not found in NuGet feeds");
-        output.Combined.ShouldContain(sourceDirectory);
-        output.Combined.ShouldNotContain("api.nuget.org");
-        output.Combined.ShouldNotContain("Unrecognized");
+        CommandOutput commandOutput = await commandResult.CaptureAsync();
+        commandOutput.Success.ShouldBeFalse();
+        commandOutput.Combined.ShouldContain("is not found in NuGet feeds");
+        commandOutput.Combined.ShouldContain(sourceDirectory);
+        commandOutput.Combined.ShouldNotContain("api.nuget.org");
+        commandOutput.Combined.ShouldNotContain("Unrecognized");
         Directory.EnumerateFileSystemEntries(toolPath, "*", SearchOption.AllDirectories).Any(path => path.Contains("notarealpackage.amuru.test", StringComparison.OrdinalIgnoreCase) || Path.GetFileName(path) is not (".store" or ".locks") && !path.EndsWith(".lock", StringComparison.Ordinal)).ShouldBeFalse();
       }
       finally
@@ -412,7 +412,7 @@ namespace DotNet_
       string sourceDirectory = Directory.CreateTempSubdirectory("amuru-tool-source-").FullName;
       try
       {
-        CommandResult command = DotNet.Tool()
+        CommandResult commandResult = DotNet.Tool()
           .WithWorkingDirectory(directory)
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
@@ -423,17 +423,17 @@ namespace DotNet_
           .WithIgnoreFailedSources()
           .Build();
 
-        string commandText = command.ToCommandString();
+        string commandText = commandResult.ToCommandString();
         commandText.ShouldContain("tool update");
         commandText.ShouldContain("--configfile");
         commandText.ShouldContain("--ignore-failed-sources");
 
-        CommandOutput output = await command.CaptureAsync();
-        output.Success.ShouldBeFalse();
-        output.Combined.ShouldContain("is not found in NuGet feeds");
-        output.Combined.ShouldContain(sourceDirectory);
-        output.Combined.ShouldNotContain("api.nuget.org");
-        output.Combined.ShouldNotContain("Unrecognized");
+        CommandOutput commandOutput = await commandResult.CaptureAsync();
+        commandOutput.Success.ShouldBeFalse();
+        commandOutput.Combined.ShouldContain("is not found in NuGet feeds");
+        commandOutput.Combined.ShouldContain(sourceDirectory);
+        commandOutput.Combined.ShouldNotContain("api.nuget.org");
+        commandOutput.Combined.ShouldNotContain("Unrecognized");
       }
       finally
       {
@@ -451,15 +451,15 @@ namespace DotNet_
       string directory = CreatePinnedEmptyDirectory();
       try
       {
-        CommandResult command = createCommand(directory);
-        string commandText = command.ToCommandString();
+        CommandResult commandResult = createCommand(directory);
+        string commandText = commandResult.ToCommandString();
         commandText.ShouldContain("--tl:off");
         commandText.ShouldNotContain("--tl off");
 
-        CommandOutput output = await command.CaptureAsync();
-        output.Combined.ShouldContain(acceptedError);
-        output.Combined.ShouldNotContain("MSB1009");
-        output.Combined.ShouldNotContain("MSB1001");
+        CommandOutput commandOutput = await commandResult.CaptureAsync();
+        commandOutput.Combined.ShouldContain(acceptedError);
+        commandOutput.Combined.ShouldNotContain("MSB1009");
+        commandOutput.Combined.ShouldNotContain("MSB1001");
       }
       finally
       {
@@ -491,16 +491,16 @@ namespace DotNet_
 
     private static string FindRepoRoot()
     {
-      DirectoryInfo? directory = new(Directory.GetCurrentDirectory());
-      while (directory is not null)
+      DirectoryInfo? directoryInfo = new(Directory.GetCurrentDirectory());
+      while (directoryInfo is not null)
       {
-        if (File.Exists(Path.Combine(directory.FullName, "global.json"))
-          && File.Exists(Path.Combine(directory.FullName, "timewarp-amuru.slnx")))
+        if (File.Exists(Path.Combine(directoryInfo.FullName, "global.json"))
+          && File.Exists(Path.Combine(directoryInfo.FullName, "timewarp-amuru.slnx")))
         {
-          return directory.FullName;
+          return directoryInfo.FullName;
         }
 
-        directory = directory.Parent;
+        directoryInfo = directoryInfo.Parent;
       }
 
       throw new InvalidOperationException(

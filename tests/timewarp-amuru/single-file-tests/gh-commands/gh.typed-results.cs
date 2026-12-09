@@ -57,11 +57,11 @@ namespace Gh_
 
     public static async Task ListRunsAsync_Should_ParseTheRuns()
     {
-      using IDisposable mock = CommandMock.Enable();
+      using IDisposable mockDisposable = CommandMock.Enable();
       CommandMock.Setup("gh", "run", "list", "--workflow", "workflow.yml", "--repo", "o/r", "--json", string.Join(',', GhWorkflowRun.JsonFields), "--limit", "2")
         .Returns(RunsJson);
 
-      GhRunListResult result = await Gh.Run().List()
+      GhRunListResult ghRunListResult = await Gh.Run().List()
         .WithWorkflow("workflow.yml")
         .WithRepo("o/r")
         .WithJson("name")
@@ -69,121 +69,121 @@ namespace Gh_
         .WithLimit(2)
         .ListRunsAsync();
 
-      result.Success.ShouldBeTrue();
-      result.Runs.Count.ShouldBe(2);
-      GhWorkflowRun first = result.Runs[0];
-      first.DatabaseId.ShouldBe(123456789L);
-      first.Number.ShouldBe(42);
-      first.Attempt.ShouldBe(1);
-      first.Conclusion.ShouldBe("success");
-      first.Status.ShouldBe("completed");
-      first.Event.ShouldBe("push");
-      first.HeadBranch.ShouldBe("master");
-      first.HeadSha.ShouldBe("abc123");
-      first.WorkflowName.ShouldBe("CI");
-      first.WorkflowDatabaseId.ShouldBe(987L);
-      first.DisplayTitle.ShouldBe("feat: gh builder");
-      first.Url.ShouldBe(new Uri("https://github.com/o/r/actions/runs/123456789"));
-      first.CreatedAt.ShouldBe(new DateTimeOffset(2026, 11, 18, 10, 0, 0, TimeSpan.Zero));
-      result.Runs[1].Conclusion.ShouldBe(string.Empty);
-      result.Runs[1].Status.ShouldBe("in_progress");
+      ghRunListResult.Success.ShouldBeTrue();
+      ghRunListResult.Runs.Count.ShouldBe(2);
+      GhWorkflowRun firstGhWorkflowRun = ghRunListResult.Runs[0];
+      firstGhWorkflowRun.DatabaseId.ShouldBe(123456789L);
+      firstGhWorkflowRun.Number.ShouldBe(42);
+      firstGhWorkflowRun.Attempt.ShouldBe(1);
+      firstGhWorkflowRun.Conclusion.ShouldBe("success");
+      firstGhWorkflowRun.Status.ShouldBe("completed");
+      firstGhWorkflowRun.Event.ShouldBe("push");
+      firstGhWorkflowRun.HeadBranch.ShouldBe("master");
+      firstGhWorkflowRun.HeadSha.ShouldBe("abc123");
+      firstGhWorkflowRun.WorkflowName.ShouldBe("CI");
+      firstGhWorkflowRun.WorkflowDatabaseId.ShouldBe(987L);
+      firstGhWorkflowRun.DisplayTitle.ShouldBe("feat: gh builder");
+      firstGhWorkflowRun.Url.ShouldBe(new Uri("https://github.com/o/r/actions/runs/123456789"));
+      firstGhWorkflowRun.CreatedAt.ShouldBe(new DateTimeOffset(2026, 11, 18, 10, 0, 0, TimeSpan.Zero));
+      ghRunListResult.Runs[1].Conclusion.ShouldBe(string.Empty);
+      ghRunListResult.Runs[1].Status.ShouldBe("in_progress");
     }
 
     public static async Task ListRunsAsyncOnFailure_Should_ReturnNoRuns()
     {
-      using IDisposable mock = CommandMock.Enable();
+      using IDisposable mockDisposable = CommandMock.Enable();
       CommandMock.Setup("gh", "run", "list", "--json", string.Join(',', GhWorkflowRun.JsonFields))
         .ReturnsError("HTTP 404: Not Found", exitCode: 1);
 
-      GhRunListResult result = await Gh.Run().List().ListRunsAsync();
+      GhRunListResult ghRunListResult = await Gh.Run().List().ListRunsAsync();
 
-      result.Success.ShouldBeFalse();
-      result.Runs.ShouldBeEmpty();
-      result.Output.Stderr.ShouldContain("404");
+      ghRunListResult.Success.ShouldBeFalse();
+      ghRunListResult.Runs.ShouldBeEmpty();
+      ghRunListResult.Output.Stderr.ShouldContain("404");
     }
 
     public static async Task ViewPullRequestAsync_Should_ParseThePullRequest()
     {
-      using IDisposable mock = CommandMock.Enable();
+      using IDisposable mockDisposable = CommandMock.Enable();
       CommandMock.Setup("gh", "pr", "view", "42", "--repo", "o/r", "--json", string.Join(',', GhPullRequest.JsonFields))
         .Returns(PullRequestJson);
 
-      GhPullRequestViewResult result = await Gh.Pr().View("42").WithRepo("o/r").WithJq(".state").ViewPullRequestAsync();
+      GhPullRequestViewResult ghPullRequestViewResult = await Gh.Pr().View("42").WithRepo("o/r").WithJq(".state").ViewPullRequestAsync();
 
-      result.Success.ShouldBeTrue();
-      GhPullRequest pr = result.PullRequest.ShouldNotBeNull();
-      pr.Number.ShouldBe(42);
-      pr.Title.ShouldBe("feat: gh builder");
-      pr.State.ShouldBe("OPEN");
-      pr.IsDraft.ShouldBeFalse();
-      pr.HeadRefName.ShouldBe("task/152");
-      pr.HeadRefOid.ShouldBe("def456");
-      pr.BaseRefName.ShouldBe("master");
-      pr.Mergeable.ShouldBe("MERGEABLE");
-      pr.MergeStateStatus.ShouldBe("CLEAN");
-      pr.ReviewDecision.ShouldBe(string.Empty);
-      pr.MergedAt.ShouldBeNull();
-      pr.Url.ShouldBe(new Uri("https://github.com/o/r/pull/42"));
-      pr.Author.ShouldNotBeNull().Login.ShouldBe("octocat");
+      ghPullRequestViewResult.Success.ShouldBeTrue();
+      GhPullRequest prGhPullRequest = ghPullRequestViewResult.PullRequest.ShouldNotBeNull();
+      prGhPullRequest.Number.ShouldBe(42);
+      prGhPullRequest.Title.ShouldBe("feat: gh builder");
+      prGhPullRequest.State.ShouldBe("OPEN");
+      prGhPullRequest.IsDraft.ShouldBeFalse();
+      prGhPullRequest.HeadRefName.ShouldBe("task/152");
+      prGhPullRequest.HeadRefOid.ShouldBe("def456");
+      prGhPullRequest.BaseRefName.ShouldBe("master");
+      prGhPullRequest.Mergeable.ShouldBe("MERGEABLE");
+      prGhPullRequest.MergeStateStatus.ShouldBe("CLEAN");
+      prGhPullRequest.ReviewDecision.ShouldBe(string.Empty);
+      prGhPullRequest.MergedAt.ShouldBeNull();
+      prGhPullRequest.Url.ShouldBe(new Uri("https://github.com/o/r/pull/42"));
+      prGhPullRequest.Author.ShouldNotBeNull().Login.ShouldBe("octocat");
     }
 
     public static async Task ViewPullRequestAsyncWithNoPullRequest_Should_ReturnFailure()
     {
-      using IDisposable mock = CommandMock.Enable();
+      using IDisposable mockDisposable = CommandMock.Enable();
       CommandMock.Setup("gh", "pr", "view", "--json", string.Join(',', GhPullRequest.JsonFields))
         .ReturnsError("no pull requests found for branch \"master\"", exitCode: 1);
 
-      GhPullRequestViewResult result = await Gh.Pr().View().ViewPullRequestAsync();
+      GhPullRequestViewResult ghPullRequestViewResult = await Gh.Pr().View().ViewPullRequestAsync();
 
-      result.Success.ShouldBeFalse();
-      result.PullRequest.ShouldBeNull();
+      ghPullRequestViewResult.Success.ShouldBeFalse();
+      ghPullRequestViewResult.PullRequest.ShouldBeNull();
     }
 
     public static async Task GetStatusAsyncWhenSignedIn_Should_ReportHostAndLogin()
     {
-      using IDisposable mock = CommandMock.Enable();
+      using IDisposable mockDisposable = CommandMock.Enable();
       CommandMock.Setup("gh", "auth", "status", "--json", "hosts").Returns(SignedInJson);
 
-      GhAuthStatus status = await Gh.Auth().Status().GetStatusAsync();
+      GhAuthStatus ghAuthStatus = await Gh.Auth().Status().GetStatusAsync();
 
-      status.SignedIn.ShouldBeTrue();
-      status.Host.ShouldBe("github.com");
-      status.Login.ShouldBe("octocat");
+      ghAuthStatus.SignedIn.ShouldBeTrue();
+      ghAuthStatus.Host.ShouldBe("github.com");
+      ghAuthStatus.Login.ShouldBe("octocat");
     }
 
     public static async Task GetStatusAsyncWithBadCredentials_Should_ReportSignedOut()
     {
-      using IDisposable mock = CommandMock.Enable();
+      using IDisposable mockDisposable = CommandMock.Enable();
       CommandMock.Setup("gh", "auth", "status", "--hostname", "github.com", "--json", "hosts").Returns(FailedJson);
 
-      GhAuthStatus status = await Gh.Auth().Status().WithHostname("github.com").GetStatusAsync();
+      GhAuthStatus ghAuthStatus = await Gh.Auth().Status().WithHostname("github.com").GetStatusAsync();
 
-      status.SignedIn.ShouldBeFalse();
-      status.Host.ShouldBe("github.com");
-      status.Login.ShouldBe("octocat");
+      ghAuthStatus.SignedIn.ShouldBeFalse();
+      ghAuthStatus.Host.ShouldBe("github.com");
+      ghAuthStatus.Login.ShouldBe("octocat");
     }
 
     public static async Task GetStatusAsyncWithUnknownHost_Should_ReportSignedOut()
     {
-      using IDisposable mock = CommandMock.Enable();
+      using IDisposable mockDisposable = CommandMock.Enable();
       CommandMock.Setup("gh", "auth", "status", "--hostname", "ghe.example.com", "--json", "hosts").Returns("""{"hosts":{}}""");
 
-      GhAuthStatus status = await Gh.Auth().Status().WithHostname("ghe.example.com").GetStatusAsync();
+      GhAuthStatus ghAuthStatus = await Gh.Auth().Status().WithHostname("ghe.example.com").GetStatusAsync();
 
-      status.SignedIn.ShouldBeFalse();
-      status.Host.ShouldBe("ghe.example.com");
-      status.Login.ShouldBeNull();
+      ghAuthStatus.SignedIn.ShouldBeFalse();
+      ghAuthStatus.Host.ShouldBe("ghe.example.com");
+      ghAuthStatus.Login.ShouldBeNull();
     }
 
     public static async Task GetStatusAsyncWithNoHosts_Should_ReportSignedOutWithNoHost()
     {
-      using IDisposable mock = CommandMock.Enable();
+      using IDisposable mockDisposable = CommandMock.Enable();
       CommandMock.Setup("gh", "auth", "status", "--json", "hosts").Returns("""{"hosts":{}}""");
 
-      GhAuthStatus status = await Gh.Auth().Status().GetStatusAsync();
+      GhAuthStatus ghAuthStatus = await Gh.Auth().Status().GetStatusAsync();
 
-      status.SignedIn.ShouldBeFalse();
-      status.Host.ShouldBeNull();
+      ghAuthStatus.SignedIn.ShouldBeFalse();
+      ghAuthStatus.Host.ShouldBeNull();
     }
   }
 }

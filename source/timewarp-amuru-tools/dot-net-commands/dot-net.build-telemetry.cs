@@ -15,13 +15,11 @@
 //   3. the project file text sets <PublishAot>true</PublishAot>.
 // Directory.Build.props and directory project paths are not inspected. A missing or unreadable
 // file reads as "not AOT" for project files and as the SDK default for runfiles.
+// - RunfilePublishAot: File-based apps publish Native AOT unless a directive turns it off.
 #endregion
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// Sets build span attributes on <see cref="Activity.Current"/> for dotnet build-family commands.
-/// </summary>
 internal static class DotNetBuildTelemetry
 {
   internal const string CommandTag = "build.command";
@@ -32,14 +30,6 @@ internal static class DotNetBuildTelemetry
   private const string ConfigurationProperty = "Configuration";
   private const string PropertyDirective = "#:property";
 
-  /// <summary>
-  /// Tags the current activity for a build-family command.
-  /// </summary>
-  /// <param name="command">One of build, publish, pack, test, or msbuild.</param>
-  /// <param name="configuration">The configuration passed with WithConfiguration, if any.</param>
-  /// <param name="properties">The MSBuild properties passed to the builder.</param>
-  /// <param name="project">The project argument, if any.</param>
-  /// <param name="workingDirectory">The working directory the command runs in, if set.</param>
   internal static void Tag
   (
     string command,
@@ -111,11 +101,11 @@ internal static class DotNetBuildTelemetry
 
   private static string? FindProperty(IReadOnlyDictionary<string, string> properties, string name)
   {
-    foreach (KeyValuePair<string, string> property in properties)
+    foreach (KeyValuePair<string, string> propertyKeyValuePair in properties)
     {
-      if (string.Equals(property.Key, name, StringComparison.OrdinalIgnoreCase))
+      if (string.Equals(propertyKeyValuePair.Key, name, StringComparison.OrdinalIgnoreCase))
       {
-        return property.Value;
+        return propertyKeyValuePair.Value;
       }
     }
 
@@ -134,7 +124,6 @@ internal static class DotNetBuildTelemetry
 
   private static bool RunfilePublishAot(string path)
   {
-    // File-based apps publish Native AOT unless a directive turns it off.
     string[] lines = ReadLines(path);
     foreach (string rawLine in lines)
     {

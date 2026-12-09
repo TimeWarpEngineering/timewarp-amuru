@@ -34,7 +34,7 @@ namespace ShellBuilder_
       var timeout = TimeSpan.FromSeconds(1);
       var grace = TimeSpan.FromSeconds(1);
       var stopwatch = Stopwatch.StartNew();
-      CommandOutput output = await Shell.Builder("sh")
+      CommandOutput commandOutput = await Shell.Builder("sh")
         .WithArguments("-c", "sleep 15 & echo started")
         .WithNoValidation()
         .WithTimeout(timeout)
@@ -42,9 +42,9 @@ namespace ShellBuilder_
         .CaptureAsync();
       stopwatch.Stop();
 
-      output.ExitCode.ShouldBe(0);
-      output.TimedOut.ShouldBeFalse();
-      output.Stdout.ShouldContain("started");
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.TimedOut.ShouldBeFalse();
+      commandOutput.Stdout.ShouldContain("started");
       stopwatch.Elapsed.ShouldBeGreaterThan(timeout);
       stopwatch.Elapsed.ShouldBeLessThan(timeout + grace + TimeSpan.FromSeconds(2));
     }
@@ -59,7 +59,7 @@ namespace ShellBuilder_
 
       var timeout = TimeSpan.FromSeconds(1);
       var stopwatch = Stopwatch.StartNew();
-      CommandOutput output = await Shell.Builder("sh")
+      CommandOutput commandOutput = await Shell.Builder("sh")
         .WithArguments("-c", "sleep 15 & echo started")
         .WithNoValidation()
         .WithTimeout(timeout)
@@ -67,9 +67,9 @@ namespace ShellBuilder_
         .CaptureAsync();
       stopwatch.Stop();
 
-      output.ExitCode.ShouldBe(0);
-      output.TimedOut.ShouldBeFalse();
-      output.Stdout.ShouldContain("started");
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.TimedOut.ShouldBeFalse();
+      commandOutput.Stdout.ShouldContain("started");
       stopwatch.Elapsed.ShouldBeGreaterThan(timeout);
       stopwatch.Elapsed.ShouldBeLessThan(timeout + TimeSpan.FromSeconds(2));
     }
@@ -96,11 +96,11 @@ namespace ShellBuilder_
       var timeout = TimeSpan.FromSeconds(1);
       var grace = TimeSpan.FromSeconds(1);
       var stopwatch = Stopwatch.StartNew();
-      CommandOutput output = await Python(script, timeout, grace).CaptureAsync();
+      CommandOutput commandOutput = await Python(script, timeout, grace).CaptureAsync();
       stopwatch.Stop();
 
-      output.ExitCode.ShouldBe(0);
-      output.TimedOut.ShouldBeFalse();
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.TimedOut.ShouldBeFalse();
       stopwatch.Elapsed.ShouldBeGreaterThan(timeout + grace);
       stopwatch.Elapsed.ShouldBeLessThan(timeout + grace + grace + TimeSpan.FromSeconds(2));
     }

@@ -9,6 +9,8 @@
 // SUT: Commands (the static class providing command-style file operations)
 // Action: SetLocation (the method to change current working directory)
 // Tests verify directory change works correctly
+// - ValidPath_Should_ChangeDirectory: SetLocation mutates process-global CurrentDirectory; restore it so
+//   later tests (e.g. repo-services relying on Git.FindRoot) still run in-repo
 #endregion
 
 #if !JARIBU_MULTI
@@ -25,19 +27,16 @@ namespace Commands_
 
     public static async Task ValidPath_Should_ChangeDirectory()
     {
-      // SetLocation mutates process-global CurrentDirectory; restore it so
-      // later tests (e.g. repo-services relying on Git.FindRoot) still run in-repo
       string originalDirectory = Directory.GetCurrentDirectory();
       try
       {
         string tempPath = Path.GetTempPath();
-        CommandOutput result = Commands.SetLocation(tempPath);
+        CommandOutput commandOutput = Commands.SetLocation(tempPath);
 
-        result.Success.ShouldBeTrue();
+        commandOutput.Success.ShouldBeTrue();
 
-        // Verify location was changed
-        CommandOutput pwdResult = Commands.GetLocation();
-        pwdResult.Stdout.TrimEnd(Path.DirectorySeparatorChar).ShouldBe(tempPath.TrimEnd(Path.DirectorySeparatorChar));
+        CommandOutput pwdResultCommandOutput = Commands.GetLocation();
+        pwdResultCommandOutput.Stdout.TrimEnd(Path.DirectorySeparatorChar).ShouldBe(tempPath.TrimEnd(Path.DirectorySeparatorChar));
 
         await Task.CompletedTask;
       }

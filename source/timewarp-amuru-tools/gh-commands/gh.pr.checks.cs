@@ -9,9 +9,6 @@
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// Fluent builder for <c>gh pr checks</c>.
-/// </summary>
 public sealed class GhPrChecksBuilder : GhJsonCommandBuilder<GhPrChecksBuilder>
 {
   private readonly string? Selector;
@@ -25,41 +22,24 @@ public sealed class GhPrChecksBuilder : GhJsonCommandBuilder<GhPrChecksBuilder>
     Selector = selector;
   }
 
-  /// <summary>
-  /// Shows only required checks with <c>--required</c>.
-  /// </summary>
-  /// <returns>The builder instance for method chaining</returns>
   public GhPrChecksBuilder WithRequired()
   {
     Required = true;
     return this;
   }
 
-  /// <summary>
-  /// Waits until the checks finish with <c>--watch</c>.
-  /// </summary>
-  /// <returns>The builder instance for method chaining</returns>
   public GhPrChecksBuilder WithWatch()
   {
     Watch = true;
     return this;
   }
 
-  /// <summary>
-  /// With <see cref="WithWatch"/>, stops at the first failure (<c>--fail-fast</c>).
-  /// </summary>
-  /// <returns>The builder instance for method chaining</returns>
   public GhPrChecksBuilder WithFailFast()
   {
     FailFast = true;
     return this;
   }
 
-  /// <summary>
-  /// With <see cref="WithWatch"/>, sets the refresh interval in seconds (<c>--interval</c>).
-  /// </summary>
-  /// <param name="seconds">A positive number of seconds</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhPrChecksBuilder WithInterval(int seconds)
   {
     ArgumentOutOfRangeException.ThrowIfNegativeOrZero(seconds);

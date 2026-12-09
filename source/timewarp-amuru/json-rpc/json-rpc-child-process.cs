@@ -14,6 +14,7 @@
 // ProcessExitStatus records an exit code or a terminating signal.
 // The child gets TRACEPARENT/TRACESTATE from Activity.Current at start, unless the caller set them.
 // ProcessStartInfo is banned for callers. This file is the same kind of boundary as TTY passthrough.
+// - ObserveStandardErrorAsync: Keep reading. The JSON-RPC stream is stdout.
 #endregion
 
 namespace TimeWarp.Amuru.JsonRpc;
@@ -30,13 +31,13 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
   private readonly string? WorkingDirectory;
   private readonly Dictionary<string, string?>? EnvironmentVariables;
   private readonly Action<string>? StandardErrorObserver;
-  private readonly CancellationTokenSource StandardErrorCancellation = new();
-  private Process? Child;
-  private Stream? Input;
-  private StreamReader? OutputReader;
-  private StreamReader? ErrorReader;
+  private readonly CancellationTokenSource StandardErrorCancellationTokenSource = new();
+  private Process? ChildProcess;
+  private Stream? InputStream;
+  private StreamReader? OutputReaderStreamReader;
+  private StreamReader? ErrorReaderStreamReader;
   private Task? StandardErrorTask;
-  private ProcessExitStatus? ExitStatusValue;
+  private ProcessExitStatus? ExitStatusValueProcessExitStatus;
   private int Stopped;
 
   public JsonRpcChildProcess
@@ -61,21 +62,21 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
 
   internal TimeSpan Grace { get; }
 
-  public ProcessExitStatus? ExitStatus => Volatile.Read(ref ExitStatusValue);
+  public ProcessExitStatus? ProcessExitStatus => Volatile.Read(ref ExitStatusValueProcessExitStatus);
 
   public async Task StartAsync(CancellationToken cancellationToken)
   {
     cancellationToken.ThrowIfCancellationRequested();
-    using PipeEnds pipes = OpenPipes();
+    using PipeEnds pipesPipeEnds = OpenPipes();
     try
     {
-      Child = StartChild(pipes);
-      Input = new FileStream(pipes.ParentInput, FileAccess.Write, 4096, isAsync: true);
-      Stream output = new FileStream(pipes.ParentOutput, FileAccess.Read, 4096, isAsync: true);
-      Stream error = new FileStream(pipes.ParentError, FileAccess.Read, 4096, isAsync: true);
-      OutputReader = new StreamReader(output, Encoding.UTF8);
-      ErrorReader = new StreamReader(error, Encoding.UTF8);
-      StandardErrorTask = ObserveStandardErrorAsync(StandardErrorCancellation.Token);
+      ChildProcess = StartChild(pipesPipeEnds);
+      InputStream = new FileStream(pipesPipeEnds.ParentInputSafeFileHandle, FileAccess.Write, 4096, isAsync: true);
+      Stream outputStream = new FileStream(pipesPipeEnds.ParentOutputSafeFileHandle, FileAccess.Read, 4096, isAsync: true);
+      Stream errorStream = new FileStream(pipesPipeEnds.ParentErrorSafeFileHandle, FileAccess.Read, 4096, isAsync: true);
+      OutputReaderStreamReader = new StreamReader(outputStream, Encoding.UTF8);
+      ErrorReaderStreamReader = new StreamReader(errorStream, Encoding.UTF8);
+      StandardErrorTask = ObserveStandardErrorAsync(StandardErrorCancellationTokenSource.Token);
     }
     catch
     {
@@ -87,26 +88,26 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
   public async Task WriteFrameAsync(string frame, CancellationToken cancellationToken)
   {
     ArgumentNullException.ThrowIfNull(frame);
-    if (Input is null)
+    if (InputStream is null)
     {
       throw new InvalidOperationException("the child has not started");
     }
 
     byte[] bytes = Encoding.UTF8.GetBytes(frame);
-    await Input.WriteAsync(bytes, cancellationToken).ConfigureAwait(false);
-    await Input.FlushAsync(cancellationToken).ConfigureAwait(false);
+    await InputStream.WriteAsync(bytes, cancellationToken).ConfigureAwait(false);
+    await InputStream.FlushAsync(cancellationToken).ConfigureAwait(false);
   }
 
   public async Task<string?> ReadFrameAsync(CancellationToken cancellationToken)
   {
-    if (OutputReader is null)
+    if (OutputReaderStreamReader is null)
     {
       throw new InvalidOperationException("the child has not started");
     }
 
     while (true)
     {
-      string? line = await OutputReader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
+      string? line = await OutputReaderStreamReader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
       if (line is null)
       {
         await FinishAfterStdoutClosedAsync().ConfigureAwait(false);
@@ -128,22 +129,22 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
     }
 
     await DisposeWriterAsync().ConfigureAwait(false);
-    if (Child is not null && !HasExited())
+    if (ChildProcess is not null && !HasExited())
     {
       TrySignalTerminate();
-      using CancellationTokenSource grace = new();
-      grace.CancelAfter(Grace);
-      using var linked = CancellationTokenSource.CreateLinkedTokenSource
+      using CancellationTokenSource graceCancellationTokenSource = new();
+      graceCancellationTokenSource.CancelAfter(Grace);
+      using var linkedCancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource
       (
         cancellationToken,
-        grace.Token
+        graceCancellationTokenSource.Token
       );
-      await WaitOrKillAsync(linked.Token).ConfigureAwait(false);
+      await WaitOrKillAsync(linkedCancellationTokenSource.Token).ConfigureAwait(false);
     }
 
     await RememberExitStatusAsync().ConfigureAwait(false);
     await DisposeReadersAsync().ConfigureAwait(false);
-    await StandardErrorCancellation.CancelAsync().ConfigureAwait(false);
+    await StandardErrorCancellationTokenSource.CancelAsync().ConfigureAwait(false);
     if (StandardErrorTask is not null)
     {
       try
@@ -155,9 +156,9 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
       }
     }
 
-    Child?.Dispose();
-    Child = null;
-    StandardErrorCancellation.Dispose();
+    ChildProcess?.Dispose();
+    ChildProcess = null;
+    StandardErrorCancellationTokenSource.Dispose();
   }
 
   [SuppressMessage(
@@ -167,7 +168,7 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
   )]
   private async Task ObserveStandardErrorAsync(CancellationToken cancellationToken)
   {
-    if (ErrorReader is null)
+    if (ErrorReaderStreamReader is null)
     {
       return;
     }
@@ -176,7 +177,7 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
     {
       while (true)
       {
-        string? line = await ErrorReader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
+        string? line = await ErrorReaderStreamReader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
         if (line is null)
         {
           return;
@@ -193,7 +194,6 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-          // Keep reading. The JSON-RPC stream is stdout.
         }
       }
     }
@@ -210,23 +210,23 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
 
   private async Task FinishAfterStdoutClosedAsync()
   {
-    if (Child is null)
+    if (ChildProcess is null)
     {
       return;
     }
 
     if (!HasExited() && !OperatingSystem.IsIOS() && !OperatingSystem.IsTvOS())
     {
-      ProcessExitStatus? status = await WaitForExitStatusAsync(TimeSpan.FromMilliseconds(500)).ConfigureAwait(false);
-      if (status is not null)
+      ProcessExitStatus? processExitStatus = await WaitForExitStatusAsync(TimeSpan.FromMilliseconds(500)).ConfigureAwait(false);
+      if (processExitStatus is not null)
       {
-        Volatile.Write(ref ExitStatusValue, status);
+        Volatile.Write(ref ExitStatusValueProcessExitStatus, processExitStatus);
         return;
       }
 
       try
       {
-        Child.Kill(entireProcessTree: true);
+        ChildProcess.Kill(entireProcessTree: true);
       }
       catch (InvalidOperationException)
       {
@@ -238,7 +238,7 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
 
   private async Task WaitOrKillAsync(CancellationToken cancellationToken)
   {
-    if (Child is null)
+    if (ChildProcess is null)
     {
       return;
     }
@@ -247,12 +247,12 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
     {
       try
       {
-        await Child.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
+        await ChildProcess.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
       }
       catch (OperationCanceledException)
       {
         TryKill();
-        await Child.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
+        await ChildProcess.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
       }
 
       return;
@@ -260,10 +260,10 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
 
     try
     {
-      ProcessExitStatus status = await Child.SafeHandle
+      ProcessExitStatus processExitStatus = await ChildProcess.SafeHandle
         .WaitForExitOrKillOnCancellationAsync(cancellationToken)
         .ConfigureAwait(false);
-      Volatile.Write(ref ExitStatusValue, status);
+      Volatile.Write(ref ExitStatusValueProcessExitStatus, processExitStatus);
     }
     catch (InvalidOperationException)
     {
@@ -273,29 +273,29 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
 
   private async Task RememberExitStatusAsync()
   {
-    if (ExitStatus is not null || Child is null || OperatingSystem.IsIOS() || OperatingSystem.IsTvOS())
+    if (ProcessExitStatus is not null || ChildProcess is null || OperatingSystem.IsIOS() || OperatingSystem.IsTvOS())
     {
       return;
     }
 
-    ProcessExitStatus? status = await WaitForExitStatusAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
-    if (status is not null)
+    ProcessExitStatus? processExitStatus = await WaitForExitStatusAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
+    if (processExitStatus is not null)
     {
-      Volatile.Write(ref ExitStatusValue, status);
+      Volatile.Write(ref ExitStatusValueProcessExitStatus, processExitStatus);
     }
   }
 
   private async Task<ProcessExitStatus?> WaitForExitStatusAsync(TimeSpan timeout)
   {
-    if (Child is null)
+    if (ChildProcess is null)
     {
       return null;
     }
 
-    using CancellationTokenSource timeoutSource = new(timeout);
+    using CancellationTokenSource timeoutSourceCancellationTokenSource = new(timeout);
     try
     {
-      return await Child.WaitForExitStatusAsync(timeoutSource.Token).ConfigureAwait(false);
+      return await ChildProcess.WaitForExitStatusAsync(timeoutSourceCancellationTokenSource.Token).ConfigureAwait(false);
     }
     catch (OperationCanceledException)
     {
@@ -307,7 +307,7 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
   {
     try
     {
-      return Child is not null && Child.HasExited;
+      return ChildProcess is not null && ChildProcess.HasExited;
     }
     catch (InvalidOperationException)
     {
@@ -317,7 +317,7 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
 
   private void TrySignalTerminate()
   {
-    if (Child is null)
+    if (ChildProcess is null)
     {
       return;
     }
@@ -332,7 +332,7 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
 
     try
     {
-      _ = Child.Signal(PosixSignal.SIGTERM);
+      _ = ChildProcess.Signal(PosixSignal.SIGTERM);
     }
     catch (InvalidOperationException)
     {
@@ -343,7 +343,7 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
   {
     try
     {
-      Child?.Kill(entireProcessTree: true);
+      ChildProcess?.Kill(entireProcessTree: true);
     }
     catch (InvalidOperationException)
     {
@@ -352,27 +352,27 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
 
   private async Task DisposeWriterAsync()
   {
-    if (Input is null)
+    if (InputStream is null)
     {
       return;
     }
 
-    await Input.DisposeAsync().ConfigureAwait(false);
-    Input = null;
+    await InputStream.DisposeAsync().ConfigureAwait(false);
+    InputStream = null;
   }
 
   private async Task DisposeReadersAsync()
   {
-    if (OutputReader is not null)
+    if (OutputReaderStreamReader is not null)
     {
-      OutputReader.Dispose();
-      OutputReader = null;
+      OutputReaderStreamReader.Dispose();
+      OutputReaderStreamReader = null;
     }
 
-    if (ErrorReader is not null)
+    if (ErrorReaderStreamReader is not null)
     {
-      ErrorReader.Dispose();
-      ErrorReader = null;
+      ErrorReaderStreamReader.Dispose();
+      ErrorReaderStreamReader = null;
     }
 
     await Task.CompletedTask.ConfigureAwait(false);
@@ -390,60 +390,60 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
   }
 
 #pragma warning disable RS0030 // Banned symbol: the JSON-RPC channel owns ProcessStartInfo so it can redirect handle pipes.
-  private Process StartChild(PipeEnds pipes)
+  private Process StartChild(PipeEnds pipesPipeEnds)
   {
-    ProcessStartInfo startInfo = new()
+    ProcessStartInfo processStartInfo = new()
     {
       FileName = Executable,
       UseShellExecute = false,
-      StandardInputHandle = pipes.ChildInput,
-      StandardOutputHandle = pipes.ChildOutput,
-      StandardErrorHandle = pipes.ChildError
+      StandardInputHandle = pipesPipeEnds.ChildInputSafeFileHandle,
+      StandardOutputHandle = pipesPipeEnds.ChildOutputSafeFileHandle,
+      StandardErrorHandle = pipesPipeEnds.ChildErrorSafeFileHandle
     };
     if (!string.IsNullOrWhiteSpace(WorkingDirectory))
     {
-      startInfo.WorkingDirectory = WorkingDirectory;
+      processStartInfo.WorkingDirectory = WorkingDirectory;
     }
 
     if (OperatingSystem.IsLinux() || OperatingSystem.IsWindows() || OperatingSystem.IsAndroid())
     {
-      startInfo.KillOnParentExit = true;
+      processStartInfo.KillOnParentExit = true;
     }
 
     foreach (string argument in Arguments)
     {
-      startInfo.ArgumentList.Add(argument);
+      processStartInfo.ArgumentList.Add(argument);
     }
 
     if (EnvironmentVariables is not null)
     {
-      foreach (KeyValuePair<string, string?> pair in EnvironmentVariables)
+      foreach (KeyValuePair<string, string?> keyValuePair in EnvironmentVariables)
       {
-        if (pair.Value is null)
+        if (keyValuePair.Value is null)
         {
-          startInfo.Environment.Remove(pair.Key);
+          processStartInfo.Environment.Remove(keyValuePair.Key);
         }
         else
         {
-          startInfo.Environment[pair.Key] = pair.Value;
+          processStartInfo.Environment[keyValuePair.Key] = keyValuePair.Value;
         }
       }
     }
 
-    foreach (KeyValuePair<string, string> traceVariable in
+    foreach (KeyValuePair<string, string> traceVariableKeyValuePair in
       TraceContextPropagation.VariablesToAdd(EnvironmentVariables, TraceContextPropagation.Capture()))
     {
-      startInfo.Environment[traceVariable.Key] = traceVariable.Value;
+      processStartInfo.Environment[traceVariableKeyValuePair.Key] = traceVariableKeyValuePair.Value;
     }
 
-    Process process = new() { StartInfo = startInfo };
+    Process process = new() { StartInfo = processStartInfo };
     if (!process.Start())
     {
       process.Dispose();
       throw new InvalidOperationException("the child process did not start");
     }
 
-    pipes.DisposeChildEnds();
+    pipesPipeEnds.DisposeChildEnds();
     return process;
   }
 #pragma warning restore RS0030

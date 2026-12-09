@@ -15,31 +15,23 @@
 //   artifacts/packages. Enumeration does not follow directory reparse points, so a
 //   link under the feed cannot delete files outside the repo. It is separate from
 //   CleanAsync so a bin/obj clean does not discard a just-built package set.
+// - HasTrackedFilesAsync: Fail safe: if git itself failed we cannot prove the directory is untracked — skip
+//   it.
+// - IsReparsePoint: LinkTarget does not follow the link. GetAttributes is the fallback for other reparse
+//   points that are not symlinks.
 #endregion
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// Implementation of repository cleaning operations.
-/// </summary>
 public sealed class RepoCleanService : IRepoCleanService
 {
   private readonly ITerminal Terminal;
 
-  /// <summary>
-  /// Creates a cleaner for build output in the git repository that contains the working directory.
-  /// </summary>
-  /// <param name="terminal">Terminal that reports deleted paths and paths left in place.</param>
   public RepoCleanService(ITerminal terminal)
   {
     Terminal = terminal;
   }
 
-  /// <summary>
-  /// Deletes untracked obj directories, untracked bin directories other than the repository root bin, and untracked root bin entries other than dev and dev.exe.
-  /// </summary>
-  /// <param name="cancellationToken">Token that cancels the clean.</param>
-  /// <returns><see cref="CleanResult.ObjDirectoriesDeleted"/>, <see cref="CleanResult.BinDirectoriesDeleted"/>, and <see cref="CleanResult.RootBinFilesCleaned"/> count what was removed. All three are zero when the working directory is not inside a git repository. Directories that contain git-tracked files, and reparse points, are left in place.</returns>
   public async Task<CleanResult> CleanAsync(CancellationToken cancellationToken = default)
   {
     string? repoRoot = Git.FindRoot();
@@ -64,11 +56,6 @@ public sealed class RepoCleanService : IRepoCleanService
     return new CleanResult(objDirectoriesDeleted, binDirectoriesDeleted, rootBinFilesCleaned);
   }
 
-  /// <summary>
-  /// Deletes <c>TimeWarp.Amuru.*.nupkg</c> files and the <c>timewarp.amuru</c> and <c>timewarp.amuru.tools</c> folders under <c>artifacts/packages</c>.
-  /// </summary>
-  /// <param name="cancellationToken">Token that cancels the clean.</param>
-  /// <returns>The number of files and directories deleted. Zero when the working directory is not a git repository or the feed folder is absent. Reparse points and git-tracked paths are left in place.</returns>
   public async Task<int> CleanLocalFeedAsync(CancellationToken cancellationToken = default)
   {
     string? repoRoot = Git.FindRoot();
@@ -140,10 +127,6 @@ public sealed class RepoCleanService : IRepoCleanService
       || string.Equals(name, "timewarp.amuru.tools", StringComparison.Ordinal);
   }
 
-  /// <summary>
-  /// Recursively finds directories with the given name, never descending into
-  /// (or returning) directory symlinks/reparse points.
-  /// </summary>
   [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Design",
     "CA1031",
@@ -163,8 +146,8 @@ public sealed class RepoCleanService : IRepoCleanService
       {
         foreach (string dir in Directory.GetDirectories(current))
         {
-          FileAttributes attributes = File.GetAttributes(dir);
-          if ((attributes & FileAttributes.ReparsePoint) != 0)
+          FileAttributes fileAttributes = File.GetAttributes(dir);
+          if ((fileAttributes & FileAttributes.ReparsePoint) != 0)
           {
             continue;
           }
@@ -178,9 +161,9 @@ public sealed class RepoCleanService : IRepoCleanService
           pending.Push(dir);
         }
       }
-      catch (Exception ex)
+      catch (Exception exception)
       {
-        Terminal.WriteErrorLine($"Warning: Error searching under {current}: {ex.Message}");
+        Terminal.WriteErrorLine($"Warning: Error searching under {current}: {exception.Message}");
       }
     }
 
@@ -205,13 +188,13 @@ public sealed class RepoCleanService : IRepoCleanService
         await Terminal.WriteLineAsync($"Deleted: {dir}").ConfigureAwait(false);
         count++;
       }
-      catch (IOException ex)
+      catch (IOException ioException)
       {
-        await Terminal.WriteErrorLineAsync($"Warning: Could not delete {dir}: {ex.Message}").ConfigureAwait(false);
+        await Terminal.WriteErrorLineAsync($"Warning: Could not delete {dir}: {ioException.Message}").ConfigureAwait(false);
       }
-      catch (UnauthorizedAccessException ex)
+      catch (UnauthorizedAccessException unauthorizedAccessException)
       {
-        await Terminal.WriteErrorLineAsync($"Warning: Could not delete {dir}: {ex.Message}").ConfigureAwait(false);
+        await Terminal.WriteErrorLineAsync($"Warning: Could not delete {dir}: {unauthorizedAccessException.Message}").ConfigureAwait(false);
       }
     }
 
@@ -220,12 +203,11 @@ public sealed class RepoCleanService : IRepoCleanService
 
   private static async Task<bool> HasTrackedFilesAsync(string repoRoot, string directory, CancellationToken cancellationToken)
   {
-    CommandOutput result = await Shell.Builder("git")
+    CommandOutput commandOutput = await Shell.Builder("git")
       .WithArguments("-C", repoRoot, "ls-files", "--", directory)
       .CaptureAsync(cancellationToken).ConfigureAwait(false);
 
-    // Fail safe: if git itself failed we cannot prove the directory is untracked — skip it.
-    return !result.Success || !string.IsNullOrWhiteSpace(result.Stdout);
+    return !commandOutput.Success || !string.IsNullOrWhiteSpace(commandOutput.Stdout);
   }
 
   [System.Diagnostics.CodeAnalysis.SuppressMessage(
@@ -270,9 +252,9 @@ public sealed class RepoCleanService : IRepoCleanService
         }
       }
     }
-    catch (Exception ex) when (ex is not OperationCanceledException)
+    catch (Exception exception) when (exception is not OperationCanceledException)
     {
-      await Terminal.WriteErrorLineAsync($"Warning: Error cleaning root bin directory: {ex.Message}").ConfigureAwait(false);
+      await Terminal.WriteErrorLineAsync($"Warning: Error cleaning root bin directory: {exception.Message}").ConfigureAwait(false);
     }
 
     return count;
@@ -313,22 +295,20 @@ public sealed class RepoCleanService : IRepoCleanService
       await Terminal.WriteLineAsync($"Deleted: {path}").ConfigureAwait(false);
       return true;
     }
-    catch (IOException ex)
+    catch (IOException ioException)
     {
-      await Terminal.WriteErrorLineAsync($"Warning: Could not delete {path}: {ex.Message}").ConfigureAwait(false);
+      await Terminal.WriteErrorLineAsync($"Warning: Could not delete {path}: {ioException.Message}").ConfigureAwait(false);
       return false;
     }
-    catch (UnauthorizedAccessException ex)
+    catch (UnauthorizedAccessException unauthorizedAccessException)
     {
-      await Terminal.WriteErrorLineAsync($"Warning: Could not delete {path}: {ex.Message}").ConfigureAwait(false);
+      await Terminal.WriteErrorLineAsync($"Warning: Could not delete {path}: {unauthorizedAccessException.Message}").ConfigureAwait(false);
       return false;
     }
   }
 
   private static bool IsReparsePoint(string path)
   {
-    // LinkTarget does not follow the link. GetAttributes is the fallback for
-    // other reparse points that are not symlinks.
     if (new FileInfo(path).LinkTarget != null || new DirectoryInfo(path).LinkTarget != null)
     {
       return true;

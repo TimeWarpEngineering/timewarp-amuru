@@ -13,16 +13,6 @@ namespace TimeWarp.Amuru.Native.FileSystem;
 
 public static partial class Direct
 {
-  /// <summary>
-  /// Creates a file or directory.
-  /// </summary>
-  /// <param name="path">Path to create.</param>
-  /// <param name="itemType">Whether to create a file or a directory.</param>
-  /// <returns>The created or existing item.</returns>
-  /// <exception cref="IOException">When the path exists as the other item type.</exception>
-  /// <exception cref="UnauthorizedAccessException">When lacking permission to create.</exception>
-  /// <exception cref="ArgumentException">When <paramref name="path"/> is null or whitespace.</exception>
-  /// <exception cref="ArgumentOutOfRangeException">When <paramref name="itemType"/> is not a defined value.</exception>
   public static FileSystemInfo NewItem(string path, ItemType itemType)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -36,14 +26,8 @@ public static partial class Direct
     };
   }
 
-  /// <summary>
-  /// Bash-style alias that creates a directory and any missing parents.
-  /// </summary>
   public static FileSystemInfo Mkdir(string path) => NewItem(path, ItemType.Directory);
 
-  /// <summary>
-  /// Bash-style alias that creates an empty file or updates its last-write time.
-  /// </summary>
   public static FileSystemInfo Touch(string path) => NewItem(path, ItemType.File);
 
   private static DirectoryInfo CreateDirectory(string fullPath)

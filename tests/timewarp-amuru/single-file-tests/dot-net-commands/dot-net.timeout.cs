@@ -25,7 +25,7 @@ namespace DotNet_
     [Timeout(30000)]
     public static async Task BaseBuilder_Should_RunWithinTheTimeout()
     {
-      CommandOutput output = await DotNet.Builder()
+      CommandOutput commandOutput = await DotNet.Builder()
         .WithArguments("--version")
         .WithTimeout(TimeSpan.FromSeconds(30))
         .WithTimeoutGracePeriod(TimeSpan.FromSeconds(1))
@@ -34,9 +34,9 @@ namespace DotNet_
         .Build()
         .CaptureAsync();
 
-      output.Success.ShouldBeTrue();
-      output.TimedOut.ShouldBeFalse();
-      output.Stdout.ShouldNotBeNullOrEmpty();
+      commandOutput.Success.ShouldBeTrue();
+      commandOutput.TimedOut.ShouldBeFalse();
+      commandOutput.Stdout.ShouldNotBeNullOrEmpty();
     }
 
     public static async Task MockDelayLongerThanTheTimeout_Should_ReportTimeout()
@@ -47,14 +47,14 @@ namespace DotNet_
           .Delays(TimeSpan.FromSeconds(5))
           .Returns("10.0.0");
 
-        CommandOutput output = await DotNet.Builder()
+        CommandOutput commandOutput = await DotNet.Builder()
           .WithArguments("--version")
           .WithTimeout(TimeSpan.FromMilliseconds(200))
           .Build()
           .CaptureAsync();
 
-        output.TimedOut.ShouldBeTrue();
-        output.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
+        commandOutput.TimedOut.ShouldBeTrue();
+        commandOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
       }
     }
   }

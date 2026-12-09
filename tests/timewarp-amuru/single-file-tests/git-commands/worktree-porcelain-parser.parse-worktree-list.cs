@@ -43,19 +43,16 @@ bare
 
       worktrees.Count.ShouldBe(3);
 
-      // First worktree
       worktrees[0].Path.ShouldBe("/home/user/project");
       worktrees[0].HeadCommit.ShouldBe("abcd1234567890abcdef1234567890abcdef12");
       worktrees[0].BranchRef.ShouldBe("refs/heads/main");
       worktrees[0].IsBare.ShouldBeFalse();
 
-      // Second worktree (detached)
       worktrees[1].Path.ShouldBe("/home/user/project-feature");
       worktrees[1].HeadCommit.ShouldBe("efgh5678901234efgh5678901234efgh5678");
       worktrees[1].BranchRef.ShouldBeNull();
       worktrees[1].IsBare.ShouldBeFalse();
 
-      // Third worktree (bare)
       worktrees[2].Path.ShouldBe("/path/to/bare/repo.git");
       worktrees[2].HeadCommit.ShouldBe("1234abcd56781234abcd56781234abcd5678");
       worktrees[2].BranchRef.ShouldBeNull();

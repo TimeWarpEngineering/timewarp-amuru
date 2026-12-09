@@ -31,11 +31,11 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.GetContent(testFile);
+        CommandOutput commandOutput = Commands.GetContent(testFile);
 
-        result.Success.ShouldBeTrue("GetContent should succeed for existing file");
-        result.Stdout.ShouldBe(content);
-        result.ExitCode.ShouldBe(0);
+        commandOutput.Success.ShouldBeTrue("GetContent should succeed for existing file");
+        commandOutput.Stdout.ShouldBe(content);
+        commandOutput.ExitCode.ShouldBe(0);
       }
       finally
       {
@@ -57,10 +57,10 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.GetContent(testFile);
-        if (!result.Success)
+        CommandOutput commandOutput = Commands.GetContent(testFile);
+        if (!commandOutput.Success)
         {
-          result.Stderr.ShouldContain("Permission denied");
+          commandOutput.Stderr.ShouldContain("Permission denied");
         }
       }
       finally
@@ -74,11 +74,11 @@ namespace Commands_
     {
       string nonExistentFile = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
 
-      CommandOutput result = Commands.GetContent(nonExistentFile);
+      CommandOutput commandOutput = Commands.GetContent(nonExistentFile);
 
-      result.Success.ShouldBeFalse();
-      result.Stderr.ShouldContain("No such file");
-      result.ExitCode.ShouldBe(1);
+      commandOutput.Success.ShouldBeFalse();
+      commandOutput.Stderr.ShouldContain("No such file");
+      commandOutput.ExitCode.ShouldBe(1);
 
       await Task.CompletedTask;
     }
@@ -90,11 +90,9 @@ namespace Commands_
 
       try
       {
-        // Commands API - returns CommandOutput
-        CommandOutput commandResult = Commands.GetContent(testFile);
-        commandResult.Stdout.ShouldBe("coexist test");
+        CommandOutput commandResultCommandOutput = Commands.GetContent(testFile);
+        commandResultCommandOutput.Stdout.ShouldBe("coexist test");
 
-        // Direct API - returns IAsyncEnumerable
         List<string> lines = new();
         await foreach (string line in Direct.GetContent(testFile))
         {
@@ -103,8 +101,7 @@ namespace Commands_
 
         lines[0].ShouldBe("coexist test");
 
-        // Both results should be the same content
-        commandResult.Stdout.ShouldBe(string.Join("\n", lines));
+        commandResultCommandOutput.Stdout.ShouldBe(string.Join("\n", lines));
       }
       finally
       {

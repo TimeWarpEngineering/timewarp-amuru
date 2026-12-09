@@ -25,16 +25,16 @@ namespace DotNet_
 
     public static async Task BasicBuilder_Should_CreateSubcommandBuilders()
     {
-      DotNetToolBuilder tool = DotNet.Tool();
+      DotNetToolBuilder dotNetToolBuilder = DotNet.Tool();
 
-      tool.ShouldNotBeNull();
-      tool.Install("Some.Package").ShouldNotBeNull();
-      tool.List().ShouldNotBeNull();
-      tool.Restore().ShouldNotBeNull();
-      tool.Run("my-tool").ShouldNotBeNull();
-      tool.Search("term").ShouldNotBeNull();
-      tool.Uninstall("Some.Package").ShouldNotBeNull();
-      tool.Update("Some.Package").ShouldNotBeNull();
+      dotNetToolBuilder.ShouldNotBeNull();
+      dotNetToolBuilder.Install("Some.Package").ShouldNotBeNull();
+      dotNetToolBuilder.List().ShouldNotBeNull();
+      dotNetToolBuilder.Restore().ShouldNotBeNull();
+      dotNetToolBuilder.Run("my-tool").ShouldNotBeNull();
+      dotNetToolBuilder.Search("term").ShouldNotBeNull();
+      dotNetToolBuilder.Uninstall("Some.Package").ShouldNotBeNull();
+      dotNetToolBuilder.Update("Some.Package").ShouldNotBeNull();
 
       await Task.CompletedTask;
     }
@@ -109,8 +109,8 @@ namespace DotNet_
 
     public static async Task InstallNullPackageId_Should_ThrowArgumentNullException()
     {
-      ArgumentNullException exception = Should.Throw<ArgumentNullException>(() => DotNet.Tool().Install(null!));
-      exception.ParamName.ShouldBe("packageId");
+      ArgumentNullException argumentNullException = Should.Throw<ArgumentNullException>(() => DotNet.Tool().Install(null!));
+      argumentNullException.ParamName.ShouldBe("packageId");
 
       await Task.CompletedTask;
     }
@@ -241,8 +241,8 @@ namespace DotNet_
 
     public static async Task RunNullCommandName_Should_ThrowArgumentNullException()
     {
-      ArgumentNullException exception = Should.Throw<ArgumentNullException>(() => DotNet.Tool().Run(null!));
-      exception.ParamName.ShouldBe("commandName");
+      ArgumentNullException argumentNullException = Should.Throw<ArgumentNullException>(() => DotNet.Tool().Run(null!));
+      argumentNullException.ParamName.ShouldBe("commandName");
 
       await Task.CompletedTask;
     }
@@ -277,8 +277,8 @@ namespace DotNet_
 
     public static async Task SearchNullTerm_Should_ThrowArgumentNullException()
     {
-      ArgumentNullException exception = Should.Throw<ArgumentNullException>(() => DotNet.Tool().Search(null!));
-      exception.ParamName.ShouldBe("searchTerm");
+      ArgumentNullException argumentNullException = Should.Throw<ArgumentNullException>(() => DotNet.Tool().Search(null!));
+      argumentNullException.ParamName.ShouldBe("searchTerm");
 
       await Task.CompletedTask;
     }
@@ -326,8 +326,8 @@ namespace DotNet_
 
     public static async Task UninstallNullPackageId_Should_ThrowArgumentNullException()
     {
-      ArgumentNullException exception = Should.Throw<ArgumentNullException>(() => DotNet.Tool().Uninstall(null!));
-      exception.ParamName.ShouldBe("packageId");
+      ArgumentNullException argumentNullException = Should.Throw<ArgumentNullException>(() => DotNet.Tool().Uninstall(null!));
+      argumentNullException.ParamName.ShouldBe("packageId");
 
       await Task.CompletedTask;
     }
@@ -381,8 +381,8 @@ namespace DotNet_
 
     public static async Task UpdateNullPackageId_Should_ThrowArgumentNullException()
     {
-      ArgumentNullException exception = Should.Throw<ArgumentNullException>(() => DotNet.Tool().Update(null!));
-      exception.ParamName.ShouldBe("packageId");
+      ArgumentNullException argumentNullException = Should.Throw<ArgumentNullException>(() => DotNet.Tool().Update(null!));
+      argumentNullException.ParamName.ShouldBe("packageId");
 
       await Task.CompletedTask;
     }

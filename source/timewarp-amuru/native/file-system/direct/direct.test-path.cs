@@ -12,11 +12,6 @@ namespace TimeWarp.Amuru.Native.FileSystem;
 
 public static partial class Direct
 {
-  /// <summary>
-  /// Returns whether a path exists as a file or directory.
-  /// </summary>
-  /// <param name="path">Path to test.</param>
-  /// <returns><see langword="true"/> when the path exists.</returns>
   [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Design",
     "CA1031",
@@ -40,13 +35,6 @@ public static partial class Direct
     }
   }
 
-  /// <summary>
-  /// Returns whether a path exists as the specified item type.
-  /// </summary>
-  /// <param name="path">Path to test.</param>
-  /// <param name="itemType">Required item type.</param>
-  /// <returns><see langword="true"/> when the path exists as <paramref name="itemType"/>.</returns>
-  /// <exception cref="ArgumentOutOfRangeException">When <paramref name="itemType"/> is not a defined value.</exception>
   [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Design",
     "CA1031",
@@ -77,13 +65,7 @@ public static partial class Direct
     }
   }
 
-  /// <summary>
-  /// Bash-style alias for TestPath.
-  /// </summary>
   public static bool Test(string path) => TestPath(path);
 
-  /// <summary>
-  /// Bash-style alias for TestPath with an item type.
-  /// </summary>
   public static bool Test(string path, ItemType itemType) => TestPath(path, itemType);
 }

@@ -48,7 +48,7 @@ namespace ShellBuilder_
 
     public static async Task NoActivity_Should_LeaveEnvironmentUntouched()
     {
-      Activity? previous = Activity.Current;
+      Activity? previousActivity = Activity.Current;
       Activity.Current = null;
       try
       {
@@ -60,7 +60,7 @@ namespace ShellBuilder_
       }
       finally
       {
-        Activity.Current = previous;
+        Activity.Current = previousActivity;
       }
     }
 
@@ -117,12 +117,12 @@ namespace ShellBuilder_
 
     public static async Task ResultBuiltBeforeSpan_Should_UseSpanActiveAtStart()
     {
-      CommandResult command = Shell.Builder("sh").WithArguments("-c", PrintScript).Build();
+      CommandResult commandResult = Shell.Builder("sh").WithArguments("-c", PrintScript).Build();
       using Activity activity = StartActivity(recorded: true, traceState: null);
 
-      CommandOutput output = await command.CaptureAsync();
+      CommandOutput commandOutput = await commandResult.CaptureAsync();
 
-      output.Stdout.Split('|')[0]
+      commandOutput.Stdout.Split('|')[0]
         .ShouldBe($"00-{activity.TraceId.ToHexString()}-{activity.SpanId.ToHexString()}-01");
     }
 
@@ -130,12 +130,12 @@ namespace ShellBuilder_
     {
       using Activity activity = StartActivity(recorded: true, traceState: null);
 
-      CommandOutput output = await Shell.Builder("echo")
+      CommandOutput commandOutput = await Shell.Builder("echo")
         .WithArguments("ignored")
         .Pipe("sh", "-c", "cat > /dev/null; " + PrintScript)
         .CaptureAsync();
 
-      output.Stdout.Split('|')[0]
+      commandOutput.Stdout.Split('|')[0]
         .ShouldBe($"00-{activity.TraceId.ToHexString()}-{activity.SpanId.ToHexString()}-01");
     }
 
@@ -145,11 +145,11 @@ namespace ShellBuilder_
       string file = Path.Combine(Path.GetTempPath(), $"amuru-trace-{Guid.NewGuid():N}.txt");
       try
       {
-        CommandOutput result = await Shell.Builder("sh")
+        CommandOutput commandOutput = await Shell.Builder("sh")
           .WithArguments("-c", PrintScript + " > \"$1\"", "sh", file)
           .TtyPassthroughAsync();
 
-        result.ExitCode.ShouldBe(0);
+        commandOutput.ExitCode.ShouldBe(0);
         string[] parts = (await File.ReadAllTextAsync(file)).Split('|');
         parts[0].ShouldBe($"00-{activity.TraceId.ToHexString()}-{activity.SpanId.ToHexString()}-01");
         parts[1].ShouldBe("vendor=tty");
@@ -189,11 +189,11 @@ namespace ShellBuilder_
       return activity;
     }
 
-    private static async Task<(string TraceParent, string TraceState)> CaptureChildAsync(ShellBuilder builder)
+    private static async Task<(string TraceParent, string TraceState)> CaptureChildAsync(ShellBuilder shellBuilder)
     {
-      CommandOutput output = await builder.CaptureAsync();
-      output.ExitCode.ShouldBe(0);
-      string[] parts = output.Stdout.Split('|');
+      CommandOutput commandOutput = await shellBuilder.CaptureAsync();
+      commandOutput.ExitCode.ShouldBe(0);
+      string[] parts = commandOutput.Stdout.Split('|');
       parts.Length.ShouldBe(2);
       return (parts[0], parts[1]);
     }

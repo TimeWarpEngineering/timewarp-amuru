@@ -27,9 +27,9 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.NewItem(nested, ItemType.Directory);
+        CommandOutput commandOutput = Commands.NewItem(nested, ItemType.Directory);
 
-        result.Success.ShouldBeTrue();
+        commandOutput.Success.ShouldBeTrue();
         Directory.Exists(nested).ShouldBeTrue();
       }
       finally
@@ -49,9 +49,9 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.NewItem(path, ItemType.File);
+        CommandOutput commandOutput = Commands.NewItem(path, ItemType.File);
 
-        result.Success.ShouldBeTrue();
+        commandOutput.Success.ShouldBeTrue();
         File.Exists(path).ShouldBeTrue();
         new FileInfo(path).Length.ShouldBe(0);
       }
@@ -73,9 +73,9 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.Mkdir(path);
+        CommandOutput commandOutput = Commands.Mkdir(path);
 
-        result.Success.ShouldBeTrue();
+        commandOutput.Success.ShouldBeTrue();
         Directory.Exists(path).ShouldBeTrue();
       }
       finally
@@ -95,9 +95,9 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.Touch(path);
+        CommandOutput commandOutput = Commands.Touch(path);
 
-        result.Success.ShouldBeTrue();
+        commandOutput.Success.ShouldBeTrue();
         (await File.ReadAllTextAsync(path)).ShouldBe("keep");
         File.GetLastWriteTime(path).ShouldBeGreaterThanOrEqualTo(original);
       }
@@ -113,10 +113,10 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.Mkdir(path);
+        CommandOutput commandOutput = Commands.Mkdir(path);
 
-        result.Success.ShouldBeFalse();
-        result.Stderr.ShouldContain("file exists");
+        commandOutput.Success.ShouldBeFalse();
+        commandOutput.Stderr.ShouldContain("file exists");
       }
       finally
       {
@@ -133,10 +133,10 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.Touch(path);
+        CommandOutput commandOutput = Commands.Touch(path);
 
-        result.Success.ShouldBeFalse();
-        result.Stderr.ShouldContain("is a directory");
+        commandOutput.Success.ShouldBeFalse();
+        commandOutput.Stderr.ShouldContain("is a directory");
       }
       finally
       {

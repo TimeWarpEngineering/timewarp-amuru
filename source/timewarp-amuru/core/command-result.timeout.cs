@@ -14,6 +14,34 @@
 // The timed stream cannot use ListenAsync: that event arrives only after ExecuteAsync returns a result.
 // It writes each line into a one-slot channel and waits. CliWrap's pipe token cancels a blocked write
 // when the run is abandoned or killed, so a slow consumer pushes back on the child instead of buffering the run.
+// - ListenDuringTimeoutAsync: One waiting line. Stdout and stderr both write, so the channel is not
+//   single-writer.
+// - ListenDuringTimeoutAsync: The iterator already threw this failure, or the consumer left before
+//   completion.
+// - CompleteChannelWhenDoneAsync: ExecuteCliAsync's caller classifies the same task. Completing the channel
+//   lets that await run.
+// - WaitForExitAfterKillAsync: The process outlived the kill. The caller still reports timeout or
+//   cancellation.
+// - TryKill: Runs as a cancellation-token callback on a timer thread: must never throw. Covers
+//   already-exited processes, Win32/permission failures, and AggregateException from tree kill.
+// - TryInterrupt: Windows has no SIGINT for a non-console child. The grace timer still force-kills it.
+// - TryInterrupt: Runs as a cancellation-token callback on a timer thread: must never throw.
+// - ProcessExitCapture: CliWrap throws after it disposes the process, so the exit code has to be copied
+//   while Exited still can read it.
+// - Publish: ExitCode throws InvalidOperationException, and ObjectDisposedException derives from it, once
+//   CliWrap has disposed the process. The read then times out instead of inventing 124.
+// - GraceElapsed: A zero grace period has no cooperative window: the signal and the kill are one deadline.
+// - ChildExitedBeforeDeadline: The direct child exited before the forceful deadline fired.
+// - NoteChildExit: A positive grace period keeps a wall-clock bound after the direct child exits. An exit
+//   before the graceful signal leaves the deadline at Timeout plus grace. An exit after that signal moves
+//   it to Timeout plus two grace periods. An already-canceled source stays canceled, so a grace-period kill
+//   stays a timeout. A zero grace period does not move the deadline. An exit before that signal still
+//   records the child. An exit at or after the zero-grace signal stays the kill, because the signal and the
+//   deadline are one instant.
+// - NoteChildExit: Zero grace has no drain window to extend. Skip CancelAfter and keep the original
+//   deadline.
+// - NoteChildExit: The exit event can be delivered after the session is disposed.
+// - Kill: The libc import stays beside the grace-period kill that sends SIGINT.
 #endregion
 
 namespace TimeWarp.Amuru;
@@ -33,7 +61,6 @@ public partial class CommandResult
   private async IAsyncEnumerable<CommandEvent> ListenDuringTimeoutAsync(
     [EnumeratorCancellation] CancellationToken cancellationToken)
   {
-    // One waiting line. Stdout and stderr both write, so the channel is not single-writer.
     var channel = Channel.CreateBounded<CommandEvent>
     (
       new BoundedChannelOptions(1)
@@ -75,10 +102,10 @@ public partial class CommandResult
         )
       );
 
-    CancellationTokenSource abandon = new();
+    CancellationTokenSource abandonCancellationTokenSource = new();
     try
     {
-      Task<CliExecution> execution = ExecuteCliAsync(command, cancellationToken, abandon.Token);
+      Task<CliExecution> execution = ExecuteCliAsync(command, cancellationToken, abandonCancellationTokenSource.Token);
       Task completing = CompleteChannelWhenDoneAsync(execution, channel.Writer);
       bool finished = false;
       try
@@ -91,28 +118,27 @@ public partial class CommandResult
           yield return commandEvent;
         }
 
-        CliExecution result = await execution.ConfigureAwait(false);
+        CliExecution cliExecution = await execution.ConfigureAwait(false);
         finished = true;
-        if (result.TimedOut)
+        if (cliExecution.TimedOut)
         {
-          RememberTimeout(string.Empty, string.Empty, result.RunTime, throwOnStrictTimeout: true);
+          RememberTimeout(string.Empty, string.Empty, cliExecution.RunTime, throwOnStrictTimeout: true);
           yield break;
         }
 
-        Remember(new CommandOutput(string.Empty, string.Empty, result.ExitCode) { RunTime = result.RunTime });
+        Remember(new CommandOutput(string.Empty, string.Empty, cliExecution.ExitCode) { RunTime = cliExecution.RunTime });
       }
       finally
       {
         if (!finished)
         {
-          await abandon.CancelAsync().ConfigureAwait(false);
+          await abandonCancellationTokenSource.CancelAsync().ConfigureAwait(false);
           try
           {
             await execution.ConfigureAwait(false);
           }
           catch (Exception)
           {
-            // The iterator already threw this failure, or the consumer left before completion.
           }
         }
 
@@ -121,7 +147,7 @@ public partial class CommandResult
     }
     finally
     {
-      abandon.Dispose();
+      abandonCancellationTokenSource.Dispose();
     }
   }
 
@@ -135,7 +161,7 @@ public partial class CommandResult
     "RCS1075",
     Justification = "Swallowing here only unblocks the reader. ExecuteCliAsync's caller awaits the same task."
   )]
-  private static async Task CompleteChannelWhenDoneAsync(Task execution, ChannelWriter<CommandEvent> writer)
+  private static async Task CompleteChannelWhenDoneAsync(Task execution, ChannelWriter<CommandEvent> channelWriter)
   {
     try
     {
@@ -143,25 +169,23 @@ public partial class CommandResult
     }
     catch (Exception)
     {
-      // ExecuteCliAsync's caller classifies the same task. Completing the channel lets that await run.
     }
     finally
     {
-      writer.TryComplete();
+      channelWriter.TryComplete();
     }
   }
 
   private static async Task WaitForExitAfterKillAsync(Process process)
   {
     TryKill(process);
-    using CancellationTokenSource bound = new(TimeSpan.FromSeconds(2));
+    using CancellationTokenSource boundCancellationTokenSource = new(TimeSpan.FromSeconds(2));
     try
     {
-      await process.WaitForExitAsync(bound.Token).ConfigureAwait(false);
+      await process.WaitForExitAsync(boundCancellationTokenSource.Token).ConfigureAwait(false);
     }
     catch (OperationCanceledException)
     {
-      // The process outlived the kill. The caller still reports timeout or cancellation.
     }
   }
 
@@ -186,8 +210,6 @@ public partial class CommandResult
     }
     catch (Exception)
     {
-      // Runs as a cancellation-token callback on a timer thread: must never throw.
-      // Covers already-exited processes, Win32/permission failures, and AggregateException from tree kill.
     }
   }
 
@@ -210,7 +232,6 @@ public partial class CommandResult
         return;
       }
 
-      // Windows has no SIGINT for a non-console child. The grace timer still force-kills it.
       if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
       {
         _ = NativeSignals.Kill(process.Id, NativeSignals.Interrupt);
@@ -218,15 +239,13 @@ public partial class CommandResult
     }
     catch (Exception)
     {
-      // Runs as a cancellation-token callback on a timer thread: must never throw.
     }
   }
 
-  // CliWrap throws after it disposes the process, so the exit code has to be copied while Exited still can read it.
   private sealed class ProcessExitCapture
   {
     private readonly Action? ChildExited;
-    private readonly TaskCompletionSource<int> ExitCodeSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource<int> ExitCodeSourceTaskCompletionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public ProcessExitCapture(Action? childExited = null)
     {
@@ -245,10 +264,10 @@ public partial class CommandResult
 
     public async Task<int> ReadExitCodeAsync()
     {
-      using CancellationTokenSource wait = new(TimeSpan.FromSeconds(2));
+      using CancellationTokenSource waitCancellationTokenSource = new(TimeSpan.FromSeconds(2));
       try
       {
-        return await ExitCodeSource.Task.WaitAsync(wait.Token).ConfigureAwait(false);
+        return await ExitCodeSourceTaskCompletionSource.Task.WaitAsync(waitCancellationTokenSource.Token).ConfigureAwait(false);
       }
       catch (OperationCanceledException)
       {
@@ -262,72 +281,61 @@ public partial class CommandResult
       ChildExited?.Invoke();
       try
       {
-        ExitCodeSource.TrySetResult(process.ExitCode);
+        ExitCodeSourceTaskCompletionSource.TrySetResult(process.ExitCode);
       }
       catch (InvalidOperationException)
       {
-        // ExitCode throws InvalidOperationException, and ObjectDisposedException derives from it,
-        // once CliWrap has disposed the process. The read then times out instead of inventing 124.
       }
     }
   }
 
   private sealed class TimeoutSession : IDisposable
   {
-    private readonly CancellationToken CallerToken;
-    private readonly CancellationToken AbandonToken;
+    private readonly CancellationToken CallerTokenCancellationToken;
+    private readonly CancellationToken AbandonTokenCancellationToken;
     private readonly TimeSpan Grace;
-    private readonly CancellationTokenSource? GracefulSource;
-    private readonly CancellationTokenSource? ForcefulDelaySource;
-    private readonly CancellationTokenSource? LinkedForcefulSource;
+    private readonly CancellationTokenSource? GracefulSourceCancellationTokenSource;
+    private readonly CancellationTokenSource? ForcefulDelaySourceCancellationTokenSource;
+    private readonly CancellationTokenSource? LinkedForcefulSourceCancellationTokenSource;
     private readonly TimeSpan Limit;
     private readonly long StartedTimestamp;
     private int ChildExitedBeforeDeadlineFlag;
 
     public bool HasTimeout { get; }
-    public CancellationToken GracefulToken { get; }
-    public CancellationToken ForcefulToken { get; }
-    public bool CallerCancelled => CallerToken.IsCancellationRequested;
-    public bool Abandoned => AbandonToken.IsCancellationRequested;
+    public CancellationToken GracefulTokenCancellationToken { get; }
+    public CancellationToken ForcefulTokenCancellationToken { get; }
+    public bool CallerCancelled => CallerTokenCancellationToken.IsCancellationRequested;
+    public bool Abandoned => AbandonTokenCancellationToken.IsCancellationRequested;
 
     public bool GracefulSignaled =>
       HasTimeout
-      && !CallerToken.IsCancellationRequested
-      && (GracefulSource?.IsCancellationRequested ?? false);
+      && !CallerTokenCancellationToken.IsCancellationRequested
+      && (GracefulSourceCancellationTokenSource?.IsCancellationRequested ?? false);
 
-    // A zero grace period has no cooperative window: the signal and the kill are one deadline.
     public bool GraceElapsed =>
       HasTimeout
-      && !CallerToken.IsCancellationRequested
-      && ((ForcefulDelaySource?.IsCancellationRequested ?? false)
+      && !CallerTokenCancellationToken.IsCancellationRequested
+      && ((ForcefulDelaySourceCancellationTokenSource?.IsCancellationRequested ?? false)
         || (Grace == TimeSpan.Zero && GracefulSignaled));
 
     public bool TimedOut => GraceElapsed;
 
-    // The direct child exited before the forceful deadline fired.
     public bool ChildExitedBeforeDeadline => Volatile.Read(ref ChildExitedBeforeDeadlineFlag) == 1;
 
-    // A positive grace period keeps a wall-clock bound after the direct child exits.
-    // An exit before the graceful signal leaves the deadline at Timeout plus grace.
-    // An exit after that signal moves it to Timeout plus two grace periods.
-    // An already-canceled source stays canceled, so a grace-period kill stays a timeout.
-    // A zero grace period does not move the deadline. An exit before that signal still records the child.
-    // An exit at or after the zero-grace signal stays the kill, because the signal and the deadline are one instant.
     public void NoteChildExit()
     {
-      if (ForcefulDelaySource is not CancellationTokenSource forcefulDelaySource)
+      if (ForcefulDelaySourceCancellationTokenSource is not CancellationTokenSource forcefulDelaySourceCancellationTokenSource)
       {
         return;
       }
 
       try
       {
-        if (forcefulDelaySource.IsCancellationRequested)
+        if (forcefulDelaySourceCancellationTokenSource.IsCancellationRequested)
         {
           return;
         }
 
-        // Zero grace has no drain window to extend. Skip CancelAfter and keep the original deadline.
         if (Grace <= TimeSpan.Zero)
         {
           if (!GracefulSignaled)
@@ -345,56 +353,55 @@ public partial class CommandResult
           TimeSpan remaining = target - elapsed;
           if (remaining > TimeSpan.Zero)
           {
-            forcefulDelaySource.CancelAfter(remaining);
+            forcefulDelaySourceCancellationTokenSource.CancelAfter(remaining);
           }
         }
 
-        if (!forcefulDelaySource.IsCancellationRequested)
+        if (!forcefulDelaySourceCancellationTokenSource.IsCancellationRequested)
         {
           Volatile.Write(ref ChildExitedBeforeDeadlineFlag, 1);
         }
       }
       catch (ObjectDisposedException)
       {
-        // The exit event can be delivered after the session is disposed.
       }
     }
 
     public TimeoutSession(
       TimeSpan? timeout,
       TimeSpan grace,
-      CancellationToken callerToken,
-      CancellationToken abandonToken = default)
+      CancellationToken callerTokenCancellationToken,
+      CancellationToken abandonTokenCancellationToken = default)
     {
-      CallerToken = callerToken;
-      AbandonToken = abandonToken;
+      CallerTokenCancellationToken = callerTokenCancellationToken;
+      AbandonTokenCancellationToken = abandonTokenCancellationToken;
       Grace = grace;
       if (timeout is not TimeSpan limit)
       {
         Limit = TimeSpan.Zero;
         StartedTimestamp = 0;
-        GracefulToken = CancellationToken.None;
-        ForcefulToken = callerToken;
+        GracefulTokenCancellationToken = CancellationToken.None;
+        ForcefulTokenCancellationToken = callerTokenCancellationToken;
         return;
       }
 
       HasTimeout = true;
       Limit = limit;
       StartedTimestamp = Stopwatch.GetTimestamp();
-      GracefulSource = new CancellationTokenSource(limit);
-      ForcefulDelaySource = new CancellationTokenSource(AddGrace(limit, grace));
-      LinkedForcefulSource = abandonToken.CanBeCanceled
-        ? CancellationTokenSource.CreateLinkedTokenSource(callerToken, ForcefulDelaySource.Token, abandonToken)
-        : CancellationTokenSource.CreateLinkedTokenSource(callerToken, ForcefulDelaySource.Token);
-      GracefulToken = GracefulSource.Token;
-      ForcefulToken = LinkedForcefulSource.Token;
+      GracefulSourceCancellationTokenSource = new CancellationTokenSource(limit);
+      ForcefulDelaySourceCancellationTokenSource = new CancellationTokenSource(AddGrace(limit, grace));
+      LinkedForcefulSourceCancellationTokenSource = abandonTokenCancellationToken.CanBeCanceled
+        ? CancellationTokenSource.CreateLinkedTokenSource(callerTokenCancellationToken, ForcefulDelaySourceCancellationTokenSource.Token, abandonTokenCancellationToken)
+        : CancellationTokenSource.CreateLinkedTokenSource(callerTokenCancellationToken, ForcefulDelaySourceCancellationTokenSource.Token);
+      GracefulTokenCancellationToken = GracefulSourceCancellationTokenSource.Token;
+      ForcefulTokenCancellationToken = LinkedForcefulSourceCancellationTokenSource.Token;
     }
 
     public void Dispose()
     {
-      LinkedForcefulSource?.Dispose();
-      ForcefulDelaySource?.Dispose();
-      GracefulSource?.Dispose();
+      LinkedForcefulSourceCancellationTokenSource?.Dispose();
+      ForcefulDelaySourceCancellationTokenSource?.Dispose();
+      GracefulSourceCancellationTokenSource?.Dispose();
     }
 
     private static TimeSpan AddGrace(TimeSpan timeout, TimeSpan grace)
@@ -413,7 +420,6 @@ public partial class CommandResult
   {
     internal const int Interrupt = 2;
 
-    // The libc import stays beside the grace-period kill that sends SIGINT.
     [DllImport("libc", EntryPoint = "kill", SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     [System.Runtime.Versioning.SupportedOSPlatform("linux")]

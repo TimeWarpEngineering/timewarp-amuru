@@ -30,11 +30,11 @@ namespace Git_
         CommandMock.Setup("git", "worktree", "add", "/path/to/worktree", "feature-branch")
           .Returns("");
 
-        GitWorktreeAddResult result = await Git.WorktreeAddAsync("/path/to/repo.git", "/path/to/worktree", "feature-branch");
+        GitWorktreeAddResult gitWorktreeAddResult = await Git.WorktreeAddAsync("/path/to/repo.git", "/path/to/worktree", "feature-branch");
 
-        result.Success.ShouldBeTrue();
-        result.WorktreePath.ShouldBe("/path/to/worktree");
-        result.ErrorMessage.ShouldBeNull();
+        gitWorktreeAddResult.Success.ShouldBeTrue();
+        gitWorktreeAddResult.WorktreePath.ShouldBe("/path/to/worktree");
+        gitWorktreeAddResult.ErrorMessage.ShouldBeNull();
       }
 
       await Task.CompletedTask;
@@ -47,11 +47,11 @@ namespace Git_
         CommandMock.Setup("git", "worktree", "add", "/path/to/worktree", "feature-branch")
           .ReturnsError("fatal: invalid reference: feature-branch", 128);
 
-        GitWorktreeAddResult result = await Git.WorktreeAddAsync("/path/to/repo.git", "/path/to/worktree", "feature-branch");
+        GitWorktreeAddResult gitWorktreeAddResult = await Git.WorktreeAddAsync("/path/to/repo.git", "/path/to/worktree", "feature-branch");
 
-        result.Success.ShouldBeFalse();
-        result.WorktreePath.ShouldBeNull();
-        result.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
+        gitWorktreeAddResult.Success.ShouldBeFalse();
+        gitWorktreeAddResult.WorktreePath.ShouldBeNull();
+        gitWorktreeAddResult.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
       }
 
       await Task.CompletedTask;

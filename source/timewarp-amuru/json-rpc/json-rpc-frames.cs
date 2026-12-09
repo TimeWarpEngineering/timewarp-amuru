@@ -20,7 +20,7 @@ internal enum JsonRpcInboundKind
   Malformed,
 }
 
-internal readonly record struct JsonRpcInbound(JsonRpcInboundKind Kind, string Id);
+internal readonly record struct JsonRpcInbound(JsonRpcInboundKind JsonRpcInboundKind, string Id);
 
 internal static class JsonRpcFrames
 {
@@ -28,44 +28,44 @@ internal static class JsonRpcFrames
   {
     ArgumentException.ThrowIfNullOrEmpty(id);
     ArgumentException.ThrowIfNullOrEmpty(method);
-    using MemoryStream stream = new();
-    using (Utf8JsonWriter writer = new(stream))
+    using MemoryStream memoryStream = new();
+    using (Utf8JsonWriter utf8JsonWriter = new(memoryStream))
     {
-      writer.WriteStartObject();
-      writer.WriteString("jsonrpc", "2.0");
-      writer.WriteString("id", id);
-      writer.WriteString("method", method);
+      utf8JsonWriter.WriteStartObject();
+      utf8JsonWriter.WriteString("jsonrpc", "2.0");
+      utf8JsonWriter.WriteString("id", id);
+      utf8JsonWriter.WriteString("method", method);
       if (paramsJson is not null)
       {
-        writer.WritePropertyName("params");
-        writer.WriteRawValue(paramsJson);
+        utf8JsonWriter.WritePropertyName("params");
+        utf8JsonWriter.WriteRawValue(paramsJson);
       }
 
-      writer.WriteEndObject();
+      utf8JsonWriter.WriteEndObject();
     }
 
-    return Encoding.UTF8.GetString(stream.ToArray()) + "\n";
+    return Encoding.UTF8.GetString(memoryStream.ToArray()) + "\n";
   }
 
   public static string WriteNotification(string method, string? paramsJson)
   {
     ArgumentException.ThrowIfNullOrEmpty(method);
-    using MemoryStream stream = new();
-    using (Utf8JsonWriter writer = new(stream))
+    using MemoryStream memoryStream = new();
+    using (Utf8JsonWriter utf8JsonWriter = new(memoryStream))
     {
-      writer.WriteStartObject();
-      writer.WriteString("jsonrpc", "2.0");
-      writer.WriteString("method", method);
+      utf8JsonWriter.WriteStartObject();
+      utf8JsonWriter.WriteString("jsonrpc", "2.0");
+      utf8JsonWriter.WriteString("method", method);
       if (paramsJson is not null)
       {
-        writer.WritePropertyName("params");
-        writer.WriteRawValue(paramsJson);
+        utf8JsonWriter.WritePropertyName("params");
+        utf8JsonWriter.WriteRawValue(paramsJson);
       }
 
-      writer.WriteEndObject();
+      utf8JsonWriter.WriteEndObject();
     }
 
-    return Encoding.UTF8.GetString(stream.ToArray()) + "\n";
+    return Encoding.UTF8.GetString(memoryStream.ToArray()) + "\n";
   }
 
   public static bool TryReadId(string frame, out string id)
@@ -130,8 +130,8 @@ internal static class JsonRpcFrames
 
     try
     {
-      using var document = JsonDocument.Parse(frame.TrimEnd('\r', '\n'));
-      return read(document.RootElement);
+      using var jsonDocument = JsonDocument.Parse(frame.TrimEnd('\r', '\n'));
+      return read(jsonDocument.RootElement);
     }
     catch (JsonException)
     {

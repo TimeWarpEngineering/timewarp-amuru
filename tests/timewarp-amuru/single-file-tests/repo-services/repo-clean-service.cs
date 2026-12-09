@@ -18,18 +18,18 @@ namespace Repo_Services
 
     public static async Task Constructor_WithValidTerminal_ShouldSucceed()
     {
-      using TestTerminal terminal = new();
-      RepoCleanService service = new(terminal);
+      using TestTerminal testTerminal = new();
+      RepoCleanService repoCleanService = new(testTerminal);
 
-      service.ShouldNotBeNull();
+      repoCleanService.ShouldNotBeNull();
 
       await Task.CompletedTask;
     }
 
     public static async Task CleanAsync_WhenNotInGitRepo_ShouldReturnEmptyResult()
     {
-      using TestTerminal terminal = new();
-      RepoCleanService service = new(terminal);
+      using TestTerminal testTerminal = new();
+      RepoCleanService repoCleanService = new(testTerminal);
 
       string tempDir = Path.Combine(Path.GetTempPath(), $"not-a-repo-{Guid.NewGuid()}");
       Directory.CreateDirectory(tempDir);
@@ -38,12 +38,12 @@ namespace Repo_Services
       try
       {
         Directory.SetCurrentDirectory(tempDir);
-        CleanResult result = await service.CleanAsync();
+        CleanResult cleanResult = await repoCleanService.CleanAsync();
 
-        result.ObjDirectoriesDeleted.ShouldBe(0);
-        result.BinDirectoriesDeleted.ShouldBe(0);
-        result.RootBinFilesCleaned.ShouldBe(0);
-        terminal.ErrorOutput.ShouldContain("Not in a git repository");
+        cleanResult.ObjDirectoriesDeleted.ShouldBe(0);
+        cleanResult.BinDirectoriesDeleted.ShouldBe(0);
+        cleanResult.RootBinFilesCleaned.ShouldBe(0);
+        testTerminal.ErrorOutput.ShouldContain("Not in a git repository");
       }
       finally
       {
@@ -63,12 +63,12 @@ namespace Repo_Services
 
       try
       {
-        using TestTerminal terminal = new();
-        RepoCleanService service = new(terminal);
+        using TestTerminal testTerminal = new();
+        RepoCleanService repoCleanService = new(testTerminal);
 
-        CleanResult result = await service.CleanAsync();
+        CleanResult cleanResult = await repoCleanService.CleanAsync();
 
-        result.ObjDirectoriesDeleted.ShouldBeGreaterThanOrEqualTo(1);
+        cleanResult.ObjDirectoriesDeleted.ShouldBeGreaterThanOrEqualTo(1);
         Directory.Exists(objDir).ShouldBeFalse();
       }
       finally
@@ -88,11 +88,11 @@ namespace Repo_Services
       try
       {
         Directory.CreateDirectory(tempRoot);
-        CommandOutput init = await Shell.Builder("git")
+        CommandOutput initCommandOutput = await Shell.Builder("git")
           .WithArguments("-C", tempRoot, "init")
           .WithNoValidation()
           .CaptureAsync();
-        init.Success.ShouldBeTrue();
+        initCommandOutput.Success.ShouldBeTrue();
 
         string bin = Path.Combine(tempRoot, "bin");
         Directory.CreateDirectory(bin);
@@ -115,18 +115,18 @@ namespace Repo_Services
         File.CreateSymbolicLink(Path.Combine(bin, "linked-dir"), sentinel);
         File.CreateSymbolicLink(Path.Combine(bin, "linked-file"), sentinelFile);
 
-        CommandOutput add = await Shell.Builder("git")
+        CommandOutput addCommandOutput = await Shell.Builder("git")
           .WithArguments("-C", tempRoot, "add", "--", "bin/tracked.txt", "bin/tracked-dir/a.txt")
           .WithNoValidation()
           .CaptureAsync();
-        add.Success.ShouldBeTrue();
+        addCommandOutput.Success.ShouldBeTrue();
 
         Directory.SetCurrentDirectory(tempRoot);
-        using TestTerminal terminal = new();
-        RepoCleanService service = new(terminal);
-        CleanResult result = await service.CleanAsync();
+        using TestTerminal testTerminal = new();
+        RepoCleanService repoCleanService = new(testTerminal);
+        CleanResult cleanResult = await repoCleanService.CleanAsync();
 
-        result.RootBinFilesCleaned.ShouldBe(2);
+        cleanResult.RootBinFilesCleaned.ShouldBe(2);
         File.Exists(Path.Combine(bin, "dev")).ShouldBeTrue();
         File.Exists(Path.Combine(bin, "dev.exe")).ShouldBeTrue();
         File.Exists(Path.Combine(bin, "loose.txt")).ShouldBeFalse();
@@ -136,9 +136,9 @@ namespace Repo_Services
         Directory.Exists(Path.Combine(bin, "linked-dir")).ShouldBeTrue();
         File.Exists(Path.Combine(bin, "linked-file")).ShouldBeTrue();
         File.Exists(sentinelFile).ShouldBeTrue();
-        terminal.ErrorOutput.ShouldContain("reparse point");
-        terminal.ErrorOutput.ShouldContain("git-tracked file");
-        terminal.ErrorOutput.ShouldContain("contains git-tracked files");
+        testTerminal.ErrorOutput.ShouldContain("reparse point");
+        testTerminal.ErrorOutput.ShouldContain("git-tracked file");
+        testTerminal.ErrorOutput.ShouldContain("contains git-tracked files");
       }
       finally
       {
@@ -163,11 +163,11 @@ namespace Repo_Services
       try
       {
         Directory.CreateDirectory(tempRoot);
-        CommandOutput init = await Shell.Builder("git")
+        CommandOutput initCommandOutput = await Shell.Builder("git")
           .WithArguments("-C", tempRoot, "init")
           .WithNoValidation()
           .CaptureAsync();
-        init.Success.ShouldBeTrue();
+        initCommandOutput.Success.ShouldBeTrue();
 
         string feed = Path.Combine(tempRoot, "artifacts", "packages");
         string packageDir = Path.Combine(feed, "timewarp.amuru");
@@ -192,16 +192,16 @@ namespace Repo_Services
         File.CreateSymbolicLink(linkNupkg, outsideFile);
         File.CreateSymbolicLink(Path.Combine(feed, "linked-tree"), outside);
 
-        CommandOutput add = await Shell.Builder("git")
+        CommandOutput addCommandOutput = await Shell.Builder("git")
           .WithArguments("-C", tempRoot, "add", "--", "artifacts/packages/TimeWarp.Amuru.Tracked.1.0.0.nupkg")
           .WithNoValidation()
           .CaptureAsync();
-        add.Success.ShouldBeTrue();
+        addCommandOutput.Success.ShouldBeTrue();
 
         Directory.SetCurrentDirectory(tempRoot);
-        using TestTerminal terminal = new();
-        RepoCleanService service = new(terminal);
-        int removed = await service.CleanLocalFeedAsync();
+        using TestTerminal testTerminal = new();
+        RepoCleanService repoCleanService = new(testTerminal);
+        int removed = await repoCleanService.CleanLocalFeedAsync();
 
         removed.ShouldBe(3);
         File.Exists(looseNupkg).ShouldBeFalse();
@@ -213,8 +213,8 @@ namespace Repo_Services
         File.Exists(outsideNupkg).ShouldBeTrue();
         Directory.Exists(outsidePackageDir).ShouldBeTrue();
         Directory.Exists(Path.Combine(feed, "linked-tree")).ShouldBeTrue();
-        terminal.ErrorOutput.ShouldContain("git-tracked file");
-        terminal.ErrorOutput.ShouldContain("reparse point");
+        testTerminal.ErrorOutput.ShouldContain("git-tracked file");
+        testTerminal.ErrorOutput.ShouldContain("reparse point");
       }
       finally
       {

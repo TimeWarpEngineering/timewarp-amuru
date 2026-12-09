@@ -30,9 +30,9 @@ namespace Git_
         CommandMock.Setup("git", "branch", "--set-upstream-to", "origin/feature-branch", "feature-branch")
           .Returns("");
 
-        GitSetUpstreamResult result = await Git.SetUpstreamAsync("/path/to/worktree", "feature-branch");
+        GitSetUpstreamResult gitSetUpstreamResult = await Git.SetUpstreamAsync("/path/to/worktree", "feature-branch");
 
-        result.Success.ShouldBeTrue();
+        gitSetUpstreamResult.Success.ShouldBeTrue();
       }
 
       await Task.CompletedTask;
@@ -45,12 +45,12 @@ namespace Git_
         CommandMock.Setup("git", "branch", "--set-upstream-to", "upstream/feature-branch", "feature-branch")
           .Returns("");
 
-        GitSetUpstreamResult result = await Git.SetUpstreamAsync(
+        GitSetUpstreamResult gitSetUpstreamResult = await Git.SetUpstreamAsync(
           "/path/to/worktree",
           "feature-branch",
           remote: "upstream");
 
-        result.Success.ShouldBeTrue();
+        gitSetUpstreamResult.Success.ShouldBeTrue();
       }
 
       await Task.CompletedTask;
@@ -65,12 +65,12 @@ namespace Git_
         CommandMock.Setup("git", "branch", "--set-upstream-to", "origin/feature-branch", "feature-branch")
           .Returns("");
 
-        GitSetUpstreamResult result = await Git.SetUpstreamAsync(
+        GitSetUpstreamResult gitSetUpstreamResult = await Git.SetUpstreamAsync(
           "/path/to/worktree",
           "feature-branch",
           fetchFirst: true);
 
-        result.Success.ShouldBeTrue();
+        gitSetUpstreamResult.Success.ShouldBeTrue();
       }
 
       await Task.CompletedTask;
@@ -83,13 +83,13 @@ namespace Git_
         CommandMock.Setup("git", "fetch", "origin")
           .ReturnsError("fatal: could not read from remote", 128);
 
-        GitSetUpstreamResult result = await Git.SetUpstreamAsync(
+        GitSetUpstreamResult gitSetUpstreamResult = await Git.SetUpstreamAsync(
           "/path/to/worktree",
           "feature-branch",
           fetchFirst: true);
 
-        result.Success.ShouldBeFalse();
-        result.ErrorMessage!.ShouldContain("Failed to fetch from origin");
+        gitSetUpstreamResult.Success.ShouldBeFalse();
+        gitSetUpstreamResult.ErrorMessage!.ShouldContain("Failed to fetch from origin");
       }
 
       await Task.CompletedTask;
@@ -102,10 +102,10 @@ namespace Git_
         CommandMock.Setup("git", "branch", "--set-upstream-to", "origin/feature-branch", "feature-branch")
           .ReturnsError("fatal: no such branch", 128);
 
-        GitSetUpstreamResult result = await Git.SetUpstreamAsync("/path/to/worktree", "feature-branch");
+        GitSetUpstreamResult gitSetUpstreamResult = await Git.SetUpstreamAsync("/path/to/worktree", "feature-branch");
 
-        result.Success.ShouldBeFalse();
-        result.ErrorMessage!.ShouldContain("fatal: no such branch");
+        gitSetUpstreamResult.Success.ShouldBeFalse();
+        gitSetUpstreamResult.ErrorMessage!.ShouldContain("fatal: no such branch");
       }
 
       await Task.CompletedTask;

@@ -33,18 +33,18 @@ public class Save_Given_
     string? saved = null;
     try
     {
-      using PipeStream pipe = new(Lines(100));
-      Text.TailOutput result = Text.Commands.Tail(["-1"], pipe, CancellationToken.None);
-      saved = result.SavedPath;
+      using PipeStream pipeStream = new(Lines(100));
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-1"], pipeStream, CancellationToken.None);
+      saved = tailOutput.SavedPath;
 
-      result.ExitCode.ShouldBe(0);
-      result.StdoutText.ShouldBe("100\n");
-      result.StdoutText.ShouldNotContain("full output");
-      result.StderrText.ShouldContain("tail: showed last 1 of 100 lines; full output: ");
-      result.SavedPath.ShouldNotBeNull();
-      File.Exists(result.SavedPath).ShouldBeTrue();
-      Path.GetFileName(result.SavedPath).ShouldMatch(@"^tail-\d{8}T\d{9}Z-\d+-[0-9a-f]{8}$");
-      result.SavedPath.ShouldStartWith(DefaultStreamDirectory());
+      tailOutput.ExitCode.ShouldBe(0);
+      tailOutput.StdoutText.ShouldBe("100\n");
+      tailOutput.StdoutText.ShouldNotContain("full output");
+      tailOutput.StderrText.ShouldContain("tail: showed last 1 of 100 lines; full output: ");
+      tailOutput.SavedPath.ShouldNotBeNull();
+      File.Exists(tailOutput.SavedPath).ShouldBeTrue();
+      Path.GetFileName(tailOutput.SavedPath).ShouldMatch(@"^tail-\d{8}T\d{9}Z-\d+-[0-9a-f]{8}$");
+      tailOutput.SavedPath.ShouldStartWith(DefaultStreamDirectory());
     }
     finally
     {
@@ -60,14 +60,14 @@ public class Save_Given_
     string directory = NewDirectory();
     try
     {
-      using PipeStream pipe = new("a\nb\nc\n"u8.ToArray());
-      Text.TailOptions options = Options(directory, Text.TailMeasure.LastLines(10));
-      Text.TailOutput result = Text.Commands.Tail(options, [], pipe, CancellationToken.None);
+      using PipeStream pipeStream = new("a\nb\nc\n"u8.ToArray());
+      Text.TailOptions tailOptions = Options(directory, Text.TailMeasure.LastLines(10));
+      Text.TailOutput tailOutput = Text.Commands.Tail(tailOptions, [], pipeStream, CancellationToken.None);
 
-      result.ExitCode.ShouldBe(0);
-      result.StdoutText.ShouldBe("a\nb\nc\n");
-      result.StderrText.ShouldBeEmpty();
-      result.SavedPath.ShouldBeNull();
+      tailOutput.ExitCode.ShouldBe(0);
+      tailOutput.StdoutText.ShouldBe("a\nb\nc\n");
+      tailOutput.StderrText.ShouldBeEmpty();
+      tailOutput.SavedPath.ShouldBeNull();
       Directory.EnumerateFiles(directory, "tail-*").ShouldBeEmpty();
     }
     finally
@@ -84,14 +84,14 @@ public class Save_Given_
       string blocker = Path.Combine(directory, "not-a-directory");
       await File.WriteAllBytesAsync(blocker, "x"u8.ToArray());
       string store = Path.Combine(blocker, "streams");
-      using PipeStream pipe = new(Lines(20));
-      Text.TailOptions options = Options(store, Text.TailMeasure.LastLines(1));
-      Text.TailOutput result = Text.Commands.Tail(options, [], pipe, CancellationToken.None);
+      using PipeStream pipeStream = new(Lines(20));
+      Text.TailOptions tailOptions = Options(store, Text.TailMeasure.LastLines(1));
+      Text.TailOutput tailOutput = Text.Commands.Tail(tailOptions, [], pipeStream, CancellationToken.None);
 
-      result.ExitCode.ShouldBe(0);
-      result.StdoutText.ShouldBe("20\n");
-      result.StderrText.ShouldBeEmpty();
-      result.SavedPath.ShouldBeNull();
+      tailOutput.ExitCode.ShouldBe(0);
+      tailOutput.StdoutText.ShouldBe("20\n");
+      tailOutput.StderrText.ShouldBeEmpty();
+      tailOutput.SavedPath.ShouldBeNull();
     }
     finally
     {
@@ -120,14 +120,14 @@ public class Save_Given_
       {
       }
 
-      using PipeStream pipe = new(Lines(20));
-      Text.TailOptions options = Options(store, Text.TailMeasure.LastLines(1));
-      Text.TailOutput result = Text.Commands.Tail(options, [], pipe, CancellationToken.None);
+      using PipeStream pipeStream = new(Lines(20));
+      Text.TailOptions tailOptions = Options(store, Text.TailMeasure.LastLines(1));
+      Text.TailOutput tailOutput = Text.Commands.Tail(tailOptions, [], pipeStream, CancellationToken.None);
 
-      result.ExitCode.ShouldBe(0);
-      result.StdoutText.ShouldBe("20\n");
-      result.StderrText.ShouldBeEmpty();
-      result.SavedPath.ShouldBeNull();
+      tailOutput.ExitCode.ShouldBe(0);
+      tailOutput.StdoutText.ShouldBe("20\n");
+      tailOutput.StderrText.ShouldBeEmpty();
+      tailOutput.SavedPath.ShouldBeNull();
     }
     finally
     {
@@ -141,13 +141,13 @@ public class Save_Given_
     string directory = NewDirectory();
     try
     {
-      using PipeStream pipe = new(Lines(20));
-      Text.TailOptions options = Options(directory, Text.TailMeasure.LastLines(1)) with { SaveStream = false };
-      Text.TailOutput result = Text.Commands.Tail(options, [], pipe, CancellationToken.None);
+      using PipeStream pipeStream = new(Lines(20));
+      Text.TailOptions tailOptions = Options(directory, Text.TailMeasure.LastLines(1)) with { SaveStream = false };
+      Text.TailOutput tailOutput = Text.Commands.Tail(tailOptions, [], pipeStream, CancellationToken.None);
 
-      result.StdoutText.ShouldBe("20\n");
-      result.StderrText.ShouldBeEmpty();
-      result.SavedPath.ShouldBeNull();
+      tailOutput.StdoutText.ShouldBe("20\n");
+      tailOutput.StderrText.ShouldBeEmpty();
+      tailOutput.SavedPath.ShouldBeNull();
       Directory.EnumerateFiles(directory, "tail-*").ShouldBeEmpty();
     }
     finally
@@ -161,15 +161,15 @@ public class Save_Given_
     string directory = NewDirectory();
     try
     {
-      using PipeStream pipe = new(Lines(40));
-      Text.TailOptions options = Options(directory, Text.TailMeasure.LastLines(1)) with { SaveLimit = 32 };
-      Text.TailOutput result = Text.Commands.Tail(options, [], pipe, CancellationToken.None);
+      using PipeStream pipeStream = new(Lines(40));
+      Text.TailOptions tailOptions = Options(directory, Text.TailMeasure.LastLines(1)) with { SaveLimit = 32 };
+      Text.TailOutput tailOutput = Text.Commands.Tail(tailOptions, [], pipeStream, CancellationToken.None);
 
-      result.StdoutText.ShouldBe("40\n");
-      result.StderrText.ShouldContain("tail: showed last 1 of 40 lines; full output: ");
-      result.StderrText.ShouldContain(" (stopped at 32 bytes)\n");
-      result.SavedPath.ShouldNotBeNull();
-      new FileInfo(result.SavedPath).Length.ShouldBe(32);
+      tailOutput.StdoutText.ShouldBe("40\n");
+      tailOutput.StderrText.ShouldContain("tail: showed last 1 of 40 lines; full output: ");
+      tailOutput.StderrText.ShouldContain(" (stopped at 32 bytes)\n");
+      tailOutput.SavedPath.ShouldNotBeNull();
+      new FileInfo(tailOutput.SavedPath).Length.ShouldBe(32);
     }
     finally
     {
@@ -182,15 +182,15 @@ public class Save_Given_
     string directory = NewDirectory();
     try
     {
-      using PipeStream first = new(Lines(5));
-      using PipeStream second = new(Lines(5));
-      Text.TailOptions options = Options(directory, Text.TailMeasure.LastLines(1));
-      Text.TailOutput left = Text.Commands.Tail(options, [], first, CancellationToken.None);
-      Text.TailOutput right = Text.Commands.Tail(options, [], second, CancellationToken.None);
+      using PipeStream firstPipeStream = new(Lines(5));
+      using PipeStream secondPipeStream = new(Lines(5));
+      Text.TailOptions tailOptions = Options(directory, Text.TailMeasure.LastLines(1));
+      Text.TailOutput leftTailOutput = Text.Commands.Tail(tailOptions, [], firstPipeStream, CancellationToken.None);
+      Text.TailOutput rightTailOutput = Text.Commands.Tail(tailOptions, [], secondPipeStream, CancellationToken.None);
 
-      left.SavedPath.ShouldNotBeNull();
-      right.SavedPath.ShouldNotBeNull();
-      left.SavedPath.ShouldNotBe(right.SavedPath);
+      leftTailOutput.SavedPath.ShouldNotBeNull();
+      rightTailOutput.SavedPath.ShouldNotBeNull();
+      leftTailOutput.SavedPath.ShouldNotBe(rightTailOutput.SavedPath);
     }
     finally
     {
@@ -208,14 +208,14 @@ public class Save_Given_
     string directory = NewDirectory();
     try
     {
-      using PipeStream pipe = new(Lines(5));
-      Text.TailOptions options = Options(directory, Text.TailMeasure.LastLines(1));
-      Text.TailOutput result = Text.Commands.Tail(options, [], pipe, CancellationToken.None);
+      using PipeStream pipeStream = new(Lines(5));
+      Text.TailOptions tailOptions = Options(directory, Text.TailMeasure.LastLines(1));
+      Text.TailOutput tailOutput = Text.Commands.Tail(tailOptions, [], pipeStream, CancellationToken.None);
 
-      result.SavedPath.ShouldNotBeNull();
+      tailOutput.SavedPath.ShouldNotBeNull();
       File.GetUnixFileMode(directory).ShouldBe(
         UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-      File.GetUnixFileMode(result.SavedPath).ShouldBe(UnixFileMode.UserRead | UnixFileMode.UserWrite);
+      File.GetUnixFileMode(tailOutput.SavedPath).ShouldBe(UnixFileMode.UserRead | UnixFileMode.UserWrite);
     }
     finally
     {
@@ -235,13 +235,13 @@ public class Save_Given_
       await File.WriteAllBytesAsync(stamp, []);
       File.SetLastWriteTimeUtc(stamp, DateTime.UtcNow.AddHours(-2));
 
-      using PipeStream pipe = new(Lines(5));
-      Text.TailOptions options = Options(directory, Text.TailMeasure.LastLines(1));
-      Text.TailOutput result = Text.Commands.Tail(options, [], pipe, CancellationToken.None);
+      using PipeStream pipeStream = new(Lines(5));
+      Text.TailOptions tailOptions = Options(directory, Text.TailMeasure.LastLines(1));
+      Text.TailOutput tailOutput = Text.Commands.Tail(tailOptions, [], pipeStream, CancellationToken.None);
 
-      result.SavedPath.ShouldNotBeNull();
+      tailOutput.SavedPath.ShouldNotBeNull();
       File.Exists(stale).ShouldBeFalse();
-      File.Exists(result.SavedPath).ShouldBeTrue();
+      File.Exists(tailOutput.SavedPath).ShouldBeTrue();
     }
     finally
     {
@@ -261,9 +261,9 @@ public class Save_Given_
       await File.WriteAllBytesAsync(stamp, []);
       File.SetLastWriteTimeUtc(stamp, DateTime.UtcNow.AddMinutes(-10));
 
-      using PipeStream pipe = new(Lines(5));
-      Text.TailOptions options = Options(directory, Text.TailMeasure.LastLines(1));
-      Text.Commands.Tail(options, [], pipe, CancellationToken.None);
+      using PipeStream pipeStream = new(Lines(5));
+      Text.TailOptions tailOptions = Options(directory, Text.TailMeasure.LastLines(1));
+      Text.Commands.Tail(tailOptions, [], pipeStream, CancellationToken.None);
 
       File.Exists(stale).ShouldBeTrue();
     }
@@ -276,43 +276,43 @@ public class Save_Given_
   public static async Task SeekableInput_Should_ReadFromTheEnd()
   {
     byte[] payload = Lines(30_000);
-    using CountingStream input = new(payload);
-    Text.TailOptions options = new()
+    using CountingStream inputCountingStream = new(payload);
+    Text.TailOptions tailOptions = new()
     {
       Measure = Text.TailMeasure.LastLines(2),
       SaveStream = false
     };
-    Text.TailOutput result = Text.Commands.Tail(options, [], input, CancellationToken.None);
+    Text.TailOutput tailOutput = Text.Commands.Tail(tailOptions, [], inputCountingStream, CancellationToken.None);
 
-    result.StdoutText.ShouldBe("29999\n30000\n");
-    input.PrefixReads.ShouldBe(0);
+    tailOutput.StdoutText.ShouldBe("29999\n30000\n");
+    inputCountingStream.PrefixReads.ShouldBe(0);
     await Task.CompletedTask;
   }
 
   public static async Task HelpAndVersion_Should_PrintNothing()
   {
-    Text.TailOutput help = Text.Commands.Tail(["--help", "-x"]);
-    help.ExitCode.ShouldBe(0);
-    help.HelpRequested.ShouldBeTrue();
-    help.Stdout.Length.ShouldBe(0);
-    help.Stderr.Length.ShouldBe(0);
+    Text.TailOutput helpTailOutput = Text.Commands.Tail(["--help", "-x"]);
+    helpTailOutput.ExitCode.ShouldBe(0);
+    helpTailOutput.HelpRequested.ShouldBeTrue();
+    helpTailOutput.Stdout.Length.ShouldBe(0);
+    helpTailOutput.Stderr.Length.ShouldBe(0);
 
-    Text.TailOutput version = Text.Commands.Tail(["--version"]);
-    version.ExitCode.ShouldBe(0);
-    version.VersionRequested.ShouldBeTrue();
-    version.Stdout.Length.ShouldBe(0);
+    Text.TailOutput versionTailOutput = Text.Commands.Tail(["--version"]);
+    versionTailOutput.ExitCode.ShouldBe(0);
+    versionTailOutput.VersionRequested.ShouldBeTrue();
+    versionTailOutput.Stdout.Length.ShouldBe(0);
 
-    Text.TailOutput unknown = Text.Commands.Tail(["-x"]);
-    unknown.ExitCode.ShouldBe(1);
-    unknown.StderrText.ShouldContain("Supported forms:");
+    Text.TailOutput unknownTailOutput = Text.Commands.Tail(["-x"]);
+    unknownTailOutput.ExitCode.ShouldBe(1);
+    unknownTailOutput.StderrText.ShouldContain("Supported forms:");
     await Task.CompletedTask;
   }
 
-  private static Text.TailOptions Options(string directory, Text.TailMeasure measure)
+  private static Text.TailOptions Options(string directory, Text.TailMeasure tailMeasure)
   {
     return new Text.TailOptions
     {
-      Measure = measure,
+      Measure = tailMeasure,
       StreamDirectory = directory,
       SaveStream = true
     };
@@ -320,14 +320,14 @@ public class Save_Given_
 
   private static byte[] Lines(int count)
   {
-    using MemoryStream stream = new();
+    using MemoryStream memoryStream = new();
     for (int line = 1; line <= count; line++)
     {
-      stream.Write(Encoding.UTF8.GetBytes(line.ToString(CultureInfo.InvariantCulture)));
-      stream.WriteByte((byte)'\n');
+      memoryStream.Write(Encoding.UTF8.GetBytes(line.ToString(CultureInfo.InvariantCulture)));
+      memoryStream.WriteByte((byte)'\n');
     }
 
-    return stream.ToArray();
+    return memoryStream.ToArray();
   }
 
   private static string NewDirectory()
@@ -372,11 +372,11 @@ public class Save_Given_
 
   private sealed class PipeStream : Stream
   {
-    private readonly MemoryStream Inner;
+    private readonly MemoryStream InnerMemoryStream;
 
     public PipeStream(byte[] data)
     {
-      Inner = new MemoryStream(data);
+      InnerMemoryStream = new MemoryStream(data);
     }
 
     public override bool CanRead => true;
@@ -397,9 +397,9 @@ public class Save_Given_
     {
     }
 
-    public override int Read(byte[] buffer, int offset, int count) => Inner.Read(buffer, offset, count);
+    public override int Read(byte[] buffer, int offset, int count) => InnerMemoryStream.Read(buffer, offset, count);
 
-    public override int Read(Span<byte> buffer) => Inner.Read(buffer);
+    public override int Read(Span<byte> buffer) => InnerMemoryStream.Read(buffer);
 
     public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
 
@@ -411,7 +411,7 @@ public class Save_Given_
     {
       if (disposing)
       {
-        Inner.Dispose();
+        InnerMemoryStream.Dispose();
       }
 
       base.Dispose(disposing);

@@ -14,14 +14,14 @@
 //   ScriptContext without deadlocking.
 // - Process-exit and unhandled-exception handlers unwind the whole stack, best-effort.
 // - All static state is guarded by a Lock; handlers are registered once while any context lives.
+// - Activate: The original failure is the one the caller must see.
+// - FinishUnwind: Best effort cleanup - don't throw in cleanup handlers
+// - Dispose: Unwind the stack down to and including this instance so each context restores its own original
+//   directory in reverse creation order.
 #endregion
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// Establishes a working-directory scope for a file-based app script and restores the
-/// original directory when disposed (or on process exit as a fallback).
-/// </summary>
 public sealed class ScriptContext : IDisposable
 {
   private readonly string OriginalDirectory;
@@ -31,14 +31,8 @@ public sealed class ScriptContext : IDisposable
   private static readonly Lock SyncLock = new();
   private static readonly Stack<ScriptContext> LiveContexts = new();
 
-  /// <summary>
-  /// The directory containing the entry-point script.
-  /// </summary>
   public string ScriptDirectory { get; }
 
-  /// <summary>
-  /// The full path of the entry-point script file.
-  /// </summary>
   public string ScriptFilePath { get; }
 
   private ScriptContext(string scriptFilePath, string scriptDirectory, Action? onExit = null)
@@ -49,14 +43,6 @@ public sealed class ScriptContext : IDisposable
     OnExit = onExit;
   }
 
-  /// <summary>
-  /// Creates a context for the current file-based app and, by default, changes
-  /// the working directory to the script's directory.
-  /// </summary>
-  /// <param name="changeToScriptDirectory">Whether to change the working directory to the script directory</param>
-  /// <param name="onExit">Optional callback invoked when the context is disposed or the process exits</param>
-  /// <returns>The created context; dispose it to restore the original working directory</returns>
-  /// <exception cref="InvalidOperationException">Not running as a file-based app</exception>
   public static ScriptContext FromEntryPoint(bool changeToScriptDirectory = true, Action? onExit = null)
   {
     string? scriptPath = AppContext.GetData("EntryPointFilePath") as string
@@ -68,15 +54,6 @@ public sealed class ScriptContext : IDisposable
     return Activate(scriptPath, scriptDir, targetDirectory, onExit);
   }
 
-  /// <summary>
-  /// Creates a context for the current file-based app and, by default, changes the
-  /// working directory to a path relative to the script's directory.
-  /// </summary>
-  /// <param name="relativePath">Target directory relative to the script directory (default: parent)</param>
-  /// <param name="changeToTargetDirectory">Whether to change the working directory to the target</param>
-  /// <param name="onExit">Optional callback invoked when the context is disposed or the process exits</param>
-  /// <returns>The created context; dispose it to restore the original working directory</returns>
-  /// <exception cref="InvalidOperationException">Not running as a file-based app</exception>
   public static ScriptContext FromRelativePath(string relativePath = "..", bool changeToTargetDirectory = true, Action? onExit = null)
   {
     string? scriptDir = AppContext.GetData("EntryPointFileDirectoryPath") as string
@@ -99,7 +76,7 @@ public sealed class ScriptContext : IDisposable
     string? targetDirectory,
     Action? onExit)
   {
-    ScriptContext context = new(scriptPath, scriptDirectory, onExit);
+    ScriptContext scriptContext = new(scriptPath, scriptDirectory, onExit);
     try
     {
       if (targetDirectory is not null)
@@ -107,21 +84,20 @@ public sealed class ScriptContext : IDisposable
         Directory.SetCurrentDirectory(targetDirectory);
       }
 
-      context.PushLive();
-      return context;
+      scriptContext.PushLive();
+      return scriptContext;
     }
     catch (Exception)
     {
       try
       {
-        Directory.SetCurrentDirectory(context.OriginalDirectory);
+        Directory.SetCurrentDirectory(scriptContext.OriginalDirectory);
       }
       catch
       {
-        // The original failure is the one the caller must see.
       }
 
-      context.AbandonIfPushed();
+      scriptContext.AbandonIfPushed();
       throw;
     }
   }
@@ -157,12 +133,12 @@ public sealed class ScriptContext : IDisposable
     }
   }
 
-  private static void OnProcessExit(object? sender, EventArgs e)
+  private static void OnProcessExit(object? sender, EventArgs eventArgs)
   {
     UnwindAll();
   }
 
-  private static void OnUnhandledException(object? sender, UnhandledExceptionEventArgs e)
+  private static void OnUnhandledException(object? sender, UnhandledExceptionEventArgs unhandledExceptionEventArgs)
   {
     UnwindAll();
   }
@@ -174,9 +150,9 @@ public sealed class ScriptContext : IDisposable
     {
       while (LiveContexts.Count > 0)
       {
-        ScriptContext top = LiveContexts.Pop();
-        top.Disposed = true;
-        unwound.Add(top);
+        ScriptContext topScriptContext = LiveContexts.Pop();
+        topScriptContext.Disposed = true;
+        unwound.Add(topScriptContext);
       }
 
       UnregisterHandlersIfIdle();
@@ -192,25 +168,19 @@ public sealed class ScriptContext : IDisposable
   )]
   private static void FinishUnwind(List<ScriptContext> unwound)
   {
-    foreach (ScriptContext context in unwound)
+    foreach (ScriptContext scriptContext in unwound)
     {
       try
       {
-        Directory.SetCurrentDirectory(context.OriginalDirectory);
-        context.OnExit?.Invoke();
+        Directory.SetCurrentDirectory(scriptContext.OriginalDirectory);
+        scriptContext.OnExit?.Invoke();
       }
       catch
       {
-        // Best effort cleanup - don't throw in cleanup handlers
       }
     }
   }
 
-  /// <summary>
-  /// Restores the working directory captured at creation and invokes the onExit callback.
-  /// Nested contexts unwind innermost-first; disposing an outer context also unwinds
-  /// any inner contexts still alive above it.
-  /// </summary>
   public void Dispose()
   {
     List<ScriptContext> unwound = new();
@@ -221,14 +191,12 @@ public sealed class ScriptContext : IDisposable
         return;
       }
 
-      // Unwind the stack down to and including this instance so each context
-      // restores its own original directory in reverse creation order.
       while (LiveContexts.Count > 0)
       {
-        ScriptContext top = LiveContexts.Pop();
-        top.Disposed = true;
-        unwound.Add(top);
-        if (ReferenceEquals(top, this))
+        ScriptContext topScriptContext = LiveContexts.Pop();
+        topScriptContext.Disposed = true;
+        unwound.Add(topScriptContext);
+        if (ReferenceEquals(topScriptContext, this))
         {
           break;
         }

@@ -30,11 +30,11 @@ namespace Git_
         CommandMock.Setup("git", "clone", "--bare", "https://github.com/user/repo.git", "/path/to/repo.git")
           .Returns("");
 
-        GitCloneResult result = await Git.CloneBareAsync("https://github.com/user/repo.git", "/path/to/repo.git");
+        GitCloneResult gitCloneResult = await Git.CloneBareAsync("https://github.com/user/repo.git", "/path/to/repo.git");
 
-        result.Success.ShouldBeTrue();
-        result.Path.ShouldBe("/path/to/repo.git");
-        result.ErrorMessage.ShouldBeNull();
+        gitCloneResult.Success.ShouldBeTrue();
+        gitCloneResult.Path.ShouldBe("/path/to/repo.git");
+        gitCloneResult.ErrorMessage.ShouldBeNull();
       }
 
       await Task.CompletedTask;
@@ -47,11 +47,11 @@ namespace Git_
         CommandMock.Setup("git", "clone", "--bare", "https://github.com/user/repo.git", "/path/to/repo.git")
           .ReturnsError("fatal: could not access repository", 128);
 
-        GitCloneResult result = await Git.CloneBareAsync("https://github.com/user/repo.git", "/path/to/repo.git");
+        GitCloneResult gitCloneResult = await Git.CloneBareAsync("https://github.com/user/repo.git", "/path/to/repo.git");
 
-        result.Success.ShouldBeFalse();
-        result.Path.ShouldBeNull();
-        result.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
+        gitCloneResult.Success.ShouldBeFalse();
+        gitCloneResult.Path.ShouldBeNull();
+        gitCloneResult.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
       }
 
       await Task.CompletedTask;

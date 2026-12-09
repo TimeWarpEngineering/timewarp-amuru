@@ -10,9 +10,6 @@
 
 namespace DevCli;
 
-/// <summary>
-/// Clean solution build artifacts and the local package feed.
-/// </summary>
 [NuruRoute("clean", Description = "Clean solution and build artifacts")]
 public sealed class CleanCommand : ICommand<Unit>
 {
@@ -33,21 +30,21 @@ public sealed class CleanCommand : ICommand<Unit>
 
       Terminal.WriteLine("Cleaning repository...");
 
-      CleanResult result = await RepoCleanService
+      CleanResult cleanResult = await RepoCleanService
         .CleanAsync(cancellationToken)
         .ConfigureAwait(false);
 
       Terminal.WriteLine
       (
-        $"Deleted {result.ObjDirectoriesDeleted} obj directories, {result.BinDirectoriesDeleted} bin directories"
+        $"Deleted {cleanResult.ObjDirectoriesDeleted} obj directories, {cleanResult.BinDirectoriesDeleted} bin directories"
           .Green()
       );
 
-      if (result.RootBinFilesCleaned > 0)
+      if (cleanResult.RootBinFilesCleaned > 0)
       {
         Terminal.WriteLine
         (
-          $"Cleaned {result.RootBinFilesCleaned} files from root bin/ (preserved dev executable)"
+          $"Cleaned {cleanResult.RootBinFilesCleaned} files from root bin/ (preserved dev executable)"
             .Green()
         );
       }

@@ -8,6 +8,7 @@
 // Naming convention: SUT_Action_Given_Should_Result
 // SUT: BashAliases (the static methods providing Unix-style command aliases)
 // Action: Cat, Ls, Pwd, Cd, Rm, Cp, Mv, Mkdir, Touch, Test, Find, Stat
+// - Cd_Should_ChangeDirectory: Cd mutates process-global CurrentDirectory; restore it for later tests
 #endregion
 
 #if !JARIBU_MULTI
@@ -29,9 +30,9 @@ namespace BashAliases_
 
       try
       {
-        CommandOutput catResult = Cat(testFile);
-        catResult.Success.ShouldBeTrue();
-        catResult.Stdout.ShouldBe("test content");
+        CommandOutput catResultCommandOutput = Cat(testFile);
+        catResultCommandOutput.Success.ShouldBeTrue();
+        catResultCommandOutput.Stdout.ShouldBe("test content");
       }
       finally
       {
@@ -41,31 +42,30 @@ namespace BashAliases_
 
     public static async Task Ls_Should_ListDirectory()
     {
-      CommandOutput lsResult = Ls(Path.GetTempPath());
-      lsResult.Success.ShouldBeTrue();
+      CommandOutput lsResultCommandOutput = Ls(Path.GetTempPath());
+      lsResultCommandOutput.Success.ShouldBeTrue();
 
       await Task.CompletedTask;
     }
 
     public static async Task Pwd_Should_ReturnCurrentDirectory()
     {
-      CommandOutput pwdResult = Pwd();
-      pwdResult.Success.ShouldBeTrue();
-      pwdResult.Stdout.ShouldNotBeNullOrEmpty();
+      CommandOutput pwdResultCommandOutput = Pwd();
+      pwdResultCommandOutput.Success.ShouldBeTrue();
+      pwdResultCommandOutput.Stdout.ShouldNotBeNullOrEmpty();
 
       await Task.CompletedTask;
     }
 
     public static async Task Cd_Should_ChangeDirectory()
     {
-      // Cd mutates process-global CurrentDirectory; restore it for later tests
       string originalDirectory = Directory.GetCurrentDirectory();
       try
       {
         string tempPath = Path.GetTempPath();
 
-        CommandOutput cdResult = Cd(tempPath);
-        cdResult.Success.ShouldBeTrue();
+        CommandOutput cdResultCommandOutput = Cd(tempPath);
+        cdResultCommandOutput.Success.ShouldBeTrue();
 
         await Task.CompletedTask;
       }
@@ -80,9 +80,9 @@ namespace BashAliases_
       string testFile = Path.GetTempFileName();
       await File.WriteAllTextAsync(testFile, "test content");
 
-      CommandOutput result = Rm(testFile);
+      CommandOutput commandOutput = Rm(testFile);
 
-      result.Success.ShouldBeTrue();
+      commandOutput.Success.ShouldBeTrue();
       File.Exists(testFile).ShouldBeFalse();
     }
 
@@ -126,13 +126,13 @@ namespace BashAliases_
         Mkdir(nested).Success.ShouldBeTrue();
         Directory.Exists(nested).ShouldBeTrue();
 
-        CommandOutput findResult = Find(root, new FindCriteria { Name = "*.txt" });
-        findResult.Success.ShouldBeTrue();
-        findResult.Stdout.ShouldContain("source.txt");
+        CommandOutput findResultCommandOutput = Find(root, new FindCriteria { Name = "*.txt" });
+        findResultCommandOutput.Success.ShouldBeTrue();
+        findResultCommandOutput.Stdout.ShouldContain("source.txt");
 
-        CommandOutput statResult = Stat(source);
-        statResult.Success.ShouldBeTrue();
-        statResult.Stdout.ShouldContain("Type: File");
+        CommandOutput statResultCommandOutput = Stat(source);
+        statResultCommandOutput.Success.ShouldBeTrue();
+        statResultCommandOutput.Stdout.ShouldContain("Type: File");
 
         CpDirect(source, Path.Combine(root, "direct.txt"));
         File.Exists(Path.Combine(root, "direct.txt")).ShouldBeTrue();

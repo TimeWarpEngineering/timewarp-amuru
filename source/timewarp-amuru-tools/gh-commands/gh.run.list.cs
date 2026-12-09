@@ -10,9 +10,6 @@
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// Fluent builder for <c>gh run list</c>.
-/// </summary>
 public sealed class GhRunListBuilder : GhListCommandBuilder<GhRunListBuilder>
 {
   private string? Workflow;
@@ -26,89 +23,53 @@ public sealed class GhRunListBuilder : GhListCommandBuilder<GhRunListBuilder>
   {
   }
 
-  /// <summary>
-  /// Filters by workflow name or file with <c>--workflow</c>.
-  /// </summary>
-  /// <param name="workflow">The workflow name or file name</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhRunListBuilder WithWorkflow(string workflow)
   {
     Workflow = workflow;
     return this;
   }
 
-  /// <summary>
-  /// Filters by branch with <c>--branch</c>.
-  /// </summary>
-  /// <param name="branch">The branch name</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhRunListBuilder WithBranch(string branch)
   {
     Branch = branch;
     return this;
   }
 
-  /// <summary>
-  /// Filters by status or conclusion with <c>--status</c> (for example <c>completed</c> or <c>success</c>).
-  /// </summary>
-  /// <param name="status">The status value</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhRunListBuilder WithStatus(string status)
   {
     Status = status;
     return this;
   }
 
-  /// <summary>
-  /// Filters by triggering event with <c>--event</c>.
-  /// </summary>
-  /// <param name="eventName">The event name, for example <c>push</c></param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhRunListBuilder WithEvent(string eventName)
   {
     Event = eventName;
     return this;
   }
 
-  /// <summary>
-  /// Filters by head commit SHA with <c>--commit</c>.
-  /// </summary>
-  /// <param name="sha">The commit SHA</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhRunListBuilder WithCommit(string sha)
   {
     Commit = sha;
     return this;
   }
 
-  /// <summary>
-  /// Filters by the user who triggered the run with <c>--user</c>.
-  /// </summary>
-  /// <param name="user">The user login</param>
-  /// <returns>The builder instance for method chaining</returns>
   public GhRunListBuilder WithUser(string user)
   {
     User = user;
     return this;
   }
 
-  /// <summary>
-  /// Runs <c>gh run list --json</c> with <see cref="GhWorkflowRun.JsonFields"/> inside a gh span and
-  /// returns the runs. Any <c>--json</c> fields or <c>--jq</c> set earlier are replaced.
-  /// </summary>
-  /// <param name="cancellationToken">Cancellation token for the operation</param>
-  /// <returns>The runs, or Success false with no runs when gh failed</returns>
   public async Task<GhRunListResult> ListRunsAsync(CancellationToken cancellationToken = default)
   {
     UseJsonFields(GhWorkflowRun.JsonFields);
-    CommandOutput output = await CaptureAsync(cancellationToken).ConfigureAwait(false);
-    if (!output.Success)
+    CommandOutput commandOutput = await CaptureAsync(cancellationToken).ConfigureAwait(false);
+    if (!commandOutput.Success)
     {
-      return new GhRunListResult(false, [], output);
+      return new GhRunListResult(false, [], commandOutput);
     }
 
-    List<GhWorkflowRun> runs = GhJson.Deserialize(output.Stdout, GhJsonContext.Default.ListGhWorkflowRun) ?? [];
-    return new GhRunListResult(true, runs, output);
+    List<GhWorkflowRun> runs = GhJson.Deserialize(commandOutput.Stdout, GhJsonContext.Default.ListGhWorkflowRun) ?? [];
+    return new GhRunListResult(true, runs, commandOutput);
   }
 
   private protected override void AppendVerbArguments(List<string> arguments)

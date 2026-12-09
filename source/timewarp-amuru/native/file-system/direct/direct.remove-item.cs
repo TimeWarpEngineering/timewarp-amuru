@@ -15,18 +15,6 @@ namespace TimeWarp.Amuru.Native.FileSystem;
 
 public static partial class Direct
 {
-  /// <summary>
-  /// Removes a file or directory.
-  /// </summary>
-  /// <param name="path">Path to the file or directory to remove</param>
-  /// <param name="recursive">If true, removes directories and their contents recursively</param>
-  /// <param name="force">
-  /// If true, removes read-only files and treats a missing path as success (bash <c>rm -f</c>).
-  /// </param>
-  /// <exception cref="FileNotFoundException">When the path does not exist and <paramref name="force"/> is false</exception>
-  /// <exception cref="DirectoryNotFoundException">When the directory doesn't exist</exception>
-  /// <exception cref="IOException">When there's an I/O error</exception>
-  /// <exception cref="UnauthorizedAccessException">When lacking permission to delete</exception>
   public static void RemoveItem(string path, bool recursive = false, bool force = false)
   {
     if (File.Exists(path))
@@ -43,10 +31,10 @@ public static partial class Direct
     {
       if (recursive)
       {
-        DirectoryInfo directory = new(path);
+        DirectoryInfo directoryInfo = new(path);
         if (force)
         {
-          RemoveReadOnlyAttribute(directory);
+          RemoveReadOnlyAttribute(directoryInfo);
         }
 
         Directory.Delete(path, recursive: true);
@@ -62,46 +50,43 @@ public static partial class Direct
     }
   }
 
-  /// <summary>
-  /// Bash-style alias for RemoveItem.
-  /// </summary>
   public static void Rm(string path, bool recursive = false, bool force = false) =>
     RemoveItem(path, recursive, force);
 
-  private static void RemoveReadOnlyAttribute(DirectoryInfo directory)
+  private static void RemoveReadOnlyAttribute(DirectoryInfo directoryInfo)
   {
-    if (FileSystemWalk.IsReparsePoint(directory))
+    if (FileSystemWalk.IsReparsePoint(directoryInfo))
     {
       return;
     }
 
-    foreach (FileInfo file in directory.EnumerateFiles())
+    foreach (FileInfo fileInfo in directoryInfo.EnumerateFiles())
     {
-      if (FileSystemWalk.IsReparsePoint(file))
+      if (FileSystemWalk.IsReparsePoint(fileInfo))
       {
         continue;
       }
 
-      if (file.IsReadOnly)
+      if (fileInfo.IsReadOnly)
       {
-        file.IsReadOnly = false;
+        fileInfo.IsReadOnly = false;
       }
     }
 
-    foreach (DirectoryInfo subDir in directory.EnumerateDirectories())
+    foreach (DirectoryInfo subDirDirectoryInfo in directoryInfo.EnumerateDirectories())
     {
-      if (FileSystemWalk.IsReparsePoint(subDir))
+      if (FileSystemWalk.IsReparsePoint(subDirDirectoryInfo))
       {
         continue;
       }
 
-      RemoveReadOnlyAttribute(subDir);
+      RemoveReadOnlyAttribute(subDirDirectoryInfo);
     }
 
-    directory.Refresh();
-    if ((directory.Attributes & FileAttributes.ReadOnly) == FileAttributes.ReadOnly)
+    directoryInfo.Refresh();
+    if ((directoryInfo.Attributes & FileAttributes.ReadOnly) == FileAttributes.ReadOnly)
     {
-      directory.Attributes &= ~FileAttributes.ReadOnly;
+      directoryInfo.Attributes &= ~FileAttributes.ReadOnly;
     }
   }
 }

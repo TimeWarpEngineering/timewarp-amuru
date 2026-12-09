@@ -36,26 +36,26 @@ namespace CommandResult_
         return;
       }
 
-      CommandResult command = Shell.Builder("echo").WithArguments("concurrent-line").Build();
+      CommandResult commandResult = Shell.Builder("echo").WithArguments("concurrent-line").Build();
       var tasks = new Task<CommandOutput>[CaptureCount];
       for (int index = 0; index < CaptureCount; index++)
       {
-        tasks[index] = command.CaptureAsync();
+        tasks[index] = commandResult.CaptureAsync();
       }
 
       CommandOutput[] outputs = await Task.WhenAll(tasks);
 
-      foreach (CommandOutput output in outputs)
+      foreach (CommandOutput commandOutput in outputs)
       {
-        output.ExitCode.ShouldBe(0);
-        output.Success.ShouldBeTrue();
-        output.Stdout.Trim().ShouldBe("concurrent-line");
-        output.Stderr.ShouldBeEmpty();
-        output.GetLines().ShouldBe(["concurrent-line"]);
+        commandOutput.ExitCode.ShouldBe(0);
+        commandOutput.Success.ShouldBeTrue();
+        commandOutput.Stdout.Trim().ShouldBe("concurrent-line");
+        commandOutput.Stderr.ShouldBeEmpty();
+        commandOutput.GetLines().ShouldBe(["concurrent-line"]);
       }
 
-      command.LastOutput.ShouldNotBeNull();
-      outputs.ShouldContain(command.LastOutput);
+      commandResult.LastOutput.ShouldNotBeNull();
+      outputs.ShouldContain(commandResult.LastOutput);
     }
 
     public static async Task ConcurrentPipes_Should_IsolateDownstreamResults()
@@ -65,7 +65,7 @@ namespace CommandResult_
         return;
       }
 
-      CommandResult source = Shell.Builder("printf")
+      CommandResult sourceCommandResult = Shell.Builder("printf")
         .WithArguments("%s\\n%s\\n%s\\n", "alpha", "beta", "gamma")
         .Build();
 
@@ -82,16 +82,16 @@ namespace CommandResult_
       {
         for (int copy = 0; copy < PipeCopies; copy++)
         {
-          pipes.Add(AssertPipeAsync(source, filter, expected, exitCode));
+          pipes.Add(AssertPipeAsync(sourceCommandResult, filter, expected, exitCode));
         }
       }
 
-      Task<CommandOutput> sourceCapture = source.CaptureAsync();
+      Task<CommandOutput> sourceCapture = sourceCommandResult.CaptureAsync();
       await Task.WhenAll(pipes.Append(sourceCapture));
 
-      CommandOutput sourceOutput = await sourceCapture;
-      sourceOutput.ExitCode.ShouldBe(0);
-      sourceOutput.GetLines().ShouldBe(["alpha", "beta", "gamma"]);
+      CommandOutput sourceOutputCommandOutput = await sourceCapture;
+      sourceOutputCommandOutput.ExitCode.ShouldBe(0);
+      sourceOutputCommandOutput.GetLines().ShouldBe(["alpha", "beta", "gamma"]);
     }
 
     public static async Task MixedModes_Should_CompleteWithEachModesOutput()
@@ -101,20 +101,20 @@ namespace CommandResult_
         return;
       }
 
-      CommandResult command = Shell.Builder("echo").WithArguments("mixed-mode").Build();
-      Task<CommandOutput> capture = command.CaptureAsync();
-      Task<int> run = command.RunAsync();
-      Task<List<string>> stream = ReadStdoutAsync(command);
+      CommandResult commandResult = Shell.Builder("echo").WithArguments("mixed-mode").Build();
+      Task<CommandOutput> capture = commandResult.CaptureAsync();
+      Task<int> run = commandResult.RunAsync();
+      Task<List<string>> stream = ReadStdoutAsync(commandResult);
 
       await Task.WhenAll(capture, run, stream);
 
-      CommandOutput captured = await capture;
+      CommandOutput capturedCommandOutput = await capture;
       int exitCode = await run;
       List<string> lines = await stream;
 
-      captured.ExitCode.ShouldBe(0);
-      captured.Success.ShouldBeTrue();
-      captured.Stdout.Trim().ShouldBe("mixed-mode");
+      capturedCommandOutput.ExitCode.ShouldBe(0);
+      capturedCommandOutput.Success.ShouldBeTrue();
+      capturedCommandOutput.Stdout.Trim().ShouldBe("mixed-mode");
       exitCode.ShouldBe(0);
       lines.ShouldBe(["mixed-mode"]);
     }
@@ -127,12 +127,12 @@ namespace CommandResult_
         return;
       }
 
-      CommandResult slow = Shell.Builder("sleep")
+      CommandResult slowCommandResult = Shell.Builder("sleep")
         .WithArguments("30")
         .WithTimeout(TimeSpan.FromMilliseconds(200))
         .WithTimeoutGracePeriod(TimeSpan.Zero)
         .Build();
-      CommandResult fast = Shell.Builder("echo")
+      CommandResult fastCommandResult = Shell.Builder("echo")
         .WithArguments("ready")
         .WithTimeout(TimeSpan.FromSeconds(5))
         .Build();
@@ -141,32 +141,32 @@ namespace CommandResult_
       var fastTasks = new Task<CommandOutput>[TimeoutCopies];
       for (int index = 0; index < TimeoutCopies; index++)
       {
-        slowTasks[index] = slow.CaptureAsync();
-        fastTasks[index] = fast.CaptureAsync();
+        slowTasks[index] = slowCommandResult.CaptureAsync();
+        fastTasks[index] = fastCommandResult.CaptureAsync();
       }
 
       CommandOutput[] slowOutputs = await Task.WhenAll(slowTasks);
       CommandOutput[] fastOutputs = await Task.WhenAll(fastTasks);
 
-      foreach (CommandOutput output in slowOutputs)
+      foreach (CommandOutput commandOutput in slowOutputs)
       {
-        output.TimedOut.ShouldBeTrue();
-        output.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
-        output.Success.ShouldBeFalse();
+        commandOutput.TimedOut.ShouldBeTrue();
+        commandOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
+        commandOutput.Success.ShouldBeFalse();
       }
 
-      foreach (CommandOutput output in fastOutputs)
+      foreach (CommandOutput commandOutput in fastOutputs)
       {
-        output.TimedOut.ShouldBeFalse();
-        output.ExitCode.ShouldBe(0);
-        output.Success.ShouldBeTrue();
-        output.Stdout.Trim().ShouldBe("ready");
+        commandOutput.TimedOut.ShouldBeFalse();
+        commandOutput.ExitCode.ShouldBe(0);
+        commandOutput.Success.ShouldBeTrue();
+        commandOutput.Stdout.Trim().ShouldBe("ready");
       }
 
-      slow.LastOutput.ShouldNotBeNull();
-      slowOutputs.ShouldContain(slow.LastOutput);
-      fast.LastOutput.ShouldNotBeNull();
-      fastOutputs.ShouldContain(fast.LastOutput);
+      slowCommandResult.LastOutput.ShouldNotBeNull();
+      slowOutputs.ShouldContain(slowCommandResult.LastOutput);
+      fastCommandResult.LastOutput.ShouldNotBeNull();
+      fastOutputs.ShouldContain(fastCommandResult.LastOutput);
     }
 
     public static async Task CommandMockParallelFlows_Should_IsolateAsyncLocalSetups()
@@ -179,20 +179,20 @@ namespace CommandResult_
     }
 
     private static async Task AssertPipeAsync(
-      CommandResult source,
+      CommandResult sourceCommandResult,
       string filter,
       string expected,
       int expectedExit)
     {
-      CommandOutput output = await source.Pipe("grep", "-x", filter).CaptureAsync();
-      output.Stdout.Trim().ShouldBe(expected);
-      output.ExitCode.ShouldBe(expectedExit);
+      CommandOutput commandOutput = await sourceCommandResult.Pipe("grep", "-x", filter).CaptureAsync();
+      commandOutput.Stdout.Trim().ShouldBe(expected);
+      commandOutput.ExitCode.ShouldBe(expectedExit);
     }
 
-    private static async Task<List<string>> ReadStdoutAsync(CommandResult command)
+    private static async Task<List<string>> ReadStdoutAsync(CommandResult commandResult)
     {
       List<string> lines = [];
-      await foreach (string line in command.StreamStdoutAsync())
+      await foreach (string line in commandResult.StreamStdoutAsync())
       {
         lines.Add(line);
       }
@@ -207,9 +207,9 @@ namespace CommandResult_
       {
         CommandMock.Setup("tool", "run").Returns(marker);
         await Task.Delay(TimeSpan.FromMilliseconds(50));
-        CommandOutput output = await Shell.Builder("tool").WithArguments("run").CaptureAsync();
+        CommandOutput commandOutput = await Shell.Builder("tool").WithArguments("run").CaptureAsync();
         CommandMock.CallCount("tool", "run").ShouldBe(1);
-        return output.Stdout.Trim();
+        return commandOutput.Stdout.Trim();
       }
     }
 

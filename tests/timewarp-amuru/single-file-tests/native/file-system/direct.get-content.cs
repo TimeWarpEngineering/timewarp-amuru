@@ -36,7 +36,6 @@ namespace Direct_
         {
           readLines.Add(line);
 
-          // Verify we're actually streaming
           if (readLines.Count == 10)
           {
             readLines[9].ShouldBe("Line 10");
@@ -59,7 +58,6 @@ namespace Direct_
       {
         await foreach (string line in Direct.GetContent(nonExistentFile))
         {
-          // Should not get here
         }
       });
     }
@@ -72,17 +70,17 @@ namespace Direct_
 
       try
       {
-        using CancellationTokenSource cts = new();
+        using CancellationTokenSource cancellationTokenSource = new();
         List<string> readLines = [];
 
         await Should.ThrowAsync<OperationCanceledException>(async () =>
         {
-          await foreach (string line in Direct.GetContent(testFile).WithCancellation(cts.Token))
+          await foreach (string line in Direct.GetContent(testFile).WithCancellation(cancellationTokenSource.Token))
           {
             readLines.Add(line);
             if (readLines.Count == 1)
             {
-              await cts.CancelAsync();
+              await cancellationTokenSource.CancelAsync();
             }
           }
         });
@@ -96,4 +94,3 @@ namespace Direct_
     }
   }
 }
-

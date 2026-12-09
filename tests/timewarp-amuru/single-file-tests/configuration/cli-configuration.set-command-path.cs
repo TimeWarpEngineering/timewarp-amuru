@@ -31,11 +31,11 @@ namespace CliConfiguration_
 
         CliConfiguration.HasCustomPath("fzf").ShouldBeTrue();
 
-        CommandResult command = Fzf.Builder()
+        CommandResult commandResult = Fzf.Builder()
           .FromInput("test1", "test2")
           .Build();
 
-        command.ShouldNotBeNull();
+        commandResult.ShouldNotBeNull();
       }
       finally
       {
@@ -61,9 +61,9 @@ namespace CliConfiguration_
 
         CliConfiguration.SetCommandPath("echo", mockEcho);
 
-        CommandOutput output = await Shell.Builder("echo").WithArguments("test").CaptureAsync();
+        CommandOutput commandOutput = await Shell.Builder("echo").WithArguments("test").CaptureAsync();
 
-        output.Stdout.Trim().ShouldBe("MOCK OUTPUT");
+        commandOutput.Stdout.Trim().ShouldBe("MOCK OUTPUT");
       }
       finally
       {

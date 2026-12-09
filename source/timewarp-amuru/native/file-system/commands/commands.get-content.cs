@@ -9,18 +9,8 @@
 
 namespace TimeWarp.Amuru.Native.FileSystem;
 
-/// <summary>
-/// Shell-style API for file system operations.
-/// These methods follow shell conventions: they never throw exceptions and return CommandOutput.
-/// Errors are reported via stderr and non-zero exit codes.
-/// </summary>
 public static partial class Commands
 {
-  /// <summary>
-  /// Reads file content and returns it as CommandOutput.
-  /// </summary>
-  /// <param name="path">Path to the file to read</param>
-  /// <returns>CommandOutput with file content in stdout, or error in stderr</returns>
   [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Design",
     "CA1031",
@@ -54,18 +44,15 @@ public static partial class Commands
         1
       );
     }
-    catch (Exception ex)
+    catch (Exception exception)
     {
       return new CommandOutput(
         string.Empty,
-        $"GetContent: {path}: {ex.Message}",
+        $"GetContent: {path}: {exception.Message}",
         1
       );
     }
   }
 
-  /// <summary>
-  /// Bash-style alias for GetContent.
-  /// </summary>
   public static CommandOutput Cat(string path) => GetContent(path);
 }

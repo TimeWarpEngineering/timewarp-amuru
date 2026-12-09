@@ -18,119 +18,119 @@ internal static class TextSearch
 {
   private const int BinarySniffLength = 8000;
 
-  public static IEnumerable<TextMatch> ReadFile(Regex regex, string path, SelectStringOptions options)
+  public static IEnumerable<TextMatch> ReadFile(Regex regex, string path, SelectStringOptions selectStringOptions)
   {
     ArgumentNullException.ThrowIfNull(regex);
-    ArgumentNullException.ThrowIfNull(options);
-    using FileStream stream = Open(path, asynchronous: false);
+    ArgumentNullException.ThrowIfNull(selectStringOptions);
+    using FileStream fileStream = Open(path, asynchronous: false);
     byte[] head = new byte[BinarySniffLength];
-    int read = stream.ReadAtLeast(head, BinarySniffLength, throwOnEndOfStream: false);
+    int read = fileStream.ReadAtLeast(head, BinarySniffLength, throwOnEndOfStream: false);
     if (IsBinary(head.AsSpan(0, read)))
     {
       yield break;
     }
 
-    stream.Position = 0;
-    using StreamReader reader = new(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
-    foreach (TextMatch match in Read(regex, reader, path, options))
+    fileStream.Position = 0;
+    using StreamReader streamReader = new(fileStream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+    foreach (TextMatch textMatch in Read(regex, streamReader, path, selectStringOptions))
     {
-      yield return match;
+      yield return textMatch;
     }
   }
 
-  public static IEnumerable<TextMatch> Read(Regex regex, TextReader reader, string path, SelectStringOptions options)
+  public static IEnumerable<TextMatch> Read(Regex regex, TextReader textReader, string path, SelectStringOptions selectStringOptions)
   {
     ArgumentNullException.ThrowIfNull(regex);
-    ArgumentNullException.ThrowIfNull(reader);
-    ArgumentNullException.ThrowIfNull(options);
-    MatchWindow window = new(regex, options);
-    while (reader.ReadLine() is string line)
+    ArgumentNullException.ThrowIfNull(textReader);
+    ArgumentNullException.ThrowIfNull(selectStringOptions);
+    MatchWindow matchWindow = new(regex, selectStringOptions);
+    while (textReader.ReadLine() is string line)
     {
-      foreach (TextMatch match in window.Push(path, line))
+      foreach (TextMatch textMatch in matchWindow.Push(path, line))
       {
-        yield return match;
+        yield return textMatch;
       }
 
-      if (window.IsDone)
+      if (matchWindow.IsDone)
       {
         yield break;
       }
     }
 
-    foreach (TextMatch match in window.Finish(path))
+    foreach (TextMatch textMatch in matchWindow.Finish(path))
     {
-      yield return match;
+      yield return textMatch;
     }
   }
 
   public static async IAsyncEnumerable<TextMatch> ReadFileAsync(
     Regex regex,
     string path,
-    SelectStringOptions options,
+    SelectStringOptions selectStringOptions,
     [EnumeratorCancellation] CancellationToken cancellationToken = default)
   {
     ArgumentNullException.ThrowIfNull(regex);
-    ArgumentNullException.ThrowIfNull(options);
-    FileStream stream = Open(path, asynchronous: true);
-    await using (stream.ConfigureAwait(false))
+    ArgumentNullException.ThrowIfNull(selectStringOptions);
+    FileStream fileStream = Open(path, asynchronous: true);
+    await using (fileStream.ConfigureAwait(false))
     {
       byte[] head = new byte[BinarySniffLength];
-      int read = await stream.ReadAtLeastAsync(head, BinarySniffLength, throwOnEndOfStream: false, cancellationToken)
+      int read = await fileStream.ReadAtLeastAsync(head, BinarySniffLength, throwOnEndOfStream: false, cancellationToken)
         .ConfigureAwait(false);
       if (IsBinary(head.AsSpan(0, read)))
       {
         yield break;
       }
 
-      stream.Position = 0;
-      using StreamReader reader = new(
-        stream,
+      fileStream.Position = 0;
+      using StreamReader streamReader = new(
+        fileStream,
         Encoding.UTF8,
         detectEncodingFromByteOrderMarks: true,
         bufferSize: 1024,
         leaveOpen: true);
-      await foreach (TextMatch match in ReadAsync(regex, reader, path, options, cancellationToken)
+      await foreach (TextMatch textMatch in ReadAsync(regex, streamReader, path, selectStringOptions, cancellationToken)
         .ConfigureAwait(false))
       {
-        yield return match;
+        yield return textMatch;
       }
     }
   }
 
   public static async IAsyncEnumerable<TextMatch> ReadAsync(
     Regex regex,
-    TextReader reader,
+    TextReader textReader,
     string path,
-    SelectStringOptions options,
+    SelectStringOptions selectStringOptions,
     [EnumeratorCancellation] CancellationToken cancellationToken = default)
   {
     ArgumentNullException.ThrowIfNull(regex);
-    ArgumentNullException.ThrowIfNull(reader);
-    ArgumentNullException.ThrowIfNull(options);
-    MatchWindow window = new(regex, options);
+    ArgumentNullException.ThrowIfNull(textReader);
+    ArgumentNullException.ThrowIfNull(selectStringOptions);
+    MatchWindow matchWindow = new(regex, selectStringOptions);
     while (true)
     {
       cancellationToken.ThrowIfCancellationRequested();
-      string? line = await reader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
+      string? line = await textReader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
       if (line is null)
       {
         break;
       }
 
-      foreach (TextMatch match in window.Push(path, line))
+      foreach (TextMatch textMatch in matchWindow.Push(path, line))
       {
-        yield return match;
+        yield return textMatch;
       }
 
-      if (window.IsDone)
+      if (matchWindow.IsDone)
       {
         yield break;
       }
     }
 
-    foreach (TextMatch match in window.Finish(path))
+    foreach (TextMatch textMatch in matchWindow.Finish(path))
     {
-      yield return match;
+      yield return textMatch;
     }
   }
 
@@ -152,17 +152,17 @@ internal static class TextSearch
 
   private sealed class MatchWindow
   {
-    private readonly Regex Pattern;
-    private readonly SelectStringOptions Options;
+    private readonly Regex PatternRegex;
+    private readonly SelectStringOptions SelectStringOptions;
     private readonly Queue<string> Before = new();
     private readonly List<PendingMatch> Pending = [];
     private int LineNumber;
     private int Started;
 
-    public MatchWindow(Regex pattern, SelectStringOptions options)
+    public MatchWindow(Regex patternRegex, SelectStringOptions selectStringOptions)
     {
-      Pattern = pattern;
-      Options = options;
+      PatternRegex = patternRegex;
+      SelectStringOptions = selectStringOptions;
     }
 
     public bool IsDone => IsSaturated && Pending.Count == 0;
@@ -170,16 +170,16 @@ internal static class TextSearch
     public IEnumerable<TextMatch> Push(string path, string line)
     {
       LineNumber++;
-      foreach (TextMatch completed in CompletePending(path, line))
+      foreach (TextMatch completedTextMatch in CompletePending(path, line))
       {
-        yield return completed;
+        yield return completedTextMatch;
       }
 
       if (!IsSaturated)
       {
-        foreach (TextMatch immediate in Start(path, line))
+        foreach (TextMatch immediateTextMatch in Start(path, line))
         {
-          yield return immediate;
+          yield return immediateTextMatch;
         }
       }
 
@@ -188,19 +188,19 @@ internal static class TextSearch
 
     public IEnumerable<TextMatch> Finish(string path)
     {
-      foreach (PendingMatch pending in Pending)
+      foreach (PendingMatch pendingMatch in Pending)
       {
-        yield return pending.ToTextMatch(path);
+        yield return pendingMatch.ToTextMatch(path);
       }
 
       Pending.Clear();
     }
 
-    private bool IsSaturated => Options.MaxMatches is int max && Started >= max;
+    private bool IsSaturated => SelectStringOptions.MaxMatches is int max && Started >= max;
 
     private IEnumerable<TextMatch> CompletePending(string path, string line)
     {
-      if (Options.ContextAfter <= 0 || Pending.Count == 0)
+      if (SelectStringOptions.ContextAfter <= 0 || Pending.Count == 0)
       {
         yield break;
       }
@@ -208,11 +208,11 @@ internal static class TextSearch
       List<TextMatch> completed = [];
       for (int index = 0; index < Pending.Count;)
       {
-        PendingMatch pending = Pending[index];
-        pending.ContextAfter.Add(line);
-        if (pending.ContextAfter.Count >= Options.ContextAfter)
+        PendingMatch pendingMatch = Pending[index];
+        pendingMatch.ContextAfter.Add(line);
+        if (pendingMatch.ContextAfter.Count >= SelectStringOptions.ContextAfter)
         {
-          completed.Add(pending.ToTextMatch(path));
+          completed.Add(pendingMatch.ToTextMatch(path));
           Pending.RemoveAt(index);
           continue;
         }
@@ -220,32 +220,32 @@ internal static class TextSearch
         index++;
       }
 
-      foreach (TextMatch match in completed)
+      foreach (TextMatch textMatch in completed)
       {
-        yield return match;
+        yield return textMatch;
       }
     }
 
     private IEnumerable<TextMatch> Start(string path, string line)
     {
-      if (Options.InvertMatch)
+      if (SelectStringOptions.InvertMatch)
       {
-        if (Pattern.IsMatch(line))
+        if (PatternRegex.IsMatch(line))
         {
           yield break;
         }
 
         Started++;
-        foreach (TextMatch match in Add(path, line, Pattern.Match(line)))
+        foreach (TextMatch textMatch in Add(path, line, PatternRegex.Match(line)))
         {
-          yield return match;
+          yield return textMatch;
         }
 
         yield break;
       }
 
       bool counted = false;
-      for (Match found = Pattern.Match(line); found.Success; found = found.NextMatch())
+      for (Match foundMatch = PatternRegex.Match(line); foundMatch.Success; foundMatch = foundMatch.NextMatch())
       {
         if (!counted)
         {
@@ -253,17 +253,17 @@ internal static class TextSearch
           counted = true;
         }
 
-        foreach (TextMatch match in Add(path, line, found))
+        foreach (TextMatch textMatch in Add(path, line, foundMatch))
         {
-          yield return match;
+          yield return textMatch;
         }
       }
     }
 
     private IEnumerable<TextMatch> Add(string path, string line, Match match)
     {
-      string[] contextBefore = Options.ContextBefore <= 0 ? [] : Before.ToArray();
-      PendingMatch pending = new()
+      string[] contextBefore = SelectStringOptions.ContextBefore <= 0 ? [] : Before.ToArray();
+      PendingMatch pendingMatch = new()
       {
         LineNumber = LineNumber,
         Line = line,
@@ -271,24 +271,24 @@ internal static class TextSearch
         ContextBefore = contextBefore
       };
 
-      if (Options.ContextAfter <= 0)
+      if (SelectStringOptions.ContextAfter <= 0)
       {
-        yield return pending.ToTextMatch(path);
+        yield return pendingMatch.ToTextMatch(path);
         yield break;
       }
 
-      Pending.Add(pending);
+      Pending.Add(pendingMatch);
     }
 
     private void Remember(string line)
     {
-      if (Options.ContextBefore <= 0)
+      if (SelectStringOptions.ContextBefore <= 0)
       {
         return;
       }
 
       Before.Enqueue(line);
-      while (Before.Count > Options.ContextBefore)
+      while (Before.Count > SelectStringOptions.ContextBefore)
       {
         Before.Dequeue();
       }

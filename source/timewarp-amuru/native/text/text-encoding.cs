@@ -18,11 +18,11 @@ namespace TimeWarp.Amuru.Native.Text;
 
 internal readonly record struct NewlineStyle(string Sequence)
 {
-  public static NewlineStyle Lf { get; } = new("\n");
+  public static NewlineStyle LfNewlineStyle { get; } = new("\n");
 
-  public static NewlineStyle Crlf { get; } = new("\r\n");
+  public static NewlineStyle CrlfNewlineStyle { get; } = new("\r\n");
 
-  public static NewlineStyle Cr { get; } = new("\r");
+  public static NewlineStyle CrNewlineStyle { get; } = new("\r");
 
   public static NewlineStyle Detect(string text)
   {
@@ -30,10 +30,10 @@ internal readonly record struct NewlineStyle(string Sequence)
     int lineFeed = text.IndexOf('\n', StringComparison.Ordinal);
     if (lineFeed < 0)
     {
-      return text.Contains('\r', StringComparison.Ordinal) ? Cr : Lf;
+      return text.Contains('\r', StringComparison.Ordinal) ? CrNewlineStyle : LfNewlineStyle;
     }
 
-    return lineFeed > 0 && text[lineFeed - 1] == '\r' ? Crlf : Lf;
+    return lineFeed > 0 && text[lineFeed - 1] == '\r' ? CrlfNewlineStyle : LfNewlineStyle;
   }
 
   public string ToLineFeed(string text)

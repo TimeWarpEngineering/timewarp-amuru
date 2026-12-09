@@ -15,6 +15,7 @@
 // Follow polls regular files. When headers are on and the next bytes come from a
 // different file, that file's header is written first. A pipe is read until it closes.
 // -F is not implemented, so a replaced path is not reopened.
+// - ReadStandardInput: CopyStream swallows a failed flush on close so the delete below still runs.
 #endregion
 
 namespace TimeWarp.Amuru.Native.Text;
@@ -24,24 +25,24 @@ internal static class TailEngine
   private const string StandardInputName = "standard input";
 
   public static TailRunResult Run(
-    TailOptions options,
+    TailOptions tailOptions,
     IReadOnlyList<string> paths,
-    Stream standardInput,
-    Stream standardOutput,
-    Stream standardError,
+    Stream standardInputStream,
+    Stream standardOutputStream,
+    Stream standardErrorStream,
     CancellationToken cancellationToken)
   {
-    ArgumentNullException.ThrowIfNull(options);
+    ArgumentNullException.ThrowIfNull(tailOptions);
     ArgumentNullException.ThrowIfNull(paths);
-    ArgumentNullException.ThrowIfNull(standardInput);
-    ArgumentNullException.ThrowIfNull(standardOutput);
-    ArgumentNullException.ThrowIfNull(standardError);
-    if (options.Measure.Count < 0)
+    ArgumentNullException.ThrowIfNull(standardInputStream);
+    ArgumentNullException.ThrowIfNull(standardOutputStream);
+    ArgumentNullException.ThrowIfNull(standardErrorStream);
+    if (tailOptions.Measure.Count < 0)
     {
-      throw new ArgumentOutOfRangeException(nameof(options), "The tail count cannot be negative.");
+      throw new ArgumentOutOfRangeException(nameof(tailOptions), "The tail count cannot be negative.");
     }
 
-    if (options.Help || options.Version)
+    if (tailOptions.Help || tailOptions.Version)
     {
       return new TailRunResult(0, null);
     }
@@ -52,13 +53,13 @@ internal static class TailEngine
       ArgumentNullException.ThrowIfNull(operand);
     }
 
-    bool headers = options.Headers switch
+    bool headers = tailOptions.Headers switch
     {
       TailHeaders.Always => true,
       TailHeaders.Never => false,
       _ => operands.Count > 1
     };
-    byte delimiter = options.ZeroTerminated ? (byte)0 : (byte)'\n';
+    byte delimiter = tailOptions.ZeroTerminated ? (byte)0 : (byte)'\n';
     bool fileOperand = false;
     foreach (string operand in operands)
     {
@@ -69,72 +70,72 @@ internal static class TailEngine
       }
     }
 
-    if (options.Follow && fileOperand && !cancellationToken.CanBeCanceled)
+    if (tailOptions.Follow && fileOperand && !cancellationToken.CanBeCanceled)
     {
       throw new ArgumentException("Follow requires a cancellation token.", nameof(cancellationToken));
     }
 
-    if (options.FollowInterval < TimeSpan.Zero)
+    if (tailOptions.FollowInterval < TimeSpan.Zero)
     {
-      throw new ArgumentOutOfRangeException(nameof(options), "The follow interval cannot be negative.");
+      throw new ArgumentOutOfRangeException(nameof(tailOptions), "The follow interval cannot be negative.");
     }
 
-    RunState state = new(headers);
-    if (!options.Follow)
+    RunState runState = new(headers);
+    if (!tailOptions.Follow)
     {
       foreach (string operand in operands)
       {
         if (operand == "-")
         {
-          ReadStandardInput(options, standardInput, standardOutput, standardError, delimiter, state);
+          ReadStandardInput(tailOptions, standardInputStream, standardOutputStream, standardErrorStream, delimiter, runState);
         }
         else
         {
-          ReadFile(operand, options, standardOutput, standardError, delimiter, state, follow: null);
+          ReadFile(operand, tailOptions, standardOutputStream, standardErrorStream, delimiter, runState, follow: null);
         }
       }
 
-      return new TailRunResult(state.Failed ? 1 : 0, state.SavedPath);
+      return new TailRunResult(runState.Failed ? 1 : 0, runState.SavedPath);
     }
 
     List<FollowedFile> followed = [];
-    FollowedFile? opened = null;
+    FollowedFile? openedFollowedFile = null;
     try
     {
       foreach (string operand in operands)
       {
         if (operand == "-")
         {
-          ReadStandardInput(options, standardInput, standardOutput, standardError, delimiter, state);
+          ReadStandardInput(tailOptions, standardInputStream, standardOutputStream, standardErrorStream, delimiter, runState);
           continue;
         }
 
-        opened = ReadFile(operand, options, standardOutput, standardError, delimiter, state, follow: followed);
-        if (opened is not null)
+        openedFollowedFile = ReadFile(operand, tailOptions, standardOutputStream, standardErrorStream, delimiter, runState, follow: followed);
+        if (openedFollowedFile is not null)
         {
-          followed.Add(opened);
-          opened = null;
+          followed.Add(openedFollowedFile);
+          openedFollowedFile = null;
         }
       }
 
       if (fileOperand && followed.Count == 0)
       {
-        WriteText(standardError, "tail: no files remaining\n");
-        state.Failed = true;
-        return new TailRunResult(1, state.SavedPath);
+        WriteText(standardErrorStream, "tail: no files remaining\n");
+        runState.Failed = true;
+        return new TailRunResult(1, runState.SavedPath);
       }
 
       if (followed.Count == 0)
       {
-        return new TailRunResult(state.Failed ? 1 : 0, state.SavedPath);
+        return new TailRunResult(runState.Failed ? 1 : 0, runState.SavedPath);
       }
 
-      Poll(followed, standardOutput, standardError, state, options.FollowInterval, cancellationToken);
-      return new TailRunResult(state.Failed ? 1 : 0, state.SavedPath);
+      Poll(followed, standardOutputStream, standardErrorStream, runState, tailOptions.FollowInterval, cancellationToken);
+      return new TailRunResult(runState.Failed ? 1 : 0, runState.SavedPath);
     }
     finally
     {
-      opened?.Dispose();
+      openedFollowedFile?.Dispose();
       foreach (FollowedFile followedFile in followed)
       {
         followedFile.Dispose();
@@ -143,82 +144,81 @@ internal static class TailEngine
   }
 
   private static void ReadStandardInput(
-    TailOptions options,
-    Stream standardInput,
-    Stream standardOutput,
-    Stream standardError,
+    TailOptions tailOptions,
+    Stream standardInputStream,
+    Stream standardOutputStream,
+    Stream standardErrorStream,
     byte delimiter,
-    RunState state)
+    RunState runState)
   {
-    bool save = options.SaveStream
-      && !options.Follow
-      && !options.Measure.FromStart
-      && options.Measure.Unit == TailUnit.Lines
-      && !standardInput.CanSeek;
-    if (save && options.SaveLimit <= 0)
+    bool save = tailOptions.SaveStream
+      && !tailOptions.Follow
+      && !tailOptions.Measure.FromStart
+      && tailOptions.Measure.Unit == TailUnit.Lines
+      && !standardInputStream.CanSeek;
+    if (save && tailOptions.SaveLimit <= 0)
     {
-      throw new ArgumentOutOfRangeException(nameof(options), "The save limit must be positive.");
+      throw new ArgumentOutOfRangeException(nameof(tailOptions), "The save limit must be positive.");
     }
 
-    FileStream? saved = null;
-    TailCaptureStream? capture = null;
+    FileStream? savedFileStream = null;
+    TailCaptureStream? tailCaptureStream = null;
     string? path = null;
     bool keep = false;
-    Stream source = standardInput;
+    Stream sourceStream = standardInputStream;
     try
     {
       if (save
-        && TailStore.TryCreate(options, out FileStream? created, out string? createdPath)
-        && created is not null
+        && TailStore.TryCreate(tailOptions, out FileStream? createdFileStream, out string? createdPath)
+        && createdFileStream is not null
         && createdPath is not null)
       {
-        saved = created;
+        savedFileStream = createdFileStream;
         path = createdPath;
-        capture = new TailCaptureStream(standardInput, saved, options.SaveLimit);
-        source = capture;
+        tailCaptureStream = new TailCaptureStream(standardInputStream, savedFileStream, tailOptions.SaveLimit);
+        sourceStream = tailCaptureStream;
       }
       else
       {
         save = false;
       }
 
-      WriteHeader(standardOutput, StandardInputName, state);
-      long seen = TailSlice.Copy(source, standardOutput, options.Measure, delimiter);
-      if (!save || path is null || saved is null || capture is null)
+      WriteHeader(standardOutputStream, StandardInputName, runState);
+      long seen = TailSlice.Copy(sourceStream, standardOutputStream, tailOptions.Measure, delimiter);
+      if (!save || path is null || savedFileStream is null || tailCaptureStream is null)
       {
         return;
       }
 
-      if (capture.Failed || !TryFlush(saved))
+      if (tailCaptureStream.Failed || !TryFlush(savedFileStream))
       {
         return;
       }
 
-      bool cut = seen > options.Measure.Count;
-      if (!cut && !capture.Capped)
+      bool cut = seen > tailOptions.Measure.Count;
+      if (!cut && !tailCaptureStream.Capped)
       {
         return;
       }
 
-      string limitNote = capture.Capped ? LimitNote(options.SaveLimit) : string.Empty;
-      string count = options.Measure.Count.ToString(CultureInfo.InvariantCulture);
+      string limitNote = tailCaptureStream.Capped ? LimitNote(tailOptions.SaveLimit) : string.Empty;
+      string count = tailOptions.Measure.Count.ToString(CultureInfo.InvariantCulture);
       string total = seen.ToString(CultureInfo.InvariantCulture);
       WriteText(
-        standardError,
+        standardErrorStream,
         $"tail: showed last {count} of {total} lines; full output: {path}{limitNote}\n");
       keep = true;
-      state.SavedPath = path;
+      runState.SavedPath = path;
     }
-    catch (IOException exception)
+    catch (IOException ioException)
     {
-      state.Failed = true;
-      WriteText(standardError, $"tail: error reading '{StandardInputName}': {exception.Message}\n");
+      runState.Failed = true;
+      WriteText(standardErrorStream, $"tail: error reading '{StandardInputName}': {ioException.Message}\n");
     }
     finally
     {
-      // CopyStream swallows a failed flush on close so the delete below still runs.
-      capture?.Dispose();
-      saved?.Dispose();
+      tailCaptureStream?.Dispose();
+      savedFileStream?.Dispose();
       if (save && !keep && path is not null)
       {
         try
@@ -234,44 +234,44 @@ internal static class TailEngine
 
   private static FollowedFile? ReadFile(
     string path,
-    TailOptions options,
-    Stream standardOutput,
-    Stream standardError,
+    TailOptions tailOptions,
+    Stream standardOutputStream,
+    Stream standardErrorStream,
     byte delimiter,
-    RunState state,
+    RunState runState,
     List<FollowedFile>? follow)
   {
     if (Directory.Exists(path))
     {
-      state.Failed = true;
-      WriteText(standardError, $"tail: error reading '{path}': Is a directory\n");
+      runState.Failed = true;
+      WriteText(standardErrorStream, $"tail: error reading '{path}': Is a directory\n");
       return null;
     }
 
-    FileStream? stream = null;
+    FileStream? fileStream = null;
     bool opened = false;
     try
     {
-      stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+      fileStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
       opened = true;
-      WriteHeader(standardOutput, path, state);
-      long marker = stream.Length;
-      TailSlice.Copy(stream, standardOutput, options.Measure, delimiter);
+      WriteHeader(standardOutputStream, path, runState);
+      long marker = fileStream.Length;
+      TailSlice.Copy(fileStream, standardOutputStream, tailOptions.Measure, delimiter);
       if (follow is null)
       {
         return null;
       }
 
-      long position = stream.Position < marker ? marker : stream.Position;
-      FollowedFile owned = new(stream, path, position);
-      stream = null;
-      return owned;
+      long position = fileStream.Position < marker ? marker : fileStream.Position;
+      FollowedFile ownedFollowedFile = new(fileStream, path, position);
+      fileStream = null;
+      return ownedFollowedFile;
     }
     catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException or UnauthorizedAccessException or IOException)
     {
-      state.Failed = true;
+      runState.Failed = true;
       WriteText(
-        standardError,
+        standardErrorStream,
         opened
           ? $"tail: error reading '{path}': {exception.Message}\n"
           : OpenError(path, exception));
@@ -279,39 +279,39 @@ internal static class TailEngine
     }
     finally
     {
-      stream?.Dispose();
+      fileStream?.Dispose();
     }
   }
 
   private static void Poll(
     List<FollowedFile> followed,
-    Stream standardOutput,
-    Stream standardError,
-    RunState state,
+    Stream standardOutputStream,
+    Stream standardErrorStream,
+    RunState runState,
     TimeSpan interval,
     CancellationToken cancellationToken)
   {
     while (!cancellationToken.IsCancellationRequested)
     {
-      foreach (FollowedFile file in followed)
+      foreach (FollowedFile followedFile in followed)
       {
         try
         {
-          long length = file.Stream.Length;
-          if (length < file.Position)
+          long length = followedFile.FileStream.Length;
+          if (length < followedFile.Position)
           {
-            WriteText(standardError, $"tail: {file.Path}: file truncated\n");
-            file.Stream.Position = 0;
-            WriteFollowHeader(standardOutput, file.Path, state);
-            CopyAmount(file.Stream, standardOutput, length);
-            file.Position = file.Stream.Position;
+            WriteText(standardErrorStream, $"tail: {followedFile.Path}: file truncated\n");
+            followedFile.FileStream.Position = 0;
+            WriteFollowHeader(standardOutputStream, followedFile.Path, runState);
+            CopyAmount(followedFile.FileStream, standardOutputStream, length);
+            followedFile.Position = followedFile.FileStream.Position;
           }
-          else if (length > file.Position)
+          else if (length > followedFile.Position)
           {
-            file.Stream.Position = file.Position;
-            WriteFollowHeader(standardOutput, file.Path, state);
-            CopyAmount(file.Stream, standardOutput, length - file.Position);
-            file.Position = file.Stream.Position;
+            followedFile.FileStream.Position = followedFile.Position;
+            WriteFollowHeader(standardOutputStream, followedFile.Path, runState);
+            CopyAmount(followedFile.FileStream, standardOutputStream, length - followedFile.Position);
+            followedFile.Position = followedFile.FileStream.Position;
           }
         }
         catch (IOException)
@@ -326,19 +326,19 @@ internal static class TailEngine
     }
   }
 
-  private static void CopyAmount(Stream input, Stream output, long count)
+  private static void CopyAmount(Stream inputStream, Stream outputStream, long count)
   {
     byte[] buffer = new byte[8192];
     while (count > 0)
     {
       int asked = (int)Math.Min(buffer.Length, count);
-      int read = input.Read(buffer, 0, asked);
+      int read = inputStream.Read(buffer, 0, asked);
       if (read == 0)
       {
         return;
       }
 
-      output.Write(buffer, 0, read);
+      outputStream.Write(buffer, 0, read);
       count -= read;
     }
   }
@@ -353,21 +353,21 @@ internal static class TailEngine
     return cancellationToken.WaitHandle.WaitOne(interval);
   }
 
-  private static void WriteFollowHeader(Stream output, string name, RunState state)
+  private static void WriteFollowHeader(Stream outputStream, string name, RunState runState)
   {
-    if (!state.Headers || state.LastName == name)
+    if (!runState.Headers || runState.LastName == name)
     {
       return;
     }
 
-    WriteHeader(output, name, state);
+    WriteHeader(outputStream, name, runState);
   }
 
-  private static bool TryFlush(FileStream stream)
+  private static bool TryFlush(FileStream fileStream)
   {
     try
     {
-      stream.Flush();
+      fileStream.Flush();
       return true;
     }
     catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -376,21 +376,21 @@ internal static class TailEngine
     }
   }
 
-  private static void WriteHeader(Stream output, string name, RunState state)
+  private static void WriteHeader(Stream outputStream, string name, RunState runState)
   {
-    if (!state.Headers)
+    if (!runState.Headers)
     {
       return;
     }
 
-    if (state.Started)
+    if (runState.Started)
     {
-      WriteText(output, "\n");
+      WriteText(outputStream, "\n");
     }
 
-    state.Started = true;
-    state.LastName = name;
-    WriteText(output, $"==> {name} <==\n");
+    runState.Started = true;
+    runState.LastName = name;
+    WriteText(outputStream, $"==> {name} <==\n");
   }
 
   private static string OpenError(string path, Exception exception)
@@ -454,19 +454,19 @@ internal static class TailEngine
 
   private sealed class FollowedFile : IDisposable
   {
-    public FollowedFile(FileStream stream, string path, long position)
+    public FollowedFile(FileStream fileStream, string path, long position)
     {
-      Stream = stream;
+      FileStream = fileStream;
       Path = path;
       Position = position;
     }
 
-    public FileStream Stream { get; }
+    public FileStream FileStream { get; }
 
     public string Path { get; }
 
     public long Position { get; set; }
 
-    public void Dispose() => Stream.Dispose();
+    public void Dispose() => FileStream.Dispose();
   }
 }

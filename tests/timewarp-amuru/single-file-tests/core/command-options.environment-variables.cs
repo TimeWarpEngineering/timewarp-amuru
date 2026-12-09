@@ -23,35 +23,35 @@ namespace CommandOptions_
 
     public static Task WithWorkingDirectory_Should_CopyEnvironmentVariables()
     {
-      CommandOptions original = new CommandOptions().WithEnvironmentVariable("K", "V");
-      CommandOptions derived = original.WithWorkingDirectory(Path.GetTempPath());
+      CommandOptions originalCommandOptions = new CommandOptions().WithEnvironmentVariable("K", "V");
+      CommandOptions derivedCommandOptions = originalCommandOptions.WithWorkingDirectory(Path.GetTempPath());
 
-      original.EnvironmentVariables!["K"] = "mutated";
+      originalCommandOptions.EnvironmentVariables!["K"] = "mutated";
 
-      derived.EnvironmentVariables!["K"].ShouldBe("V");
-      derived.WorkingDirectory.ShouldBe(Path.GetTempPath());
+      derivedCommandOptions.EnvironmentVariables!["K"].ShouldBe("V");
+      derivedCommandOptions.WorkingDirectory.ShouldBe(Path.GetTempPath());
       return Task.CompletedTask;
     }
 
     public static Task WithNoValidation_Should_CopyEnvironmentVariables()
     {
-      CommandOptions original = new CommandOptions().WithEnvironmentVariable("K", "V");
-      CommandOptions derived = original.WithNoValidation();
+      CommandOptions originalCommandOptions = new CommandOptions().WithEnvironmentVariable("K", "V");
+      CommandOptions derivedCommandOptions = originalCommandOptions.WithNoValidation();
 
-      original.EnvironmentVariables!["K"] = "mutated";
+      originalCommandOptions.EnvironmentVariables!["K"] = "mutated";
 
-      derived.EnvironmentVariables!["K"].ShouldBe("V");
+      derivedCommandOptions.EnvironmentVariables!["K"].ShouldBe("V");
       return Task.CompletedTask;
     }
 
     public static Task WithZeroExitCodeValidation_Should_CopyEnvironmentVariables()
     {
-      CommandOptions original = new CommandOptions().WithEnvironmentVariable("K", "V");
-      CommandOptions derived = original.WithZeroExitCodeValidation();
+      CommandOptions originalCommandOptions = new CommandOptions().WithEnvironmentVariable("K", "V");
+      CommandOptions derivedCommandOptions = originalCommandOptions.WithZeroExitCodeValidation();
 
-      original.EnvironmentVariables!["K"] = "mutated";
+      originalCommandOptions.EnvironmentVariables!["K"] = "mutated";
 
-      derived.EnvironmentVariables!["K"].ShouldBe("V");
+      derivedCommandOptions.EnvironmentVariables!["K"].ShouldBe("V");
       return Task.CompletedTask;
     }
   }

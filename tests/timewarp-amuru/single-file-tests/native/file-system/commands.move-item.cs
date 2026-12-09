@@ -28,9 +28,9 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.MoveItem(source, destination);
+        CommandOutput commandOutput = Commands.MoveItem(source, destination);
 
-        result.Success.ShouldBeTrue();
+        commandOutput.Success.ShouldBeTrue();
         File.Exists(source).ShouldBeFalse();
         File.Exists(destination).ShouldBeTrue();
         (await File.ReadAllTextAsync(destination)).ShouldBe("moved");
@@ -59,9 +59,9 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.MoveItem(source, destDir);
+        CommandOutput commandOutput = Commands.MoveItem(source, destDir);
 
-        result.Success.ShouldBeTrue();
+        commandOutput.Success.ShouldBeTrue();
         File.Exists(expected).ShouldBeTrue();
         File.Exists(source).ShouldBeFalse();
       }
@@ -88,9 +88,9 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.MoveItem(sourceDir, destDir);
+        CommandOutput commandOutput = Commands.MoveItem(sourceDir, destDir);
 
-        result.Success.ShouldBeTrue();
+        commandOutput.Success.ShouldBeTrue();
         Directory.Exists(sourceDir).ShouldBeFalse();
         File.Exists(Path.Combine(destDir, "f.txt")).ShouldBeTrue();
       }
@@ -113,10 +113,10 @@ namespace Commands_
       string missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
       string destination = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
 
-      CommandOutput result = Commands.MoveItem(missing, destination);
+      CommandOutput commandOutput = Commands.MoveItem(missing, destination);
 
-      result.Success.ShouldBeFalse();
-      result.Stderr.ShouldContain("No such file");
+      commandOutput.Success.ShouldBeFalse();
+      commandOutput.Stderr.ShouldContain("No such file");
 
       await Task.CompletedTask;
     }

@@ -30,12 +30,12 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.FindItem(root, new FindCriteria { Name = "*.txt" });
+        CommandOutput commandOutput = Commands.FindItem(root, new FindCriteria { Name = "*.txt" });
 
-        result.Success.ShouldBeTrue();
-        result.Stdout.ShouldContain("a.txt");
-        result.Stdout.ShouldContain("b.txt");
-        result.Stdout.ShouldNotContain("c.log");
+        commandOutput.Success.ShouldBeTrue();
+        commandOutput.Stdout.ShouldContain("a.txt");
+        commandOutput.Stdout.ShouldContain("b.txt");
+        commandOutput.Stdout.ShouldNotContain("c.log");
       }
       finally
       {
@@ -52,11 +52,11 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.FindItem(root, new FindCriteria { MinSize = 100 });
+        CommandOutput commandOutput = Commands.FindItem(root, new FindCriteria { MinSize = 100 });
 
-        result.Success.ShouldBeTrue();
-        result.Stdout.ShouldContain("large.bin");
-        result.Stdout.ShouldNotContain("small.bin");
+        commandOutput.Success.ShouldBeTrue();
+        commandOutput.Stdout.ShouldContain("large.bin");
+        commandOutput.Stdout.ShouldNotContain("small.bin");
       }
       finally
       {
@@ -76,13 +76,13 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.FindItem(
+        CommandOutput commandOutput = Commands.FindItem(
           root,
           new FindCriteria { ModifiedAfter = DateTimeOffset.Now.AddDays(-1) });
 
-        result.Success.ShouldBeTrue();
-        result.Stdout.ShouldContain("new.txt");
-        result.Stdout.ShouldNotContain("old.txt");
+        commandOutput.Success.ShouldBeTrue();
+        commandOutput.Stdout.ShouldContain("new.txt");
+        commandOutput.Stdout.ShouldNotContain("old.txt");
       }
       finally
       {
@@ -99,13 +99,13 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.FindItem(
+        CommandOutput commandOutput = Commands.FindItem(
           root,
           new FindCriteria { Attributes = FileAttributes.Directory });
 
-        result.Success.ShouldBeTrue();
-        result.Stdout.ShouldContain("child");
-        result.Stdout.ShouldNotContain("file.txt");
+        commandOutput.Success.ShouldBeTrue();
+        commandOutput.Stdout.ShouldContain("child");
+        commandOutput.Stdout.ShouldNotContain("file.txt");
       }
       finally
       {
@@ -117,10 +117,10 @@ namespace Commands_
     {
       string missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
 
-      CommandOutput result = Commands.FindItem(missing);
+      CommandOutput commandOutput = Commands.FindItem(missing);
 
-      result.Success.ShouldBeFalse();
-      result.Stderr.ShouldContain("No such file");
+      commandOutput.Success.ShouldBeFalse();
+      commandOutput.Stderr.ShouldContain("No such file");
 
       await Task.CompletedTask;
     }

@@ -7,6 +7,8 @@
 #region Design
 // Naming convention: SUT_Action_Given_Should_Result
 // CommandOutput is the result object from CaptureAsync(), GetLines() parses stdout into array
+// - InteriorEmptyLines_Should_BePreserved: Interior blank lines are data (e.g. git log block delimiters);
+//   only the trailing newline is trimmed so no final empty entry appears.
 #endregion
 
 #if !JARIBU_MULTI
@@ -23,21 +25,21 @@ namespace CommandOutput_
 
     public static async Task MultilineOutput_Should_ContainAllLines()
     {
-      CommandOutput output = await Shell.Builder("echo")
+      CommandOutput commandOutput = await Shell.Builder("echo")
         .WithArguments("line1\nline2\nline3")
         .CaptureAsync();
 
-      output.Stdout.ShouldContain("line1");
-      output.Stdout.ShouldContain("line2");
-      output.Stdout.ShouldContain("line3");
+      commandOutput.Stdout.ShouldContain("line1");
+      commandOutput.Stdout.ShouldContain("line2");
+      commandOutput.Stdout.ShouldContain("line3");
     }
 
     public static async Task MultilineOutput_Should_SplitCorrectly()
     {
-      CommandOutput output = await Shell.Builder("printf")
+      CommandOutput commandOutput = await Shell.Builder("printf")
         .WithArguments("line1\nline2\nline3")
         .CaptureAsync();
-      string[] lines = output.GetLines();
+      string[] lines = commandOutput.GetLines();
 
       lines.Length.ShouldBe(3);
       lines[0].ShouldBe("line1");
@@ -47,13 +49,11 @@ namespace CommandOutput_
 
     public static async Task InteriorEmptyLines_Should_BePreserved()
     {
-      CommandOutput output = await Shell.Builder("printf")
+      CommandOutput commandOutput = await Shell.Builder("printf")
         .WithArguments("line1\n\nline2\n\n")
         .CaptureAsync();
-      string[] lines = output.GetLines();
+      string[] lines = commandOutput.GetLines();
 
-      // Interior blank lines are data (e.g. git log block delimiters); only the
-      // trailing newline is trimmed so no final empty entry appears.
       lines.Length.ShouldBe(3);
       lines[0].ShouldBe("line1");
       lines[1].ShouldBe("");
@@ -62,36 +62,36 @@ namespace CommandOutput_
 
     public static async Task EmptyOutput_Should_ReturnEmptyArray()
     {
-      CommandOutput output = await Shell.Builder("echo")
+      CommandOutput commandOutput = await Shell.Builder("echo")
         .WithArguments("")
         .CaptureAsync();
-      string[] lines = output.GetLines();
+      string[] lines = commandOutput.GetLines();
 
-      output.Stdout.Length.ShouldBeLessThanOrEqualTo(2);
+      commandOutput.Stdout.Length.ShouldBeLessThanOrEqualTo(2);
       lines.Length.ShouldBe(0);
     }
 
     public static async Task LsCommand_Should_ReturnFiles()
     {
-      CommandOutput output = await Shell.Builder("ls")
+      CommandOutput commandOutput = await Shell.Builder("ls")
         .WithArguments("-1")
         .CaptureAsync();
-      string[] files = output.GetLines();
+      string[] files = commandOutput.GetLines();
 
       files.Length.ShouldBeGreaterThan(0);
     }
 
     public static Task StringConstructor_Should_PreserveInteriorBlankLines()
     {
-      CommandOutput output = new("line1\n\nline2\n", "err1\n\nerr2\n", 0);
+      CommandOutput commandOutput = new("line1\n\nline2\n", "err1\n\nerr2\n", 0);
 
-      string[] stdoutLines = output.GetStdoutLines();
+      string[] stdoutLines = commandOutput.GetStdoutLines();
       stdoutLines.Length.ShouldBe(3);
       stdoutLines[0].ShouldBe("line1");
       stdoutLines[1].ShouldBe("");
       stdoutLines[2].ShouldBe("line2");
 
-      string[] stderrLines = output.GetStderrLines();
+      string[] stderrLines = commandOutput.GetStderrLines();
       stderrLines.Length.ShouldBe(3);
       stderrLines[0].ShouldBe("err1");
       stderrLines[1].ShouldBe("");
@@ -101,8 +101,8 @@ namespace CommandOutput_
 
     public static Task StringConstructor_Should_PreserveWhitespaceOnlyLines()
     {
-      CommandOutput output = new("line1\n   \nline2", "", 0);
-      string[] lines = output.GetStdoutLines();
+      CommandOutput commandOutput = new("line1\n   \nline2", "", 0);
+      string[] lines = commandOutput.GetStdoutLines();
 
       lines.Length.ShouldBe(3);
       lines[0].ShouldBe("line1");

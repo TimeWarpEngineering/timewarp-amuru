@@ -23,44 +23,43 @@ namespace ShellBuilder_
 
     public static async Task QuickCommand_Should_CompleteBeforeTimeout()
     {
-      using var cts = new CancellationTokenSource();
-      cts.CancelAfter(TimeSpan.FromSeconds(10));
+      using var cancellationTokenSource = new CancellationTokenSource();
+      cancellationTokenSource.CancelAfter(TimeSpan.FromSeconds(10));
 
-      CommandOutput output = await Shell.Builder("echo")
+      CommandOutput commandOutput = await Shell.Builder("echo")
         .WithArguments("Hello World")
-        .CaptureAsync(cts.Token);
+        .CaptureAsync(cancellationTokenSource.Token);
 
-      output.Stdout.Trim().ShouldBe("Hello World");
+      commandOutput.Stdout.Trim().ShouldBe("Hello World");
     }
 
     public static async Task AlreadyCancelledToken_Should_ReturnEmptyOrThrow()
     {
-      using var cts = new CancellationTokenSource();
-      await cts.CancelAsync();
+      using var cancellationTokenSource = new CancellationTokenSource();
+      await cancellationTokenSource.CancelAsync();
 
       try
       {
-        CommandOutput output = await Shell.Builder("echo")
+        CommandOutput commandOutput = await Shell.Builder("echo")
           .WithArguments("test")
-          .CaptureAsync(cts.Token);
+          .CaptureAsync(cancellationTokenSource.Token);
 
-        output.Stdout.ShouldBeNullOrEmpty();
+        commandOutput.Stdout.ShouldBeNullOrEmpty();
       }
       catch (OperationCanceledException)
       {
-        // Also acceptable - either empty result or exception
       }
     }
 
     public static async Task GetLinesWithTimeout_Should_Work()
     {
-      using var cts = new CancellationTokenSource();
-      cts.CancelAfter(TimeSpan.FromSeconds(5));
+      using var cancellationTokenSource = new CancellationTokenSource();
+      cancellationTokenSource.CancelAfter(TimeSpan.FromSeconds(5));
 
-      CommandOutput output = await Shell.Builder("echo")
+      CommandOutput commandOutput = await Shell.Builder("echo")
         .WithArguments("line1\nline2\nline3")
-        .CaptureAsync(cts.Token);
-      string[] lines = output.GetLines();
+        .CaptureAsync(cancellationTokenSource.Token);
+      string[] lines = commandOutput.GetLines();
 
       lines.Length.ShouldBe(3);
       lines[0].ShouldBe("line1");
@@ -70,58 +69,57 @@ namespace ShellBuilder_
 
     public static async Task RunAsyncWithTimeout_Should_Complete()
     {
-      using var cts = new CancellationTokenSource();
-      cts.CancelAfter(TimeSpan.FromSeconds(5));
+      using var cancellationTokenSource = new CancellationTokenSource();
+      cancellationTokenSource.CancelAfter(TimeSpan.FromSeconds(5));
 
       int exitCode = await Shell.Builder("echo")
         .WithArguments("execute test")
-        .RunAsync(cts.Token);
+        .RunAsync(cancellationTokenSource.Token);
 
       exitCode.ShouldBe(0);
     }
 
     public static async Task LongRunningCommand_Should_BeCancelled()
     {
-      using var cts = new CancellationTokenSource();
-      cts.CancelAfter(TimeSpan.FromMilliseconds(100));
+      using var cancellationTokenSource = new CancellationTokenSource();
+      cancellationTokenSource.CancelAfter(TimeSpan.FromMilliseconds(100));
 
       bool isWindows = Environment.OSVersion.Platform == PlatformID.Win32NT;
 
       try
       {
-        CommandOutput output = isWindows
-          ? await Shell.Builder("timeout").WithArguments("5").CaptureAsync(cts.Token)
-          : await Shell.Builder("sleep").WithArguments("5").CaptureAsync(cts.Token);
+        CommandOutput commandOutput = isWindows
+          ? await Shell.Builder("timeout").WithArguments("5").CaptureAsync(cancellationTokenSource.Token)
+          : await Shell.Builder("sleep").WithArguments("5").CaptureAsync(cancellationTokenSource.Token);
 
-        (output.Stdout.Length == 0 || output.Stdout.Length < 100).ShouldBeTrue();
+        (commandOutput.Stdout.Length == 0 || commandOutput.Stdout.Length < 100).ShouldBeTrue();
       }
       catch (OperationCanceledException)
       {
-        // Expected - timeout cancelled the command
       }
     }
 
     public static async Task PipelineWithTimeout_Should_Complete()
     {
-      using var cts = new CancellationTokenSource();
-      cts.CancelAfter(TimeSpan.FromSeconds(5));
+      using var cancellationTokenSource = new CancellationTokenSource();
+      cancellationTokenSource.CancelAfter(TimeSpan.FromSeconds(5));
 
-      CommandOutput output = await Shell.Builder("echo")
+      CommandOutput commandOutput = await Shell.Builder("echo")
         .WithArguments("line1\nline2\nline3")
         .Pipe("grep", "line")
-        .CaptureAsync(cts.Token);
+        .CaptureAsync(cancellationTokenSource.Token);
 
-      output.Stdout.ShouldNotBeNullOrEmpty();
-      output.Stdout.ShouldContain("line");
+      commandOutput.Stdout.ShouldNotBeNullOrEmpty();
+      commandOutput.Stdout.ShouldContain("line");
     }
 
     public static async Task DefaultToken_Should_Work()
     {
-      CommandOutput output = await Shell.Builder("echo")
+      CommandOutput commandOutput = await Shell.Builder("echo")
         .WithArguments("default token test")
         .CaptureAsync();
 
-      output.Stdout.Trim().ShouldBe("default token test");
+      commandOutput.Stdout.Trim().ShouldBe("default token test");
     }
   }
 }

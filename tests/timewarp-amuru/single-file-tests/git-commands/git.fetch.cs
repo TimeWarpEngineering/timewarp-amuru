@@ -30,10 +30,10 @@ namespace Git_
         CommandMock.Setup("git", "fetch", "origin")
           .Returns("");
 
-        GitFetchResult result = await Git.FetchAsync("/path/to/repo.git");
+        GitFetchResult gitFetchResult = await Git.FetchAsync("/path/to/repo.git");
 
-        result.Success.ShouldBeTrue();
-        result.ErrorMessage.ShouldBeNull();
+        gitFetchResult.Success.ShouldBeTrue();
+        gitFetchResult.ErrorMessage.ShouldBeNull();
       }
 
       await Task.CompletedTask;
@@ -46,10 +46,10 @@ namespace Git_
         CommandMock.Setup("git", "fetch", "upstream")
           .Returns("");
 
-        GitFetchResult result = await Git.FetchAsync("/path/to/repo.git", "upstream");
+        GitFetchResult gitFetchResult = await Git.FetchAsync("/path/to/repo.git", "upstream");
 
-        result.Success.ShouldBeTrue();
-        result.ErrorMessage.ShouldBeNull();
+        gitFetchResult.Success.ShouldBeTrue();
+        gitFetchResult.ErrorMessage.ShouldBeNull();
       }
 
       await Task.CompletedTask;
@@ -62,11 +62,11 @@ namespace Git_
         CommandMock.Setup("git", "fetch", "origin")
           .ReturnsError("fatal: not a git repository", 128);
 
-        GitFetchResult result = await Git.FetchAsync("/path/to/repo.git");
+        GitFetchResult gitFetchResult = await Git.FetchAsync("/path/to/repo.git");
 
-        result.Success.ShouldBeFalse();
-        result.ErrorMessage.ShouldNotBeNull();
-        result.ErrorMessage!.ShouldContain("not a git repository");
+        gitFetchResult.Success.ShouldBeFalse();
+        gitFetchResult.ErrorMessage.ShouldNotBeNull();
+        gitFetchResult.ErrorMessage!.ShouldContain("not a git repository");
       }
 
       await Task.CompletedTask;

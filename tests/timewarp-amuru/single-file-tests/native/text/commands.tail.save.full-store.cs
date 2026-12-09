@@ -60,15 +60,15 @@ public class FullStore_Given_
     {
       string notes = Path.Combine(root, "notes.txt");
       await File.WriteAllTextAsync(notes, "keep\n");
-      CommandOutput child = await Shell.Builder("unshare")
+      CommandOutput childCommandOutput = await Shell.Builder("unshare")
         .WithArguments("--user", "--map-root-user", "--mount", "dotnet", "run", "--file", ThisFile())
         .WithEnvironmentVariable("AMURU_TAIL_FULL_DISK_CHILD", "1")
         .WithEnvironmentVariable("AMURU_TAIL_FULL_DISK_ROOT", root)
         .WithTimeout(TimeSpan.FromMinutes(2))
         .CaptureAsync();
 
-      child.ExitCode.ShouldBe(0, child.Combined);
-      File.Exists(Path.Combine(root, "full-disk-ok")).ShouldBeTrue(child.Combined);
+      childCommandOutput.ExitCode.ShouldBe(0, childCommandOutput.Combined);
+      File.Exists(Path.Combine(root, "full-disk-ok")).ShouldBeTrue(childCommandOutput.Combined);
     }
     finally
     {
@@ -80,42 +80,42 @@ public class FullStore_Given_
   {
     string store = Path.Combine(root, "store");
     Directory.CreateDirectory(store);
-    CommandOutput mounted = await Shell.Builder("mount")
+    CommandOutput mountedCommandOutput = await Shell.Builder("mount")
       .WithArguments("-t", "tmpfs", "-o", "size=8192", "tmpfs", store)
       .CaptureAsync();
-    mounted.ExitCode.ShouldBe(0, mounted.Combined);
+    mountedCommandOutput.ExitCode.ShouldBe(0, mountedCommandOutput.Combined);
     FillUntilFull(store);
 
     string notes = Path.Combine(root, "notes.txt");
-    Text.TailOptions options = new()
+    Text.TailOptions tailOptions = new()
     {
       Measure = Text.TailMeasure.LastLines(1),
       StreamDirectory = store,
       SaveStream = true,
       Headers = Text.TailHeaders.Never
     };
-    using PipeStream pipe = new(Lines(20));
-    Text.TailOutput result = Text.Commands.Tail(options, ["-", notes], pipe, CancellationToken.None);
-    result.ExitCode.ShouldBe(0);
-    result.StdoutText.ShouldBe("20\nkeep\n");
-    result.StderrText.ShouldBeEmpty();
-    result.SavedPath.ShouldBeNull();
+    using PipeStream pipeStream = new(Lines(20));
+    Text.TailOutput tailOutput = Text.Commands.Tail(tailOptions, ["-", notes], pipeStream, CancellationToken.None);
+    tailOutput.ExitCode.ShouldBe(0);
+    tailOutput.StdoutText.ShouldBe("20\nkeep\n");
+    tailOutput.StderrText.ShouldBeEmpty();
+    tailOutput.SavedPath.ShouldBeNull();
     Directory.EnumerateFiles(store, "tail-*").ShouldBeEmpty();
 
-    using MemoryStream stdout = new();
-    using MemoryStream stderr = new();
-    using PipeStream directPipe = new(Lines(20));
-    Text.TailRunResult direct = Text.Direct.Tail(
-      options,
+    using MemoryStream stdoutMemoryStream = new();
+    using MemoryStream stderrMemoryStream = new();
+    using PipeStream directPipeStream = new(Lines(20));
+    Text.TailRunResult directTailRunResult = Text.Direct.Tail(
+      tailOptions,
       ["-", notes],
-      directPipe,
-      stdout,
-      stderr,
+      directPipeStream,
+      stdoutMemoryStream,
+      stderrMemoryStream,
       CancellationToken.None);
-    direct.ExitCode.ShouldBe(0);
-    direct.SavedPath.ShouldBeNull();
-    Encoding.UTF8.GetString(stdout.ToArray()).ShouldBe("20\nkeep\n");
-    Encoding.UTF8.GetString(stderr.ToArray()).ShouldBeEmpty();
+    directTailRunResult.ExitCode.ShouldBe(0);
+    directTailRunResult.SavedPath.ShouldBeNull();
+    Encoding.UTF8.GetString(stdoutMemoryStream.ToArray()).ShouldBe("20\nkeep\n");
+    Encoding.UTF8.GetString(stderrMemoryStream.ToArray()).ShouldBeEmpty();
     Directory.EnumerateFiles(store, "tail-*").ShouldBeEmpty();
 
     await File.WriteAllTextAsync(Path.Combine(root, "full-disk-ok"), "ok");
@@ -125,21 +125,21 @@ public class FullStore_Given_
   private static void FillUntilFull(string directory)
   {
     string fill = Path.Combine(directory, "fill");
-    FileStreamOptions options = new()
+    FileStreamOptions fileStreamOptions = new()
     {
       Mode = FileMode.Create,
       Access = FileAccess.Write,
       Share = FileShare.None,
       BufferSize = 0
     };
-    using FileStream stream = new(fill, options);
+    using FileStream fileStream = new(fill, fileStreamOptions);
     byte[] block = new byte[4096];
     for (int blockIndex = 0; blockIndex < 8; blockIndex++)
     {
       try
       {
-        stream.Write(block);
-        stream.Flush();
+        fileStream.Write(block);
+        fileStream.Flush();
       }
       catch (IOException)
       {
@@ -152,14 +152,14 @@ public class FullStore_Given_
 
   private static byte[] Lines(int count)
   {
-    using MemoryStream stream = new();
+    using MemoryStream memoryStream = new();
     for (int line = 1; line <= count; line++)
     {
-      stream.Write(Encoding.UTF8.GetBytes(line.ToString(CultureInfo.InvariantCulture)));
-      stream.WriteByte((byte)'\n');
+      memoryStream.Write(Encoding.UTF8.GetBytes(line.ToString(CultureInfo.InvariantCulture)));
+      memoryStream.WriteByte((byte)'\n');
     }
 
-    return stream.ToArray();
+    return memoryStream.ToArray();
   }
 
   private const string PrivateTmpfsProbeScript =
@@ -176,12 +176,12 @@ public class FullStore_Given_
 
     try
     {
-      CommandOutput probe = await Shell.Builder("unshare")
+      CommandOutput probeCommandOutput = await Shell.Builder("unshare")
         .WithArguments("--user", "--map-root-user", "--mount", "sh", "-c", PrivateTmpfsProbeScript)
         .WithNoValidation()
         .WithTimeout(TimeSpan.FromSeconds(30))
         .CaptureAsync();
-      if (probe.ExitCode == 0 && !probe.TimedOut)
+      if (probeCommandOutput.ExitCode == 0 && !probeCommandOutput.TimedOut)
       {
         return null;
       }
@@ -207,11 +207,11 @@ public class FullStore_Given_
 
   private sealed class PipeStream : Stream
   {
-    private readonly MemoryStream Inner;
+    private readonly MemoryStream InnerMemoryStream;
 
     public PipeStream(byte[] data)
     {
-      Inner = new MemoryStream(data);
+      InnerMemoryStream = new MemoryStream(data);
     }
 
     public override bool CanRead => true;
@@ -232,9 +232,9 @@ public class FullStore_Given_
     {
     }
 
-    public override int Read(byte[] buffer, int offset, int count) => Inner.Read(buffer, offset, count);
+    public override int Read(byte[] buffer, int offset, int count) => InnerMemoryStream.Read(buffer, offset, count);
 
-    public override int Read(Span<byte> buffer) => Inner.Read(buffer);
+    public override int Read(Span<byte> buffer) => InnerMemoryStream.Read(buffer);
 
     public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
 
@@ -246,7 +246,7 @@ public class FullStore_Given_
     {
       if (disposing)
       {
-        Inner.Dispose();
+        InnerMemoryStream.Dispose();
       }
 
       base.Dispose(disposing);

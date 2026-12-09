@@ -24,22 +24,22 @@ namespace ShellBuilder_
 
     public static async Task EchoCommand_Should_ReturnZeroExitCode()
     {
-      CommandOutput result = await Shell.Builder("echo")
+      CommandOutput commandOutput = await Shell.Builder("echo")
         .WithArguments("Hello from interactive mode")
         .PassthroughAsync();
 
-      result.ExitCode.ShouldBe(0);
-      result.Stdout.ShouldBeNullOrEmpty();
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.Stdout.ShouldBeNullOrEmpty();
     }
 
     public static async Task EmptyCommand_Should_ReportNeverRanFailure()
     {
-      CommandResult nullCommand = Shell.Builder("").Build();
+      CommandResult nullCommandResult = Shell.Builder("").Build();
 
-      CommandOutput execResult = await nullCommand.PassthroughAsync();
+      CommandOutput execResultCommandOutput = await nullCommandResult.PassthroughAsync();
 
-      execResult.ExitCode.ShouldBe(CommandResult.NeverRanExitCode);
-      execResult.Success.ShouldBeFalse();
+      execResultCommandOutput.ExitCode.ShouldBe(CommandResult.NeverRanExitCode);
+      execResultCommandOutput.Success.ShouldBeFalse();
     }
 
     public static async Task ConfiguredStandardInput_Should_ReachTheChild()
@@ -48,12 +48,12 @@ namespace ShellBuilder_
       string outputPath = Path.Combine(directory, "sorted.txt");
       try
       {
-        CommandOutput result = await Shell.Builder("sort")
+        CommandOutput commandOutput = await Shell.Builder("sort")
           .WithArguments("-o", outputPath)
           .WithStandardInput("b\na\nc\n")
           .PassthroughAsync();
 
-        result.ExitCode.ShouldBe(0);
+        commandOutput.ExitCode.ShouldBe(0);
         string[] lines = (await File.ReadAllTextAsync(outputPath))
           .Split('\n', StringSplitOptions.RemoveEmptyEntries);
         lines.ShouldBe(["a", "b", "c"]);
@@ -70,12 +70,12 @@ namespace ShellBuilder_
       string outputPath = Path.Combine(directory, "sorted.txt");
       try
       {
-        CommandOutput result = await Shell.Builder("printf")
+        CommandOutput commandOutput = await Shell.Builder("printf")
           .WithArguments("b\na\nc\n")
           .Pipe("sort", "-o", outputPath)
           .PassthroughAsync();
 
-        result.ExitCode.ShouldBe(0);
+        commandOutput.ExitCode.ShouldBe(0);
         string[] lines = (await File.ReadAllTextAsync(outputPath))
           .Split('\n', StringSplitOptions.RemoveEmptyEntries);
         lines.ShouldBe(["a", "b", "c"]);
@@ -92,12 +92,12 @@ namespace ShellBuilder_
       string outputPath = Path.Combine(directory, "sorted.txt");
       try
       {
-        CommandOutput result = await Shell.Builder("sort")
+        CommandOutput commandOutput = await Shell.Builder("sort")
           .WithArguments("-o", outputPath)
           .WithStandardInput("")
           .PassthroughAsync();
 
-        result.ExitCode.ShouldBe(0);
+        commandOutput.ExitCode.ShouldBe(0);
         string written = await File.ReadAllTextAsync(outputPath);
         written.ShouldBeEmpty();
       }

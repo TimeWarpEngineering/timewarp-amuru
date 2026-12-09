@@ -12,15 +12,6 @@ namespace TimeWarp.Amuru.Native.FileSystem;
 
 public static partial class Commands
 {
-  /// <summary>
-  /// Lists directory contents and returns them as CommandOutput.
-  /// </summary>
-  /// <param name="path">Path to the directory to list, or a glob pattern.</param>
-  /// <param name="recursive">When true, lists descendants. Implied when the pattern contains <c>**</c>.</param>
-  /// <param name="pattern">Optional include glob. Combined with a glob in <paramref name="path"/>.</param>
-  /// <param name="exclude">Optional exclude glob.</param>
-  /// <param name="includeHidden">When false, skips hidden and dot-prefixed names.</param>
-  /// <returns>CommandOutput with directory listing in stdout, or error in stderr.</returns>
   public static CommandOutput GetChildItem(
     string path = ".",
     bool recursive = false,
@@ -35,7 +26,7 @@ public static partial class Commands
       bool effectiveRecursive = recursive || GlobMatcher.PatternImpliesRecursive(includePattern);
       List<string> entries = [];
 
-      foreach (FileSystemInfo entry in FileSystemWalk.Enumerate(
+      foreach (FileSystemInfo entryFileSystemInfo in FileSystemWalk.Enumerate(
         root,
         effectiveRecursive,
         includeHidden,
@@ -43,18 +34,15 @@ public static partial class Commands
         exclude))
       {
         string displayName = effectiveRecursive
-          ? FileSystemWalk.RelativePath(root, entry.FullName)
-          : entry.Name;
-        entries.Add(FormatChildItem(entry, displayName));
+          ? FileSystemWalk.RelativePath(root, entryFileSystemInfo.FullName)
+          : entryFileSystemInfo.Name;
+        entries.Add(FormatChildItem(entryFileSystemInfo, displayName));
       }
 
       return string.Join("\n", entries);
     });
   }
 
-  /// <summary>
-  /// Bash-style alias for GetChildItem.
-  /// </summary>
   public static CommandOutput Ls(
     string path = ".",
     bool recursive = false,
@@ -63,9 +51,6 @@ public static partial class Commands
     bool includeHidden = true) =>
     GetChildItem(path, recursive, pattern, exclude, includeHidden);
 
-  /// <summary>
-  /// DOS-style alias for GetChildItem.
-  /// </summary>
   public static CommandOutput Dir(
     string path = ".",
     bool recursive = false,

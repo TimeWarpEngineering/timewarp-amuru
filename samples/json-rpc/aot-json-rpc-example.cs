@@ -9,6 +9,11 @@
 // Pass "run" to start the Python fixture. A build or NativeAOT publish does not start a process.
 #endregion
 
+#region Design
+// AddParams and AddResult are the fixture add method's parameters and result. FixtureJsonContext is
+// their source-generated serializer, so the client stays NativeAOT compatible.
+#endregion
+
 using System.Globalization;
 using System.Text.Json.Serialization;
 using TimeWarp.Amuru;
@@ -33,7 +38,7 @@ if (args.Length > 1)
   fixture = args[1];
 }
 
-JsonRpcClientBuilder builder = Shell.Builder("python3")
+JsonRpcClientBuilder jsonRpcClientBuilder = Shell.Builder("python3")
   .WithArguments(fixture)
   .WithTimeout(TimeSpan.FromSeconds(5))
   .AsJsonRpcClient()
@@ -47,25 +52,22 @@ if (args.Length > 0 && args[0] == "run")
     return 1;
   }
 
-  await using JsonRpcClient client = await builder.StartAsync();
-  AddResult? added = await client.SendAsync<AddParams, AddResult>("add", new AddParams(2, 3));
-  await TimeWarpTerminal.Default.WriteLineAsync((added?.Sum ?? 0).ToString(CultureInfo.InvariantCulture));
+  await using JsonRpcClient jsonRpcClient = await jsonRpcClientBuilder.StartAsync();
+  AddResult? addResult = await jsonRpcClient.SendAsync<AddParams, AddResult>("add", new AddParams(2, 3));
+  await TimeWarpTerminal.Default.WriteLineAsync((addResult?.Sum ?? 0).ToString(CultureInfo.InvariantCulture));
   return 0;
 }
 
 await TimeWarpTerminal.Default.WriteLineAsync("JSON-RPC client builder is ready.");
-await TimeWarpTerminal.Default.WriteLineAsync(builder.GetType().Name);
+await TimeWarpTerminal.Default.WriteLineAsync(jsonRpcClientBuilder.GetType().Name);
 return 0;
 
 namespace TimeWarp.Amuru.Samples.JsonRpc
 {
-  /// <summary>Parameters for the fixture add method.</summary>
   internal sealed record AddParams(int Left, int Right);
 
-  /// <summary>Result of the fixture add method.</summary>
   internal sealed record AddResult(int Sum);
 
-  /// <summary>Source-generated serializer for the sample types.</summary>
   [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     PropertyNameCaseInsensitive = true

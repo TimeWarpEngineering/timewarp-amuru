@@ -25,18 +25,18 @@ namespace DotNet_
 
     public static async Task BasicBuilder_Should_CreateBuilder()
     {
-      DotNetSlnBuilder builder = DotNet.Sln();
+      DotNetSlnBuilder dotNetSlnBuilder = DotNet.Sln();
 
-      builder.ShouldNotBeNull();
+      dotNetSlnBuilder.ShouldNotBeNull();
 
       await Task.CompletedTask;
     }
 
     public static async Task SolutionParameter_Should_CreateBuilderWithSolution()
     {
-      DotNetSlnBuilder builder = DotNet.Sln("MySolution.sln");
+      DotNetSlnBuilder dotNetSlnBuilder = DotNet.Sln("MySolution.sln");
 
-      builder.ShouldNotBeNull();
+      dotNetSlnBuilder.ShouldNotBeNull();
 
       await Task.CompletedTask;
     }

@@ -29,11 +29,11 @@ namespace CommandMock_
         CommandMock.Setup("git", "status")
           .Returns("On branch main\nnothing to commit", "");
 
-        CommandOutput output = await Shell.Builder("git")
+        CommandOutput commandOutput = await Shell.Builder("git")
           .WithArguments("status")
           .CaptureAsync();
 
-        output.Stdout.ShouldContain("On branch main");
+        commandOutput.Stdout.ShouldContain("On branch main");
         CommandMock.VerifyCalled("git", "status");
       }
     }
@@ -45,13 +45,13 @@ namespace CommandMock_
         CommandMock.Setup("git", "push")
           .ReturnsError("remote: Permission denied", 128);
 
-        CommandOutput output = await Shell.Builder("git")
+        CommandOutput commandOutput = await Shell.Builder("git")
           .WithArguments("push")
           .WithNoValidation()
           .CaptureAsync();
 
-        output.Stderr.ShouldContain("Permission denied");
-        output.ExitCode.ShouldBe(128);
+        commandOutput.Stderr.ShouldContain("Permission denied");
+        commandOutput.ExitCode.ShouldBe(128);
       }
     }
 
@@ -62,11 +62,11 @@ namespace CommandMock_
         CommandMock.Setup("git", "commit", "-m", "my commit message")
           .Returns("[main abc1234] my commit message");
 
-        CommandOutput output = await Shell.Builder("git")
+        CommandOutput commandOutput = await Shell.Builder("git")
           .WithArguments("commit", "-m", "my commit message")
           .CaptureAsync();
 
-        output.Stdout.ShouldContain("abc1234");
+        commandOutput.Stdout.ShouldContain("abc1234");
         CommandMock.VerifyCalled("git", "commit", "-m", "my commit message");
       }
     }
@@ -78,11 +78,11 @@ namespace CommandMock_
         CommandMock.Setup("echo", "a|b").Returns("piped-arg");
         CommandMock.Setup("echo", "a", "b").Returns("two-args");
 
-        CommandOutput output = await Shell.Builder("echo")
+        CommandOutput commandOutput = await Shell.Builder("echo")
           .WithArguments("a|b")
           .CaptureAsync();
 
-        output.Stdout.Trim().ShouldBe("piped-arg");
+        commandOutput.Stdout.Trim().ShouldBe("piped-arg");
       }
     }
 
@@ -92,11 +92,11 @@ namespace CommandMock_
       {
         CommandMock.Setup("git", "status").Returns("clean");
 
-        InvalidOperationException exception = await Should.ThrowAsync<InvalidOperationException>(async () =>
+        InvalidOperationException invalidOperationException = await Should.ThrowAsync<InvalidOperationException>(async () =>
           await Shell.Builder("git").WithArguments("push").CaptureAsync()
         );
 
-        exception.Message.ShouldContain("strict mode");
+        invalidOperationException.Message.ShouldContain("strict mode");
       }
     }
 
@@ -106,11 +106,11 @@ namespace CommandMock_
       {
         CommandMock.Setup("git", "status").Returns("clean");
 
-        CommandOutput output = await Shell.Builder("echo")
+        CommandOutput commandOutput = await Shell.Builder("echo")
           .WithArguments("real execution")
           .CaptureAsync();
 
-        output.Stdout.ShouldContain("real execution");
+        commandOutput.Stdout.ShouldContain("real execution");
       }
     }
 
@@ -159,10 +159,10 @@ namespace CommandMock_
         CommandMock.Setup("git", "log")
           .Returns("line1\n\nline2");
 
-        CommandOutput output = await Shell.Builder("git")
+        CommandOutput commandOutput = await Shell.Builder("git")
           .WithArguments("log")
           .CaptureAsync();
-        string[] lines = output.GetLines();
+        string[] lines = commandOutput.GetLines();
 
         lines.Length.ShouldBe(3);
         lines[0].ShouldBe("line1");
@@ -177,43 +177,40 @@ namespace CommandMock_
       {
         CommandMock.Setup("sleep", "1").Delays(TimeSpan.FromMilliseconds(10));
 
-        CommandOutput output = await Shell.Builder("sleep")
+        CommandOutput commandOutput = await Shell.Builder("sleep")
           .WithArguments("1")
           .CaptureAsync();
 
-        output.Success.ShouldBeTrue();
+        commandOutput.Success.ShouldBeTrue();
         CommandMock.VerifyCalled("sleep", "1");
       }
     }
 
     public static async Task MultipleScopes_Should_BeIsolated()
     {
-      // First mock scope
       using (CommandMock.Enable())
       {
         CommandMock.Setup("echo", "test1")
           .Returns("mocked1");
 
-        CommandOutput result1 = await Shell.Builder("echo")
+        CommandOutput result1CommandOutput = await Shell.Builder("echo")
           .WithArguments("test1")
           .CaptureAsync();
 
-        result1.Stdout.Trim().ShouldBe("mocked1");
+        result1CommandOutput.Stdout.Trim().ShouldBe("mocked1");
       }
 
-      // Second mock scope - should be isolated
       using (CommandMock.Enable())
       {
         CommandMock.Setup("echo", "test2")
           .Returns("mocked2");
 
-        CommandOutput result2 = await Shell.Builder("echo")
+        CommandOutput result2CommandOutput = await Shell.Builder("echo")
           .WithArguments("test2")
           .CaptureAsync();
 
-        result2.Stdout.Trim().ShouldBe("mocked2");
+        result2CommandOutput.Stdout.Trim().ShouldBe("mocked2");
 
-        // test1 should not be mocked in this scope
         CommandMock.CallCount("echo", "test1").ShouldBe(0);
       }
     }
@@ -224,13 +221,13 @@ namespace CommandMock_
       {
         CommandMock.Setup("grep", "World").Returns("MOCKED");
 
-        CommandOutput output = await Shell.Builder("echo")
+        CommandOutput commandOutput = await Shell.Builder("echo")
           .WithArguments("Hello\nWorld\nTest")
           .Build()
           .Pipe("grep", "World")
           .CaptureAsync();
 
-        output.Stdout.Trim().ShouldBe("World");
+        commandOutput.Stdout.Trim().ShouldBe("World");
       }
     }
 
@@ -240,7 +237,7 @@ namespace CommandMock_
       {
         CommandMock.Setup("grep", "World").Returns("MOCKED");
 
-        InvalidOperationException exception = await Should.ThrowAsync<InvalidOperationException>(async () =>
+        InvalidOperationException invalidOperationException = await Should.ThrowAsync<InvalidOperationException>(async () =>
           await Shell.Builder("echo")
             .WithArguments("Hello\nWorld\nTest")
             .Build()
@@ -248,42 +245,42 @@ namespace CommandMock_
             .CaptureAsync()
         );
 
-        exception.Message.ShouldContain("Pipe compositions bypass mock matching");
-        exception.Message.ShouldNotContain("MOCKED");
+        invalidOperationException.Message.ShouldContain("Pipe compositions bypass mock matching");
+        invalidOperationException.Message.ShouldNotContain("MOCKED");
       }
     }
 
     public static async Task DisposedFromOtherContext_Should_IgnoreLeftoverAsyncLocal()
     {
-      IDisposable scope = CommandMock.Enable();
+      IDisposable scopeDisposable = CommandMock.Enable();
       try
       {
         CommandMock.Setup("echo", "hello").Returns("MOCKED");
 
-        await Task.Run(() => scope.Dispose());
+        await Task.Run(() => scopeDisposable.Dispose());
 
         Should.Throw<InvalidOperationException>(() => CommandMock.Setup("echo", "hello"))
           .Message.ShouldContain("not enabled");
 
-        CommandOutput realOutput = await Shell.Builder("echo")
+        CommandOutput realOutputCommandOutput = await Shell.Builder("echo")
           .WithArguments("hello")
           .CaptureAsync();
-        realOutput.Stdout.Trim().ShouldBe("hello");
+        realOutputCommandOutput.Stdout.Trim().ShouldBe("hello");
 
         using (CommandMock.Enable())
         {
           CommandMock.Setup("echo", "hello").Returns("after-reenable");
 
-          CommandOutput mocked = await Shell.Builder("echo")
+          CommandOutput mockedCommandOutput = await Shell.Builder("echo")
             .WithArguments("hello")
             .CaptureAsync();
 
-          mocked.Stdout.Trim().ShouldBe("after-reenable");
+          mockedCommandOutput.Stdout.Trim().ShouldBe("after-reenable");
         }
       }
       finally
       {
-        scope.Dispose();
+        scopeDisposable.Dispose();
       }
     }
 
@@ -298,11 +295,11 @@ namespace CommandMock_
         {
           CommandMock.Setup("git", "status").Returns("On branch main");
 
-          CommandOutput output = await Shell.Builder("git")
+          CommandOutput commandOutput = await Shell.Builder("git")
             .WithArguments("status")
             .CaptureAsync();
 
-          output.Stdout.Trim().ShouldBe("On branch main");
+          commandOutput.Stdout.Trim().ShouldBe("On branch main");
           CommandMock.VerifyCalled("git", "status");
         }
       }
@@ -322,11 +319,11 @@ namespace CommandMock_
       {
         CommandMock.Setup("sort").Returns("sorted");
 
-        CommandOutput result = await Shell.Builder("sort")
+        CommandOutput commandOutput = await Shell.Builder("sort")
           .WithStandardInput("b\na\n")
           .PassthroughAsync();
 
-        result.ExitCode.ShouldBe(0);
+        commandOutput.ExitCode.ShouldBe(0);
         CommandMock.GetConfiguredStandardInput("sort").ShouldBe("b\na\n");
       }
     }
@@ -379,7 +376,7 @@ namespace CommandMock_
       {
         CommandMock.Setup("echo", "hi").Returns("hi");
 
-        InvalidOperationException exception = await Should.ThrowAsync<InvalidOperationException>
+        InvalidOperationException invalidOperationException = await Should.ThrowAsync<InvalidOperationException>
         (
           async () =>
             await Shell.Builder("echo")
@@ -388,7 +385,7 @@ namespace CommandMock_
               .TtyPassthroughAsync()
         );
 
-        exception.Message.ShouldBe(
+        invalidOperationException.Message.ShouldBe(
           "TtyPassthroughAsync requires console stdin; configured standard input cannot be used with a TTY");
         CommandMock.CallCount("echo", "hi").ShouldBe(0);
       }

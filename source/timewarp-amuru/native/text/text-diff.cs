@@ -63,22 +63,22 @@ internal static class TextDiff
     int newCount = 0;
     for (int index = start; index <= end; index++)
     {
-      Positioned item = positioned[index];
-      if (item.Kind != '+')
+      Positioned itemPositioned = positioned[index];
+      if (itemPositioned.Kind != '+')
       {
         if (oldCount == 0)
         {
-          oldStart = item.OldLine;
+          oldStart = itemPositioned.OldLine;
         }
 
         oldCount++;
       }
 
-      if (item.Kind != '-')
+      if (itemPositioned.Kind != '-')
       {
         if (newCount == 0)
         {
-          newStart = item.NewLine;
+          newStart = itemPositioned.NewLine;
         }
 
         newCount++;
@@ -104,14 +104,14 @@ internal static class TextDiff
     bool sawNewEnd = false;
     for (int index = start; index <= end; index++)
     {
-      Positioned item = positioned[index];
-      lines.Add(item.Kind + item.Text);
-      if (item.Kind != '+' && item.OldLine == oldLength)
+      Positioned itemPositioned = positioned[index];
+      lines.Add(itemPositioned.Kind + itemPositioned.Text);
+      if (itemPositioned.Kind != '+' && itemPositioned.OldLine == oldLength)
       {
         sawOldEnd = true;
       }
 
-      if (item.Kind != '-' && item.NewLine == newLength)
+      if (itemPositioned.Kind != '-' && itemPositioned.NewLine == newLength)
       {
         sawNewEnd = true;
       }

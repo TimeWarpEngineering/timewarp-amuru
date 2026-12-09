@@ -46,31 +46,31 @@ namespace Direct_
     {
       string target = Path.GetTempFileName();
       string link = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".link");
-      FileInfo targetInfo = new(target);
+      FileInfo targetInfoFileInfo = new(target);
 
       try
       {
         await File.WriteAllTextAsync(target, "target-content");
-        targetInfo.Refresh();
-        targetInfo.IsReadOnly = true;
+        targetInfoFileInfo.Refresh();
+        targetInfoFileInfo.IsReadOnly = true;
 
         try
         {
           File.CreateSymbolicLink(link, target);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
           throw new InvalidOperationException(
             "Symlink creation is required for this test. Run on Unix or enable Windows Developer Mode.",
-            ex);
+            exception);
         }
 
         Direct.RemoveItem(link, force: true);
 
         File.Exists(link).ShouldBeFalse();
         File.Exists(target).ShouldBeTrue();
-        targetInfo.Refresh();
-        targetInfo.IsReadOnly.ShouldBeTrue();
+        targetInfoFileInfo.Refresh();
+        targetInfoFileInfo.IsReadOnly.ShouldBeTrue();
       }
       finally
       {
@@ -81,8 +81,8 @@ namespace Direct_
 
         if (File.Exists(target))
         {
-          targetInfo.Refresh();
-          targetInfo.IsReadOnly = false;
+          targetInfoFileInfo.Refresh();
+          targetInfoFileInfo.IsReadOnly = false;
           File.Delete(target);
         }
       }
@@ -94,7 +94,7 @@ namespace Direct_
       string treeDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
       string outsideFile = Path.Combine(outsideDir, "outside.txt");
       string linkPath = Path.Combine(treeDir, "outside-link");
-      FileInfo outsideInfo = new(outsideFile);
+      FileInfo outsideInfoFileInfo = new(outsideFile);
 
       Directory.CreateDirectory(outsideDir);
       Directory.CreateDirectory(treeDir);
@@ -102,18 +102,18 @@ namespace Direct_
       try
       {
         await File.WriteAllTextAsync(outsideFile, "outside");
-        outsideInfo.Refresh();
-        outsideInfo.IsReadOnly = true;
+        outsideInfoFileInfo.Refresh();
+        outsideInfoFileInfo.IsReadOnly = true;
 
         try
         {
           Directory.CreateSymbolicLink(linkPath, outsideDir);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
           throw new InvalidOperationException(
             "Symlink creation is required for this test. Run on Unix or enable Windows Developer Mode.",
-            ex);
+            exception);
         }
 
         await File.WriteAllTextAsync(Path.Combine(treeDir, "local.txt"), "local");
@@ -122,8 +122,8 @@ namespace Direct_
 
         Directory.Exists(treeDir).ShouldBeFalse();
         File.Exists(outsideFile).ShouldBeTrue();
-        outsideInfo.Refresh();
-        outsideInfo.IsReadOnly.ShouldBeTrue();
+        outsideInfoFileInfo.Refresh();
+        outsideInfoFileInfo.IsReadOnly.ShouldBeTrue();
       }
       finally
       {
@@ -134,8 +134,8 @@ namespace Direct_
 
         if (File.Exists(outsideFile))
         {
-          outsideInfo.Refresh();
-          outsideInfo.IsReadOnly = false;
+          outsideInfoFileInfo.Refresh();
+          outsideInfoFileInfo.IsReadOnly = false;
           File.Delete(outsideFile);
         }
 
@@ -160,11 +160,11 @@ namespace Direct_
         {
           Directory.CreateSymbolicLink(cycleLink, treeDir);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
           throw new InvalidOperationException(
             "Symlink creation is required for this test. Run on Unix or enable Windows Developer Mode.",
-            ex);
+            exception);
         }
 
         await File.WriteAllTextAsync(Path.Combine(treeDir, "file.txt"), "content");

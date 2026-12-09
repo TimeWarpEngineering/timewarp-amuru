@@ -30,11 +30,11 @@ namespace Commands_
 
       File.Exists(testFile).ShouldBeTrue();
 
-      CommandOutput result = Commands.RemoveItem(testFile);
+      CommandOutput commandOutput = Commands.RemoveItem(testFile);
 
-      result.Success.ShouldBeTrue();
+      commandOutput.Success.ShouldBeTrue();
       File.Exists(testFile).ShouldBeFalse();
-      result.ExitCode.ShouldBe(0);
+      commandOutput.ExitCode.ShouldBe(0);
     }
 
     public static async Task DirectoryWithRecursive_Should_BeRemoved()
@@ -46,9 +46,9 @@ namespace Commands_
 
       Directory.Exists(testDir).ShouldBeTrue();
 
-      CommandOutput result = Commands.RemoveItem(testDir, recursive: true);
+      CommandOutput commandOutput = Commands.RemoveItem(testDir, recursive: true);
 
-      result.Success.ShouldBeTrue();
+      commandOutput.Success.ShouldBeTrue();
       Directory.Exists(testDir).ShouldBeFalse();
     }
 
@@ -60,9 +60,9 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.RemoveItem(testDir, recursive: false);
+        CommandOutput commandOutput = Commands.RemoveItem(testDir, recursive: false);
 
-        result.Success.ShouldBeFalse();
+        commandOutput.Success.ShouldBeFalse();
         Directory.Exists(testDir).ShouldBeTrue();
       }
       finally
@@ -80,9 +80,9 @@ namespace Commands_
 
       try
       {
-        CommandOutput result = Commands.RemoveItem(testFile, force: true);
+        CommandOutput commandOutput = Commands.RemoveItem(testFile, force: true);
 
-        result.Success.ShouldBeTrue();
+        commandOutput.Success.ShouldBeTrue();
         File.Exists(testFile).ShouldBeFalse();
       }
       finally
@@ -99,11 +99,11 @@ namespace Commands_
     {
       string nonExistentPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
 
-      CommandOutput result = Commands.RemoveItem(nonExistentPath);
+      CommandOutput commandOutput = Commands.RemoveItem(nonExistentPath);
 
-      result.Success.ShouldBeFalse();
-      result.Stderr.ShouldContain("No such file");
-      result.ExitCode.ShouldBe(1);
+      commandOutput.Success.ShouldBeFalse();
+      commandOutput.Stderr.ShouldContain("No such file");
+      commandOutput.ExitCode.ShouldBe(1);
 
       await Task.CompletedTask;
     }
@@ -112,10 +112,10 @@ namespace Commands_
     {
       string nonExistentPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
 
-      CommandOutput result = Commands.RemoveItem(nonExistentPath, force: true);
+      CommandOutput commandOutput = Commands.RemoveItem(nonExistentPath, force: true);
 
-      result.Success.ShouldBeTrue();
-      result.ExitCode.ShouldBe(0);
+      commandOutput.Success.ShouldBeTrue();
+      commandOutput.ExitCode.ShouldBe(0);
 
       await Task.CompletedTask;
     }

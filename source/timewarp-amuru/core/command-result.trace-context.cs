@@ -13,70 +13,59 @@
 //   environment resolved. That fold is the same shape PipeCore builds.
 // - TtyPassthroughAsync and the JSON-RPC child fill ProcessStartInfo themselves and call
 //   TraceContextPropagation.VariablesToAdd directly.
+// - PipeStages: Null for a single command. For a Pipe composition, the stage commands in pipe order.
 #endregion
 
 namespace TimeWarp.Amuru;
 
 public partial class CommandResult
 {
-  // Null for a single command. For a Pipe composition, the stage commands in pipe order.
   private IReadOnlyList<Command>? PipeStages { get; }
 
-  /// <summary>
-  /// The command to start now: <see cref="InternalCommand"/> with the current trace context in the
-  /// environment of every stage. Call only after the null-command check.
-  /// </summary>
   private Command StartCommand()
   {
-    TraceContext? trace = TraceContextPropagation.Capture();
-    if (trace is null)
+    TraceContext? traceContext = TraceContextPropagation.Capture();
+    if (traceContext is null)
     {
       return InternalCommand!;
     }
 
     if (PipeStages is null)
     {
-      return TraceContextPropagation.Apply(InternalCommand!, trace);
+      return TraceContextPropagation.Apply(InternalCommand!, traceContext);
     }
 
-    Command composed = TraceContextPropagation.Apply(PipeStages[0], trace);
+    Command composedCommand = TraceContextPropagation.Apply(PipeStages[0], traceContext);
     for (int index = 1; index < PipeStages.Count; index++)
     {
-      composed |= TraceContextPropagation.Apply(PipeStages[index], trace);
+      composedCommand |= TraceContextPropagation.Apply(PipeStages[index], traceContext);
     }
 
-    return composed;
+    return composedCommand;
   }
 
-  /// <summary>
-  /// Fills the TTY passthrough child's environment: the caller's variables (null removes), then the
-  /// current trace context for keys the caller did not set.
-  /// </summary>
-  private void FillTtyEnvironment(System.Collections.Specialized.StringDictionary environment)
+  private void FillTtyEnvironment(System.Collections.Specialized.StringDictionary environmentStringDictionary)
   {
-    foreach (KeyValuePair<string, string?> variable in InternalCommand!.EnvironmentVariables)
+    foreach (KeyValuePair<string, string?> variableKeyValuePair in InternalCommand!.EnvironmentVariables)
     {
-      if (variable.Value is null)
+      if (variableKeyValuePair.Value is null)
       {
-        environment.Remove(variable.Key);
+        environmentStringDictionary.Remove(variableKeyValuePair.Key);
       }
       else
       {
-        environment[variable.Key] = variable.Value;
+        environmentStringDictionary[variableKeyValuePair.Key] = variableKeyValuePair.Value;
       }
     }
 
-    TraceContext? trace = TraceContextPropagation.Capture();
-    foreach (KeyValuePair<string, string> traceVariable in
-      TraceContextPropagation.VariablesToAdd(InternalCommand.EnvironmentVariables, trace))
+    TraceContext? traceContext = TraceContextPropagation.Capture();
+    foreach (KeyValuePair<string, string> traceVariableKeyValuePair in
+      TraceContextPropagation.VariablesToAdd(InternalCommand.EnvironmentVariables, traceContext))
     {
-      environment[traceVariable.Key] = traceVariable.Value;
+      environmentStringDictionary[traceVariableKeyValuePair.Key] = traceVariableKeyValuePair.Value;
     }
   }
 
-  /// <summary>
-  /// The stages of this command when it becomes the upstream side of a new Pipe stage.
-  /// </summary>
-  private IReadOnlyList<Command> StagesForPipe(Command next) =>
-    PipeStages is null ? [InternalCommand!, next] : [.. PipeStages, next];
+  private IReadOnlyList<Command> StagesForPipe(Command nextCommand) =>
+    PipeStages is null ? [InternalCommand!, nextCommand] : [.. PipeStages, nextCommand];
 }

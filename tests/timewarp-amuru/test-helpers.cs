@@ -9,14 +9,8 @@
 
 namespace TimeWarp.Amuru.Testing;
 
-/// <summary>
-/// Shared test helper methods for Jaribu test files
-/// </summary>
 public static class TestHelpers
 {
-  /// <summary>
-  /// Creates a temporary file and makes it executable on Unix systems
-  /// </summary>
   public static async Task<string> CreateExecutableTempFile()
   {
     string tempFile = Path.GetTempFileName();
@@ -29,9 +23,6 @@ public static class TestHelpers
     return tempFile;
   }
 
-  /// <summary>
-  /// Creates multiple executable temp files
-  /// </summary>
   public static async Task<List<string>> CreateExecutableTempFiles(int count)
   {
     List<string> files = [];
@@ -44,9 +35,6 @@ public static class TestHelpers
     return files;
   }
 
-  /// <summary>
-  /// Cleans up temp files
-  /// </summary>
   public static void CleanupTempFiles(params string[] files)
   {
     ArgumentNullException.ThrowIfNull(files);
@@ -59,9 +47,6 @@ public static class TestHelpers
     }
   }
 
-  /// <summary>
-  /// Runs a test action with temp files, ensuring cleanup
-  /// </summary>
   public static async Task WithTempFiles(int count, Func<List<string>, Task> testAction)
   {
     ArgumentNullException.ThrowIfNull(testAction);

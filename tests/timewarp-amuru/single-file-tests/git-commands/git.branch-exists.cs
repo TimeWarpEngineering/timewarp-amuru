@@ -32,11 +32,11 @@ namespace Git_
         CommandMock.Setup("git", "show-ref", "--verify", "--quiet", "refs/heads/main")
           .Returns("abc123 refs/heads/main");
 
-        GitBranchExistsResult result = await Git.BranchExistsAsync("/path/to/repo", "main");
+        GitBranchExistsResult gitBranchExistsResult = await Git.BranchExistsAsync("/path/to/repo", "main");
 
-        result.Success.ShouldBeTrue();
-        result.Exists.ShouldBeTrue();
-        result.ErrorMessage.ShouldBeNull();
+        gitBranchExistsResult.Success.ShouldBeTrue();
+        gitBranchExistsResult.Exists.ShouldBeTrue();
+        gitBranchExistsResult.ErrorMessage.ShouldBeNull();
       }
 
       await Task.CompletedTask;
@@ -49,11 +49,11 @@ namespace Git_
         CommandMock.Setup("git", "show-ref", "--verify", "--quiet", "refs/heads/nonexistent")
           .ReturnsError(string.Empty, 1);
 
-        GitBranchExistsResult result = await Git.BranchExistsAsync("/path/to/repo", "nonexistent");
+        GitBranchExistsResult gitBranchExistsResult = await Git.BranchExistsAsync("/path/to/repo", "nonexistent");
 
-        result.Success.ShouldBeTrue();
-        result.Exists.ShouldBeFalse();
-        result.ErrorMessage.ShouldBeNull();
+        gitBranchExistsResult.Success.ShouldBeTrue();
+        gitBranchExistsResult.Exists.ShouldBeFalse();
+        gitBranchExistsResult.ErrorMessage.ShouldBeNull();
       }
 
       await Task.CompletedTask;
@@ -66,12 +66,12 @@ namespace Git_
         CommandMock.Setup("git", "show-ref", "--verify", "--quiet", "refs/heads/main")
           .ReturnsError("fatal: not a git repository", 128);
 
-        GitBranchExistsResult result = await Git.BranchExistsAsync("/invalid/path", "main");
+        GitBranchExistsResult gitBranchExistsResult = await Git.BranchExistsAsync("/invalid/path", "main");
 
-        result.Success.ShouldBeFalse();
-        result.Exists.ShouldBeFalse();
-        result.ErrorMessage.ShouldNotBeNull();
-        result.ErrorMessage!.ShouldContain("not a git repository");
+        gitBranchExistsResult.Success.ShouldBeFalse();
+        gitBranchExistsResult.Exists.ShouldBeFalse();
+        gitBranchExistsResult.ErrorMessage.ShouldNotBeNull();
+        gitBranchExistsResult.ErrorMessage!.ShouldContain("not a git repository");
       }
 
       await Task.CompletedTask;
@@ -84,10 +84,10 @@ namespace Git_
       {
         await GitRepositoryFixture.CommitFileAsync(repository, "a.txt", "a", "A");
 
-        GitBranchExistsResult result = await Git.BranchExistsAsync(repository, "master");
+        GitBranchExistsResult gitBranchExistsResult = await Git.BranchExistsAsync(repository, "master");
 
-        result.Success.ShouldBeTrue(result.ErrorMessage);
-        result.Exists.ShouldBeTrue();
+        gitBranchExistsResult.Success.ShouldBeTrue(gitBranchExistsResult.ErrorMessage);
+        gitBranchExistsResult.Exists.ShouldBeTrue();
       }
       finally
       {
@@ -102,11 +102,11 @@ namespace Git_
       {
         await GitRepositoryFixture.CommitFileAsync(repository, "a.txt", "a", "A");
 
-        GitBranchExistsResult result = await Git.BranchExistsAsync(repository, "nope");
+        GitBranchExistsResult gitBranchExistsResult = await Git.BranchExistsAsync(repository, "nope");
 
-        result.Success.ShouldBeTrue(result.ErrorMessage);
-        result.Exists.ShouldBeFalse();
-        result.ErrorMessage.ShouldBeNull();
+        gitBranchExistsResult.Success.ShouldBeTrue(gitBranchExistsResult.ErrorMessage);
+        gitBranchExistsResult.Exists.ShouldBeFalse();
+        gitBranchExistsResult.ErrorMessage.ShouldBeNull();
       }
       finally
       {

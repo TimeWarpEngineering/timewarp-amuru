@@ -64,12 +64,12 @@ public static partial class Commands
     );
   }
 
-  private static string FormatChildItem(FileSystemInfo entry, string displayName)
+  private static string FormatChildItem(FileSystemInfo entryFileSystemInfo, string displayName)
   {
-    string type = entry is DirectoryInfo ? "d" : "-";
-    string size = entry is FileInfo file
-      ? file.Length.ToString(CultureInfo.InvariantCulture).PadLeft(10)
+    string type = entryFileSystemInfo is DirectoryInfo ? "d" : "-";
+    string size = entryFileSystemInfo is FileInfo fileInfo
+      ? fileInfo.Length.ToString(CultureInfo.InvariantCulture).PadLeft(10)
       : "<DIR>".PadLeft(10);
-    return $"{type}  {size}  {entry.LastWriteTime:yyyy-MM-dd HH:mm}  {displayName}";
+    return $"{type}  {size}  {entryFileSystemInfo.LastWriteTime:yyyy-MM-dd HH:mm}  {displayName}";
   }
 }

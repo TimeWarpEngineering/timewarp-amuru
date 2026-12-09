@@ -25,9 +25,9 @@ namespace DotNet_
 
     public static async Task BasicBuilder_Should_CreateBuilder()
     {
-      DotNetUserSecretsBuilder userSecretsBuilder = DotNet.UserSecrets();
+      DotNetUserSecretsBuilder dotNetUserSecretsBuilder = DotNet.UserSecrets();
 
-      userSecretsBuilder.ShouldNotBeNull();
+      dotNetUserSecretsBuilder.ShouldNotBeNull();
 
       await Task.CompletedTask;
     }

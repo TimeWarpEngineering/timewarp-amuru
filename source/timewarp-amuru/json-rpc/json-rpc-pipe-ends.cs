@@ -16,95 +16,95 @@ internal sealed partial class JsonRpcChildProcess
   {
     SafeFileHandle.CreateAnonymousPipe
     (
-      out SafeFileHandle childInput,
-      out SafeFileHandle parentInput,
+      out SafeFileHandle childInputSafeFileHandle,
+      out SafeFileHandle parentInputSafeFileHandle,
       asyncRead: false,
       asyncWrite: true
     );
     SafeFileHandle.CreateAnonymousPipe
     (
-      out SafeFileHandle parentOutput,
-      out SafeFileHandle childOutput,
+      out SafeFileHandle parentOutputSafeFileHandle,
+      out SafeFileHandle childOutputSafeFileHandle,
       asyncRead: true,
       asyncWrite: false
     );
     SafeFileHandle.CreateAnonymousPipe
     (
-      out SafeFileHandle parentError,
-      out SafeFileHandle childError,
+      out SafeFileHandle parentErrorSafeFileHandle,
+      out SafeFileHandle childErrorSafeFileHandle,
       asyncRead: true,
       asyncWrite: false
     );
-    return new PipeEnds(childInput, parentInput, childOutput, parentOutput, childError, parentError);
+    return new PipeEnds(childInputSafeFileHandle, parentInputSafeFileHandle, childOutputSafeFileHandle, parentOutputSafeFileHandle, childErrorSafeFileHandle, parentErrorSafeFileHandle);
   }
 
   private sealed class PipeEnds : IDisposable
   {
-    private SafeFileHandle? ChildInputHandle;
-    private SafeFileHandle? ParentInputHandle;
-    private SafeFileHandle? ChildOutputHandle;
-    private SafeFileHandle? ParentOutputHandle;
-    private SafeFileHandle? ChildErrorHandle;
-    private SafeFileHandle? ParentErrorHandle;
+    private SafeFileHandle? ChildInputHandleSafeFileHandle;
+    private SafeFileHandle? ParentInputHandleSafeFileHandle;
+    private SafeFileHandle? ChildOutputHandleSafeFileHandle;
+    private SafeFileHandle? ParentOutputHandleSafeFileHandle;
+    private SafeFileHandle? ChildErrorHandleSafeFileHandle;
+    private SafeFileHandle? ParentErrorHandleSafeFileHandle;
 
     public PipeEnds
     (
-      SafeFileHandle childInput,
-      SafeFileHandle parentInput,
-      SafeFileHandle childOutput,
-      SafeFileHandle parentOutput,
-      SafeFileHandle childError,
-      SafeFileHandle parentError
+      SafeFileHandle childInputSafeFileHandle,
+      SafeFileHandle parentInputSafeFileHandle,
+      SafeFileHandle childOutputSafeFileHandle,
+      SafeFileHandle parentOutputSafeFileHandle,
+      SafeFileHandle childErrorSafeFileHandle,
+      SafeFileHandle parentErrorSafeFileHandle
     )
     {
-      ChildInputHandle = childInput;
-      ParentInputHandle = parentInput;
-      ChildOutputHandle = childOutput;
-      ParentOutputHandle = parentOutput;
-      ChildErrorHandle = childError;
-      ParentErrorHandle = parentError;
+      ChildInputHandleSafeFileHandle = childInputSafeFileHandle;
+      ParentInputHandleSafeFileHandle = parentInputSafeFileHandle;
+      ChildOutputHandleSafeFileHandle = childOutputSafeFileHandle;
+      ParentOutputHandleSafeFileHandle = parentOutputSafeFileHandle;
+      ChildErrorHandleSafeFileHandle = childErrorSafeFileHandle;
+      ParentErrorHandleSafeFileHandle = parentErrorSafeFileHandle;
     }
 
-    public SafeFileHandle ChildInput => ChildInputHandle ?? throw new ObjectDisposedException(nameof(PipeEnds));
+    public SafeFileHandle ChildInputSafeFileHandle => ChildInputHandleSafeFileHandle ?? throw new ObjectDisposedException(nameof(PipeEnds));
 
-    public SafeFileHandle ParentInput => Take(ref ParentInputHandle);
+    public SafeFileHandle ParentInputSafeFileHandle => Take(ref ParentInputHandleSafeFileHandle);
 
-    public SafeFileHandle ChildOutput => ChildOutputHandle ?? throw new ObjectDisposedException(nameof(PipeEnds));
+    public SafeFileHandle ChildOutputSafeFileHandle => ChildOutputHandleSafeFileHandle ?? throw new ObjectDisposedException(nameof(PipeEnds));
 
-    public SafeFileHandle ParentOutput => Take(ref ParentOutputHandle);
+    public SafeFileHandle ParentOutputSafeFileHandle => Take(ref ParentOutputHandleSafeFileHandle);
 
-    public SafeFileHandle ChildError => ChildErrorHandle ?? throw new ObjectDisposedException(nameof(PipeEnds));
+    public SafeFileHandle ChildErrorSafeFileHandle => ChildErrorHandleSafeFileHandle ?? throw new ObjectDisposedException(nameof(PipeEnds));
 
-    public SafeFileHandle ParentError => Take(ref ParentErrorHandle);
+    public SafeFileHandle ParentErrorSafeFileHandle => Take(ref ParentErrorHandleSafeFileHandle);
 
     public void DisposeChildEnds()
     {
-      DisposeHandle(ref ChildInputHandle);
-      DisposeHandle(ref ChildOutputHandle);
-      DisposeHandle(ref ChildErrorHandle);
+      DisposeHandle(ref ChildInputHandleSafeFileHandle);
+      DisposeHandle(ref ChildOutputHandleSafeFileHandle);
+      DisposeHandle(ref ChildErrorHandleSafeFileHandle);
     }
 
     public void DisposeAll()
     {
       DisposeChildEnds();
-      DisposeHandle(ref ParentInputHandle);
-      DisposeHandle(ref ParentOutputHandle);
-      DisposeHandle(ref ParentErrorHandle);
+      DisposeHandle(ref ParentInputHandleSafeFileHandle);
+      DisposeHandle(ref ParentOutputHandleSafeFileHandle);
+      DisposeHandle(ref ParentErrorHandleSafeFileHandle);
     }
 
     public void Dispose() => DisposeAll();
 
-    private static SafeFileHandle Take(ref SafeFileHandle? handle)
+    private static SafeFileHandle Take(ref SafeFileHandle? safeFileHandle)
     {
-      SafeFileHandle taken = handle ?? throw new ObjectDisposedException(nameof(PipeEnds));
-      handle = null;
-      return taken;
+      SafeFileHandle takenSafeFileHandle = safeFileHandle ?? throw new ObjectDisposedException(nameof(PipeEnds));
+      safeFileHandle = null;
+      return takenSafeFileHandle;
     }
 
-    private static void DisposeHandle(ref SafeFileHandle? handle)
+    private static void DisposeHandle(ref SafeFileHandle? safeFileHandle)
     {
-      handle?.Dispose();
-      handle = null;
+      safeFileHandle?.Dispose();
+      safeFileHandle = null;
     }
   }
 }

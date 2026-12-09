@@ -25,6 +25,11 @@
 // - Mocks: the tee file is created when the setup matches. The setup's Stdout is written after the
 //   delay and exception prelude, or after the mock timeout wait. A cancelled mock leaves the file empty.
 // - TtyPassthroughAsync refuses a tee: the child inherits the terminal, so its stdout cannot be copied.
+// - StandardInputFile: Null: stdin is not a file. Otherwise an absolute path already attached to the
+//   CliWrap command.
+// - StandardOutputTeeFile: Null: no tee. Otherwise an absolute path that each execution mode copies stdout
+//   bytes into.
+// - CreateTeeTarget: A chunk already read is written whole, even when the run is being cancelled.
 #endregion
 
 namespace TimeWarp.Amuru;
@@ -36,10 +41,8 @@ public partial class CommandResult
   private const string TtyStandardOutputTeeMessage =
     "TtyPassthroughAsync inherits the terminal; a standard output tee file cannot be used with a TTY";
 
-  // Null: stdin is not a file. Otherwise an absolute path already attached to the CliWrap command.
   private string? StandardInputFile { get; }
 
-  // Null: no tee. Otherwise an absolute path that each execution mode copies stdout bytes into.
   private string? StandardOutputTeeFile { get; }
 
   private bool HasConfiguredStandardInput => ConfiguredStandardInput is not null || StandardInputFile is not null;
@@ -52,7 +55,7 @@ public partial class CommandResult
     string[]? mockArguments,
     TimeSpan? timeout,
     TimeSpan timeoutGracePeriod,
-    CommandResultValidation validation,
+    CommandResultValidation commandResultValidation,
     string? standardInputFile,
     string? standardOutputTeeFile,
     IReadOnlyList<Command>? pipeStages = null)
@@ -65,7 +68,7 @@ public partial class CommandResult
     MockArguments = mockArguments;
     Timeout = timeout;
     TimeoutGracePeriod = timeoutGracePeriod;
-    Validation = validation;
+    CommandResultValidation = commandResultValidation;
     StandardInputFile = standardInputFile;
     StandardOutputTeeFile = standardOutputTeeFile;
   }
@@ -79,7 +82,7 @@ public partial class CommandResult
       mockArguments: null,
       timeout: null,
       timeoutGracePeriod: CommandOptions.DefaultTimeoutGracePeriod,
-      validation: CommandResultValidation.None,
+      commandResultValidation: CommandResultValidation.None,
       standardInputFile: null,
       standardOutputTeeFile: null)
   {
@@ -90,7 +93,7 @@ public partial class CommandResult
     string executable,
     string[] arguments,
     string? configuredStandardInput,
-    CommandOptions options,
+    CommandOptions commandOptions,
     string? standardInputFile = null,
     string? standardOutputTeeFile = null)
     : this(
@@ -99,31 +102,22 @@ public partial class CommandResult
       isPipeline: false,
       executable,
       arguments,
-      options.Timeout,
-      options.TimeoutGracePeriod,
-      options.Validation ?? CommandResultValidation.None,
+      commandOptions.Timeout,
+      commandOptions.TimeoutGracePeriod,
+      commandOptions.CommandResultValidation ?? CommandResultValidation.None,
       standardInputFile,
       standardOutputTeeFile)
   {
   }
 
-  /// <summary>
-  /// The standard input a matched mock records: the configured text, or the text of the configured file.
-  /// </summary>
   private string? StandardInputForMock() =>
     StandardInputFile is null ? ConfiguredStandardInput : File.ReadAllText(StandardInputFile);
 
-  /// <summary>
-  /// Returns <paramref name="target"/>, preceded by the tee target when a tee file is configured.
-  /// </summary>
-  private PipeTarget WithTeeStandardOutput(PipeTarget target) =>
+  private PipeTarget WithTeeStandardOutput(PipeTarget pipeTarget) =>
     StandardOutputTeeFile is null
-      ? target
-      : PipeTarget.Merge(CreateTeeTarget(StandardOutputTeeFile), target);
+      ? pipeTarget
+      : PipeTarget.Merge(CreateTeeTarget(StandardOutputTeeFile), pipeTarget);
 
-  /// <summary>
-  /// The start command with the tee in front of its own stdout pipe, for the CliWrap listen paths.
-  /// </summary>
   private Command StartTeeCommand()
   {
     Command command = StartCommand();
@@ -155,17 +149,17 @@ public partial class CommandResult
     OpenTeeFile(StandardOutputTeeFile).Dispose();
   }
 
-  private async Task WriteMockTeeAsync(Testing.MockSetupData setup)
+  private async Task WriteMockTeeAsync(Testing.MockSetupData mockSetupData)
   {
-    if (StandardOutputTeeFile is null || string.IsNullOrEmpty(setup.Stdout))
+    if (StandardOutputTeeFile is null || string.IsNullOrEmpty(mockSetupData.Stdout))
     {
       return;
     }
 
-    byte[] bytes = Encoding.UTF8.GetBytes(setup.Stdout);
-    FileStream file = OpenTeeFile(StandardOutputTeeFile);
-    await using ConfiguredAsyncDisposable fileScope = file.ConfigureAwait(false);
-    await file.WriteAsync(bytes, CancellationToken.None).ConfigureAwait(false);
+    byte[] bytes = Encoding.UTF8.GetBytes(mockSetupData.Stdout);
+    FileStream fileStream = OpenTeeFile(StandardOutputTeeFile);
+    await using ConfiguredAsyncDisposable fileScopeConfiguredAsyncDisposable = fileStream.ConfigureAwait(false);
+    await fileStream.WriteAsync(bytes, CancellationToken.None).ConfigureAwait(false);
   }
 
   private static FileStream OpenTeeFile(string filePath) =>
@@ -180,8 +174,8 @@ public partial class CommandResult
   private static PipeTarget CreateTeeTarget(string filePath) =>
     PipeTarget.Create(async (origin, cancellationToken) =>
     {
-      FileStream file = OpenTeeFile(filePath);
-      await using ConfiguredAsyncDisposable fileScope = file.ConfigureAwait(false);
+      FileStream fileStream = OpenTeeFile(filePath);
+      await using ConfiguredAsyncDisposable fileScopeConfiguredAsyncDisposable = fileStream.ConfigureAwait(false);
       byte[] buffer = System.Buffers.ArrayPool<byte>.Shared.Rent(TeeBufferSize);
       try
       {
@@ -193,9 +187,8 @@ public partial class CommandResult
             break;
           }
 
-          // A chunk already read is written whole, even when the run is being cancelled.
-          await file.WriteAsync(buffer.AsMemory(0, read), CancellationToken.None).ConfigureAwait(false);
-          await file.FlushAsync(CancellationToken.None).ConfigureAwait(false);
+          await fileStream.WriteAsync(buffer.AsMemory(0, read), CancellationToken.None).ConfigureAwait(false);
+          await fileStream.FlushAsync(CancellationToken.None).ConfigureAwait(false);
         }
       }
       finally

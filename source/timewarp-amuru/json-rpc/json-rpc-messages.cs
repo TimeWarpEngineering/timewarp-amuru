@@ -30,14 +30,14 @@ internal sealed class JsonRpcRequest
   public string? ParamsJson { get; }
 }
 
-internal readonly record struct JsonRpcParsedResponse(string? ResultJson, JsonRpcError? Error);
+internal readonly record struct JsonRpcParsedResponse(string? ResultJson, JsonRpcError? JsonRpcError);
 
 internal static class JsonRpcMessages
 {
   public static JsonRpcParsedResponse Parse(string frame)
   {
-    using var document = JsonDocument.Parse(frame);
-    JsonElement root = document.RootElement;
+    using var jsonDocument = JsonDocument.Parse(frame);
+    JsonElement root = jsonDocument.RootElement;
     if (root.ValueKind != JsonValueKind.Object)
     {
       throw new JsonException("a JSON-RPC response is not an object");

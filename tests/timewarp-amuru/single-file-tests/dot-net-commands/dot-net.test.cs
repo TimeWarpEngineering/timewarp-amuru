@@ -92,10 +92,10 @@ namespace DotNet_
 
     public static async Task WithCollectMissingName_Should_Throw()
     {
-      DotNetTestBuilder builder = DotNet.Test();
+      DotNetTestBuilder dotNetTestBuilder = DotNet.Test();
 
-      Should.Throw<ArgumentException>(() => builder.WithCollect(""));
-      Should.Throw<ArgumentException>(() => builder.WithCollect(" "));
+      Should.Throw<ArgumentException>(() => dotNetTestBuilder.WithCollect(""));
+      Should.Throw<ArgumentException>(() => dotNetTestBuilder.WithCollect(" "));
 
       await Task.CompletedTask;
     }
@@ -177,11 +177,11 @@ namespace DotNet_
 
     public static async Task WithArgumentsBlank_Should_Throw()
     {
-      DotNetTestBuilder builder = DotNet.Test();
+      DotNetTestBuilder dotNetTestBuilder = DotNet.Test();
 
-      Should.Throw<ArgumentException>(() => builder.WithArguments(""));
-      Should.Throw<ArgumentException>(() => builder.WithArguments(" "));
-      Should.Throw<ArgumentException>(() => builder.WithArguments("--coverage", ""));
+      Should.Throw<ArgumentException>(() => dotNetTestBuilder.WithArguments(""));
+      Should.Throw<ArgumentException>(() => dotNetTestBuilder.WithArguments(" "));
+      Should.Throw<ArgumentException>(() => dotNetTestBuilder.WithArguments("--coverage", ""));
 
       await Task.CompletedTask;
     }
@@ -201,10 +201,10 @@ namespace DotNet_
 
     public static async Task WithArtifactsPathBlank_Should_Throw()
     {
-      DotNetTestBuilder builder = DotNet.Test();
+      DotNetTestBuilder dotNetTestBuilder = DotNet.Test();
 
-      Should.Throw<ArgumentException>(() => builder.WithArtifactsPath(""));
-      Should.Throw<ArgumentException>(() => builder.WithArtifactsPath(" "));
+      Should.Throw<ArgumentException>(() => dotNetTestBuilder.WithArtifactsPath(""));
+      Should.Throw<ArgumentException>(() => dotNetTestBuilder.WithArtifactsPath(" "));
 
       await Task.CompletedTask;
     }
@@ -238,15 +238,15 @@ namespace DotNet_
           .Delays(TimeSpan.FromSeconds(5))
           .Returns("tested");
 
-        CommandOutput output = await DotNet.Test()
+        CommandOutput commandOutput = await DotNet.Test()
           .WithProject("tests.csproj")
           .WithTimeout(TimeSpan.FromMilliseconds(200))
           .WithTimeoutGracePeriod(TimeSpan.Zero)
           .Build()
           .CaptureAsync();
 
-        output.TimedOut.ShouldBeTrue();
-        output.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
+        commandOutput.TimedOut.ShouldBeTrue();
+        commandOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
       }
     }
   }

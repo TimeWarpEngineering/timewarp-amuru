@@ -11,14 +11,6 @@ namespace TimeWarp.Amuru.Native.FileSystem;
 
 public static partial class Direct
 {
-  /// <summary>
-  /// Returns metadata for a file or directory.
-  /// </summary>
-  /// <param name="path">Path to inspect.</param>
-  /// <returns>A snapshot of size, timestamps, attributes, and symlink target.</returns>
-  /// <exception cref="FileNotFoundException">When the path does not exist.</exception>
-  /// <exception cref="UnauthorizedAccessException">When lacking permission to stat the path.</exception>
-  /// <exception cref="ArgumentException">When <paramref name="path"/> is null or whitespace.</exception>
   public static ItemProperty GetItemProperty(string path)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -67,8 +59,5 @@ public static partial class Direct
     };
   }
 
-  /// <summary>
-  /// Bash-style alias for GetItemProperty.
-  /// </summary>
   public static ItemProperty Stat(string path) => GetItemProperty(path);
 }

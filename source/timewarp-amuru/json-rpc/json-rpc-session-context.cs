@@ -22,24 +22,24 @@ namespace TimeWarp.Amuru.JsonRpc;
 internal sealed class JsonRpcSessionContext
 {
   private readonly ConcurrentDictionary<string, JsonRpcInFlight> Requests = new();
-  private readonly TaskCompletionSource ReadyGate =
+  private readonly TaskCompletionSource ReadyGateTaskCompletionSource =
     new(TaskCreationOptions.RunContinuationsAsynchronously);
-  private readonly TaskCompletionSource SettledGate =
+  private readonly TaskCompletionSource SettledGateTaskCompletionSource =
     new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-  public JsonRpcSessionContext(IJsonRpcProcessSeam jsonRpcProcessSeam, JsonRpcSessionMachine machine)
+  public JsonRpcSessionContext(IJsonRpcProcessSeam jsonRpcProcessSeam, JsonRpcSessionMachine jsonRpcSessionMachine)
   {
     ArgumentNullException.ThrowIfNull(jsonRpcProcessSeam);
-    ArgumentNullException.ThrowIfNull(machine);
+    ArgumentNullException.ThrowIfNull(jsonRpcSessionMachine);
     JsonRpcProcessSeam = jsonRpcProcessSeam;
-    Machine = machine;
+    JsonRpcSessionMachine = jsonRpcSessionMachine;
   }
 
   public IJsonRpcProcessSeam JsonRpcProcessSeam { get; }
 
-  public JsonRpcSessionMachine Machine { get; }
+  public JsonRpcSessionMachine JsonRpcSessionMachine { get; }
 
-  public Channel<string> Outbound { get; } =
+  public Channel<string> OutboundChannel { get; } =
     Channel.CreateUnbounded<string>
     (
       new UnboundedChannelOptions
@@ -51,30 +51,30 @@ internal sealed class JsonRpcSessionContext
 
   public string? FaultReason { get; private set; }
 
-  public Task Ready => ReadyGate.Task;
+  public Task Ready => ReadyGateTaskCompletionSource.Task;
 
-  public Task Settled => SettledGate.Task;
+  public Task Settled => SettledGateTaskCompletionSource.Task;
 
   public IReadOnlyDictionary<string, JsonRpcInFlight> InFlight => Requests;
 
   public bool Contains(string id) => Requests.ContainsKey(id);
 
   public bool ContainsPending(string id) =>
-    Requests.TryGetValue(id, out JsonRpcInFlight? entry) && entry.Status == JsonRpcInFlightStatus.Pending;
+    Requests.TryGetValue(id, out JsonRpcInFlight? entryJsonRpcInFlight) && entryJsonRpcInFlight.JsonRpcInFlightStatus == JsonRpcInFlightStatus.Pending;
 
   public bool ContainsFinished(string id) =>
-    Requests.TryGetValue(id, out JsonRpcInFlight? entry) && entry.Status != JsonRpcInFlightStatus.Pending;
+    Requests.TryGetValue(id, out JsonRpcInFlight? entryJsonRpcInFlight) && entryJsonRpcInFlight.JsonRpcInFlightStatus != JsonRpcInFlightStatus.Pending;
 
   public void Accept(Send send)
   {
-    JsonRpcInFlight entry = new(send.Id);
-    if (!Requests.TryAdd(send.Id, entry))
+    JsonRpcInFlight entryJsonRpcInFlight = new(send.Id);
+    if (!Requests.TryAdd(send.Id, entryJsonRpcInFlight))
     {
       throw new InvalidOperationException("duplicate request id");
     }
 
     string frame = JsonRpcFrames.WriteRequest(send.Id, send.Method, send.ParamsJson);
-    if (!Outbound.Writer.TryWrite(frame))
+    if (!OutboundChannel.Writer.TryWrite(frame))
     {
       throw new InvalidOperationException("the outbound frame channel is closed");
     }
@@ -85,20 +85,20 @@ internal sealed class JsonRpcSessionContext
     Requests[response.Id].Complete(response.Frame);
   }
 
-  public void TimeOut(RequestTimeout timeout)
+  public void TimeOut(RequestTimeout requestTimeout)
   {
-    Requests[timeout.Id].TimeOut();
+    Requests[requestTimeout.Id].TimeOut();
   }
 
   public void FailPending(string reason)
   {
     FaultReason ??= reason;
-    SettledGate.TrySetResult();
-    foreach (JsonRpcInFlight entry in Requests.Values)
+    SettledGateTaskCompletionSource.TrySetResult();
+    foreach (JsonRpcInFlight entryJsonRpcInFlight in Requests.Values)
     {
-      if (entry.Status == JsonRpcInFlightStatus.Pending)
+      if (entryJsonRpcInFlight.JsonRpcInFlightStatus == JsonRpcInFlightStatus.Pending)
       {
-        entry.Fail(reason);
+        entryJsonRpcInFlight.Fail(reason);
       }
     }
   }
@@ -113,13 +113,13 @@ internal sealed class JsonRpcSessionContext
     Requests.TryRemove(release.Id, out _);
   }
 
-  public void MarkReady() => ReadyGate.TrySetResult();
+  public void MarkReady() => ReadyGateTaskCompletionSource.TrySetResult();
 
   public void WriteNotification(Notify notify)
   {
     ArgumentException.ThrowIfNullOrEmpty(notify.Method);
     string frame = JsonRpcFrames.WriteNotification(notify.Method, notify.ParamsJson);
-    if (!Outbound.Writer.TryWrite(frame))
+    if (!OutboundChannel.Writer.TryWrite(frame))
     {
       throw new InvalidOperationException("the outbound frame channel is closed");
     }

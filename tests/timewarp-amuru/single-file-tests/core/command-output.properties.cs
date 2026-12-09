@@ -23,46 +23,46 @@ namespace CommandOutput_
 
     public static async Task StdoutAndStderr_Should_BeSeparate()
     {
-      CommandOutput output = await Shell.Builder("sh")
+      CommandOutput commandOutput = await Shell.Builder("sh")
         .WithArguments("-c", "echo 'stdout text' && echo 'stderr text' >&2")
         .CaptureAsync();
 
-      output.Stdout.ShouldContain("stdout text");
-      output.Stderr.ShouldContain("stderr text");
+      commandOutput.Stdout.ShouldContain("stdout text");
+      commandOutput.Stderr.ShouldContain("stderr text");
     }
 
     public static async Task Combined_Should_ContainBoth()
     {
-      CommandOutput output = await Shell.Builder("sh")
+      CommandOutput commandOutput = await Shell.Builder("sh")
         .WithArguments("-c", "echo 'first' && echo 'error' >&2 && echo 'second'")
         .CaptureAsync();
 
-      output.Combined.ShouldContain("first");
-      output.Combined.ShouldContain("error");
-      output.Combined.ShouldContain("second");
+      commandOutput.Combined.ShouldContain("first");
+      commandOutput.Combined.ShouldContain("error");
+      commandOutput.Combined.ShouldContain("second");
     }
 
     public static async Task ExitCode_Should_ReflectCommandResult()
     {
-      CommandOutput output = await Shell.Builder("sh")
+      CommandOutput commandOutput = await Shell.Builder("sh")
         .WithArguments("-c", "exit 42")
         .WithNoValidation()
         .CaptureAsync();
 
-      output.ExitCode.ShouldBe(42);
-      output.Success.ShouldBeFalse();
+      commandOutput.ExitCode.ShouldBe(42);
+      commandOutput.Success.ShouldBeFalse();
     }
 
     public static async Task LazyProperties_Should_ReturnSameInstance()
     {
-      CommandOutput output = await Shell.Builder("echo")
+      CommandOutput commandOutput = await Shell.Builder("echo")
         .WithArguments("test")
         .CaptureAsync();
 
-      string stdout1 = output.Stdout;
-      string stdout2 = output.Stdout;
-      string combined1 = output.Combined;
-      string combined2 = output.Combined;
+      string stdout1 = commandOutput.Stdout;
+      string stdout2 = commandOutput.Stdout;
+      string combined1 = commandOutput.Combined;
+      string combined2 = commandOutput.Combined;
 
       stdout1.ShouldBeSameAs(stdout2);
       combined1.ShouldBeSameAs(combined2);

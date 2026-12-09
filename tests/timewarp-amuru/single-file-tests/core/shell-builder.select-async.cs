@@ -45,9 +45,9 @@ namespace ShellBuilder_
 
     public static async Task EmptyCommand_Should_ReturnEmpty()
     {
-      CommandResult nullCommand = Shell.Builder("").Build();
+      CommandResult nullCommandResult = Shell.Builder("").Build();
 
-      string stringResult = await nullCommand.SelectAsync();
+      string stringResult = await nullCommandResult.SelectAsync();
 
       stringResult.ShouldBeNullOrEmpty();
     }

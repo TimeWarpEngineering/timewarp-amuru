@@ -86,7 +86,7 @@ namespace ShellBuilder_
       try
       {
         string marker = Path.Combine(directory, "graceful.txt");
-        CommandOutput output = await Shell.Builder("python3")
+        CommandOutput commandOutput = await Shell.Builder("python3")
           .WithArguments("-c", GracefulMarkerScript)
           .WithEnvironmentVariable("MARKER", marker)
           .WithStandardInput("")
@@ -95,9 +95,9 @@ namespace ShellBuilder_
           .Build()
           .PassthroughAsync();
 
-        output.TimedOut.ShouldBeFalse();
-        output.ExitCode.ShouldBe(0);
-        output.Stdout.ShouldBeEmpty();
+        commandOutput.TimedOut.ShouldBeFalse();
+        commandOutput.ExitCode.ShouldBe(0);
+        commandOutput.Stdout.ShouldBeEmpty();
         (await File.ReadAllTextAsync(marker)).ShouldContain("GRACEFUL");
       }
       finally
@@ -118,7 +118,7 @@ namespace ShellBuilder_
       try
       {
         string marker = Path.Combine(directory, "graceful.txt");
-        CommandOutput output = await Shell.Builder("python3")
+        CommandOutput commandOutput = await Shell.Builder("python3")
           .WithArguments("-c", GracefulMarkerScript)
           .WithEnvironmentVariable("MARKER", marker)
           .WithTimeout(TimeSpan.FromSeconds(1))
@@ -127,8 +127,8 @@ namespace ShellBuilder_
           .Build()
           .TtyPassthroughAsync();
 
-        output.TimedOut.ShouldBeFalse();
-        output.ExitCode.ShouldBe(0);
+        commandOutput.TimedOut.ShouldBeFalse();
+        commandOutput.ExitCode.ShouldBe(0);
         (await File.ReadAllTextAsync(marker)).ShouldContain("GRACEFUL");
       }
       finally
@@ -148,11 +148,11 @@ namespace ShellBuilder_
       var timeout = TimeSpan.FromMilliseconds(500);
       var grace = TimeSpan.FromMilliseconds(500);
       var stopwatch = Stopwatch.StartNew();
-      CommandOutput output = await Python(IgnoreScript, timeout, grace).TtyPassthroughAsync();
+      CommandOutput commandOutput = await Python(IgnoreScript, timeout, grace).TtyPassthroughAsync();
       stopwatch.Stop();
 
-      output.TimedOut.ShouldBeTrue();
-      output.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
+      commandOutput.TimedOut.ShouldBeTrue();
+      commandOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
       stopwatch.Elapsed.ShouldBeGreaterThanOrEqualTo(timeout + grace - TimeSpan.FromMilliseconds(300));
       stopwatch.Elapsed.ShouldBeLessThan(timeout + grace + TimeSpan.FromSeconds(4));
     }
@@ -166,14 +166,14 @@ namespace ShellBuilder_
         return;
       }
 
-      CommandOutput output = await Python(
+      CommandOutput commandOutput = await Python(
         ExitSevenScript,
         TimeSpan.FromSeconds(1),
         TimeSpan.FromSeconds(3),
         strict: true).TtyPassthroughAsync();
 
-      output.TimedOut.ShouldBeFalse();
-      output.ExitCode.ShouldBe(7);
+      commandOutput.TimedOut.ShouldBeFalse();
+      commandOutput.ExitCode.ShouldBe(7);
     }
 
     [Timeout(20000)]
@@ -185,31 +185,31 @@ namespace ShellBuilder_
         return;
       }
 
-      CommandOutput output = await Python(
+      CommandOutput commandOutput = await Python(
         DefaultDispositionScript,
         TimeSpan.FromSeconds(1),
         TimeSpan.FromSeconds(3),
         strict: true).TtyPassthroughAsync();
 
-      output.TimedOut.ShouldBeFalse();
-      output.ExitCode.ShouldBe(130);
+      commandOutput.TimedOut.ShouldBeFalse();
+      commandOutput.ExitCode.ShouldBe(130);
     }
 
     [Timeout(20000)]
     public static async Task StreamStdout_Should_PropagateCallerCancellationAndLeaveLastOutputUnset()
     {
-      CommandResult command = Python(IgnoreScript, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(1));
-      using CancellationTokenSource source = new(TimeSpan.FromMilliseconds(300));
+      CommandResult commandResult = Python(IgnoreScript, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(1));
+      using CancellationTokenSource cancellationTokenSource = new(TimeSpan.FromMilliseconds(300));
 
       await Should.ThrowAsync<OperationCanceledException>(async () =>
       {
-        await foreach (string line in command.StreamStdoutAsync(source.Token))
+        await foreach (string line in commandResult.StreamStdoutAsync(cancellationTokenSource.Token))
         {
           _ = line;
         }
       });
 
-      command.LastOutput.ShouldBeNull();
+      commandResult.LastOutput.ShouldBeNull();
     }
 
     [Timeout(20000)]
@@ -222,13 +222,13 @@ namespace ShellBuilder_
 
       var timeout = TimeSpan.FromSeconds(1);
       var stopwatch = Stopwatch.StartNew();
-      CommandOutput output = await Python(IgnoreScript, timeout, TimeSpan.Zero)
+      CommandOutput commandOutput = await Python(IgnoreScript, timeout, TimeSpan.Zero)
         .Pipe("cat")
         .CaptureAsync();
       stopwatch.Stop();
 
-      output.TimedOut.ShouldBeTrue();
-      output.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
+      commandOutput.TimedOut.ShouldBeTrue();
+      commandOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
       stopwatch.Elapsed.ShouldBeLessThan(timeout + TimeSpan.FromSeconds(3));
     }
 
@@ -240,17 +240,17 @@ namespace ShellBuilder_
         return;
       }
 
-      CommandOptions stage = new CommandOptions()
+      CommandOptions stageCommandOptions = new CommandOptions()
         .WithTimeout(TimeSpan.FromSeconds(1))
         .WithTimeoutGracePeriod(TimeSpan.Zero);
       var stopwatch = Stopwatch.StartNew();
-      CommandOutput output = await Python(IgnoreScript, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(5))
-        .Pipe("python3", stage, "-c", IgnoreScript)
+      CommandOutput commandOutput = await Python(IgnoreScript, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(5))
+        .Pipe("python3", stageCommandOptions, "-c", IgnoreScript)
         .CaptureAsync();
       stopwatch.Stop();
 
-      output.TimedOut.ShouldBeTrue();
-      output.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
+      commandOutput.TimedOut.ShouldBeTrue();
+      commandOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
       stopwatch.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(4));
     }
 
@@ -263,16 +263,16 @@ namespace ShellBuilder_
         return;
       }
 
-      CommandOptions stage = new CommandOptions()
+      CommandOptions stageCommandOptions = new CommandOptions()
         .WithTimeout(TimeSpan.FromSeconds(1))
         .WithTimeoutGracePeriod(TimeSpan.FromSeconds(3));
-      CommandOutput output = await Shell.Builder("echo")
+      CommandOutput commandOutput = await Shell.Builder("echo")
         .WithArguments("stage")
-        .Pipe("python3", stage, "-c", ExitSevenScript)
+        .Pipe("python3", stageCommandOptions, "-c", ExitSevenScript)
         .CaptureAsync();
 
-      output.TimedOut.ShouldBeFalse();
-      output.ExitCode.ShouldBe(7);
+      commandOutput.TimedOut.ShouldBeFalse();
+      commandOutput.ExitCode.ShouldBe(7);
     }
 
     [Timeout(20000)]
@@ -284,18 +284,18 @@ namespace ShellBuilder_
         return;
       }
 
-      CommandOptions stage = new CommandOptions()
+      CommandOptions stageCommandOptions = new CommandOptions()
         .WithTimeout(TimeSpan.FromSeconds(1))
         .WithTimeoutGracePeriod(TimeSpan.FromSeconds(3))
         .WithZeroExitCodeValidation();
 
-      CliWrap.Exceptions.CommandExecutionException exception = await Should.ThrowAsync<CliWrap.Exceptions.CommandExecutionException>(
+      CliWrap.Exceptions.CommandExecutionException commandExecutionException = await Should.ThrowAsync<CliWrap.Exceptions.CommandExecutionException>(
         async () => await Shell.Builder("echo")
           .WithArguments("stage")
-          .Pipe("python3", stage, "-c", ExitSevenScript)
+          .Pipe("python3", stageCommandOptions, "-c", ExitSevenScript)
           .CaptureAsync());
 
-      exception.ExitCode.ShouldBe(7);
+      commandExecutionException.ExitCode.ShouldBe(7);
     }
 
     [Timeout(20000)]
@@ -306,14 +306,14 @@ namespace ShellBuilder_
         return;
       }
 
-      CommandResult command = Python(GracefulScript, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3));
+      CommandResult commandResult = Python(GracefulScript, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3));
 
-      string selected = await command.SelectAsync();
+      string selected = await commandResult.SelectAsync();
 
       selected.ShouldContain("GRACEFUL");
-      command.LastOutput.ShouldNotBeNull();
-      command.LastOutput.TimedOut.ShouldBeFalse();
-      command.LastOutput.ExitCode.ShouldBe(0);
+      commandResult.LastOutput.ShouldNotBeNull();
+      commandResult.LastOutput.TimedOut.ShouldBeFalse();
+      commandResult.LastOutput.ExitCode.ShouldBe(0);
     }
 
     [Timeout(20000)]
@@ -337,13 +337,13 @@ namespace ShellBuilder_
         return;
       }
 
-      CommandOutput output = await Python(GracefulScript, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3))
+      CommandOutput commandOutput = await Python(GracefulScript, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3))
         .RunAndCaptureAsync();
 
-      output.TimedOut.ShouldBeFalse();
-      output.ExitCode.ShouldBe(0);
-      output.Stdout.ShouldContain("GRACEFUL");
-      output.Stderr.ShouldContain("GRACEFUL-ERR");
+      commandOutput.TimedOut.ShouldBeFalse();
+      commandOutput.ExitCode.ShouldBe(0);
+      commandOutput.Stdout.ShouldContain("GRACEFUL");
+      commandOutput.Stderr.ShouldContain("GRACEFUL-ERR");
     }
 
     [Timeout(20000)]
@@ -358,13 +358,13 @@ namespace ShellBuilder_
       try
       {
         string outputPath = Path.Combine(directory, "out.txt");
-        CommandResult command = Python(GracefulScript, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3));
+        CommandResult commandResult = Python(GracefulScript, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3));
 
-        await command.StreamToFileAsync(outputPath);
+        await commandResult.StreamToFileAsync(outputPath);
 
-        command.LastOutput.ShouldNotBeNull();
-        command.LastOutput.TimedOut.ShouldBeFalse();
-        command.LastOutput.ExitCode.ShouldBe(0);
+        commandResult.LastOutput.ShouldNotBeNull();
+        commandResult.LastOutput.TimedOut.ShouldBeFalse();
+        commandResult.LastOutput.ExitCode.ShouldBe(0);
         (await File.ReadAllTextAsync(outputPath)).ShouldContain("GRACEFUL");
       }
       finally
@@ -378,17 +378,16 @@ namespace ShellBuilder_
 
     private static CommandResult Python(string script, TimeSpan timeout, TimeSpan grace, bool strict = false)
     {
-      ShellBuilder builder = Shell.Builder("python3")
+      ShellBuilder shellBuilder = Shell.Builder("python3")
         .WithArguments("-c", script)
         .WithTimeout(timeout)
         .WithTimeoutGracePeriod(grace);
       if (strict)
       {
-        builder = builder.WithZeroExitCodeValidation();
+        shellBuilder = shellBuilder.WithZeroExitCodeValidation();
       }
 
-      return builder.Build();
+      return shellBuilder.Build();
     }
-
   }
 }

@@ -9,6 +9,8 @@
 // SUT: Git (the static class providing git operations)
 // Action: GetCommitsAheadOfDefaultBranch (the method being tested)
 // Tests verify commit counting using mocked commands and real repository
+// - RealRepository_Should_CountCommits: Skip this test in CI environments where shallow clones or limited
+//   refs may cause failures. The mock test verifies the actual logic
 #endregion
 
 #if !JARIBU_MULTI
@@ -26,8 +28,6 @@ namespace Git_
     [Skip("Requires full git history - skipped in CI environments")]
     public static async Task RealRepository_Should_CountCommits()
     {
-      // Skip this test in CI environments where shallow clones or limited refs may cause failures
-      // The mock test verifies the actual logic
       if (Environment.GetEnvironmentVariable("CI") is not null ||
           Environment.GetEnvironmentVariable("GITHUB_ACTIONS") is not null)
       {
@@ -35,12 +35,11 @@ namespace Git_
         return;
       }
 
-      // Get commits ahead of default branch
-      GitCommitCountResult result = await Git.GetCommitsAheadOfDefaultBranchAsync();
+      GitCommitCountResult gitCommitCountResult = await Git.GetCommitsAheadOfDefaultBranchAsync();
 
-      result.Success.ShouldBeTrue("Should successfully count commits ahead of default branch");
-      result.Count.ShouldBeGreaterThanOrEqualTo(0, "Commit count should be non-negative");
-      result.ErrorMessage.ShouldBeNull("Should not have an error message on success");
+      gitCommitCountResult.Success.ShouldBeTrue("Should successfully count commits ahead of default branch");
+      gitCommitCountResult.Count.ShouldBeGreaterThanOrEqualTo(0, "Commit count should be non-negative");
+      gitCommitCountResult.ErrorMessage.ShouldBeNull("Should not have an error message on success");
 
       await Task.CompletedTask;
     }
@@ -49,18 +48,16 @@ namespace Git_
     {
       using (CommandMock.Enable())
       {
-        // Mock GetDefaultBranchAsync to return "main"
         CommandMock.Setup("git", "symbolic-ref", "refs/remotes/origin/HEAD", "--short")
           .Returns("origin/main");
 
-        // Mock rev-list to return a count
         CommandMock.Setup("git", "rev-list", "--count", "main..HEAD")
           .Returns("5");
 
-        GitCommitCountResult result = await Git.GetCommitsAheadOfDefaultBranchAsync();
+        GitCommitCountResult gitCommitCountResult = await Git.GetCommitsAheadOfDefaultBranchAsync();
 
-        result.Success.ShouldBeTrue();
-        result.Count.ShouldBe(5);
+        gitCommitCountResult.Success.ShouldBeTrue();
+        gitCommitCountResult.Count.ShouldBe(5);
         CommandMock.VerifyCalled("git", "rev-list", "--count", "main..HEAD");
       }
 

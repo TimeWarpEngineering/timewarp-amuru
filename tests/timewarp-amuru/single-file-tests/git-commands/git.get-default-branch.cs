@@ -9,6 +9,9 @@
 // SUT: Git (the static class providing git operations)
 // Action: GetDefaultBranch (the method being tested)
 // Tests verify detection via symbolic-ref, fallback to show-ref, and error handling
+// - RealRepository_Should_DetectAsPrerequisiteForUpdate: Note: We don't actually run
+//   UpdateDefaultBranchAsync in tests as it modifies repository state. The detection step verifies the core
+//   functionality works. In a real scenario, UpdateDefaultBranchAsync would use the detected branch.
 #endregion
 
 #if !JARIBU_MULTI
@@ -25,16 +28,14 @@ namespace Git_
 
     public static async Task RealRepository_Should_DetectDefaultBranch()
     {
-      // This test runs in the actual repository, so it should detect the default branch
-      GitDefaultBranchResult result = await Git.GetDefaultBranchAsync();
+      GitDefaultBranchResult gitDefaultBranchResult = await Git.GetDefaultBranchAsync();
 
-      result.Success.ShouldBeTrue("Should detect default branch in a valid git repository");
-      result.BranchName.ShouldNotBeNullOrWhiteSpace("Branch name should not be empty");
-      result.ErrorMessage.ShouldBeNull("Should not have an error message on success");
+      gitDefaultBranchResult.Success.ShouldBeTrue("Should detect default branch in a valid git repository");
+      gitDefaultBranchResult.BranchName.ShouldNotBeNullOrWhiteSpace("Branch name should not be empty");
+      gitDefaultBranchResult.ErrorMessage.ShouldBeNull("Should not have an error message on success");
 
-      // The branch should be one of the common names
       string[] expectedBranches = ["main", "master", "dev"];
-      expectedBranches.ShouldContain(result.BranchName, $"Branch '{result.BranchName}' should be a common default branch name");
+      expectedBranches.ShouldContain(gitDefaultBranchResult.BranchName, $"Branch '{gitDefaultBranchResult.BranchName}' should be a common default branch name");
 
       await Task.CompletedTask;
     }
@@ -43,14 +44,13 @@ namespace Git_
     {
       using (CommandMock.Enable())
       {
-        // Mock the symbolic-ref command to return "origin/main"
         CommandMock.Setup("git", "symbolic-ref", "refs/remotes/origin/HEAD", "--short")
           .Returns("origin/main");
 
-        GitDefaultBranchResult result = await Git.GetDefaultBranchAsync();
+        GitDefaultBranchResult gitDefaultBranchResult = await Git.GetDefaultBranchAsync();
 
-        result.Success.ShouldBeTrue();
-        result.BranchName.ShouldBe("main");
+        gitDefaultBranchResult.Success.ShouldBeTrue();
+        gitDefaultBranchResult.BranchName.ShouldBe("main");
         CommandMock.VerifyCalled("git", "symbolic-ref", "refs/remotes/origin/HEAD", "--short");
       }
 
@@ -61,18 +61,16 @@ namespace Git_
     {
       using (CommandMock.Enable())
       {
-        // Mock symbolic-ref to fail
         CommandMock.Setup("git", "symbolic-ref", "refs/remotes/origin/HEAD", "--short")
           .ReturnsError("fatal: ref refs/remotes/origin/HEAD is not a symbolic ref", 128);
 
-        // Mock show-ref for main to succeed
         CommandMock.Setup("git", "show-ref", "--verify", "--quiet", "refs/remotes/origin/main")
           .Returns("");
 
-        GitDefaultBranchResult result = await Git.GetDefaultBranchAsync();
+        GitDefaultBranchResult gitDefaultBranchResult = await Git.GetDefaultBranchAsync();
 
-        result.Success.ShouldBeTrue();
-        result.BranchName.ShouldBe("main");
+        gitDefaultBranchResult.Success.ShouldBeTrue();
+        gitDefaultBranchResult.BranchName.ShouldBe("main");
       }
 
       await Task.CompletedTask;
@@ -82,22 +80,19 @@ namespace Git_
     {
       using (CommandMock.Enable())
       {
-        // Mock symbolic-ref to fail
         CommandMock.Setup("git", "symbolic-ref", "refs/remotes/origin/HEAD", "--short")
           .ReturnsError("fatal: ref refs/remotes/origin/HEAD is not a symbolic ref", 128);
 
-        // Mock show-ref for main to fail
         CommandMock.Setup("git", "show-ref", "--verify", "--quiet", "refs/remotes/origin/main")
           .ReturnsError("", 1);
 
-        // Mock show-ref for master to succeed
         CommandMock.Setup("git", "show-ref", "--verify", "--quiet", "refs/remotes/origin/master")
           .Returns("");
 
-        GitDefaultBranchResult result = await Git.GetDefaultBranchAsync();
+        GitDefaultBranchResult gitDefaultBranchResult = await Git.GetDefaultBranchAsync();
 
-        result.Success.ShouldBeTrue();
-        result.BranchName.ShouldBe("master");
+        gitDefaultBranchResult.Success.ShouldBeTrue();
+        gitDefaultBranchResult.BranchName.ShouldBe("master");
       }
 
       await Task.CompletedTask;
@@ -110,10 +105,10 @@ namespace Git_
         CommandMock.Setup("git", "symbolic-ref", "refs/remotes/origin/HEAD", "--short")
           .Returns("origin/feature/origin/topic");
 
-        GitDefaultBranchResult result = await Git.GetDefaultBranchAsync();
+        GitDefaultBranchResult gitDefaultBranchResult = await Git.GetDefaultBranchAsync();
 
-        result.Success.ShouldBeTrue();
-        result.BranchName.ShouldBe("feature/origin/topic");
+        gitDefaultBranchResult.Success.ShouldBeTrue();
+        gitDefaultBranchResult.BranchName.ShouldBe("feature/origin/topic");
       }
 
       await Task.CompletedTask;
@@ -123,7 +118,6 @@ namespace Git_
     {
       using (CommandMock.Enable())
       {
-        // Mock all commands to fail
         CommandMock.Setup("git", "symbolic-ref", "refs/remotes/origin/HEAD", "--short")
           .ReturnsError("fatal: ref refs/remotes/origin/HEAD is not a symbolic ref", 128);
 
@@ -136,11 +130,11 @@ namespace Git_
         CommandMock.Setup("git", "show-ref", "--verify", "--quiet", "refs/remotes/origin/dev")
           .ReturnsError("", 1);
 
-        GitDefaultBranchResult result = await Git.GetDefaultBranchAsync();
+        GitDefaultBranchResult gitDefaultBranchResult = await Git.GetDefaultBranchAsync();
 
-        result.Success.ShouldBeFalse();
-        result.BranchName.ShouldBeNull();
-        result.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
+        gitDefaultBranchResult.Success.ShouldBeFalse();
+        gitDefaultBranchResult.BranchName.ShouldBeNull();
+        gitDefaultBranchResult.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
       }
 
       await Task.CompletedTask;
@@ -148,16 +142,10 @@ namespace Git_
 
     public static async Task RealRepository_Should_DetectAsPrerequisiteForUpdate()
     {
-      // First verify we can detect the default branch (prerequisite for update)
-      GitDefaultBranchResult defaultBranch = await Git.GetDefaultBranchAsync();
-      defaultBranch.Success.ShouldBeTrue("Should detect default branch before attempting update");
+      GitDefaultBranchResult gitDefaultBranchResult = await Git.GetDefaultBranchAsync();
+      gitDefaultBranchResult.Success.ShouldBeTrue("Should detect default branch before attempting update");
 
-      // Note: We don't actually run UpdateDefaultBranchAsync in tests as it modifies repository state.
-      // The detection step verifies the core functionality works.
-      // In a real scenario, UpdateDefaultBranchAsync would use the detected branch.
-
-      // Verify the branch name is valid
-      defaultBranch.BranchName.ShouldNotBeNullOrWhiteSpace();
+      gitDefaultBranchResult.BranchName.ShouldNotBeNullOrWhiteSpace();
 
       await Task.CompletedTask;
     }

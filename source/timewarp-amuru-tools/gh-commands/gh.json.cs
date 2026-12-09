@@ -10,17 +10,11 @@
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// The <c>gh auth status --json hosts</c> document.
-/// </summary>
 internal sealed class GhAuthStatusDocument
 {
   public Dictionary<string, List<GhAuthAccount>>? Hosts { get; init; }
 }
 
-/// <summary>
-/// One account entry under a host in <c>gh auth status --json hosts</c>. The token is not part of it.
-/// </summary>
 internal sealed class GhAuthAccount
 {
   public string? State { get; init; }
@@ -38,13 +32,10 @@ internal sealed class GhAuthAccount
 [JsonSerializable(typeof(GhAuthStatusDocument))]
 internal sealed partial class GhJsonContext : JsonSerializerContext;
 
-/// <summary>
-/// Deserialization helper for gh output.
-/// </summary>
 internal static class GhJson
 {
-  internal static T? Deserialize<T>(string json, JsonTypeInfo<T> typeInfo)
+  internal static T? Deserialize<T>(string json, JsonTypeInfo<T> jsonTypeInfo)
   {
-    return string.IsNullOrWhiteSpace(json) ? default : JsonSerializer.Deserialize(json, typeInfo);
+    return string.IsNullOrWhiteSpace(json) ? default : JsonSerializer.Deserialize(json, jsonTypeInfo);
   }
 }

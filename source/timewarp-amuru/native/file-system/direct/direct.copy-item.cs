@@ -14,19 +14,6 @@ namespace TimeWarp.Amuru.Native.FileSystem;
 
 public static partial class Direct
 {
-  /// <summary>
-  /// Copies a file or directory to a new location.
-  /// </summary>
-  /// <param name="source">Source file, directory, or glob pattern.</param>
-  /// <param name="destination">Destination path. An existing directory receives the source under its original name.</param>
-  /// <param name="recursive">Required when <paramref name="source"/> is a directory.</param>
-  /// <param name="overwrite">When true, overwrites existing files.</param>
-  /// <param name="preserveAttributes">When true, copies timestamps, attributes, and Unix mode.</param>
-  /// <exception cref="FileNotFoundException">When the source does not exist and is not a glob.</exception>
-  /// <exception cref="DirectoryNotFoundException">When a glob root or destination parent is missing.</exception>
-  /// <exception cref="IOException">When the source is a directory and <paramref name="recursive"/> is false, or the destination cannot be written.</exception>
-  /// <exception cref="UnauthorizedAccessException">When lacking permission to read or write.</exception>
-  /// <exception cref="ArgumentException">When <paramref name="source"/> or <paramref name="destination"/> is null or whitespace.</exception>
   public static void CopyItem(
     string source,
     string destination,
@@ -67,9 +54,6 @@ public static partial class Direct
     }
   }
 
-  /// <summary>
-  /// Bash-style alias for CopyItem.
-  /// </summary>
   public static void Cp(
     string source,
     string destination,
@@ -101,9 +85,9 @@ public static partial class Direct
       throw new IOException($"CopyItem: {destination}: target is not a directory");
     }
 
-    foreach (FileSystemInfo match in matches)
+    foreach (FileSystemInfo matchFileSystemInfo in matches)
     {
-      if (match is DirectoryInfo)
+      if (matchFileSystemInfo is DirectoryInfo)
       {
         if (!effectiveRecursive)
         {
@@ -111,16 +95,16 @@ public static partial class Direct
         }
 
         string destDirectory = destinationIsDirectory
-          ? Path.Combine(destinationPath, match.Name)
+          ? Path.Combine(destinationPath, matchFileSystemInfo.Name)
           : destinationPath;
-        CopyDirectory(match.FullName, destDirectory, overwrite, preserveAttributes);
+        CopyDirectory(matchFileSystemInfo.FullName, destDirectory, overwrite, preserveAttributes);
       }
       else
       {
         string destFile = destinationIsDirectory
-          ? Path.Combine(destinationPath, match.Name)
+          ? Path.Combine(destinationPath, matchFileSystemInfo.Name)
           : destinationPath;
-        CopyFile(match.FullName, destFile, overwrite, preserveAttributes);
+        CopyFile(matchFileSystemInfo.FullName, destFile, overwrite, preserveAttributes);
       }
     }
   }
@@ -132,32 +116,32 @@ public static partial class Direct
     bool preserveAttributes)
   {
     Directory.CreateDirectory(destinationPath);
-    DirectoryInfo sourceDirectory = new(sourcePath);
+    DirectoryInfo sourceDirectoryInfo = new(sourcePath);
     EnumerationOptions enumerationOptions = FileSystemWalk.CreateEnumerationOptions();
 
-    foreach (FileInfo file in sourceDirectory.EnumerateFiles("*", enumerationOptions))
+    foreach (FileInfo fileInfo in sourceDirectoryInfo.EnumerateFiles("*", enumerationOptions))
     {
-      if (FileSystemWalk.IsReparsePoint(file))
+      if (FileSystemWalk.IsReparsePoint(fileInfo))
       {
         continue;
       }
 
-      CopyFile(file.FullName, Path.Combine(destinationPath, file.Name), overwrite, preserveAttributes);
+      CopyFile(fileInfo.FullName, Path.Combine(destinationPath, fileInfo.Name), overwrite, preserveAttributes);
     }
 
-    foreach (DirectoryInfo child in sourceDirectory.EnumerateDirectories("*", enumerationOptions))
+    foreach (DirectoryInfo childDirectoryInfo in sourceDirectoryInfo.EnumerateDirectories("*", enumerationOptions))
     {
-      if (FileSystemWalk.IsReparsePoint(child))
+      if (FileSystemWalk.IsReparsePoint(childDirectoryInfo))
       {
         continue;
       }
 
-      CopyDirectory(child.FullName, Path.Combine(destinationPath, child.Name), overwrite, preserveAttributes);
+      CopyDirectory(childDirectoryInfo.FullName, Path.Combine(destinationPath, childDirectoryInfo.Name), overwrite, preserveAttributes);
     }
 
     if (preserveAttributes)
     {
-      CopyDirectoryAttributes(sourceDirectory, new DirectoryInfo(destinationPath));
+      CopyDirectoryAttributes(sourceDirectoryInfo, new DirectoryInfo(destinationPath));
     }
   }
 
@@ -175,10 +159,10 @@ public static partial class Direct
 
     if (overwrite && File.Exists(destinationPath))
     {
-      FileInfo existing = new(destinationPath);
-      if (existing.IsReadOnly)
+      FileInfo existingFileInfo = new(destinationPath);
+      if (existingFileInfo.IsReadOnly)
       {
-        existing.IsReadOnly = false;
+        existingFileInfo.IsReadOnly = false;
       }
     }
 
@@ -190,23 +174,23 @@ public static partial class Direct
     }
   }
 
-  private static void CopyFileAttributes(FileInfo source, FileInfo destination)
+  private static void CopyFileAttributes(FileInfo sourceFileInfo, FileInfo destinationFileInfo)
   {
-    destination.CreationTime = source.CreationTime;
-    destination.LastWriteTime = source.LastWriteTime;
-    destination.LastAccessTime = source.LastAccessTime;
-    destination.Attributes = source.Attributes & ~(FileAttributes.Directory | FileAttributes.ReparsePoint);
-    CopyUnixFileMode(source.FullName, destination.FullName);
+    destinationFileInfo.CreationTime = sourceFileInfo.CreationTime;
+    destinationFileInfo.LastWriteTime = sourceFileInfo.LastWriteTime;
+    destinationFileInfo.LastAccessTime = sourceFileInfo.LastAccessTime;
+    destinationFileInfo.Attributes = sourceFileInfo.Attributes & ~(FileAttributes.Directory | FileAttributes.ReparsePoint);
+    CopyUnixFileMode(sourceFileInfo.FullName, destinationFileInfo.FullName);
   }
 
-  private static void CopyDirectoryAttributes(DirectoryInfo source, DirectoryInfo destination)
+  private static void CopyDirectoryAttributes(DirectoryInfo sourceDirectoryInfo, DirectoryInfo destinationDirectoryInfo)
   {
-    destination.CreationTime = source.CreationTime;
-    destination.LastWriteTime = source.LastWriteTime;
-    destination.LastAccessTime = source.LastAccessTime;
-    FileAttributes attributes = source.Attributes & ~FileAttributes.ReparsePoint;
-    destination.Attributes = attributes;
-    CopyUnixFileMode(source.FullName, destination.FullName);
+    destinationDirectoryInfo.CreationTime = sourceDirectoryInfo.CreationTime;
+    destinationDirectoryInfo.LastWriteTime = sourceDirectoryInfo.LastWriteTime;
+    destinationDirectoryInfo.LastAccessTime = sourceDirectoryInfo.LastAccessTime;
+    FileAttributes fileAttributes = sourceDirectoryInfo.Attributes & ~FileAttributes.ReparsePoint;
+    destinationDirectoryInfo.Attributes = fileAttributes;
+    CopyUnixFileMode(sourceDirectoryInfo.FullName, destinationDirectoryInfo.FullName);
   }
 
   private static void CopyUnixFileMode(string sourcePath, string destinationPath)

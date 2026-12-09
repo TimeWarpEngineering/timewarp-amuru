@@ -25,11 +25,11 @@ namespace Commands_
 
     public static async Task Default_Should_ReturnCurrentDirectory()
     {
-      CommandOutput result = Commands.GetLocation();
+      CommandOutput commandOutput = Commands.GetLocation();
 
-      result.Success.ShouldBeTrue();
-      result.Stdout.ShouldNotBeNullOrEmpty();
-      result.ExitCode.ShouldBe(0);
+      commandOutput.Success.ShouldBeTrue();
+      commandOutput.Stdout.ShouldNotBeNullOrEmpty();
+      commandOutput.ExitCode.ShouldBe(0);
 
       await Task.CompletedTask;
     }

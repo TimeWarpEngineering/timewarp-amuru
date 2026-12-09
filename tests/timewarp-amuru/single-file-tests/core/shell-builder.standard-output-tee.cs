@@ -9,6 +9,7 @@
 // The tests read the file while the child still runs, so they open it shared for read and write.
 // Children are sh scripts that print with printf (no trailing newline) and then sleep.
 // Each test owns a temp directory and deletes it in finally.
+// - WaitForTextAsync: Polls the file opened shared, the way another reader would during the run.
 #endregion
 
 #if !JARIBU_MULTI
@@ -29,14 +30,14 @@ namespace ShellBuilder_
       try
       {
         string tee = Path.Combine(directory, "out.txt");
-        CommandOutput output = await Shell.Builder("sh")
+        CommandOutput commandOutput = await Shell.Builder("sh")
           .WithArguments("-c", "printf 'one\\ntwo'; printf 'err' >&2; exit 3")
           .WithStandardOutputTee(tee)
           .CaptureAsync();
 
-        output.Stdout.ShouldBe("one\ntwo");
-        output.Stderr.ShouldBe("err");
-        output.ExitCode.ShouldBe(3);
+        commandOutput.Stdout.ShouldBe("one\ntwo");
+        commandOutput.Stderr.ShouldBe("err");
+        commandOutput.ExitCode.ShouldBe(3);
         (await File.ReadAllTextAsync(tee)).ShouldBe("one\ntwo");
       }
       finally
@@ -80,8 +81,8 @@ namespace ShellBuilder_
         seen.ShouldBe("final answer");
         run.IsCompleted.ShouldBeFalse();
 
-        CommandOutput output = await run;
-        output.Stdout.ShouldBe("final answer");
+        CommandOutput commandOutput = await run;
+        commandOutput.Stdout.ShouldBe("final answer");
       }
       finally
       {
@@ -95,14 +96,14 @@ namespace ShellBuilder_
       try
       {
         string tee = Path.Combine(directory, "out.txt");
-        using var cancellation = new CancellationTokenSource();
+        using var cancellationTokenSource = new CancellationTokenSource();
         Task<CommandOutput> run = Shell.Builder("sh")
           .WithArguments("-c", "printf 'before cancel'; sleep 30")
           .WithStandardOutputTee(tee)
-          .CaptureAsync(cancellation.Token);
+          .CaptureAsync(cancellationTokenSource.Token);
 
         await WaitForTextAsync(tee, "before cancel", TimeSpan.FromSeconds(5));
-        await cancellation.CancelAsync();
+        await cancellationTokenSource.CancelAsync();
 
         await Should.ThrowAsync<OperationCanceledException>(() => run);
         (await File.ReadAllTextAsync(tee)).ShouldBe("before cancel");
@@ -119,14 +120,14 @@ namespace ShellBuilder_
       try
       {
         string tee = Path.Combine(directory, "out.txt");
-        CommandOutput output = await Shell.Builder("sh")
+        CommandOutput commandOutput = await Shell.Builder("sh")
           .WithArguments("-c", "printf 'partial'; sleep 30")
           .WithTimeout(TimeSpan.FromMilliseconds(500))
           .WithTimeoutGracePeriod(TimeSpan.Zero)
           .WithStandardOutputTee(tee)
           .CaptureAsync();
 
-        output.TimedOut.ShouldBeTrue();
+        commandOutput.TimedOut.ShouldBeTrue();
         (await File.ReadAllTextAsync(tee)).ShouldBe("partial");
       }
       finally
@@ -210,13 +211,13 @@ namespace ShellBuilder_
       try
       {
         string tee = Path.Combine(directory, "out.txt");
-        CommandOutput output = await Shell.Builder("echo")
+        CommandOutput commandOutput = await Shell.Builder("echo")
           .WithArguments("hello")
           .WithStandardOutputTee(tee)
           .Pipe("tr", "a-z", "A-Z")
           .CaptureAsync();
 
-        output.Stdout.Trim().ShouldBe("HELLO");
+        commandOutput.Stdout.Trim().ShouldBe("HELLO");
         (await File.ReadAllTextAsync(tee)).ShouldBe("HELLO\n");
       }
       finally
@@ -258,12 +259,12 @@ namespace ShellBuilder_
         {
           CommandMock.Setup("agent", "run").Returns("mock answer", "mock error");
 
-          CommandOutput output = await Shell.Builder("agent")
+          CommandOutput commandOutput = await Shell.Builder("agent")
             .WithArguments("run")
             .WithStandardOutputTee(tee)
             .CaptureAsync();
 
-          output.Stdout.ShouldBe("mock answer");
+          commandOutput.Stdout.ShouldBe("mock answer");
         }
 
         (await File.ReadAllTextAsync(tee)).ShouldBe("mock answer");
@@ -283,12 +284,12 @@ namespace ShellBuilder_
         using (CommandMock.Enable())
         {
           CommandMock.Setup("agent", "slow").Returns("late").Delays(TimeSpan.FromSeconds(30));
-          using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));
+          using var cancellationTokenSource = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));
 
           await Should.ThrowAsync<OperationCanceledException>(() => Shell.Builder("agent")
             .WithArguments("slow")
             .WithStandardOutputTee(tee)
-            .CaptureAsync(cancellation.Token));
+            .CaptureAsync(cancellationTokenSource.Token));
         }
 
         (await File.ReadAllTextAsync(tee)).ShouldBe(string.Empty);
@@ -306,7 +307,6 @@ namespace ShellBuilder_
       return directory;
     }
 
-    // Polls the file opened shared, the way another reader would during the run.
     private static async Task<string> WaitForTextAsync(string path, string expected, TimeSpan limit)
     {
       var stopwatch = Stopwatch.StartNew();
@@ -315,9 +315,9 @@ namespace ShellBuilder_
       {
         if (File.Exists(path))
         {
-          using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-          using var reader = new StreamReader(stream);
-          text = await reader.ReadToEndAsync();
+          using var fileStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+          using var streamReader = new StreamReader(fileStream);
+          text = await streamReader.ReadToEndAsync();
           if (text == expected)
           {
             return text;

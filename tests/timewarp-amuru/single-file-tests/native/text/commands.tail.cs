@@ -25,48 +25,48 @@ public class Tail_Given_
   public static async Task SeekableOffset_Should_SliceFromTheCurrentPosition()
   {
     byte[] payload = "aaaa\nbbbb\ncccc\n"u8.ToArray();
-    using MemoryStream input = new(payload);
-    Text.TailOptions lines = new()
+    using MemoryStream inputMemoryStream = new(payload);
+    Text.TailOptions linesTailOptions = new()
     {
       Measure = Text.TailMeasure.LastLines(10),
       SaveStream = false
     };
-    input.Position = 5;
-    Text.TailOutput lastLines = Text.Commands.Tail(lines, [], input, CancellationToken.None);
-    lastLines.ExitCode.ShouldBe(0);
-    lastLines.StdoutText.ShouldBe("bbbb\ncccc\n");
+    inputMemoryStream.Position = 5;
+    Text.TailOutput lastLinesTailOutput = Text.Commands.Tail(linesTailOptions, [], inputMemoryStream, CancellationToken.None);
+    lastLinesTailOutput.ExitCode.ShouldBe(0);
+    lastLinesTailOutput.StdoutText.ShouldBe("bbbb\ncccc\n");
 
-    input.Position = 5;
-    Text.TailOutput oneLine = Text.Commands.Tail(
-      lines with { Measure = Text.TailMeasure.LastLines(1) },
+    inputMemoryStream.Position = 5;
+    Text.TailOutput oneLineTailOutput = Text.Commands.Tail(
+      linesTailOptions with { Measure = Text.TailMeasure.LastLines(1) },
       [],
-      input,
+      inputMemoryStream,
       CancellationToken.None);
-    oneLine.StdoutText.ShouldBe("cccc\n");
+    oneLineTailOutput.StdoutText.ShouldBe("cccc\n");
 
-    input.Position = 5;
-    Text.TailOutput lastBytes = Text.Commands.Tail(
-      lines with { Measure = Text.TailMeasure.LastBytes(100) },
+    inputMemoryStream.Position = 5;
+    Text.TailOutput lastBytesTailOutput = Text.Commands.Tail(
+      linesTailOptions with { Measure = Text.TailMeasure.LastBytes(100) },
       [],
-      input,
+      inputMemoryStream,
       CancellationToken.None);
-    lastBytes.StdoutText.ShouldBe("bbbb\ncccc\n");
+    lastBytesTailOutput.StdoutText.ShouldBe("bbbb\ncccc\n");
 
-    input.Position = 5;
-    Text.TailOutput fromByte = Text.Commands.Tail(
-      lines with { Measure = Text.TailMeasure.FromByte(2) },
+    inputMemoryStream.Position = 5;
+    Text.TailOutput fromByteTailOutput = Text.Commands.Tail(
+      linesTailOptions with { Measure = Text.TailMeasure.FromByte(2) },
       [],
-      input,
+      inputMemoryStream,
       CancellationToken.None);
-    fromByte.StdoutText.ShouldBe("bbb\ncccc\n");
+    fromByteTailOutput.StdoutText.ShouldBe("bbb\ncccc\n");
 
-    input.Position = 5;
-    Text.TailOutput fromLine = Text.Commands.Tail(
-      lines with { Measure = Text.TailMeasure.FromLine(2) },
+    inputMemoryStream.Position = 5;
+    Text.TailOutput fromLineTailOutput = Text.Commands.Tail(
+      linesTailOptions with { Measure = Text.TailMeasure.FromLine(2) },
       [],
-      input,
+      inputMemoryStream,
       CancellationToken.None);
-    fromLine.StdoutText.ShouldBe("cccc\n");
+    fromLineTailOutput.StdoutText.ShouldBe("cccc\n");
     await Task.CompletedTask;
   }
 
@@ -78,10 +78,10 @@ public class Tail_Given_
       data[index] = (byte)index;
     }
 
-    using PipeStream pipe = new(data);
-    Text.TailOutput result = Text.Commands.Tail(["-c", "8388609"], pipe, CancellationToken.None);
-    result.ExitCode.ShouldBe(0);
-    result.Stdout.ToArray().ShouldBe(data);
+    using PipeStream pipeStream = new(data);
+    Text.TailOutput tailOutput = Text.Commands.Tail(["-c", "8388609"], pipeStream, CancellationToken.None);
+    tailOutput.ExitCode.ShouldBe(0);
+    tailOutput.Stdout.ToArray().ShouldBe(data);
     await Task.CompletedTask;
   }
 
@@ -91,11 +91,11 @@ public class Tail_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a\nb\nc\n");
-      Text.TailOutput result = Text.Commands.Tail(["-n", "2", path]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-n", "2", path]);
 
-      result.ExitCode.ShouldBe(0);
-      result.StdoutText.ShouldBe("b\nc\n");
-      result.StderrText.ShouldBeEmpty();
+      tailOutput.ExitCode.ShouldBe(0);
+      tailOutput.StdoutText.ShouldBe("b\nc\n");
+      tailOutput.StderrText.ShouldBeEmpty();
     }
     finally
     {
@@ -109,9 +109,9 @@ public class Tail_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a\nb");
-      Text.TailOutput result = Text.Commands.Tail(["-n", "1", path]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-n", "1", path]);
 
-      result.StdoutText.ShouldBe("b");
+      tailOutput.StdoutText.ShouldBe("b");
     }
     finally
     {
@@ -125,9 +125,9 @@ public class Tail_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a\n\n");
-      Text.TailOutput result = Text.Commands.Tail(["-n", "1", path]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-n", "1", path]);
 
-      result.StdoutText.ShouldBe("\n");
+      tailOutput.StdoutText.ShouldBe("\n");
     }
     finally
     {
@@ -141,9 +141,9 @@ public class Tail_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a\nb\nc\n");
-      Text.TailOutput result = Text.Commands.Tail(["-n", "+2", path]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-n", "+2", path]);
 
-      result.StdoutText.ShouldBe("b\nc\n");
+      tailOutput.StdoutText.ShouldBe("b\nc\n");
     }
     finally
     {
@@ -157,9 +157,9 @@ public class Tail_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a\nb\nc\n");
-      Text.TailOutput result = Text.Commands.Tail(["-n", "+0", path]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-n", "+0", path]);
 
-      result.StdoutText.ShouldBe("a\nb\nc\n");
+      tailOutput.StdoutText.ShouldBe("a\nb\nc\n");
     }
     finally
     {
@@ -173,9 +173,9 @@ public class Tail_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a\nb\nc\n");
-      Text.TailOutput result = Text.Commands.Tail(["-c", "4", path]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-c", "4", path]);
 
-      result.StdoutText.ShouldBe("b\nc\n");
+      tailOutput.StdoutText.ShouldBe("b\nc\n");
     }
     finally
     {
@@ -189,9 +189,9 @@ public class Tail_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a\nb\nc\n");
-      Text.TailOutput result = Text.Commands.Tail(["-c", "+2", path]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-c", "+2", path]);
 
-      result.StdoutText.ShouldBe("\nb\nc\n");
+      tailOutput.StdoutText.ShouldBe("\nb\nc\n");
     }
     finally
     {
@@ -205,9 +205,9 @@ public class Tail_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a\nb\nc\n");
-      Text.TailOutput result = Text.Commands.Tail(["-c", "1K", path]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-c", "1K", path]);
 
-      result.StdoutText.ShouldBe("a\nb\nc\n");
+      tailOutput.StdoutText.ShouldBe("a\nb\nc\n");
     }
     finally
     {
@@ -221,10 +221,10 @@ public class Tail_Given_
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a\nb\nc\n");
-      Text.TailOutput result = Text.Commands.Tail(["-n", "0", path]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-n", "0", path]);
 
-      result.Stdout.Length.ShouldBe(0);
-      result.ExitCode.ShouldBe(0);
+      tailOutput.Stdout.Length.ShouldBe(0);
+      tailOutput.ExitCode.ShouldBe(0);
     }
     finally
     {
@@ -240,9 +240,9 @@ public class Tail_Given_
       byte[] payload = [0x00, 0xFF, 0xFE, 0x61];
       string path = Path.Combine(directory, "bin.dat");
       await File.WriteAllBytesAsync(path, payload);
-      Text.TailOutput result = Text.Commands.Tail(["-c", "2", path]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-c", "2", path]);
 
-      result.Stdout.ToArray().ShouldBe(new byte[] { 0xFE, 0x61 });
+      tailOutput.Stdout.ToArray().ShouldBe(new byte[] { 0xFE, 0x61 });
     }
     finally
     {
@@ -257,9 +257,9 @@ public class Tail_Given_
     {
       string path = Path.Combine(directory, "nul.txt");
       await File.WriteAllBytesAsync(path, "a\0b\0c"u8.ToArray());
-      Text.TailOutput result = Text.Commands.Tail(["-z", "-n", "1", path]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-z", "-n", "1", path]);
 
-      result.Stdout.ToArray().ShouldBe("c"u8.ToArray());
+      tailOutput.Stdout.ToArray().ShouldBe("c"u8.ToArray());
     }
     finally
     {
@@ -274,10 +274,10 @@ public class Tail_Given_
     {
       string first = await WriteAsync(directory, "a.txt", "a\nb\nc\n");
       string second = await WriteAsync(directory, "b.txt", "d\n");
-      Text.TailOutput result = Text.Commands.Tail(["-n", "1", first, second]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-n", "1", first, second]);
 
-      result.ExitCode.ShouldBe(0);
-      result.StdoutText.ShouldBe($"==> {first} <==\nc\n\n==> {second} <==\nd\n");
+      tailOutput.ExitCode.ShouldBe(0);
+      tailOutput.StdoutText.ShouldBe($"==> {first} <==\nc\n\n==> {second} <==\nd\n");
     }
     finally
     {
@@ -292,9 +292,9 @@ public class Tail_Given_
     {
       string first = await WriteAsync(directory, "a.txt", "a\nb\nc\n");
       string second = await WriteAsync(directory, "b.txt", "d\n");
-      Text.TailOutput result = Text.Commands.Tail(["-q", "-n", "1", first, second]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-q", "-n", "1", first, second]);
 
-      result.StdoutText.ShouldBe("c\nd\n");
+      tailOutput.StdoutText.ShouldBe("c\nd\n");
     }
     finally
     {
@@ -308,9 +308,9 @@ public class Tail_Given_
     try
     {
       string path = await WriteAsync(directory, "a.txt", "a\nb\nc\n");
-      Text.TailOutput result = Text.Commands.Tail(["-v", "-n", "1", path]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-v", "-n", "1", path]);
 
-      result.StdoutText.ShouldBe($"==> {path} <==\nc\n");
+      tailOutput.StdoutText.ShouldBe($"==> {path} <==\nc\n");
     }
     finally
     {
@@ -325,9 +325,9 @@ public class Tail_Given_
     {
       string first = await WriteAsync(directory, "a.txt", "a\nb\nc\n");
       string second = await WriteAsync(directory, "b.txt", "d\n");
-      Text.TailOutput result = Text.Commands.Tail(["-v", "-q", "-n", "1", first, second]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-v", "-q", "-n", "1", first, second]);
 
-      result.StdoutText.ShouldBe("c\nd\n");
+      tailOutput.StdoutText.ShouldBe("c\nd\n");
     }
     finally
     {
@@ -342,9 +342,9 @@ public class Tail_Given_
     {
       string empty = await WriteAsync(directory, "empty.txt", "");
       string notes = await WriteAsync(directory, "a.txt", "a\nb\nc\n");
-      Text.TailOutput result = Text.Commands.Tail(["-n", "1", empty, notes]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-n", "1", empty, notes]);
 
-      result.StdoutText.ShouldBe($"==> {empty} <==\n\n==> {notes} <==\nc\n");
+      tailOutput.StdoutText.ShouldBe($"==> {empty} <==\n\n==> {notes} <==\nc\n");
     }
     finally
     {
@@ -359,11 +359,11 @@ public class Tail_Given_
     {
       string missing = Path.Combine(directory, "missing.txt");
       string notes = await WriteAsync(directory, "a.txt", "a\nb\nc\n");
-      Text.TailOutput result = Text.Commands.Tail(["-n", "1", missing, notes]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-n", "1", missing, notes]);
 
-      result.ExitCode.ShouldBe(1);
-      result.StderrText.ShouldBe($"tail: cannot open '{missing}' for reading: No such file or directory\n");
-      result.StdoutText.ShouldBe($"==> {notes} <==\nc\n");
+      tailOutput.ExitCode.ShouldBe(1);
+      tailOutput.StderrText.ShouldBe($"tail: cannot open '{missing}' for reading: No such file or directory\n");
+      tailOutput.StdoutText.ShouldBe($"==> {notes} <==\nc\n");
     }
     finally
     {
@@ -376,11 +376,11 @@ public class Tail_Given_
     string directory = NewDirectory();
     try
     {
-      Text.TailOutput result = Text.Commands.Tail(["-n", "1", directory]);
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-n", "1", directory]);
 
-      result.ExitCode.ShouldBe(1);
-      result.StderrText.ShouldBe($"tail: error reading '{directory}': Is a directory\n");
-      result.StdoutText.ShouldBeEmpty();
+      tailOutput.ExitCode.ShouldBe(1);
+      tailOutput.StderrText.ShouldBe($"tail: error reading '{directory}': Is a directory\n");
+      tailOutput.StdoutText.ShouldBeEmpty();
     }
     finally
     {
@@ -402,16 +402,16 @@ public class Tail_Given_
       File.SetUnixFileMode(path, UnixFileMode.None);
       try
       {
-        using FileStream probe = File.OpenRead(path);
+        using FileStream probeFileStream = File.OpenRead(path);
         return;
       }
       catch (UnauthorizedAccessException)
       {
       }
 
-      Text.TailOutput result = Text.Commands.Tail(["-n", "1", path]);
-      result.ExitCode.ShouldBe(1);
-      result.StderrText.ShouldBe($"tail: cannot open '{path}' for reading: Permission denied\n");
+      Text.TailOutput tailOutput = Text.Commands.Tail(["-n", "1", path]);
+      tailOutput.ExitCode.ShouldBe(1);
+      tailOutput.StderrText.ShouldBe($"tail: cannot open '{path}' for reading: Permission denied\n");
     }
     finally
     {
@@ -426,11 +426,11 @@ public class Tail_Given_
 
   private sealed class PipeStream : Stream
   {
-    private readonly MemoryStream Inner;
+    private readonly MemoryStream InnerMemoryStream;
 
     public PipeStream(byte[] data)
     {
-      Inner = new MemoryStream(data);
+      InnerMemoryStream = new MemoryStream(data);
     }
 
     public override bool CanRead => true;
@@ -451,9 +451,9 @@ public class Tail_Given_
     {
     }
 
-    public override int Read(byte[] buffer, int offset, int count) => Inner.Read(buffer, offset, count);
+    public override int Read(byte[] buffer, int offset, int count) => InnerMemoryStream.Read(buffer, offset, count);
 
-    public override int Read(Span<byte> buffer) => Inner.Read(buffer);
+    public override int Read(Span<byte> buffer) => InnerMemoryStream.Read(buffer);
 
     public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
 
@@ -465,7 +465,7 @@ public class Tail_Given_
     {
       if (disposing)
       {
-        Inner.Dispose();
+        InnerMemoryStream.Dispose();
       }
 
       base.Dispose(disposing);

@@ -30,15 +30,14 @@ namespace ScriptContext_
 
       expectedDir.ShouldNotBeNull("EntryPointFileDirectoryPath should not be null");
 
-      using (var context = ScriptContext.FromEntryPoint())
+      using (var scriptContext = ScriptContext.FromEntryPoint())
       {
         string currentDir = Directory.GetCurrentDirectory();
 
         currentDir.ShouldBe(expectedDir, "ScriptContext should change to script directory");
-        context.ScriptDirectory.ShouldBe(currentDir, "ScriptDirectory property should match current directory");
+        scriptContext.ScriptDirectory.ShouldBe(currentDir, "ScriptDirectory property should match current directory");
       }
 
-      // After disposal, directory should be restored
       string restoredDir = Directory.GetCurrentDirectory();
       restoredDir.ShouldBe(originalDir, "Directory should be restored after disposal");
 
@@ -49,12 +48,12 @@ namespace ScriptContext_
     {
       string originalDir = Directory.GetCurrentDirectory();
 
-      using (var context = ScriptContext.FromEntryPoint(changeToScriptDirectory: false))
+      using (var scriptContext = ScriptContext.FromEntryPoint(changeToScriptDirectory: false))
       {
         string currentDir = Directory.GetCurrentDirectory();
 
         currentDir.ShouldBe(originalDir, "Directory should not change when changeToScriptDirectory is false");
-        context.ScriptDirectory.ShouldNotBeNull("ScriptDirectory property should still be set");
+        scriptContext.ScriptDirectory.ShouldNotBeNull("ScriptDirectory property should still be set");
       }
 
       await Task.CompletedTask;
@@ -64,11 +63,10 @@ namespace ScriptContext_
     {
       bool cleanupExecuted = false;
 
-      using (var context = ScriptContext.FromEntryPoint(
+      using (var scriptContext = ScriptContext.FromEntryPoint(
         changeToScriptDirectory: false,
         onExit: () => cleanupExecuted = true))
       {
-        // Just using the context
         await Task.Delay(1);
       }
 
@@ -77,10 +75,10 @@ namespace ScriptContext_
 
     public static async Task Default_Should_SetScriptFilePath()
     {
-      using (var context = ScriptContext.FromEntryPoint(changeToScriptDirectory: false))
+      using (var scriptContext = ScriptContext.FromEntryPoint(changeToScriptDirectory: false))
       {
-        context.ScriptFilePath.ShouldNotBeNull("ScriptFilePath should not be null");
-        context.ScriptFilePath.ShouldEndWith(".cs");
+        scriptContext.ScriptFilePath.ShouldNotBeNull("ScriptFilePath should not be null");
+        scriptContext.ScriptFilePath.ShouldEndWith(".cs");
       }
 
       await Task.CompletedTask;
@@ -92,17 +90,17 @@ namespace ScriptContext_
 
       try
       {
-        using (var outer = ScriptContext.FromEntryPoint())
+        using (var outerScriptContext = ScriptContext.FromEntryPoint())
         {
           string scriptDir = Directory.GetCurrentDirectory();
-          using (var inner = ScriptContext.FromRelativePath(".."))
+          using (var innerScriptContext = ScriptContext.FromRelativePath(".."))
           {
             Directory.GetCurrentDirectory().ShouldNotBe(scriptDir);
-            inner.ScriptDirectory.ShouldBe(scriptDir);
+            innerScriptContext.ScriptDirectory.ShouldBe(scriptDir);
           }
 
           Directory.GetCurrentDirectory().ShouldBe(scriptDir);
-          outer.ScriptDirectory.ShouldBe(scriptDir);
+          outerScriptContext.ScriptDirectory.ShouldBe(scriptDir);
         }
 
         Directory.GetCurrentDirectory().ShouldBe(originalDir);
@@ -153,15 +151,15 @@ namespace ScriptContext_
 
       var work = Task.Run(() =>
       {
-        using var outer = ScriptContext.FromEntryPoint(
+        using var outerScriptContext = ScriptContext.FromEntryPoint(
           changeToScriptDirectory: false,
           onExit: () =>
           {
-            using var nested = ScriptContext.FromEntryPoint(changeToScriptDirectory: false);
+            using var nestedScriptContext = ScriptContext.FromEntryPoint(changeToScriptDirectory: false);
             nestedCreated = true;
           });
 
-        outer.ScriptDirectory.ShouldNotBeNull();
+        outerScriptContext.ScriptDirectory.ShouldNotBeNull();
       });
 
       try

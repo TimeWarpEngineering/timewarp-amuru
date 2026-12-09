@@ -17,28 +17,14 @@
 
 namespace TimeWarp.Amuru;
 
-/// <summary>
-/// The trace context resolved for one child process start.
-/// </summary>
-/// <param name="TraceParent">The W3C <c>traceparent</c> value.</param>
-/// <param name="TraceState">The W3C <c>tracestate</c> value, or null when the activity has none.</param>
 internal readonly record struct TraceContext(string TraceParent, string? TraceState);
 
-/// <summary>
-/// Resolves <see cref="Activity.Current"/> into the <c>TRACEPARENT</c> and <c>TRACESTATE</c> environment
-/// variables a child process reads, without overriding a value the caller set explicitly.
-/// </summary>
 internal static class TraceContextPropagation
 {
-  /// <summary>Environment variable carrying the W3C <c>traceparent</c> header.</summary>
   internal const string TraceParentVariable = "TRACEPARENT";
 
-  /// <summary>Environment variable carrying the W3C <c>tracestate</c> header.</summary>
   internal const string TraceStateVariable = "TRACESTATE";
 
-  /// <summary>
-  /// Reads the current activity. Returns null when there is none or its trace id or span id is default.
-  /// </summary>
   internal static TraceContext? Capture()
   {
     Activity? activity = Activity.Current;
@@ -53,53 +39,43 @@ internal static class TraceContextPropagation
     return new TraceContext(traceParent, traceState);
   }
 
-  /// <summary>
-  /// The variables to add to a child environment for <paramref name="context"/>, skipping any key that
-  /// <paramref name="explicitVariables"/> already sets (a null value there is an explicit removal).
-  /// </summary>
-  /// <param name="explicitVariables">Variables the caller configured, or null when none were configured.</param>
-  /// <param name="context">The captured context, or null when there is no current activity.</param>
   internal static List<KeyValuePair<string, string>> VariablesToAdd
   (
     IReadOnlyDictionary<string, string?>? explicitVariables,
-    TraceContext? context
+    TraceContext? traceContext
   )
   {
     List<KeyValuePair<string, string>> variables = [];
-    if (context is not { } trace)
+    if (traceContext is not { } traceTraceContext)
     {
       return variables;
     }
 
     if (!IsExplicit(explicitVariables, TraceParentVariable))
     {
-      variables.Add(new KeyValuePair<string, string>(TraceParentVariable, trace.TraceParent));
+      variables.Add(new KeyValuePair<string, string>(TraceParentVariable, traceTraceContext.TraceParent));
     }
 
-    if (trace.TraceState is not null && !IsExplicit(explicitVariables, TraceStateVariable))
+    if (traceTraceContext.TraceState is not null && !IsExplicit(explicitVariables, TraceStateVariable))
     {
-      variables.Add(new KeyValuePair<string, string>(TraceStateVariable, trace.TraceState));
+      variables.Add(new KeyValuePair<string, string>(TraceStateVariable, traceTraceContext.TraceState));
     }
 
     return variables;
   }
 
-  /// <summary>
-  /// Returns <paramref name="command"/> with the trace context variables added to its environment.
-  /// The command's own variables are the explicit set: Amuru never bakes trace variables into it.
-  /// </summary>
-  internal static Command Apply(Command command, TraceContext? context)
+  internal static Command Apply(Command command, TraceContext? traceContext)
   {
-    List<KeyValuePair<string, string>> additions = VariablesToAdd(command.EnvironmentVariables, context);
+    List<KeyValuePair<string, string>> additions = VariablesToAdd(command.EnvironmentVariables, traceContext);
     if (additions.Count == 0)
     {
       return command;
     }
 
     Dictionary<string, string?> merged = new(command.EnvironmentVariables);
-    foreach (KeyValuePair<string, string> addition in additions)
+    foreach (KeyValuePair<string, string> additionKeyValuePair in additions)
     {
-      merged[addition.Key] = addition.Value;
+      merged[additionKeyValuePair.Key] = additionKeyValuePair.Value;
     }
 
     return command.WithEnvironmentVariables(merged);

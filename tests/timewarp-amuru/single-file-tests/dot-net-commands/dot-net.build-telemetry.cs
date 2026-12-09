@@ -231,9 +231,9 @@ namespace DotNet_
       string[] keys = [.. activity.TagObjects.Select(tag => tag.Key)];
       keys.ShouldBe(["build.command", "build.configuration", "build.publish_aot"], ignoreOrder: true);
 
-      foreach (KeyValuePair<string, object?> tag in activity.TagObjects)
+      foreach (KeyValuePair<string, object?> tagKeyValuePair in activity.TagObjects)
       {
-        string value = tag.Value?.ToString() ?? string.Empty;
+        string value = tagKeyValuePair.Value?.ToString() ?? string.Empty;
         value.ShouldNotContain("secret");
         value.ShouldNotContain("do-not-export");
         value.ShouldNotContain("token");
@@ -244,7 +244,7 @@ namespace DotNet_
 
     public static async Task NoCurrentActivity_Should_NotThrow()
     {
-      Activity? previous = Activity.Current;
+      Activity? previousActivity = Activity.Current;
       Activity.Current = null;
       try
       {
@@ -253,7 +253,7 @@ namespace DotNet_
       }
       finally
       {
-        Activity.Current = previous;
+        Activity.Current = previousActivity;
       }
 
       await Task.CompletedTask;

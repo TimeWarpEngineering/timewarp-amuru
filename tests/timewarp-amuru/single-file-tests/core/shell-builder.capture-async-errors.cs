@@ -30,22 +30,22 @@ namespace ShellBuilder_
 
     public static async Task NonZeroExitWithNoValidation_Should_ReturnEmptyStdout()
     {
-      CommandOutput output = await Shell.Builder("ls")
+      CommandOutput commandOutput = await Shell.Builder("ls")
         .WithArguments("/nonexistent/path/12345")
         .WithNoValidation()
         .CaptureAsync();
 
-      output.Stdout.ShouldBeNullOrEmpty();
+      commandOutput.Stdout.ShouldBeNullOrEmpty();
     }
 
     public static async Task NonZeroExit_Should_ReportFailureWithoutThrowing()
     {
-      CommandOutput output = await Shell.Builder("ls")
+      CommandOutput commandOutput = await Shell.Builder("ls")
         .WithArguments("/nonexistent/path/12345")
         .CaptureAsync();
 
-      output.Success.ShouldBeFalse();
-      output.ExitCode.ShouldNotBe(0);
+      commandOutput.Success.ShouldBeFalse();
+      commandOutput.ExitCode.ShouldNotBe(0);
     }
 
     public static async Task NonZeroExitWithZeroExitCodeValidation_Should_Throw()
@@ -60,50 +60,50 @@ namespace ShellBuilder_
 
     public static async Task FailedCommandWithNoValidation_Should_ReturnEmptyLines()
     {
-      CommandOutput output = await Shell.Builder("ls")
+      CommandOutput commandOutput = await Shell.Builder("ls")
         .WithArguments("/nonexistent/path/12345")
         .WithNoValidation()
         .CaptureAsync();
-      string[] lines = output.GetStdoutLines();
+      string[] lines = commandOutput.GetStdoutLines();
 
       lines.Length.ShouldBe(0);
     }
 
     public static async Task SpecialCharacters_Should_PassThrough()
     {
-      CommandOutput output = await Shell.Builder("echo")
+      CommandOutput commandOutput = await Shell.Builder("echo")
         .WithArguments("Hello \"World\" with 'quotes' and $pecial chars!")
         .CaptureAsync();
 
-      output.Stdout.ShouldNotBeNullOrEmpty();
+      commandOutput.Stdout.ShouldNotBeNullOrEmpty();
     }
 
     public static async Task EmptyCommand_Should_ReportNeverRanFailure()
     {
-      CommandOutput output = await Shell.Builder("").CaptureAsync();
+      CommandOutput commandOutput = await Shell.Builder("").CaptureAsync();
 
-      output.Stdout.ShouldBeNullOrEmpty();
-      output.Success.ShouldBeFalse();
-      output.ExitCode.ShouldBe(CommandResult.NeverRanExitCode);
+      commandOutput.Stdout.ShouldBeNullOrEmpty();
+      commandOutput.Success.ShouldBeFalse();
+      commandOutput.ExitCode.ShouldBe(CommandResult.NeverRanExitCode);
     }
 
     public static async Task WhitespaceCommand_Should_ReportNeverRanFailure()
     {
-      CommandOutput output = await Shell.Builder("   ").CaptureAsync();
+      CommandOutput commandOutput = await Shell.Builder("   ").CaptureAsync();
 
-      output.Stdout.ShouldBeNullOrEmpty();
-      output.Success.ShouldBeFalse();
-      output.ExitCode.ShouldBe(CommandResult.NeverRanExitCode);
+      commandOutput.Stdout.ShouldBeNullOrEmpty();
+      commandOutput.Success.ShouldBeFalse();
+      commandOutput.ExitCode.ShouldBe(CommandResult.NeverRanExitCode);
     }
 
     public static async Task FailedCommandWithNoValidation_Should_SetSuccessFalse()
     {
-      CommandOutput output = await Shell.Builder("ls")
+      CommandOutput commandOutput = await Shell.Builder("ls")
         .WithArguments("/nonexistent/path/12345")
         .WithNoValidation()
         .CaptureAsync();
 
-      output.Success.ShouldBeFalse();
+      commandOutput.Success.ShouldBeFalse();
     }
   }
 }

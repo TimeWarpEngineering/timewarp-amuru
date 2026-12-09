@@ -18,16 +18,16 @@ namespace Repo_Services
 
     public static async Task SearchAsync_WithEmptyPackageId_ShouldThrow()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
       Exception? exception = null;
       try
       {
-        await service.SearchAsync("");
+        await nuGetPackageService.SearchAsync("");
       }
-      catch (ArgumentException ex)
+      catch (ArgumentException argumentException)
       {
-        exception = ex;
+        exception = argumentException;
       }
 
       exception.ShouldBeOfType<ArgumentException>();
@@ -35,16 +35,16 @@ namespace Repo_Services
 
     public static async Task SearchAsync_WithNullPackageId_ShouldThrow()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
       Exception? exception = null;
       try
       {
-        await service.SearchAsync(null!);
+        await nuGetPackageService.SearchAsync(null!);
       }
-      catch (ArgumentNullException ex)
+      catch (ArgumentNullException argumentNullException)
       {
-        exception = ex;
+        exception = argumentNullException;
       }
 
       exception.ShouldBeOfType<ArgumentNullException>();
@@ -52,76 +52,76 @@ namespace Repo_Services
 
     public static async Task SearchAsync_WithValidPackage_ShouldReturnResult()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      NuGetSearchResult? result = await service.SearchAsync("Newtonsoft.Json");
+      NuGetSearchResult? nuGetSearchResult = await nuGetPackageService.SearchAsync("Newtonsoft.Json");
 
-      result.ShouldNotBeNull();
-      result.PackageId.ShouldBe("Newtonsoft.Json");
-      result.Versions.Count.ShouldBeGreaterThan(0);
+      nuGetSearchResult.ShouldNotBeNull();
+      nuGetSearchResult.PackageId.ShouldBe("Newtonsoft.Json");
+      nuGetSearchResult.Versions.Count.ShouldBeGreaterThan(0);
     }
 
     public static async Task SearchAsync_WithValidPackage_ShouldReturnMultipleVersions()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      NuGetSearchResult? result = await service.SearchAsync("Newtonsoft.Json");
+      NuGetSearchResult? nuGetSearchResult = await nuGetPackageService.SearchAsync("Newtonsoft.Json");
 
-      result.ShouldNotBeNull();
-      result.Versions.Count.ShouldBeGreaterThan(1);
+      nuGetSearchResult.ShouldNotBeNull();
+      nuGetSearchResult.Versions.Count.ShouldBeGreaterThan(1);
     }
 
     public static async Task SearchAsync_WithPrereleasePackage_ShouldIncludePrereleaseVersions()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      NuGetSearchResult? result = await service.SearchAsync("TimeWarp.Amuru");
+      NuGetSearchResult? nuGetSearchResult = await nuGetPackageService.SearchAsync("TimeWarp.Amuru");
 
-      result.ShouldNotBeNull();
-      result.Versions.Any(static v => v.Version.Contains('-', StringComparison.Ordinal)).ShouldBeTrue();
+      nuGetSearchResult.ShouldNotBeNull();
+      nuGetSearchResult.Versions.Any(static v => v.Version.Contains('-', StringComparison.Ordinal)).ShouldBeTrue();
     }
 
     public static async Task SearchAsync_WithNonExistentPackage_ShouldReturnNull()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
       string nonExistentPackage = $"non-existent-package-{Guid.NewGuid()}";
-      NuGetSearchResult? result = await service.SearchAsync(nonExistentPackage);
+      NuGetSearchResult? nuGetSearchResult = await nuGetPackageService.SearchAsync(nonExistentPackage);
 
-      result.ShouldBeNull();
+      nuGetSearchResult.ShouldBeNull();
     }
 
     public static async Task SearchAsync_WithHighVersionCountPackage_ShouldReturnVersions()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      NuGetSearchResult? result = await service.SearchAsync("NuGet.Versioning");
+      NuGetSearchResult? nuGetSearchResult = await nuGetPackageService.SearchAsync("NuGet.Versioning");
 
-      result.ShouldNotBeNull();
-      result.Versions.Count.ShouldBeGreaterThan(50);
+      nuGetSearchResult.ShouldNotBeNull();
+      nuGetSearchResult.Versions.Count.ShouldBeGreaterThan(50);
     }
 
     public static async Task SearchAsync_Should_IncludeUnlistedVersionsMarkedUnlisted()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      NuGetSearchResult? result = await service.SearchAsync("Newtonsoft.Json");
-      result.ShouldNotBeNull();
+      NuGetSearchResult? nuGetSearchResult = await nuGetPackageService.SearchAsync("Newtonsoft.Json");
+      nuGetSearchResult.ShouldNotBeNull();
 
-      NuGetPackageVersion? unlisted = result.Versions.FirstOrDefault
+      NuGetPackageVersion? unlistedNuGetPackageVersion = nuGetSearchResult.Versions.FirstOrDefault
       (
         static version => string.Equals(version.Version, "6.0.1-beta1", StringComparison.OrdinalIgnoreCase)
       );
-      unlisted.ShouldNotBeNull();
-      unlisted.Listed.ShouldBeFalse();
+      unlistedNuGetPackageVersion.ShouldNotBeNull();
+      unlistedNuGetPackageVersion.Listed.ShouldBeFalse();
 
-      PackageVersionInfo? latest = await service.GetLatestVersionsAsync("Newtonsoft.Json");
-      latest.ShouldNotBeNull();
-      latest.StableVersion.ShouldNotBeNull();
-      result.Versions.First(version => version.Version == latest.StableVersion).Listed.ShouldBeTrue();
-      if (latest.PrereleaseVersion != null)
+      PackageVersionInfo? latestPackageVersionInfo = await nuGetPackageService.GetLatestVersionsAsync("Newtonsoft.Json");
+      latestPackageVersionInfo.ShouldNotBeNull();
+      latestPackageVersionInfo.StableVersion.ShouldNotBeNull();
+      nuGetSearchResult.Versions.First(version => version.Version == latestPackageVersionInfo.StableVersion).Listed.ShouldBeTrue();
+      if (latestPackageVersionInfo.PrereleaseVersion != null)
       {
-        result.Versions.First(version => version.Version == latest.PrereleaseVersion).Listed.ShouldBeTrue();
+        nuGetSearchResult.Versions.First(version => version.Version == latestPackageVersionInfo.PrereleaseVersion).Listed.ShouldBeTrue();
       }
     }
   }
@@ -134,9 +134,9 @@ namespace Repo_Services
 
     public static Task ParseVersion_WithStandardSemver_ShouldReturnNormalized()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      string? result = service.ParseVersion("1.2.3");
+      string? result = nuGetPackageService.ParseVersion("1.2.3");
 
       result.ShouldBe("1.2.3");
       return Task.CompletedTask;
@@ -144,9 +144,9 @@ namespace Repo_Services
 
     public static Task ParseVersion_WithLeadingV_ShouldStripV()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      string? result = service.ParseVersion("v1.2.3");
+      string? result = nuGetPackageService.ParseVersion("v1.2.3");
 
       result.ShouldBe("1.2.3");
       return Task.CompletedTask;
@@ -154,9 +154,9 @@ namespace Repo_Services
 
     public static Task ParseVersion_WithPrerelease_ShouldReturnNormalized()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      string? result = service.ParseVersion("1.2.3-beta.1");
+      string? result = nuGetPackageService.ParseVersion("1.2.3-beta.1");
 
       result.ShouldBe("1.2.3-beta.1");
       return Task.CompletedTask;
@@ -164,9 +164,9 @@ namespace Repo_Services
 
     public static Task ParseVersion_WithInvalidVersion_ShouldReturnNull()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      string? result = service.ParseVersion("not-a-version");
+      string? result = nuGetPackageService.ParseVersion("not-a-version");
 
       result.ShouldBeNull();
       return Task.CompletedTask;
@@ -174,9 +174,9 @@ namespace Repo_Services
 
     public static Task ParseVersion_WithTrailingZeros_ShouldNormalize()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      string? result = service.ParseVersion("1.2.3.0");
+      string? result = nuGetPackageService.ParseVersion("1.2.3.0");
 
       result.ShouldBe("1.2.3");
       return Task.CompletedTask;
@@ -184,16 +184,16 @@ namespace Repo_Services
 
     public static Task ParseVersion_WithEmptyString_ShouldThrow()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
       Exception? exception = null;
       try
       {
-        service.ParseVersion("");
+        nuGetPackageService.ParseVersion("");
       }
-      catch (ArgumentException ex)
+      catch (ArgumentException argumentException)
       {
-        exception = ex;
+        exception = argumentException;
       }
 
       exception.ShouldBeOfType<ArgumentException>();
@@ -209,9 +209,9 @@ namespace Repo_Services
 
     public static Task CompareVersions_MajorDifference_ShouldReturnNegative()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      int result = service.CompareVersions("1.0.0", "2.0.0");
+      int result = nuGetPackageService.CompareVersions("1.0.0", "2.0.0");
 
       result.ShouldBe(-1);
       return Task.CompletedTask;
@@ -219,9 +219,9 @@ namespace Repo_Services
 
     public static Task CompareVersions_MinorDifference_ShouldReturnNegative()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      int result = service.CompareVersions("1.0.0", "1.1.0");
+      int result = nuGetPackageService.CompareVersions("1.0.0", "1.1.0");
 
       result.ShouldBe(-1);
       return Task.CompletedTask;
@@ -229,9 +229,9 @@ namespace Repo_Services
 
     public static Task CompareVersions_PatchDifference_ShouldReturnNegative()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      int result = service.CompareVersions("1.0.0", "1.0.1");
+      int result = nuGetPackageService.CompareVersions("1.0.0", "1.0.1");
 
       result.ShouldBe(-1);
       return Task.CompletedTask;
@@ -239,9 +239,9 @@ namespace Repo_Services
 
     public static Task CompareVersions_EqualVersions_ShouldReturnZero()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      int result = service.CompareVersions("1.0.0", "1.0.0");
+      int result = nuGetPackageService.CompareVersions("1.0.0", "1.0.0");
 
       result.ShouldBe(0);
       return Task.CompletedTask;
@@ -249,9 +249,9 @@ namespace Repo_Services
 
     public static Task CompareVersions_PrereleaseVsStable_ShouldReturnNegative()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      int result = service.CompareVersions("1.0.0-beta", "1.0.0");
+      int result = nuGetPackageService.CompareVersions("1.0.0-beta", "1.0.0");
 
       result.ShouldBeLessThan(0);
       return Task.CompletedTask;
@@ -259,16 +259,16 @@ namespace Repo_Services
 
     public static Task CompareVersions_InvalidVersion1_ShouldThrow()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
       Exception? exception = null;
       try
       {
-        service.CompareVersions("not-a-version", "1.0.0");
+        nuGetPackageService.CompareVersions("not-a-version", "1.0.0");
       }
-      catch (ArgumentException ex)
+      catch (ArgumentException argumentException)
       {
-        exception = ex;
+        exception = argumentException;
       }
 
       exception.ShouldBeOfType<ArgumentException>();
@@ -277,16 +277,16 @@ namespace Repo_Services
 
     public static Task CompareVersions_InvalidVersion2_ShouldThrow()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
       Exception? exception = null;
       try
       {
-        service.CompareVersions("1.0.0", "not-a-version");
+        nuGetPackageService.CompareVersions("1.0.0", "not-a-version");
       }
-      catch (ArgumentException ex)
+      catch (ArgumentException argumentException)
       {
-        exception = ex;
+        exception = argumentException;
       }
 
       exception.ShouldBeOfType<ArgumentException>();
@@ -302,9 +302,9 @@ namespace Repo_Services
 
     public static Task GetUpdateType_MajorUpdate_ShouldReturnMajor()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      string result = service.GetUpdateType("1.0.0", "2.0.0");
+      string result = nuGetPackageService.GetUpdateType("1.0.0", "2.0.0");
 
       result.ShouldBe("major");
       return Task.CompletedTask;
@@ -312,9 +312,9 @@ namespace Repo_Services
 
     public static Task GetUpdateType_MinorUpdate_ShouldReturnMinor()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      string result = service.GetUpdateType("1.0.0", "1.1.0");
+      string result = nuGetPackageService.GetUpdateType("1.0.0", "1.1.0");
 
       result.ShouldBe("minor");
       return Task.CompletedTask;
@@ -322,9 +322,9 @@ namespace Repo_Services
 
     public static Task GetUpdateType_PatchUpdate_ShouldReturnPatch()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      string result = service.GetUpdateType("1.0.0", "1.0.1");
+      string result = nuGetPackageService.GetUpdateType("1.0.0", "1.0.1");
 
       result.ShouldBe("patch");
       return Task.CompletedTask;
@@ -332,9 +332,9 @@ namespace Repo_Services
 
     public static Task GetUpdateType_PrereleaseToStable_ShouldReturnStable()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      string result = service.GetUpdateType("1.0.0-beta.1", "1.0.0");
+      string result = nuGetPackageService.GetUpdateType("1.0.0-beta.1", "1.0.0");
 
       result.ShouldBe("stable");
       return Task.CompletedTask;
@@ -342,9 +342,9 @@ namespace Repo_Services
 
     public static Task GetUpdateType_EqualVersions_ShouldReturnNone()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      string result = service.GetUpdateType("1.0.0", "1.0.0");
+      string result = nuGetPackageService.GetUpdateType("1.0.0", "1.0.0");
 
       result.ShouldBe("none");
       return Task.CompletedTask;
@@ -352,9 +352,9 @@ namespace Repo_Services
 
     public static Task GetUpdateType_CurrentNewer_ShouldReturnNone()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      string result = service.GetUpdateType("2.0.0", "1.0.0");
+      string result = nuGetPackageService.GetUpdateType("2.0.0", "1.0.0");
 
       result.ShouldBe("none");
       return Task.CompletedTask;
@@ -362,16 +362,16 @@ namespace Repo_Services
 
     public static Task GetUpdateType_InvalidCurrent_ShouldThrow()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
       Exception? exception = null;
       try
       {
-        service.GetUpdateType("not-a-version", "1.0.0");
+        nuGetPackageService.GetUpdateType("not-a-version", "1.0.0");
       }
-      catch (ArgumentException ex)
+      catch (ArgumentException argumentException)
       {
-        exception = ex;
+        exception = argumentException;
       }
 
       exception.ShouldBeOfType<ArgumentException>();
@@ -387,32 +387,32 @@ namespace Repo_Services
 
     public static async Task GetLatestVersionsAsync_WithValidPackage_ShouldReturnVersions()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      PackageVersionInfo? result = await service.GetLatestVersionsAsync("Newtonsoft.Json");
+      PackageVersionInfo? packageVersionInfo = await nuGetPackageService.GetLatestVersionsAsync("Newtonsoft.Json");
 
-      result.ShouldNotBeNull();
-      result.StableVersion.ShouldNotBeNull();
+      packageVersionInfo.ShouldNotBeNull();
+      packageVersionInfo.StableVersion.ShouldNotBeNull();
     }
 
     public static async Task GetLatestVersionsAsync_WithNonExistentPackage_ShouldReturnNull()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
       string nonExistentPackage = $"non-existent-package-{Guid.NewGuid()}";
-      PackageVersionInfo? result = await service.GetLatestVersionsAsync(nonExistentPackage);
+      PackageVersionInfo? packageVersionInfo = await nuGetPackageService.GetLatestVersionsAsync(nonExistentPackage);
 
-      result.ShouldBeNull();
+      packageVersionInfo.ShouldBeNull();
     }
 
     public static async Task GetLatestVersionsAsync_WithPrereleasePackage_ShouldReturnPrereleaseVersion()
     {
-      NuGetPackageService service = new();
+      NuGetPackageService nuGetPackageService = new();
 
-      PackageVersionInfo? result = await service.GetLatestVersionsAsync("TimeWarp.Amuru");
+      PackageVersionInfo? packageVersionInfo = await nuGetPackageService.GetLatestVersionsAsync("TimeWarp.Amuru");
 
-      result.ShouldNotBeNull();
-      result.PrereleaseVersion.ShouldNotBeNull();
+      packageVersionInfo.ShouldNotBeNull();
+      packageVersionInfo.PrereleaseVersion.ShouldNotBeNull();
     }
   }
 }

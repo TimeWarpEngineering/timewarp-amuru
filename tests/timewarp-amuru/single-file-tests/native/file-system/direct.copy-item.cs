@@ -104,11 +104,11 @@ namespace Direct_
         {
           Directory.CreateSymbolicLink(linkPath, outsideDir);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
           throw new InvalidOperationException(
             "Symlink creation is required for this test. Run on Unix or enable Windows Developer Mode.",
-            ex);
+            exception);
         }
 
         await File.WriteAllTextAsync(Path.Combine(treeDir, "local.txt"), "local");

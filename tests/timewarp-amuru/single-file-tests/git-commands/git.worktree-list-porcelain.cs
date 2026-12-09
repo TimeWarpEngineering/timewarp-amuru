@@ -40,12 +40,12 @@ detached
         CommandMock.Setup("git", "worktree", "list", "--porcelain")
           .Returns(porcelainOutput);
 
-        GitWorktreeListResult result = await Git.WorktreeListPorcelainAsync("/path/to/repo.git");
+        GitWorktreeListResult gitWorktreeListResult = await Git.WorktreeListPorcelainAsync("/path/to/repo.git");
 
-        result.Success.ShouldBeTrue();
-        result.ErrorMessage.ShouldBeNull();
-        result.Porcelain.ShouldNotBeNullOrWhiteSpace();
-        result.Porcelain!.ShouldContain("worktree");
+        gitWorktreeListResult.Success.ShouldBeTrue();
+        gitWorktreeListResult.ErrorMessage.ShouldBeNull();
+        gitWorktreeListResult.Porcelain.ShouldNotBeNullOrWhiteSpace();
+        gitWorktreeListResult.Porcelain!.ShouldContain("worktree");
       }
 
       await Task.CompletedTask;
@@ -58,12 +58,12 @@ detached
         CommandMock.Setup("git", "worktree", "list", "--porcelain")
           .ReturnsError("fatal: not a git repository", 128);
 
-        GitWorktreeListResult result = await Git.WorktreeListPorcelainAsync("/path/to/repo.git");
+        GitWorktreeListResult gitWorktreeListResult = await Git.WorktreeListPorcelainAsync("/path/to/repo.git");
 
-        result.Success.ShouldBeFalse();
-        result.Porcelain.ShouldBeNull();
-        result.ErrorMessage.ShouldNotBeNull();
-        result.ErrorMessage!.ShouldContain("not a git repository");
+        gitWorktreeListResult.Success.ShouldBeFalse();
+        gitWorktreeListResult.Porcelain.ShouldBeNull();
+        gitWorktreeListResult.ErrorMessage.ShouldNotBeNull();
+        gitWorktreeListResult.ErrorMessage!.ShouldContain("not a git repository");
       }
 
       await Task.CompletedTask;

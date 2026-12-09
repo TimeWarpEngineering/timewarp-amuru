@@ -12,72 +12,72 @@ namespace TimeWarp.Amuru.Native.Text;
 
 internal static class TextPatterns
 {
-  public static SelectStringOptions Select(SelectStringOptions? options)
+  public static SelectStringOptions Select(SelectStringOptions? selectStringOptions)
   {
-    SelectStringOptions resolved = options ?? new SelectStringOptions();
-    if (resolved.ContextBefore < 0)
+    SelectStringOptions resolvedSelectStringOptions = selectStringOptions ?? new SelectStringOptions();
+    if (resolvedSelectStringOptions.ContextBefore < 0)
     {
       throw new ArgumentOutOfRangeException(
-        nameof(options),
-        resolved.ContextBefore,
+        nameof(selectStringOptions),
+        resolvedSelectStringOptions.ContextBefore,
         "ContextBefore must be greater than or equal to zero.");
     }
 
-    if (resolved.ContextAfter < 0)
+    if (resolvedSelectStringOptions.ContextAfter < 0)
     {
       throw new ArgumentOutOfRangeException(
-        nameof(options),
-        resolved.ContextAfter,
+        nameof(selectStringOptions),
+        resolvedSelectStringOptions.ContextAfter,
         "ContextAfter must be greater than or equal to zero.");
     }
 
-    if (resolved.MaxMatches is < 0)
+    if (resolvedSelectStringOptions.MaxMatches is < 0)
     {
       throw new ArgumentOutOfRangeException(
-        nameof(options),
-        resolved.MaxMatches,
+        nameof(selectStringOptions),
+        resolvedSelectStringOptions.MaxMatches,
         "MaxMatches must be greater than or equal to zero.");
     }
 
-    return resolved;
+    return resolvedSelectStringOptions;
   }
 
-  public static ReplaceInFilesOptions Replace(ReplaceInFilesOptions? options)
+  public static ReplaceInFilesOptions Replace(ReplaceInFilesOptions? replaceInFilesOptions)
   {
-    ReplaceInFilesOptions resolved = options ?? new ReplaceInFilesOptions();
-    if (resolved.MaxReplacements is < 0)
+    ReplaceInFilesOptions resolvedReplaceInFilesOptions = replaceInFilesOptions ?? new ReplaceInFilesOptions();
+    if (resolvedReplaceInFilesOptions.MaxReplacements is < 0)
     {
       throw new ArgumentOutOfRangeException(
-        nameof(options),
-        resolved.MaxReplacements,
+        nameof(replaceInFilesOptions),
+        resolvedReplaceInFilesOptions.MaxReplacements,
         "MaxReplacements must be greater than or equal to zero.");
     }
 
-    return resolved;
+    return resolvedReplaceInFilesOptions;
   }
 
-  public static Regex Compile(string pattern, SelectStringOptions options)
+  public static Regex Compile(string pattern, SelectStringOptions selectStringOptions)
   {
     ArgumentNullException.ThrowIfNull(pattern);
-    ArgumentNullException.ThrowIfNull(options);
+    ArgumentNullException.ThrowIfNull(selectStringOptions);
     return CompileCore(
       pattern,
-      options.SimpleMatch,
-      options.CaseInsensitive,
+      selectStringOptions.SimpleMatch,
+      selectStringOptions.CaseInsensitive,
       multiline: false,
       singleline: false);
   }
 
-  public static Regex Compile(string pattern, ReplaceInFilesOptions options)
+  public static Regex Compile(string pattern, ReplaceInFilesOptions replaceInFilesOptions)
   {
     ArgumentNullException.ThrowIfNull(pattern);
-    ArgumentNullException.ThrowIfNull(options);
+    ArgumentNullException.ThrowIfNull(replaceInFilesOptions);
     return CompileCore(
       pattern,
-      options.SimpleMatch,
-      options.CaseInsensitive,
-      options.Multiline,
-      options.Singleline);
+      replaceInFilesOptions.SimpleMatch,
+      replaceInFilesOptions.CaseInsensitive,
+      replaceInFilesOptions.Multiline,
+      replaceInFilesOptions.Singleline);
   }
 
   private static Regex CompileCore(
@@ -87,23 +87,23 @@ internal static class TextPatterns
     bool multiline,
     bool singleline)
   {
-    RegexOptions flags = RegexOptions.Compiled | RegexOptions.CultureInvariant;
+    RegexOptions flagsRegexOptions = RegexOptions.Compiled | RegexOptions.CultureInvariant;
     if (caseInsensitive)
     {
-      flags |= RegexOptions.IgnoreCase;
+      flagsRegexOptions |= RegexOptions.IgnoreCase;
     }
 
     if (multiline)
     {
-      flags |= RegexOptions.Multiline;
+      flagsRegexOptions |= RegexOptions.Multiline;
     }
 
     if (singleline)
     {
-      flags |= RegexOptions.Singleline;
+      flagsRegexOptions |= RegexOptions.Singleline;
     }
 
     string body = simpleMatch ? Regex.Escape(pattern) : pattern;
-    return new Regex(body, flags);
+    return new Regex(body, flagsRegexOptions);
   }
 }

@@ -15,29 +15,29 @@ namespace TimeWarp.Amuru.Native.Text;
 
 internal sealed class TailCaptureStream : Stream
 {
-  private readonly Borrowed BorrowedStreams;
+  private readonly Borrowed BorrowedStreamsBorrowed;
 
   private sealed class Borrowed
   {
-    public Borrowed(Stream inner, Stream copy)
+    public Borrowed(Stream innerStream, Stream copyStream)
     {
-      Inner = inner;
-      Copy = copy;
+      InnerStream = innerStream;
+      CopyStream = copyStream;
     }
 
-    public Stream Inner { get; }
+    public Stream InnerStream { get; }
 
-    public Stream Copy { get; }
+    public Stream CopyStream { get; }
   }
 
   private readonly long Limit;
   private long Written;
 
-  public TailCaptureStream(Stream inner, Stream copy, long limit)
+  public TailCaptureStream(Stream innerStream, Stream copyStream, long limit)
   {
-    ArgumentNullException.ThrowIfNull(inner);
-    ArgumentNullException.ThrowIfNull(copy);
-    BorrowedStreams = new Borrowed(inner, copy);
+    ArgumentNullException.ThrowIfNull(innerStream);
+    ArgumentNullException.ThrowIfNull(copyStream);
+    BorrowedStreamsBorrowed = new Borrowed(innerStream, copyStream);
     Limit = limit;
   }
 
@@ -71,7 +71,7 @@ internal sealed class TailCaptureStream : Stream
 
   public override int Read(Span<byte> buffer)
   {
-    int read = BorrowedStreams.Inner.Read(buffer);
+    int read = BorrowedStreamsBorrowed.InnerStream.Read(buffer);
     if (read > 0)
     {
       Capture(buffer[..read]);
@@ -103,7 +103,7 @@ internal sealed class TailCaptureStream : Stream
     int take = (int)Math.Min(data.Length, room);
     try
     {
-      BorrowedStreams.Copy.Write(data[..take]);
+      BorrowedStreamsBorrowed.CopyStream.Write(data[..take]);
     }
     catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
     {

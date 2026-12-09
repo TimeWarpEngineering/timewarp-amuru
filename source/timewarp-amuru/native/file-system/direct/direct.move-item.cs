@@ -8,28 +8,16 @@
 // partial destination; delete failure after a successful copy may leave data in both places.
 // Destination-is-directory matches mv: move into dest under the source name. overwrite
 // replaces an existing file; an existing destination directory always throws.
+// - MoveItem: Same-volume moves use File.Move(string, string, bool) / Directory.Move(string, string). When
+//   that throws IOException and the source still exists (typical for cross-volume moves), the fallback is
+//   copy then delete the source. A failed copy may leave a partial destination. A failed delete after a
+//   successful copy may leave data in both places.
 #endregion
 
 namespace TimeWarp.Amuru.Native.FileSystem;
 
 public static partial class Direct
 {
-  /// <summary>
-  /// Moves or renames a file or directory.
-  /// </summary>
-  /// <param name="source">Source file or directory.</param>
-  /// <param name="destination">Destination path. An existing directory receives the source under its original name.</param>
-  /// <param name="overwrite">When true, replaces an existing file at the destination.</param>
-  /// <exception cref="FileNotFoundException">When the source does not exist.</exception>
-  /// <exception cref="IOException">When an existing file is not overwritten, when a destination directory already exists, or when the move fails.</exception>
-  /// <exception cref="UnauthorizedAccessException">When lacking permission.</exception>
-  /// <exception cref="ArgumentException">When <paramref name="source"/> or <paramref name="destination"/> is null or whitespace.</exception>
-  /// <remarks>
-  /// Same-volume moves use <see cref="File.Move(string, string, bool)"/> / <see cref="Directory.Move(string, string)"/>.
-  /// When that throws <see cref="IOException"/> and the source still exists (typical for cross-volume moves),
-  /// the fallback is copy then delete the source. A failed copy may leave a partial destination.
-  /// A failed delete after a successful copy may leave data in both places.
-  /// </remarks>
   public static void MoveItem(string source, string destination, bool overwrite = false)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(source);
@@ -65,9 +53,6 @@ public static partial class Direct
     }
   }
 
-  /// <summary>
-  /// Bash-style alias for MoveItem.
-  /// </summary>
   public static void Mv(string source, string destination, bool overwrite = false) =>
     MoveItem(source, destination, overwrite);
 

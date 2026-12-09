@@ -25,18 +25,18 @@ namespace DotNet_
 
     public static async Task BasicBuilder_Should_CreateBuilder()
     {
-      DotNetReferenceBuilder builder = DotNet.Reference();
+      DotNetReferenceBuilder dotNetReferenceBuilder = DotNet.Reference();
 
-      builder.ShouldNotBeNull();
+      dotNetReferenceBuilder.ShouldNotBeNull();
 
       await Task.CompletedTask;
     }
 
     public static async Task ProjectParameter_Should_CreateBuilderWithProject()
     {
-      DotNetReferenceBuilder builder = DotNet.Reference("MyApp.csproj");
+      DotNetReferenceBuilder dotNetReferenceBuilder = DotNet.Reference("MyApp.csproj");
 
-      builder.ShouldNotBeNull();
+      dotNetReferenceBuilder.ShouldNotBeNull();
 
       await Task.CompletedTask;
     }
