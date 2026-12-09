@@ -101,12 +101,6 @@ Round 2 (2026-12-09), effort 1, roster general, re-reviewed the delta since roun
 - Round 1: suggestion M1 open, then fixed in `dd43f4e`
 - Round 2: Done
 
-## Parked
-
-2026-12-09 at review: review verdict refused: paths outside the task kitchen were left by the previous pass: oracle-ci-fix-1-20261209t122115960z.prompt.md, read-oracle-logs.txt. Round folder: /home/steve/worktrees/github.com/TimeWarpEngineering/timewarp-amuru/task-162-remove-the-twa0023-twa0053-twa0054-opt-out-and-fix/kanban/in-progress/162-remove-the-twa0023-twa0053-twa0054-opt-out-and-fix-the-repo-under-time-warp-source-generators-1-0-0-beta-21/review/round-3. Oracle log: not recorded. Uncommitted claim worktree changes: ?? oracle-ci-fix-1-20261209t122115960z.prompt.md ?? read-oracle-logs.txt
-
-No failing command output.
-
 ## Blocked
 
 2026-12-09: review verdict refused: paths outside the task kitchen were left by the previous pass: oracle-ci-fix-1-20261209t122115960z.prompt.md, read-oracle-logs.txt. Round folder: /home/steve/worktrees/github.com/TimeWarpEngineering/timewarp-amuru/task-162-remove-the-twa0023-twa0053-twa0054-opt-out-and-fix/kanban/in-progress/162-remove-the-twa0023-twa0053-twa0054-opt-out-and-fix-the-repo-under-time-warp-source-generators-1-0-0-beta-21/review/round-3. Oracle log: not recorded. Uncommitted claim worktree changes: ?? oracle-ci-fix-1-20261209t122115960z.prompt.md ?? read-oracle-logs.txt
