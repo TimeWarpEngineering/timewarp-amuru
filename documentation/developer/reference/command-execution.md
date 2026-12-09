@@ -20,7 +20,7 @@ The same two methods exist on `CommandOptions` and on `DotNetBuilder`. Leaf tool
 
 ### Signals
 
-CliWrap 3.10.5 runs the process with `ExecuteAsync(forcefulCancellationToken, gracefulCancellationToken)`.
+CliWrap 3.12.0 runs the process with `ExecuteAsync(forcefulCancellationToken, gracefulCancellationToken)`. On .NET 11 it also sets `KillOnParentExit` where the runtime allows it, and it cancels in-flight commands when the parent process exits. Amuru does not expose a switch for that.
 
 - The graceful token fires when `Timeout` elapses. CliWrap sends the graceful signal (SIGINT on Linux and macOS, Ctrl+C on Windows).
 - The forceful token is armed for `Timeout` plus `TimeoutGracePeriod`. It also fires immediately when the caller's `CancellationToken` is cancelled. CliWrap then kills the process tree. When the direct child exits during a positive grace period, that deadline moves to `Timeout` plus twice the grace period. It does not turn off. An exit before the graceful signal leaves the original deadline in place. A descendant that keeps a pipe open is cut off at whichever deadline is armed, and the result is the child's exit code with `TimedOut` false.
