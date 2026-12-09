@@ -71,6 +71,7 @@ Gates run in this pass:
   - `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-client.send-async.cs` (same env): pass, 20/20 (after the `JsonPropertyName` fix)
   - `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.telemetry.cs` (same env): pass, 11/11
 - `./bin/dev deps check`: not run. No package reference changed, and this dev CLI has no `deps` command.
+- Fix pass 2 (review round 1, M1): `AGENTS.md` only. The package-layout line no longer says XML docs (CS1591) are enforced; it says CS1591 is silenced and a member's why goes in `#region Design`. No code changed, so no build or test gate was rerun.
 
 Smoke: run `grep -n "TWA00\(23\|53\|54\).severity" .editorconfig`. Expect no match. Run `./bin/dev build`. Expect `0 Warning(s)` and `0 Error(s)`. Run `git diff origin/master --stat -- source/*/public-api`. Expect no change. Run `./bin/dev verify-samples`. Expect all 3 samples verified.
 
@@ -78,3 +79,9 @@ Smoke: run `grep -n "TWA00\(23\|53\|54\).severity" .editorconfig`. Expect no mat
 
 - Created: 0419ac41-8a5e-4219-b5dc-413ae12783ef (2026-12-07), filed from the jenzi session for Steven
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 54ca0451-9325-4f70-ae81-7bcde9c8d662, max-turns 500, Done — 2026-12-09T12:04:05Z
+- Review oracle round 1: grok, session 01a25ab0-7f67-7760-b0d1-986397db1145 (2026-12-09). Effort 3, roster general. One open suggestion, M1. Artifacts: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`.
+- Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a25ab0-7f67-7760-b0d1-986397db1145, max-turns 200, artifacts general.md, merged.md — 2026-12-09T12:14:03Z
+
+## Review
+
+- Round 1: Blocked — open M1
