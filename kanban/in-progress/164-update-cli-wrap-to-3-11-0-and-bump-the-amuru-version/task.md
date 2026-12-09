@@ -33,6 +33,8 @@ If a newer stable CliWrap 3.x has shipped by the time this is worked, take the n
 
 - Created: c58875ea-bc4f-4051-8530-77dad7f5ab47 (2026-12-10)
 - Implement oracle: implemented by implementer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a25d15-a9ad-7e61-8958-51746c291fa1, max-turns 500, Done — 2026-12-09T23:23:55Z
+- Review oracle: claude (model claude-opus-5-5), effort 1, roster general, max-turns 80, round 1, disposition clean — 2026-12-10
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 0365e471-22f4-4252-89e3-29c67b7d74bc, max-turns 80, artifacts general.md, merged.md, disposition.md — 2026-12-09T23:25:01Z
 
 ## Goal (implementer restatement)
 
@@ -47,6 +49,10 @@ Done when:
 - `./bin/dev verify-samples` passes.
 - `ganda nuget outdated` lists nothing outdated.
 - No release is cut.
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -86,3 +92,11 @@ Gates:
 - `ganda nuget outdated --no-cache` — "All packages are up to date!"
 - `./bin/dev deps check` — not run. `./bin/dev --capabilities` has no `deps` verb.
 - Full `./bin/dev test` — not run. CI runs the aggregate suite on the pull request. Every file above has a `#if !JARIBU_MULTI` guard and is a standalone runfile.
+
+### Review disposition
+
+- Rounds: 1. Effort 1, roster: general.
+- Final counts: bug 0, suggestion 0, nit 0. All open 0, fixed 0, wontfix 0.
+- Disposition: **clean**. No findings were raised, so there are no wontfix items or escalations.
+- The goal restatement matches the task. Taking 3.12.0 over the 3.11.0 in the title is what the card asks for. No misread.
+- Artifacts: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`, `review/disposition.md`.
