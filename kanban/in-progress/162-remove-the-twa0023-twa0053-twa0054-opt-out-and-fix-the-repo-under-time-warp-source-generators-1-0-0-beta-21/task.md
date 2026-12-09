@@ -71,6 +71,13 @@ Gates run in this pass:
   - `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-client.send-async.cs` (same env): pass, 20/20 (after the `JsonPropertyName` fix)
   - `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.telemetry.cs` (same env): pass, 11/11
 - `./bin/dev deps check`: not run. No package reference changed, and this dev CLI has no `deps` command.
+- CI fix 1 (PR #160 red at merge): the `ganda repo audit --fix` commit `de5c78d` bumped TimeWarp.Ramani from 1.0.0-beta.27 to 1.0.0-beta.28. That version applies the type-stem naming to its own API: `MachineStep.Outcome` is now `MachineStep.MachineStepOutcome`, `MachineStep.Configuration` is now `MachineConfiguration`, and the generated machine's `StepObserver` is now `MachineStepObserver`. Fixed in `json-rpc-client.cs` and three test files. Gates rerun after the bump:
+  - `./bin/dev build`: pass, 0 warnings, 0 errors
+  - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-completion-machine.send-async.cs`: pass, 19/19
+  - `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-session-machine.send-async.cs`: pass, 31/31
+  - `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-session-machine.send-async.guard.cs`: pass, 14/14
+  - `dotnet run --file run-tests.cs` (in `tests/timewarp-amuru/multi-file-runners`, run to compile every test against the bumped Nuru, Terminal and Ramani versions): pass, 1,115 total, 1,114 passed, 1 skipped
+  - `dotnet run --file tools/dev-cli/dev.cs -- self-install`: pass. `./bin/dev verify-samples`: pass, 3 of 3
 - Fix pass 2 (review round 1, M1): `AGENTS.md` only. The package-layout line no longer says XML docs (CS1591) are enforced; it says CS1591 is silenced and a member's why goes in `#region Design`. No code changed, so no build or test gate was rerun.
 
 Smoke: run `grep -n "TWA00\(23\|53\|54\).severity" .editorconfig`. Expect no match. Run `./bin/dev build`. Expect `0 Warning(s)` and `0 Error(s)`. Run `git diff origin/master --stat -- source/*/public-api`. Expect no change. Run `./bin/dev verify-samples`. Expect all 3 samples verified.

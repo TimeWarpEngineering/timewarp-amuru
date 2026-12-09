@@ -39,7 +39,7 @@ namespace CommandCompletionMachine_
 
       MachineStep machineStep = await run.CommandCompletionMachine.SendAsync(new ChildExited(3));
 
-      machineStep.Outcome.ShouldBe(MachineStepOutcome.Taken);
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       run.CommandCompletionMachine.State.ShouldBe(CommandCompletionState.Exited);
       run.CommandCompletionContext.LastOutputCommandOutput.ShouldNotBeNull();
       run.CommandCompletionContext.LastOutputCommandOutput.ExitCode.ShouldBe(3);
@@ -57,7 +57,7 @@ namespace CommandCompletionMachine_
 
       MachineStep machineStep = await run.CommandCompletionMachine.SendAsync(new TimeoutElapsed());
 
-      machineStep.Outcome.ShouldBe(MachineStepOutcome.Taken);
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       run.CommandCompletionMachine.State.ShouldBe(CommandCompletionState.Interrupting);
       run.CommandCompletionContext.LastOutputCommandOutput.ShouldBeNull();
     }
@@ -69,7 +69,7 @@ namespace CommandCompletionMachine_
 
       MachineStep machineStep = await run.CommandCompletionMachine.SendAsync(new ChildExited(130));
 
-      machineStep.Outcome.ShouldBe(MachineStepOutcome.Taken);
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       run.CommandCompletionMachine.State.ShouldBe(CommandCompletionState.Exited);
       run.CommandCompletionContext.LastOutputCommandOutput.ShouldNotBeNull();
       run.CommandCompletionContext.LastOutputCommandOutput.ExitCode.ShouldBe(130);
@@ -83,7 +83,7 @@ namespace CommandCompletionMachine_
 
       MachineStep machineStep = await run.CommandCompletionMachine.SendAsync(new GraceElapsed());
 
-      machineStep.Outcome.ShouldBe(MachineStepOutcome.Taken);
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       run.CommandCompletionMachine.State.ShouldBe(CommandCompletionState.TimedOut);
       run.CommandCompletionContext.LastOutputCommandOutput.ShouldNotBeNull();
       run.CommandCompletionContext.LastOutputCommandOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
@@ -150,7 +150,7 @@ namespace CommandCompletionMachine_
 
       MachineStep machineStep = await run.CommandCompletionMachine.SendAsync(new GraceElapsed());
 
-      machineStep.Outcome.ShouldBe(MachineStepOutcome.Taken);
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       run.CommandCompletionMachine.State.ShouldBe(CommandCompletionState.TimedOut);
       run.CommandCompletionContext.LastOutputCommandOutput.ShouldNotBeNull();
       run.CommandCompletionContext.LastOutputCommandOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
@@ -296,7 +296,7 @@ namespace CommandCompletionMachine_
       string reason)
     {
       MachineStep machineStep = await commandCompletionMachine.SendAsync(signal);
-      machineStep.Outcome.ShouldBe(MachineStepOutcome.Refused);
+      machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Refused);
       machineStep.Reason.ShouldBe(reason);
       commandCompletionMachine.State.ShouldBe(commandCompletionState);
     }

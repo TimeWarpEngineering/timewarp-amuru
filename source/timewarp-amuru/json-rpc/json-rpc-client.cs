@@ -127,7 +127,7 @@ public sealed class JsonRpcClient : IAsyncDisposable
     }
 
     MachineStep machineStep = await JsonRpcSessionMachine.SendAsync(new Dispose()).ConfigureAwait(false);
-    if (machineStep.Outcome == MachineStepOutcome.Refused)
+    if (machineStep.MachineStepOutcome == MachineStepOutcome.Refused)
     {
       await JsonRpcChildProcess.StopAsync(CancellationToken.None).ConfigureAwait(false);
       return;
@@ -333,7 +333,7 @@ public sealed class JsonRpcClient : IAsyncDisposable
 
   private static void ThrowIfRefused(MachineStep machineStep)
   {
-    if (machineStep.Outcome == MachineStepOutcome.Refused)
+    if (machineStep.MachineStepOutcome == MachineStepOutcome.Refused)
     {
       throw new JsonRpcException(machineStep.Reason ?? "the JSON-RPC session refused the signal");
     }
