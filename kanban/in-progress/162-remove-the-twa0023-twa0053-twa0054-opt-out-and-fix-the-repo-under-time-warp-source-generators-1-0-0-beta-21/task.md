@@ -75,6 +75,10 @@ Gates run in this pass:
 
 Smoke: run `grep -n "TWA00\(23\|53\|54\).severity" .editorconfig`. Expect no match. Run `./bin/dev build`. Expect `0 Warning(s)` and `0 Error(s)`. Run `git diff origin/master --stat -- source/*/public-api`. Expect no change. Run `./bin/dev verify-samples`. Expect all 3 samples verified.
 
+### Review disposition
+
+Round 2 (2026-12-09), effort 1, roster general, re-reviewed the delta since round 1. The product delta is `AGENTS.md` in `dd43f4e`. M1 is fixed: the package-layout line says CS1591 is silenced in the root `Directory.Build.props` and a member's why goes in `#region Design`. No new findings. Final counts: bug 0 open, suggestion 1 fixed, nit 0. Open count 0. Outcome clean. No wontfix and no escalation. The implementer restatement matches the original task, so there is no misread under Learnings. Paths: `review/review-framework.md`, `review/round-2/general.md`, `review/round-2/merged.md`, `review/disposition.md`. Round 1 stays at `review/round-1/`. This review did not re-run build, test, or audit. The fix-pass note above covers the docs-only change.
+
 ## Session
 
 - Created: 0419ac41-8a5e-4219-b5dc-413ae12783ef (2026-12-07), filed from the jenzi session for Steven
@@ -82,7 +86,9 @@ Smoke: run `grep -n "TWA00\(23\|53\|54\).severity" .editorconfig`. Expect no mat
 - Review oracle round 1: grok, session 01a25ab0-7f67-7760-b0d1-986397db1145 (2026-12-09). Effort 3, roster general. One open suggestion, M1. Artifacts: `review/review-framework.md`, `review/round-1/general.md`, `review/round-1/merged.md`.
 - Review oracle: review by reviewer-grok (grok, vendor xai, model grok-4.7, response model grok-4.7-build), session 01a25ab0-7f67-7760-b0d1-986397db1145, max-turns 200, artifacts general.md, merged.md — 2026-12-09T12:14:03Z
 - Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 8916cc2a-08b2-42d9-82f6-9b5c17e93e96, max-turns 500, Done — 2026-12-09T12:14:32Z
+- Review oracle round 2: grok, session 01a25aba-1090-70b3-9fe8-c61aac7f2e7c (2026-12-09). Effort 1, roster general. Re-reviewed the `AGENTS.md` delta. M1 fixed. No new findings. Disposition clean. Artifacts: `review/round-2/general.md`, `review/round-2/merged.md`, `review/disposition.md`.
 
 ## Review
 
-- Round 1: Blocked — open M1
+- Round 1: suggestion M1 open, then fixed in `dd43f4e`
+- Round 2: Done
