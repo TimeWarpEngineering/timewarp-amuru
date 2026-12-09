@@ -77,3 +77,4 @@ Smoke: run `grep -n "TWA00\(23\|53\|54\).severity" .editorconfig`. Expect no mat
 ## Session
 
 - Created: 0419ac41-8a5e-4219-b5dc-413ae12783ef (2026-12-07), filed from the jenzi session for Steven
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 54ca0451-9325-4f70-ae81-7bcde9c8d662, max-turns 500, Done — 2026-12-09T12:04:05Z
