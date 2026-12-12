@@ -62,6 +62,12 @@ Acceptance:
 
 - Created: dfb71e8d-9d74-4169-b55d-fe232a9f610d (2026-12-12)
 - Implement oracle: implemented by implementer-cursor (cursor, vendor unknown, model cursor-grok-4.6-high, response model Grok 4.6 High), session b39e7fe9-f746-4a42-b825-38b91f3527af, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-12T00:46:16Z
+- Review oracle: claude-opus-5-5 (Claude Code), effort 1, roster general, turn cap 80; disposition accepted-exceptions — 2026-12-12
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 0db9caa1-9044-4362-9c71-b53a2e6a6760, max-turns 80, artifacts general.md, merged.md, disposition.md — 2026-12-12T00:47:29Z
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -92,3 +98,20 @@ Gates:
 - `ganda nuget outdated --no-cache` — "All packages are up to date!"
 - `./bin/dev deps check` — not run. `./bin/dev --capabilities` has no `deps` verb.
 - Full `./bin/dev test` — not run. CI runs the aggregate suite on the pull request. Every file above has a `#if !JARIBU_MULTI` guard and is a standalone runfile.
+
+### Review disposition
+
+- Rounds: 1. Effort 1, roster general (claude-opus-5-5).
+- Final counts: bug 0, suggestion 0, nit 1 wontfix; 0 open.
+- Disposition: accepted-exceptions. M1 (nit): the full test suite was deferred to CI while
+  the checklist marks tests passing. Accepted because `## Results` states the gap and the
+  walk merge waits for green CI, which runs the aggregate suite.
+- Paths: `review/review-framework.md`, `review/round-1/general.md`,
+  `review/round-1/merged.md`, `review/disposition.md`.
+
+## Learnings
+
+- Misread (review round 1): the task requires "the full test suite passes", but the
+  restatement narrowed that to "Covering tests ... pass". The implementer ran four
+  runfiles and left the full suite to CI. A restatement should carry a "full suite"
+  requirement as written, or record why it defers to CI.
