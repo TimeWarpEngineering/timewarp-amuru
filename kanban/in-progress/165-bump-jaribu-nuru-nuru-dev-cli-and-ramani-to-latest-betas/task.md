@@ -61,6 +61,7 @@ Acceptance:
 ## Session
 
 - Created: dfb71e8d-9d74-4169-b55d-fe232a9f610d (2026-12-12)
+- Implement oracle: implemented by implementer-cursor (cursor, vendor unknown, model cursor-grok-4.6-high, response model Grok 4.6 High), session b39e7fe9-f746-4a42-b825-38b91f3527af, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-12T00:46:16Z
 
 ## Notes
 
