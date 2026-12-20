@@ -13,7 +13,7 @@
 
 ## Results
 
-Bumps the dev-only TimeWarp.Nuru and TimeWarp.Nuru.DevCli pins in `Directory.Packages.props` from 4.0.0-beta.22 to 4.0.0-beta.26. Only the dev CLI (`tools/dev-cli`) references them. The dev CLI restores, compiles, and AOT-publishes against beta.26 under `TreatWarningsAsErrors` with no new diagnostics, so no `ganda repo fix` or hand fix was needed. `source/Directory.Build.props` `<Version>` is unchanged (no release in this wave).
+Bumps the dev-only TimeWarp.Nuru and TimeWarp.Nuru.DevCli pins in `Directory.Packages.props` from 4.0.0-beta.22 to 4.0.0-beta.26. Only the dev CLI (`tools/dev-cli`) references them. The dev CLI restores, compiles, and AOT-publishes against beta.26 under `TreatWarningsAsErrors` with no new diagnostics, so no `ganda repo fix` or hand fix was needed. `ganda repo audit --fix` also made three changes, committed as the audit baseline. Its `package-pin-currency` check bumped TimeWarp.Jaribu 1.0.0-beta.22 -> 1.0.0-beta.23 (tests) and TimeWarp.Ramani 1.0.0-beta.30 -> 1.0.0-beta.32 (a runtime dependency of TimeWarp.Amuru). Its `released-version` check then bumped `source/Directory.Build.props` `<Version>` 3.0.0-beta.15 -> 3.0.0-beta.16. The repo builds clean on those pins, and the Ramani state-machine tests pass. The bump does not cut a release.
 
 ### How to validate
 
@@ -26,4 +26,13 @@ Gates:
 - `dotnet run --file tools/dev-cli/dev.cs -- self-install`: succeeded; runfile `project.assets.json` resolves `TimeWarp.Nuru/4.0.0-beta.26`; no warnings or errors.
 - New diagnostic ids after the bump: none, so no `ganda repo fix <ID>` run.
 - Test files: none added or edited, and no production code changed (dev-only pins), so no test file covers the change; CI runs the full suite.
-- `ganda repo audit --fix`: pass, 45 passed, 0 failed, 0 warnings; it changed no files.
+- `ganda repo audit --fix` (first run): 45 passed; fixed `package-pin-currency` (Jaribu beta.23, Ramani beta.32) and `released-version` (3.0.0-beta.16).
+- `./bin/dev build` (after the audit's pins): succeeded, 0 warnings, 0 errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-completion-machine.send-async.cs`: 19/19 passed (Ramani generator).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-session-machine.send-async.cs`: 31/31 passed (Ramani generator).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-session-machine.send-async.guard.cs`: 14/14 passed (Ramani generator).
+
+## Spec corrections
+
+- Original: "Filter: TimeWarp.Nuru*" and "Do not change <Version> in source/Directory.Build.props". Change: `ganda repo audit --fix` (`package-pin-currency`) also bumps TimeWarp.Jaribu and TimeWarp.Ramani. Because Ramani is a runtime dependency, `released-version` bumps `<Version>` to 3.0.0-beta.16. Audit fixes are policy, and the host audit fails without them. The goal holds: refresh the outdated pins, with no release cut. The version bump rides with this product change, per tw-release.
+- `ganda repo audit --fix` (second run, final tree): pass, 45 passed, 0 failed, 0 warnings; no further changes.
