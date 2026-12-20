@@ -1,0 +1,8 @@
+{
+  "round": 1,
+  "reviewer": {
+    "profile": "reviewer-codex",
+    "model": "gpt-6.3-astra"
+  },
+  "result": {"summary":"Round 1 review is clean. Both requested Nuru packages are pinned to 4.0.0-beta.26. The additional Jaribu, Ramani and shared version updates follow the mandatory audit policy. Recorded validation includes a successful CLI self-install, clean builds, 64 passing state-machine tests and 45 passing audit checks. No new diagnostics were reported. Review disposition is recorded in work.md. The full test suite remains with CI.","oracleResult":"Done","detail":"","headCommit":"e06eec8ec73ce9191f3ef9cf0c855dcc35198176","findings":[],"axes":[{"axis":"general","prose":"Compared the original task with the implementer restatement, package diff, consumer references and validation record. Both Nuru references resolve through central package management and remain confined to the dev CLI. The audit-required changes are documented and covered by the recorded build and targeted tests. No missing pins, weakened checks, goal misreads or actionable defects were found."}],"evidence":[]}
+}
