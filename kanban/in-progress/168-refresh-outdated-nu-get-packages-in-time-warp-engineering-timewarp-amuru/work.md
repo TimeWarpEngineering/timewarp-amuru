@@ -15,6 +15,10 @@
 
 Bumps the dev-only TimeWarp.Nuru and TimeWarp.Nuru.DevCli pins in `Directory.Packages.props` from 4.0.0-beta.22 to 4.0.0-beta.26. Only the dev CLI (`tools/dev-cli`) references them. The dev CLI restores, compiles, and AOT-publishes against beta.26 under `TreatWarningsAsErrors` with no new diagnostics, so no `ganda repo fix` or hand fix was needed. `ganda repo audit --fix` also made three changes, committed as the audit baseline. Its `package-pin-currency` check bumped TimeWarp.Jaribu 1.0.0-beta.22 -> 1.0.0-beta.23 (tests) and TimeWarp.Ramani 1.0.0-beta.30 -> 1.0.0-beta.32 (a runtime dependency of TimeWarp.Amuru). Its `released-version` check then bumped `source/Directory.Build.props` `<Version>` 3.0.0-beta.15 -> 3.0.0-beta.16. The repo builds clean on those pins, and the Ramani state-machine tests pass. The bump does not cut a release.
 
+### Review
+
+Round 1 (general, effort 1) was clean. Zero bugs, suggestions or nits, with no open findings or exceptions. The recorded CLI self-install covers both Nuru pins. The post-audit build and 64 passing state-machine tests cover the additional dependency updates. See `review/review-framework.md`, `review/round-1/merged.md` and `review/round-1/verdict.json`.
+
 ### How to validate
 
 Smoke: `dotnet run --file tools/dev-cli/dev.cs -- self-install`, then `./bin/dev --capabilities`.
@@ -40,3 +44,8 @@ Gates:
 ## Session
 
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 652880e4-9a52-4d07-85f1-0d97e8de6530, max-turns 500, Done — 2026-12-20T17:00:40Z
+- Review oracle: review by reviewer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 80), artifacts verdict.json — 2026-12-20T17:01:42Z
+
+## Review
+
+- Round 1: Done
