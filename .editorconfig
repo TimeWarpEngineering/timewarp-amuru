@@ -333,7 +333,7 @@ dotnet_diagnostic.CA1062.severity = suggestion
 #### ganda repo audit settings ####
 
 # TWA0038 (TimeWarp.SourceGenerators 1.0.0-beta.16): per-file line limit for the files in
-# .timewarp/line-cap-baseline.json, the shrink-only ratchet the source-file-line-cap audit already holds.
+# .tools/timewarp/ganda/audit/line-cap-baseline.json, the shrink-only ratchet the source-file-line-cap audit already holds.
 # max_lines is the current count, so the build fails if one of these grows. Every other file keeps 500.
 # Splitting them is separate work, not part of a dependency refresh. task 146
 [source/timewarp-amuru-tools/dot-net-commands/dot-net.new.cs]

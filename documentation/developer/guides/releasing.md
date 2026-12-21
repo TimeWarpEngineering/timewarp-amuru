@@ -58,7 +58,7 @@ trigger has no paths filter either, so every pull request reports `CI`. On a pul
 request, `dev workflow` first calls `PullRequestBuildClassifier` (from
 `TimeWarp.Nuru.DevCli`). It skips build and test, and exits 0, only when every
 changed path is a declared non-build path (kanban, docs, ...). Extra build paths
-for this repo are declared in `.timewarp/dev.jsonc` under `pullRequestBuild.buildPaths`.
+for this repo are declared in `.tools/timewarp/dev-cli/dev.jsonc` under `pullRequestBuild.buildPaths`.
 
 ### 2. Cut the release with `dev release`
 
