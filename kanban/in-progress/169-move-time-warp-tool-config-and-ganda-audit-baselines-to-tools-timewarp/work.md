@@ -13,6 +13,10 @@
 - Done when, on the merged default branch, `.timewarp/dev.jsonc`, `.timewarp/ganda.jsonc`, `.timewarp/suppression-baseline.json`, `.timewarp/line-cap-baseline.json`, `.timewarp/source-comments-baseline.json` and `.timewarp/region-annotations-baseline.json` are all missing.
 - Recheck first: test those conditions again before changing anything.
 
+## Review
+
+- Round 1: Blocked — open M1
+
 ## Notes
 
 - Recheck (2026-12-21): `.timewarp/dev.jsonc`, `.timewarp/suppression-baseline.json` and `.timewarp/line-cap-baseline.json` are present; the other three are missing. The change is needed.
@@ -70,6 +74,13 @@ Checks:
 - Q11 after merge: Flow 273
 ```
 
+### Review disposition
+
+Round 1 (general, effort 1) requires a fix pass. M1 is the only open bug. There are no suggestions, nits, fixed findings, or accepted exceptions. The recorded Q4 probes cover the scratch worktree. Q5 still needs the same classification decisions from the claimed worktree root and a nested directory. See `review/review-framework.md`, `review/round-1/merged.md` and `review/round-1/verdict.json`.
+
 ## Session
 
+- Round 1 review by Codex (general, effort 1) with read-only reference search by gpt-6-luna. Reviewed `128ef2e9d720a0fcf57fcb2e4c731f7b481742ca` against revision 2 and the recorded gates.
+
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 073335f8-54bb-497e-b9a7-ee805249afa5, max-turns 500, Done — 2026-12-21T08:29:25Z
+- Review oracle: review by reviewer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 80), artifacts verdict.json — 2026-12-21T08:30:58Z

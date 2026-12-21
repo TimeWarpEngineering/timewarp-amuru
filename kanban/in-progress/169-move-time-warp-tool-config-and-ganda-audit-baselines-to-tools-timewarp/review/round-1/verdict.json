@@ -1,0 +1,8 @@
+{
+  "round": 1,
+  "reviewer": {
+    "profile": "reviewer-codex",
+    "model": "gpt-6.3-astra"
+  },
+  "result": {"summary":"Reviewed task 169 against the pinned migration specification and recorded validation. All three files retain their original bytes and modes, and the four reference updates are permitted. The recorded build and audit passed. Q5 remains incomplete because classification was checked only in a scratch worktree. Recorded the review disposition in work.md and left it unstaged.","oracleResult":"Blocked","detail":"fix pass needed for open findings M1","headCommit":"128ef2e9d720a0fcf57fcb2e4c731f7b481742ca","findings":[{"id":"M1","severity":"bug","status":"open","location":"kanban/in-progress/169-move-time-warp-tool-config-and-ganda-audit-baselines-to-tools-timewarp/work.md:64","axis":"general","text":"Violation. Q5 explicitly requires DevCli classification from the claimed worktree root and a nested directory. The recorded result confirms that both probes ran only in a separate scratch worktree, leaving configuration discovery in the actual claim unverified. Run the Q5 probes from both locations in the claim using the existing probe commits, protect or restore bin/dev as needed, and record the decisions and any warnings. The pinned Q5 check prevents recurrence."}],"axes":[{"axis":"general","prose":"Compared the task and implementer restatement with revision 2 of the pinned specification. Verified the three unchanged renames, canonical destinations, allowed reference updates, workflow triggers, and recorded build, audit, classification and ratchet results. Found no product defect or goal misread. The missing claimed-worktree Q5 validation requires a fix pass. No gates were rerun."}],"evidence":[]}
+}
