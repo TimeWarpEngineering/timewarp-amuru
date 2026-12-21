@@ -46,7 +46,7 @@ public sealed class NuGetPackageService : INuGetPackageService
     : this
     (
       ProcessRegistrations,
-      static (request, cancellationToken) => SharedHttpClient.SendAsync(request, cancellationToken)
+      static (httpRequestMessage, cancellationToken) => SharedHttpClient.SendAsync(httpRequestMessage, cancellationToken)
     )
   {
   }
@@ -79,7 +79,7 @@ public sealed class NuGetPackageService : INuGetPackageService
   {
     ArgumentNullException.ThrowIfNull(httpMessageHandler);
     HttpMessageInvoker httpMessageInvoker = new(httpMessageHandler, disposeHandler: false);
-    return (request, cancellationToken) => httpMessageInvoker.SendAsync(request, cancellationToken);
+    return (httpRequestMessage, cancellationToken) => httpMessageInvoker.SendAsync(httpRequestMessage, cancellationToken);
   }
 
   public async Task<NuGetSearchResult?> SearchAsync(string packageId, CancellationToken cancellationToken = default)
@@ -95,8 +95,8 @@ public sealed class NuGetPackageService : INuGetPackageService
     #pragma warning disable IDE0007
     List<NuGetPackageVersion> packageVersions = registrationSnapshot.Versions
 #pragma warning restore IDE0007
-      .OrderByDescending(static v => v.NuGetVersion, VersionComparer.Default)
-      .Select(static v => new NuGetPackageVersion(v.NuGetVersion.ToNormalizedString(), Listed: v.Listed))
+      .OrderByDescending(static registeredPackageVersion => registeredPackageVersion.NuGetVersion, VersionComparer.Default)
+      .Select(static registeredPackageVersion => new NuGetPackageVersion(registeredPackageVersion.NuGetVersion.ToNormalizedString(), Listed: registeredPackageVersion.Listed))
       .ToList();
 
     return new NuGetSearchResult(packageId, packageVersions);

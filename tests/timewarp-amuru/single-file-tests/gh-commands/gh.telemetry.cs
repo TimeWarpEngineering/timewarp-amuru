@@ -75,9 +75,9 @@ namespace Gh_
 
       exitCode.ShouldBe(8);
       commandOutput.Success.ShouldBeTrue();
-      string[] names = [.. SpansOf(parentActivity).Select(span => span.DisplayName)];
+      string[] names = [.. SpansOf(parentActivity).Select(spanActivity => spanActivity.DisplayName)];
       names.ShouldBe(["gh pr checks", "gh release list"], ignoreOrder: true);
-      SpansOf(parentActivity).Single(span => span.DisplayName == "gh pr checks").GetTagItem("gh.exit_code").ShouldBe(8);
+      SpansOf(parentActivity).Single(spanActivity => spanActivity.DisplayName == "gh pr checks").GetTagItem("gh.exit_code").ShouldBe(8);
     }
 
     public static async Task NonZeroExit_Should_SetErrorStatusWithTheExitCode()
@@ -119,7 +119,7 @@ namespace Gh_
 
       commandOutput.Stdout.Trim().ShouldBe(Token);
       Activity spanActivity = SpansOf(parentActivity).ShouldHaveSingleItem();
-      string[] keys = [.. spanActivity.TagObjects.Select(tag => tag.Key)];
+      string[] keys = [.. spanActivity.TagObjects.Select(tagKeyValuePair => tagKeyValuePair.Key)];
       keys.ShouldBe(["gh.command", "gh.exit_code", "gh.elapsed_ms"], ignoreOrder: true);
       AssertNoTagContains(spanActivity, Token);
       spanActivity.Events.ShouldBeEmpty();
@@ -210,7 +210,7 @@ namespace Gh_
     {
       ActivityListener activityListener = new()
       {
-        ShouldListenTo = source => source.Name == Gh.ActivitySourceName,
+        ShouldListenTo = activitySource => activitySource.Name == Gh.ActivitySourceName,
         Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
         ActivityStopped = StoppedConcurrentQueue.Enqueue,
       };
@@ -228,7 +228,7 @@ namespace Gh_
     }
 
     private static List<Activity> SpansOf(Activity parentActivity) =>
-      [.. StoppedConcurrentQueue.Where(span => span.TraceId == parentActivity.TraceId)];
+      [.. StoppedConcurrentQueue.Where(spanActivity => spanActivity.TraceId == parentActivity.TraceId)];
 
     private static void AssertNoTagContains(Activity spanActivity, string text)
     {

@@ -61,7 +61,7 @@ public class DotNetMsBuildBuilder : ICommandBuilder<DotNetMsBuildBuilder>
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(name);
     ArgumentNullException.ThrowIfNull(value);
-    int index = Properties.FindIndex(property => string.Equals(property.Key, name, StringComparison.Ordinal));
+    int index = Properties.FindIndex(propertyKeyValuePair => string.Equals(propertyKeyValuePair.Key, name, StringComparison.Ordinal));
     KeyValuePair<string, string> entryKeyValuePair = new(name, value);
     if (index >= 0)
     {

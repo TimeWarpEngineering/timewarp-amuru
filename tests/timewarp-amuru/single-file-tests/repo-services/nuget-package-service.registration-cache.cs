@@ -18,9 +18,9 @@ namespace NuGetPackageService_
 
     public static async Task RepeatSearchAndLatest_Should_DownloadTheWalkOnce()
     {
-      using RecordingHandler recordingHandler = new(static (request, _) =>
+      using RecordingHandler recordingHandler = new(static (httpRequestMessage, _) =>
       {
-        string uri = request.RequestUri!.AbsoluteUri;
+        string uri = httpRequestMessage.RequestUri!.AbsoluteUri;
         if (uri.EndsWith("/index.json", StringComparison.Ordinal))
         {
           return Task.FromResult(Json("""
@@ -55,7 +55,7 @@ namespace NuGetPackageService_
       nuGetSearchResult.ShouldNotBeNull();
       againNuGetSearchResult.ShouldNotBeNull();
       nuGetSearchResult.Versions.Count.ShouldBe(6);
-      againNuGetSearchResult.Versions.Select(static version => version.Version).ShouldBe(nuGetSearchResult.Versions.Select(static version => version.Version));
+      againNuGetSearchResult.Versions.Select(static nuGetPackageVersion => nuGetPackageVersion.Version).ShouldBe(nuGetSearchResult.Versions.Select(static nuGetPackageVersion => nuGetPackageVersion.Version));
       Version(nuGetSearchResult, "2.0.0").Listed.ShouldBeFalse();
       Version(nuGetSearchResult, "4.0.0-beta").Listed.ShouldBeFalse();
       Version(nuGetSearchResult, "1.5.0").Listed.ShouldBeTrue();
@@ -91,7 +91,7 @@ namespace NuGetPackageService_
       latestPackageVersionInfo.ShouldBeNull();
       nuGetSearchResult.ShouldNotBeNull();
       nuGetSearchResult.Versions.Count.ShouldBe(2);
-      nuGetSearchResult.Versions.All(static version => !version.Listed).ShouldBeTrue();
+      nuGetSearchResult.Versions.All(static nuGetPackageVersion => !nuGetPackageVersion.Listed).ShouldBeTrue();
       recordingHandler.RequestCount.ShouldBe(1);
     }
 
@@ -326,7 +326,7 @@ namespace NuGetPackageService_
     }
 
     private static NuGetPackageVersion Version(NuGetSearchResult nuGetSearchResult, string version) =>
-      nuGetSearchResult.Versions.Single(entry => entry.Version == version);
+      nuGetSearchResult.Versions.Single(nuGetPackageVersion => nuGetPackageVersion.Version == version);
 
     private static HttpResponseMessage Json(string json)
     {

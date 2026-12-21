@@ -184,8 +184,8 @@ namespace CommandResult_
 
       IReadOnlyList<OutputLine> lines = commandOutput.OutputLines;
       lines.Count.ShouldBe(InterleavedCount * 2);
-      lines.Take(InterleavedCount).All(line => !line.IsError).ShouldBeTrue();
-      lines.Skip(InterleavedCount).All(line => line.IsError).ShouldBeTrue();
+      lines.Take(InterleavedCount).All(outputLine => !outputLine.IsError).ShouldBeTrue();
+      lines.Skip(InterleavedCount).All(outputLine => outputLine.IsError).ShouldBeTrue();
     }
 
     [Timeout(60000)]

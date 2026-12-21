@@ -282,7 +282,7 @@ namespace JsonRpcClient_
       initializeResult.ProtocolVersion.ShouldBe("2025-06-18");
       initializeResult.ServerInfo.Name.ShouldBe("mcp-stdio-server");
       toolsListResult.ShouldNotBeNull();
-      toolsListResult.Tools.ShouldContain(tool => tool.Name == "add");
+      toolsListResult.Tools.ShouldContain(toolInfo => toolInfo.Name == "add");
     }
 
     public static Task ConfiguredStandardInput_Should_RefuseAsJsonRpcClient()

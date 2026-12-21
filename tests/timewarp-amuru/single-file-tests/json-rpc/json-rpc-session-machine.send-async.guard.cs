@@ -261,7 +261,7 @@ namespace JsonRpcSessionMachine_
       fakeJsonRpcProcessSeam.StopCount.ShouldBe(1);
       jsonRpcSessionContext.InFlight["7"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
       jsonRpcSessionContext.InFlight["7"].Payload.ShouldBe("the child exited");
-      stepLog.Snapshot().ShouldContain(candidate => candidate.Signal is ChildExited && candidate.MachineStepOutcome == MachineStepOutcome.Taken);
+      stepLog.Snapshot().ShouldContain(machineStep => machineStep.Signal is ChildExited && machineStep.MachineStepOutcome == MachineStepOutcome.Taken);
     }
 
     private static (JsonRpcSessionMachine Machine, JsonRpcSessionContext Context, FakeJsonRpcProcessSeam Seam) Create()

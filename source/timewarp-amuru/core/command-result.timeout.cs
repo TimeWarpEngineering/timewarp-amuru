@@ -78,9 +78,9 @@ public partial class CommandResult
           teeCommand.StandardOutputPipe,
           PipeTarget.ToDelegate
           (
-            async (line, token) =>
+            async (line, pipeCancellationToken) =>
             {
-              await channel.Writer.WriteAsync(new StandardOutputCommandEvent(line), token).ConfigureAwait(false);
+              await channel.Writer.WriteAsync(new StandardOutputCommandEvent(line), pipeCancellationToken).ConfigureAwait(false);
             },
             Encoding.Default
           )
@@ -93,9 +93,9 @@ public partial class CommandResult
           teeCommand.StandardErrorPipe,
           PipeTarget.ToDelegate
           (
-            async (line, token) =>
+            async (line, pipeCancellationToken) =>
             {
-              await channel.Writer.WriteAsync(new StandardErrorCommandEvent(line), token).ConfigureAwait(false);
+              await channel.Writer.WriteAsync(new StandardErrorCommandEvent(line), pipeCancellationToken).ConfigureAwait(false);
             },
             Encoding.Default
           )

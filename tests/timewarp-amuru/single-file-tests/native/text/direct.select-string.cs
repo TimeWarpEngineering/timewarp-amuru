@@ -138,8 +138,8 @@ public class SelectString_Given_
       List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("x", directory, selectStringOptions));
 
       matches.Count.ShouldBe(2);
-      matches.Select(match => match.Path).OrderBy(path => path, StringComparer.Ordinal).ShouldBe([first, second]);
-      matches.ShouldAllBe(match => match.LineNumber == 1);
+      matches.Select(textMatch => textMatch.Path).OrderBy(path => path, StringComparer.Ordinal).ShouldBe([first, second]);
+      matches.ShouldAllBe(textMatch => textMatch.LineNumber == 1);
     }
     finally
     {
@@ -156,7 +156,7 @@ public class SelectString_Given_
       Text.SelectStringOptions selectStringOptions = new() { MaxMatches = 2 };
       List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("o", path, selectStringOptions));
 
-      matches.Select(match => match.LineNumber).ShouldBe([1, 1, 2, 2]);
+      matches.Select(textMatch => textMatch.LineNumber).ShouldBe([1, 1, 2, 2]);
     }
     finally
     {

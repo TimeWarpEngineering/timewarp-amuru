@@ -33,8 +33,8 @@ namespace ShellBuilder_
       }
 
       lines.Count.ShouldBeGreaterThanOrEqualTo(3);
-      lines.Any(l => l.Text.Contains("line1", StringComparison.Ordinal) && !l.IsError).ShouldBeTrue();
-      lines.Any(l => l.Text.Contains("error", StringComparison.Ordinal) && l.IsError).ShouldBeTrue();
+      lines.Any(outputLine => outputLine.Text.Contains("line1", StringComparison.Ordinal) && !outputLine.IsError).ShouldBeTrue();
+      lines.Any(outputLine => outputLine.Text.Contains("error", StringComparison.Ordinal) && outputLine.IsError).ShouldBeTrue();
     }
 
     public static async Task StreamStdout_Should_YieldOnlyStdout()

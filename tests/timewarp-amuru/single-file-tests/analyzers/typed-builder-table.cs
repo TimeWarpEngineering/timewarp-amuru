@@ -36,7 +36,7 @@ namespace TypedBuilderTable_
 
     public static async Task EveryDotNetBuilder_Should_HaveATableRow()
     {
-      HashSet<string> rowMethods = [.. TypedBuilderTable.DotNetRows.SelectMany(row => row.Methods)];
+      HashSet<string> rowMethods = [.. TypedBuilderTable.DotNetRows.SelectMany(typedBuilderRow => typedBuilderRow.Methods)];
 
       string[] missing = [.. PublicStaticMethodNames(typeof(DotNet))
         .Where(name => !EntryPoints.Contains(name) && !rowMethods.Contains(name))];
@@ -50,7 +50,7 @@ namespace TypedBuilderTable_
       HashSet<string> builders = [.. PublicStaticMethodNames(typeof(DotNet))];
 
       string[] stale = [.. TypedBuilderTable.DotNetRows
-        .SelectMany(row => row.Methods)
+        .SelectMany(typedBuilderRow => typedBuilderRow.Methods)
         .Where(method => !builders.Contains(method))
         .Distinct()];
 
@@ -63,7 +63,7 @@ namespace TypedBuilderTable_
       HashSet<string> helpers = [.. PublicStaticMethodNames(typeof(Git))];
 
       string[] stale = [.. GitHelperTable.Rows
-        .Select(row => row.Method)
+        .Select(gitHelperRow => gitHelperRow.Method)
         .Where(method => !helpers.Contains(method))
         .Distinct()];
 
@@ -73,7 +73,7 @@ namespace TypedBuilderTable_
 
     public static async Task EveryGhBuilder_Should_HaveATableRow()
     {
-      HashSet<string> rowMethods = [.. TypedBuilderTable.GhRows.SelectMany(row => row.Methods)];
+      HashSet<string> rowMethods = [.. TypedBuilderTable.GhRows.SelectMany(typedBuilderRow => typedBuilderRow.Methods)];
 
       string[] missing = [.. PublicStaticMethodNames(typeof(Gh)).Where(name => !rowMethods.Contains(name))];
 
@@ -86,7 +86,7 @@ namespace TypedBuilderTable_
       HashSet<string> builders = [.. PublicStaticMethodNames(typeof(Gh))];
 
       string[] stale = [.. TypedBuilderTable.GhRows
-        .SelectMany(row => row.Methods)
+        .SelectMany(typedBuilderRow => typedBuilderRow.Methods)
         .Where(method => !builders.Contains(method))
         .Distinct()];
 
@@ -97,9 +97,9 @@ namespace TypedBuilderTable_
     public static async Task EveryGhSubVerb_Should_BeAMethodOnItsGroup()
     {
       string[] missing = [.. TypedBuilderTable.GhRows
-        .Where(row => row.SubVerb is not null)
-        .Where(row => !HasGroupMethod(row.Methods[0], row.SubVerb!))
-        .Select(row => row.Replacement)];
+        .Where(typedBuilderRow => typedBuilderRow.SubVerb is not null)
+        .Where(typedBuilderRow => !HasGroupMethod(typedBuilderRow.Methods[0], typedBuilderRow.SubVerb!))
+        .Select(typedBuilderRow => typedBuilderRow.Replacement)];
 
       missing.ShouldBeEmpty($"GhRows whose sub-verb has no group method: {string.Join(", ", missing)}");
       await Task.CompletedTask;
@@ -122,7 +122,7 @@ namespace TypedBuilderTable_
 
     private static IEnumerable<string> PublicInstanceMethodNames(
       [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type) =>
-      type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(method => method.Name);
+      type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(methodInfo => methodInfo.Name);
 
     public static async Task GapVerbs_Should_NotOverlapTheBuilderRows()
     {
@@ -139,8 +139,8 @@ namespace TypedBuilderTable_
     private static IEnumerable<string> PublicStaticMethodNames(
       [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type type) =>
       type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
-        .Where(method => !method.IsSpecialName)
-        .Select(method => method.Name)
+        .Where(methodInfo => !methodInfo.IsSpecialName)
+        .Select(methodInfo => methodInfo.Name)
         .Distinct();
   }
 }

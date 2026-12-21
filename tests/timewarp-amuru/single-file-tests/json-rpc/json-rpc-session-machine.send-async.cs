@@ -95,7 +95,7 @@ namespace JsonRpcSessionMachine_
       machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       await UntilAsync(() => jsonRpcSessionMachine.State == JsonRpcSessionState.Ready);
       fakeJsonRpcProcessSeam.StartCount.ShouldBe(1);
-      stepLog.Snapshot().ShouldContain(candidate => candidate.Signal is Started && candidate.MachineStepOutcome == MachineStepOutcome.Taken);
+      stepLog.Snapshot().ShouldContain(machineStep => machineStep.Signal is Started && machineStep.MachineStepOutcome == MachineStepOutcome.Taken);
     }
 
     public static async Task Starting_Send_Should_RefuseBecauseTheChildIsNotReady()
