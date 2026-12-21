@@ -12,6 +12,10 @@
 - Edit Directory.Packages.props in this repo only.
 - Set <Version> in source/Directory.Build.props from 3.0.0-beta.16 to 3.0.0-beta.17 (suffix -beta.N, never +beta.N).
 
+## Review
+
+- Round 1: Done
+
 ## Notes
 
 - New diagnostic after the bump: TWA0023 only (type-stem rule, now applied to lambda parameters by TimeWarp.SourceGenerators 1.0.0-beta.23).
@@ -64,6 +68,14 @@ Gates run on the committed tree:
   - tests/timewarp-amuru/command-completion/command-completion-machine.cs — helper, no `#if !JARIBU_MULTI` guard; covered by tests/timewarp-amuru/single-file-tests/core/command-completion-machine.send-async.cs — pass 19/19
   - Covering tests for edited production code: core/command-output.get-lines.cs 7/7, core/command-output.properties.cs 4/4, core/shell-builder.standard-output-tee.cs 13/13, core/shell-builder.with-timeout.cs 16/16, core/shell-builder.with-timeout.modes.cs 14/14, core/command-mock.cs 20/20, gh-commands/gh.arguments.cs 18/18, gh-commands/gh.typed-results.cs 8/8 — all pass.
 
+### Review
+
+Round 1 (general, effort 2) was clean. There were 0 bugs, 0 suggestions and 0 nits, with 0 open, fixed or wontfix findings. The six central pins and shared beta.17 version match the documented corrections. The lambda renames preserve the guards, cancellation tokens and test assertions. Review used the recorded builds, targeted tests and audit. The telemetry test needed the documented environment cleanup on both sets of pins.
+
+See [framework](review/review-framework.md), [merged review](review/round-1/merged.md) and [verdict](review/round-1/verdict.json).
+
 ## Session
 
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 4c8b1b06-a479-4e6e-9c02-454caf33082e, max-turns 500, Done — 2026-12-21T23:22:20Z
+- Round 1 general reviewer, Codex, effort 2, session 01a29aea-1c0c-7290-9e2b-ad5c8cec5526, uncapped. Read-only package search by pins (gpt-6-luna).
+- Review oracle: review by reviewer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 120), artifacts verdict.json — 2026-12-21T23:23:25Z
