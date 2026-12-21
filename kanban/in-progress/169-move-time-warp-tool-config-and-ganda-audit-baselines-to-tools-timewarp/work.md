@@ -86,3 +86,4 @@ Round 1 (general, effort 1) requires a fix pass. M1 is the only open bug. There 
 
 - Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 073335f8-54bb-497e-b9a7-ee805249afa5, max-turns 500, Done — 2026-12-21T08:29:25Z
 - Review oracle: review by reviewer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 80), artifacts verdict.json — 2026-12-21T08:30:58Z
+- Implement oracle: implement-fix-2 by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 661ad286-2dfe-4ca6-af3e-78e6bc0a8ea1, max-turns 500, Done — 2026-12-21T08:32:13Z
