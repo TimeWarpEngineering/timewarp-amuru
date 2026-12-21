@@ -17,7 +17,7 @@
 
 - Round 1: Blocked — open M1
 - Fix pass 1: M1 fixed. Q5 probes ran in the claimed worktree from the root and source/; see the Q5 line under Migration evidence.
-
+- Round 2: Done
 ## Notes
 
 - Recheck (2026-12-21): `.timewarp/dev.jsonc`, `.timewarp/suppression-baseline.json` and `.timewarp/line-cap-baseline.json` are present; the other three are missing. The change is needed.
@@ -80,7 +80,11 @@ Checks:
 
 Round 1 (general, effort 1) requires a fix pass. M1 is the only open bug. There are no suggestions, nits, fixed findings, or accepted exceptions. The recorded Q4 probes cover the scratch worktree. Q5 still needs the same classification decisions from the claimed worktree root and a nested directory. Fix pass 1 ran them in the claimed worktree: M1 fixed. See `review/review-framework.md`, `review/round-1/merged.md` and `review/round-1/verdict.json`.
 
+Round 2 (general, effort 1) closed M1. The four probe commits each change the expected path relative to `5f99997`. The recorded decisions from the claim root and `source/` match P5 and Q4 without discovery warnings. Final disposition is clean across two rounds, with one fixed bug, zero open or wontfix findings, and no suggestions or nits. See `review/review-framework.md`, `review/round-2/merged.md` and `review/round-2/verdict.json`.
+
 ## Session
+
+- Round 2 review by Codex (general, effort 1) with read-only search by gpt-6-luna. Reviewed the delta from `128ef2e` to `311e606dafa3b91dd74d253817431fc0296f0d72` against revision 2 and the recorded validation.
 
 - Round 1 review by Codex (general, effort 1) with read-only reference search by gpt-6-luna. Reviewed `128ef2e9d720a0fcf57fcb2e4c731f7b481742ca` against revision 2 and the recorded gates.
 
