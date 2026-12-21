@@ -16,6 +16,7 @@
 ## Review
 
 - Round 1: Blocked — open M1
+- Fix pass 1: M1 fixed. Q5 probes ran in the claimed worktree from the root and source/; see the Q5 line under Migration evidence.
 
 ## Notes
 
@@ -37,6 +38,7 @@ Gates (run on the migration commit tree):
 - `./bin/dev build`: exit 0, 0 warnings, 0 errors.
 - Test files: none. The change edits no test file, and the one production edit is a comment in `tools/dev-cli/endpoints/workflow-command.cs`. No test file covers `WorkflowCommand` (grep of `tests/` and `tools/` found none outside dev-cli itself). CI runs the full suite.
 - `ganda repo audit --fix`: exit 0, 45 passed, 0 failed, 0 warnings. Its only fix (vscode-window-icon) wrote an ignored local file, so the tree stayed clean and there was nothing to commit.
+- Fix pass 1 (M1): changes `work.md` only. No build or test file applies; `ganda repo audit --fix` on the fix tree: exit 0, 45 passed, 0 failed, 0 warnings, nothing changed.
 - `dev self-install` was not run. The `tools/dev-cli/` change is a comment only.
 
 ### Migration evidence
@@ -65,7 +67,7 @@ Checks:
 - Q2 ran: git diff -M --stat origin/HEAD...HEAD: three renames at 100%; one-line edits in .editorconfig, workflow.yml, releasing.md, workflow-command.cs; kanban task.md and work.md otherwise
 - Q3 n/a: ganda.jsonc is not tracked
 - Q4 ran: same probes from the migration commit 5f99997, root and source/: readme build, samples build, kanban skip, kanban push build; equal to P5, no conflict warning
-- Q5 ran: Q4 ran in a linked scratch worktree (git worktree add --detach) from the root and source/, same results. The classify probe was not run in the claimed worktree, because its failing pipeline step may clean bin/, which holds bin/dev. No Q3 clone: ganda.jsonc is not tracked
+- Q5 ran: claimed worktree (linked, checkout 397ca50, which holds the migration tree plus kanban commits), probes based on migration commit 5f99997, from the root and source/, with DEV a copy of bin/dev outside the checkout and bin/ backed up first: readme.md pull_request build ("Build path changed: readme.md"), samples/json-rpc/probe.md pull_request build, kanban/probe.md pull_request skip ("only declared non-build paths"), kanban/probe.md push build, each the same from root and source/; equal to Q4 and P5; no conflict warning ("exist and differ") and no "could not be read". Probe commits 830fe512, ef9fb30e, 4946d755, 148a2d53 were built with git commit-tree off 5f99997 and a temporary index, never checked out or on the task branch. The pipeline step after the decision removed bin/dev.dbg and two .xml files from bin/; bin/ was restored from the backup and git status stayed clean. No Q3 clone: ganda.jsonc is not tracked
 - Q6 ran: ganda repo audit --verbose exit 0, 44 passed 0 failed 1 warning; analyzer-suppressions 104 none above baseline, line-cap PASS, source-comments SKIP, region-annotations PASS: equal to P6. The extra pass is dev-audit, which went from SKIP to PASS now that the branch changes paths. Probe 1: `#pragma warning disable CA1822` appended to command-result.cs: analyzer-suppressions FAIL naming .tools/timewarp/ganda/audit/suppression-baseline.json. Probe 2: workflow-command.cs grown to 816 lines: source-file-line-cap FAIL "816 lines, baseline 815", the canonical baseline's count; the message names no file. Both probes reverted, git status clean
 - Q7 ran: base 3fa7f09 to apply-only commit 18204622: pull_request build ("Build path changed: .timewarp/dev.jsonc"), push build; migration commit to a probe changing only .tools/timewarp/ganda/audit/suppression-baseline.json: pull_request build ("Build path changed: .tools/timewarp/ganda/audit/suppression-baseline.json")
 - Q8 ran: ttp triggers exit 0; workflow.yml push and pull_request run for every canonical path; legacy decisions equal P8
@@ -76,7 +78,7 @@ Checks:
 
 ### Review disposition
 
-Round 1 (general, effort 1) requires a fix pass. M1 is the only open bug. There are no suggestions, nits, fixed findings, or accepted exceptions. The recorded Q4 probes cover the scratch worktree. Q5 still needs the same classification decisions from the claimed worktree root and a nested directory. See `review/review-framework.md`, `review/round-1/merged.md` and `review/round-1/verdict.json`.
+Round 1 (general, effort 1) requires a fix pass. M1 is the only open bug. There are no suggestions, nits, fixed findings, or accepted exceptions. The recorded Q4 probes cover the scratch worktree. Q5 still needs the same classification decisions from the claimed worktree root and a nested directory. Fix pass 1 ran them in the claimed worktree: M1 fixed. See `review/review-framework.md`, `review/round-1/merged.md` and `review/round-1/verdict.json`.
 
 ## Session
 
