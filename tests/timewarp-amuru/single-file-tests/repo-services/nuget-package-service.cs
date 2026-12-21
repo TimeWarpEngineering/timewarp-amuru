@@ -78,7 +78,7 @@ namespace Repo_Services
       NuGetSearchResult? nuGetSearchResult = await nuGetPackageService.SearchAsync("TimeWarp.Amuru");
 
       nuGetSearchResult.ShouldNotBeNull();
-      nuGetSearchResult.Versions.Any(static v => v.Version.Contains('-', StringComparison.Ordinal)).ShouldBeTrue();
+      nuGetSearchResult.Versions.Any(static nuGetPackageVersion => nuGetPackageVersion.Version.Contains('-', StringComparison.Ordinal)).ShouldBeTrue();
     }
 
     public static async Task SearchAsync_WithNonExistentPackage_ShouldReturnNull()
@@ -110,7 +110,7 @@ namespace Repo_Services
 
       NuGetPackageVersion? unlistedNuGetPackageVersion = nuGetSearchResult.Versions.FirstOrDefault
       (
-        static version => string.Equals(version.Version, "6.0.1-beta1", StringComparison.OrdinalIgnoreCase)
+        static nuGetPackageVersion => string.Equals(nuGetPackageVersion.Version, "6.0.1-beta1", StringComparison.OrdinalIgnoreCase)
       );
       unlistedNuGetPackageVersion.ShouldNotBeNull();
       unlistedNuGetPackageVersion.Listed.ShouldBeFalse();
@@ -118,10 +118,10 @@ namespace Repo_Services
       PackageVersionInfo? latestPackageVersionInfo = await nuGetPackageService.GetLatestVersionsAsync("Newtonsoft.Json");
       latestPackageVersionInfo.ShouldNotBeNull();
       latestPackageVersionInfo.StableVersion.ShouldNotBeNull();
-      nuGetSearchResult.Versions.First(version => version.Version == latestPackageVersionInfo.StableVersion).Listed.ShouldBeTrue();
+      nuGetSearchResult.Versions.First(nuGetPackageVersion => nuGetPackageVersion.Version == latestPackageVersionInfo.StableVersion).Listed.ShouldBeTrue();
       if (latestPackageVersionInfo.PrereleaseVersion != null)
       {
-        nuGetSearchResult.Versions.First(version => version.Version == latestPackageVersionInfo.PrereleaseVersion).Listed.ShouldBeTrue();
+        nuGetSearchResult.Versions.First(nuGetPackageVersion => nuGetPackageVersion.Version == latestPackageVersionInfo.PrereleaseVersion).Listed.ShouldBeTrue();
       }
     }
   }

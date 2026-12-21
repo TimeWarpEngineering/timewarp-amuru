@@ -101,22 +101,22 @@ public abstract class GhCommandBuilder<TBuilder> : ICommandBuilder<TBuilder>
 
   public Task<int> RunAsync(CancellationToken cancellationToken = default)
   {
-    return ExecuteAsync(static (command, token) => command.RunAsync(token), static exitCode => exitCode, cancellationToken);
+    return ExecuteAsync(static (commandResult, commandCancellationToken) => commandResult.RunAsync(commandCancellationToken), static exitCode => exitCode, cancellationToken);
   }
 
   public Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
   {
-    return ExecuteAsync(static (command, token) => command.CaptureAsync(token), static output => output.ExitCode, cancellationToken);
+    return ExecuteAsync(static (commandResult, commandCancellationToken) => commandResult.CaptureAsync(commandCancellationToken), static commandOutput => commandOutput.ExitCode, cancellationToken);
   }
 
   public Task<CommandOutput> RunAndCaptureAsync(CancellationToken cancellationToken = default)
   {
-    return ExecuteAsync(static (command, token) => command.RunAndCaptureAsync(token), static output => output.ExitCode, cancellationToken);
+    return ExecuteAsync(static (commandResult, commandCancellationToken) => commandResult.RunAndCaptureAsync(commandCancellationToken), static commandOutput => commandOutput.ExitCode, cancellationToken);
   }
 
   public Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
   {
-    return ExecuteAsync(static (command, token) => command.PassthroughAsync(token), static output => output.ExitCode, cancellationToken);
+    return ExecuteAsync(static (commandResult, commandCancellationToken) => commandResult.PassthroughAsync(commandCancellationToken), static commandOutput => commandOutput.ExitCode, cancellationToken);
   }
 
   private protected abstract void AppendArguments(List<string> arguments);

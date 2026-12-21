@@ -228,7 +228,7 @@ namespace DotNet_
         .WithSource("https://user:token@example.invalid/index.json")
         .Build();
 
-      string[] keys = [.. activity.TagObjects.Select(tag => tag.Key)];
+      string[] keys = [.. activity.TagObjects.Select(tagKeyValuePair => tagKeyValuePair.Key)];
       keys.ShouldBe(["build.command", "build.configuration", "build.publish_aot"], ignoreOrder: true);
 
       foreach (KeyValuePair<string, object?> tagKeyValuePair in activity.TagObjects)

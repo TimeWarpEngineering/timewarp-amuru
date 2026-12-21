@@ -43,7 +43,7 @@ public class CommandOutput
         lock (syncLock)
         {
           stdout ??= string.Join("\n",
-            lines.Where(l => !l.IsError).Select(l => l.Text));
+            lines.Where(outputLine => !outputLine.IsError).Select(outputLine => outputLine.Text));
         }
       }
 
@@ -60,7 +60,7 @@ public class CommandOutput
         lock (syncLock)
         {
           stderr ??= string.Join("\n",
-            lines.Where(l => l.IsError).Select(l => l.Text));
+            lines.Where(outputLine => outputLine.IsError).Select(outputLine => outputLine.Text));
         }
       }
 
@@ -77,7 +77,7 @@ public class CommandOutput
         lock (syncLock)
         {
           combined ??= string.Join("\n",
-            lines.Select(l => l.Text));
+            lines.Select(outputLine => outputLine.Text));
         }
       }
 

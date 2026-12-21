@@ -68,7 +68,7 @@ public sealed class GhAuthStatusBuilder : GhCommandBuilder<GhAuthStatusBuilder>
     {
       foreach (KeyValuePair<string, List<GhAuthAccount>> entryKeyValuePair in hosts)
       {
-        if (entryKeyValuePair.Value.Exists(account => account.Active))
+        if (entryKeyValuePair.Value.Exists(ghAuthAccount => ghAuthAccount.Active))
         {
           host = entryKeyValuePair.Key;
           break;
@@ -83,7 +83,7 @@ public sealed class GhAuthStatusBuilder : GhCommandBuilder<GhAuthStatusBuilder>
       return new GhAuthStatus(false, host, null, commandOutput);
     }
 
-    GhAuthAccount? activeGhAuthAccount = accounts.Find(account => account.Active);
+    GhAuthAccount? activeGhAuthAccount = accounts.Find(ghAuthAccount => ghAuthAccount.Active);
     bool signedIn = activeGhAuthAccount is not null && string.Equals(activeGhAuthAccount.State, SuccessState, StringComparison.OrdinalIgnoreCase);
     return new GhAuthStatus(signedIn, host, activeGhAuthAccount?.Login, commandOutput);
   }

@@ -79,7 +79,7 @@ internal sealed class MockState
     using (syncLock.EnterScope())
     {
       string key = CreateKey(executable, arguments);
-      return calls.Any(c => CreateKey(c.Executable, c.Arguments) == key);
+      return calls.Any(mockCall => CreateKey(mockCall.Executable, mockCall.Arguments) == key);
     }
   }
 
@@ -88,7 +88,7 @@ internal sealed class MockState
     using (syncLock.EnterScope())
     {
       string key = CreateKey(executable, arguments);
-      return calls.Count(c => CreateKey(c.Executable, c.Arguments) == key);
+      return calls.Count(mockCall => CreateKey(mockCall.Executable, mockCall.Arguments) == key);
     }
   }
 

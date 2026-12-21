@@ -30,17 +30,17 @@ using TimeWarp.Nuru;
 NuruApp nuruApp = NuruApp.CreateBuilder()
   .WithName("dev")
   .WithDescription("Development CLI for timewarp-amuru")
-  .UseTelemetry(options =>
+  .UseTelemetry(nuruTelemetryOptions =>
   {
-    options.ServiceName = "timewarp-amuru-dev";
-    options.ActivitySources.Add(Gh.ActivitySourceName);
+    nuruTelemetryOptions.ServiceName = "timewarp-amuru-dev";
+    nuruTelemetryOptions.ActivitySources.Add(Gh.ActivitySourceName);
   })
-  .ConfigureServices(services =>
+  .ConfigureServices(serviceCollection =>
   {
-    services.AddSingleton<IRepoCleanService, RepoCleanService>();
-    services.AddSingleton<NuGetVersionService>();
-    services.AddSingleton<IRepoConfigService, RepoConfigService>();
-    services.AddSingleton<IPackableProjectService, PackableProjectService>();
+    serviceCollection.AddSingleton<IRepoCleanService, RepoCleanService>();
+    serviceCollection.AddSingleton<NuGetVersionService>();
+    serviceCollection.AddSingleton<IRepoConfigService, RepoConfigService>();
+    serviceCollection.AddSingleton<IPackableProjectService, PackableProjectService>();
   })
   .DiscoverEndpoints()
   .Build();

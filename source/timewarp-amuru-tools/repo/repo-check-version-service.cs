@@ -100,7 +100,7 @@ public sealed class RepoCheckVersionService : IRepoCheckVersionService
     string version = string.Join
     (
       ", ",
-      resolved.Select(static check => check.Version).Distinct(StringComparer.OrdinalIgnoreCase)
+      resolved.Select(static packageVersionCheck => packageVersionCheck.Version).Distinct(StringComparer.OrdinalIgnoreCase)
     );
 
     List<string> checkedPackages = [];
@@ -140,7 +140,7 @@ public sealed class RepoCheckVersionService : IRepoCheckVersionService
         }
       }
 
-      if (nuGetSearchResult.Versions.Any(v => string.Equals(packageVersionCheck.Version, v.Version, StringComparison.OrdinalIgnoreCase)))
+      if (nuGetSearchResult.Versions.Any(nuGetPackageVersion => string.Equals(packageVersionCheck.Version, nuGetPackageVersion.Version, StringComparison.OrdinalIgnoreCase)))
       {
         alreadyPublished.Add(packageVersionCheck.Package);
       }

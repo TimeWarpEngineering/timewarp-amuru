@@ -172,7 +172,7 @@ public partial class CommandResult
       FileOptions.Asynchronous);
 
   private static PipeTarget CreateTeeTarget(string filePath) =>
-    PipeTarget.Create(async (origin, cancellationToken) =>
+    PipeTarget.Create(async (originStream, cancellationToken) =>
     {
       FileStream fileStream = OpenTeeFile(filePath);
       await using ConfiguredAsyncDisposable fileScopeConfiguredAsyncDisposable = fileStream.ConfigureAwait(false);
@@ -181,7 +181,7 @@ public partial class CommandResult
       {
         while (true)
         {
-          int read = await origin.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false);
+          int read = await originStream.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false);
           if (read <= 0)
           {
             break;

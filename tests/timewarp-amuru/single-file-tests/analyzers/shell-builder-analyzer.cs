@@ -168,7 +168,7 @@ namespace ShellBuilderAnalyzer_
         """);
 
       diagnostics.Length.ShouldBe(4);
-      diagnostics.ShouldAllBe(d => d.Id == "AMURU0001" && d.Severity == DiagnosticSeverity.Error);
+      diagnostics.ShouldAllBe(diagnostic => diagnostic.Id == "AMURU0001" && diagnostic.Severity == DiagnosticSeverity.Error);
       diagnostics[0].GetMessage(CultureInfo.InvariantCulture)
         .ShouldBe("""Use Gh.Run().List() (TimeWarp.Amuru.Tools) instead of Shell.Builder("gh") with "run list" """.TrimEnd());
       diagnostics[1].GetMessage(CultureInfo.InvariantCulture).ShouldContain("""Use Gh.Api() (TimeWarp.Amuru.Tools) instead of Shell.Builder("gh") with "api" """.TrimEnd());
@@ -180,9 +180,9 @@ namespace ShellBuilderAnalyzer_
     {
       string body = string.Join(
         Environment.NewLine,
-        TypedBuilderTable.GhRows.Select(row => row.SubVerb is null
-          ? $$"""Shell.Builder("gh").WithArguments("{{row.Verb}}", "x").Build();"""
-          : $$"""Shell.Builder("gh").WithArguments("{{row.Verb}}", "{{row.SubVerb}}").Build();"""));
+        TypedBuilderTable.GhRows.Select(typedBuilderRow => typedBuilderRow.SubVerb is null
+          ? $$"""Shell.Builder("gh").WithArguments("{{typedBuilderRow.Verb}}", "x").Build();"""
+          : $$"""Shell.Builder("gh").WithArguments("{{typedBuilderRow.Verb}}", "{{typedBuilderRow.SubVerb}}").Build();"""));
 
       ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(body);
 
@@ -297,7 +297,7 @@ namespace ShellBuilderAnalyzer_
         diagnostics[index].GetMessage(CultureInfo.InvariantCulture).ShouldStartWith($"Use Git.{expected[index]}() ");
       }
 
-      GitHelperTable.Rows.Select(row => row.Method).ShouldBe(expected.Distinct(), ignoreOrder: true);
+      GitHelperTable.Rows.Select(gitHelperRow => gitHelperRow.Method).ShouldBe(expected.Distinct(), ignoreOrder: true);
     }
 
     public static async Task GitOtherOperations_Should_NotReport()
@@ -442,14 +442,14 @@ namespace ShellBuilderAnalyzer_
         References(),
         cSharpCompilationOptions);
 
-      ImmutableArray<Diagnostic> compileErrors = [.. cSharpCompilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error)];
+      ImmutableArray<Diagnostic> compileErrors = [.. cSharpCompilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)];
       compileErrors.ShouldBeEmpty(string.Join(Environment.NewLine, compileErrors));
 
       ImmutableArray<Diagnostic> diagnostics = await cSharpCompilation
         .WithAnalyzers([new ShellBuilderAnalyzer()])
         .GetAnalyzerDiagnosticsAsync();
 
-      return [.. diagnostics.OrderBy(d => d.Location.SourceSpan.Start)];
+      return [.. diagnostics.OrderBy(diagnostic => diagnostic.Location.SourceSpan.Start)];
     }
 
     private static List<MetadataReference> References()

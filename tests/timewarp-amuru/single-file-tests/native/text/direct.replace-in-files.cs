@@ -92,7 +92,7 @@ public class ReplaceInFiles_Given_
       List<Text.ReplaceResult> results = await Collect(Text.Direct.ReplaceInFiles("a", "b", directory, replaceInFilesOptions));
 
       results.Count.ShouldBe(2);
-      results.ShouldAllBe(result => result.ReplacementCount == 1);
+      results.ShouldAllBe(replaceResult => replaceResult.ReplacementCount == 1);
       (await File.ReadAllTextAsync(first)).ShouldBe("baa");
       (await File.ReadAllTextAsync(second)).ShouldBe("baa");
     }
@@ -310,8 +310,8 @@ public class ReplaceInFiles_Given_
       List<Text.ReplaceResult> results = await Collect(Text.Direct.ReplaceInFiles("alpha", "beta", paths));
 
       results.Count.ShouldBe(2);
-      results.Single(result => result.Path == first).Changed.ShouldBeTrue();
-      results.Single(result => result.Path == second).Changed.ShouldBeFalse();
+      results.Single(replaceResult => replaceResult.Path == first).Changed.ShouldBeTrue();
+      results.Single(replaceResult => replaceResult.Path == second).Changed.ShouldBeFalse();
     }
     finally
     {

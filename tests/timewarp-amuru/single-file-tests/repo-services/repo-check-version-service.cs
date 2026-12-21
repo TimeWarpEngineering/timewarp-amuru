@@ -361,9 +361,9 @@ namespace Repo_Services
 #pragma warning disable IDE0007
       XDocument toolsDocXDocument = XDocument.Load(toolsProject);
 #pragma warning restore IDE0007
-      bool hasLiteralVersion = toolsDocXDocument.Descendants("Version").Any(static element =>
+      bool hasLiteralVersion = toolsDocXDocument.Descendants("Version").Any(static versionXElement =>
       {
-        string value = element.Value.Trim();
+        string value = versionXElement.Value.Trim();
         return value.Length > 0 && !value.Contains("$(", StringComparison.Ordinal);
       });
       hasLiteralVersion.ShouldBeFalse();
