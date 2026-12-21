@@ -17,7 +17,7 @@
 //              run always build. workflow.yml has no paths filter on pull_request,
 //              so every pull request reports CI. This repo's additions to the rule
 //              (packed readme.md and assets/logo.png, samples/) live in
-//              .timewarp/dev.jsonc under pullRequestBuild; the rule is not copied here.
+//              .tools/timewarp/dev-cli/dev.jsonc under pullRequestBuild; the rule is not copied here.
 //   release:   tag-gate -> check-version -> locate-run -> download-artifact -> verify -> push
 //              (no rebuild — promotes the exact .nupkg set that the green master push
 //              CI run already built, tested and uploaded for this commit; the org
