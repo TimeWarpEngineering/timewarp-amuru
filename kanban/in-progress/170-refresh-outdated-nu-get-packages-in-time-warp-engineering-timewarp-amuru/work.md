@@ -63,3 +63,7 @@ Gates run on the committed tree:
   - tests/timewarp-amuru/single-file-tests/repo-services/repo-check-version-service.cs — pass 13/13
   - tests/timewarp-amuru/command-completion/command-completion-machine.cs — helper, no `#if !JARIBU_MULTI` guard; covered by tests/timewarp-amuru/single-file-tests/core/command-completion-machine.send-async.cs — pass 19/19
   - Covering tests for edited production code: core/command-output.get-lines.cs 7/7, core/command-output.properties.cs 4/4, core/shell-builder.standard-output-tee.cs 13/13, core/shell-builder.with-timeout.cs 16/16, core/shell-builder.with-timeout.modes.cs 14/14, core/command-mock.cs 20/20, gh-commands/gh.arguments.cs 18/18, gh-commands/gh.typed-results.cs 8/8 — all pass.
+
+## Session
+
+- Implement oracle: implemented by implementer-claude (claude, vendor anthropic, model claude-opus-5-5, response model claude-opus-5-5), session 4c8b1b06-a479-4e6e-9c02-454caf33082e, max-turns 500, Done — 2026-12-21T23:22:20Z
