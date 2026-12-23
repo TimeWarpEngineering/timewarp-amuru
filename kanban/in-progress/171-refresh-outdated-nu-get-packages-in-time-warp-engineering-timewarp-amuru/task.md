@@ -25,3 +25,11 @@ Version: set <Version> in source/Directory.Build.props from 3.0.0-beta.17 to 3.0
 
 - Minted by ganda task wave run 20261223T000515Z-1aec6b
 - Wave plan: release 3.0.0-beta.18
+
+## Resume note
+
+2026-12-23
+
+```text
+Resume this parked task after SDK Roslyn ceiling 172 merged in PR 167. Merge latest origin/master into this same claimed branch without rebasing. Explicitly restore Microsoft.CodeAnalysis.CSharp and Microsoft.CodeAnalysis.CSharp.CodeStyle to 5.12.0; the ceiling does not undo old staged pins. Keep the other eligible dependency upgrades, including Ramani and other wave pins, and preserve ganda repo audit --fix baseline. Keep product version 3.0.0-beta.18 as planned by wave 20261223T000515Z-1aec6b. Verify a fresh scoped dry run holds both pins, then build, run applicable tests and audit, record outcomes, and walk through review, CI and merge. No release, no wave resume, no duplicate walk.
+```
