@@ -23,3 +23,13 @@ Edit Directory.Packages.props in this repo only.
 
 Version: set <Version> in source/Directory.Build.props from 3.0.0-beta.17 to 3.0.0-beta.18 in this pull request. The prerelease suffix is -beta.N, never +beta.N. The wave releases it after merge.
 
+## Results
+
+Updated all ten central package pins and set the shared version to 3.0.0-beta.18. The build is blocked because both CodeStyle 5.13 assemblies require a newer compiler than the installed .NET 11 SDK provides.
+
+### How to validate
+
+- Smoke — run `./bin/dev build` with a compatible SDK. Expect all three projects to compile without diagnostics. SDK 11.0.101 restored all three projects but failed with two CS9057 errors loading CodeStyle 5.13 against Roslyn 5.12.
+- `ganda repo fix CS9057 --dry-run` exited 1 without a patch. It reported Ramani generator path warnings in temporary projects and invalid directives in cliwrap-exit-code-tests runfiles. CS9057 occurs when loading analyzers, before source fixes can run.
+- No test files or production C# changed. No targeted tests ran.
+- `ganda repo audit --fix` passed 44 checks. Only verify-build failed. The audit made no changes.
