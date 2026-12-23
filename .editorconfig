@@ -359,3 +359,5 @@ kebab-path-names.prune = .agent, public-api
 # Test entry is the dev-cli runner (dotnet run of tests/timewarp-amuru/multi-file-runners/run-tests.cs),
 # not Microsoft.Testing.Platform, so the coverage flags cannot be threaded through. task 143
 ci-code-coverage.severity = off
+# The SDK loads both the Amuru analyzer built against CSharp and the CodeStyle analyzers. Task 172.
+package-pin-currency.ceiling = Microsoft.CodeAnalysis.CSharp=sdk-roslyn, Microsoft.CodeAnalysis.CSharp.CodeStyle=sdk-roslyn
