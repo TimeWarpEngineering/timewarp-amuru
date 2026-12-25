@@ -107,7 +107,7 @@ constructed and is here because the same mock path changes.
 
 **T8.** Do this now, even if T16 follows. Refuse whenever `IsNewVersion` is false, before reading the tag.
 
-**T10.** Everything except the five decision records (0003, 0004, 0008, 0009, 0010) and the images can go ahead. Decision record 0001 still matches
+**T10.** The form Steven chose for the decision records and the mascot images is in [decisions.md](decisions.md). Everything except the five decision records (0003, 0004, 0008, 0009, 0010) and the images can go ahead. Decision record 0001 still matches
 the code and stays. The template example at `adr-template.md:3` may stay broken.
 
 **T12.** Move `workload`, `watch`, `sln`, `solution`, `reference`, `list`, and `remove` to `DotNetGapVerbs` in the same change. Without
@@ -179,6 +179,8 @@ three fixes are small and separate. All three findings are constructed or minor,
 | RR-core-09 | Constructed, and no task here changes `core/trace-context-propagation.cs`. Fix it with the next change to that file |
 
 ## Questions that hold a task
+
+> Steven answered on 2026-12-25: see [decisions.md](decisions.md).
 
 The full questions are in [disposition.md](disposition.md#questions-for-the-owner). Six findings are escalated and have no task of their own.
 

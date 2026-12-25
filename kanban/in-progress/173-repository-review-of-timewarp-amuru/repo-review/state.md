@@ -1,10 +1,10 @@
 # Repository review state
 
-- Phase: recommendations
-- Status: parked
-- Next action: the owner answers the six open questions (full text in `disposition.md`, Questions for the owner). No debate, ballot, or drift pass is open. (1) Should `Native` keep the file commands, folder search, dry-run preview, and aliases that no org repository calls? (RR-nativefs-10) (2) Is "a public member has a caller in the org" the rule for the Tools package, and does it also remove what tasks 151 and 152 asked for by name? (RR-x-01, RR-ghfzf-10) (3) What happens to decision records 0003, 0004, 0008, 0009, and 0010, and are the unused mascot images needed outside git? (part of RR-docs-04) (4) May the Ramani machine that decides how a command ends run in production? (RR-core-11) (5) Delete `WorktreeAddNewBranchAsync`, or do open task 166? (part of RR-gitrepo-10) (6) Who challenges RR-x-03 and RR-x-04, or are they accepted without a challenge? Then append each answer and final verdict under that ID's row in `disposition.md` (reference: Routing), and set the phase to `complete` when none is open
+- Phase: complete
+- Status: active
+- Next action: none. Steven answered the open questions on 2026-12-25 (`decisions.md`). A person decides the remaining recommendations.
 - Snapshot: 5fd887f85 (see scope.md, Local change identity)
-- Updated: 2026-12-23 by claude-opus-5-6 / 8f23301f-0631-46f1-a63f-6d9086f49c64
+- Updated: 2026-12-25 by hand, session c83e423b-394b-4f0a-9583-af70dfdd65e9, to record the answers
 
 ## Budgets
 | Budget | Limit | Used |

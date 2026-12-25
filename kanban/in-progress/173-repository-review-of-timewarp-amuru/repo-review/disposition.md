@@ -326,6 +326,8 @@ contradicts them. That is not a challenge and does not replace one.
 
 ## Questions for the owner
 
+> Steven answered on 2026-12-25: see [decisions.md](decisions.md).
+
 The code cannot answer these. The other candidate tasks can be written without them.
 
 | # | Question | Findings that wait |
