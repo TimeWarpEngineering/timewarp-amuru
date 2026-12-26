@@ -69,9 +69,3 @@ Merged origin/master at 7b9e697 into the task branch. Kept the three DotNetRunBu
 - Round 1 (effort 2, roster `general`, commit 05a5586): not disposed, fix pass needed. Open: M1 bug (no test proves the API keys reach the child process), M2 suggestion (telemetry docs do not mention the events or the cleared tags), M3 nit (Design regions miss the query skip and the key variables). Wontfix: M4 nit (constructed, an empty key sets an empty variable). Findings are in `review/round-1/`.
 - Round 2 (effort 2, roster `general`, commit e90b0bc): disposition `accepted-exceptions`, 0 open. Fixed: M1 bug, M2 suggestion, M3 nit. Wontfix: M4 nit, because no org caller was found that passes a blank key. No new findings. The result is in `review/round-2/`.
 - Round 3 (roster `general`, commit 35baa01): disposition `accepted-exceptions`, 0 open. The delta is the merge of master at 7b9e697. Both sets of `PublicAPI.Unshipped.txt` entries are kept, and only Design comments were shortened in `shell-builder-analyzer.cs`. M1, M2 and M3 stay fixed; M4 stays wontfix. No new findings. The result is in `review/round-3/`.
-
-## Parked
-
-2026-12-26 at merge: gh pr merge failed: GraphQL: Base branch was modified. Review and try the merge again. (mergePullRequest)
-
-No failing command output.
