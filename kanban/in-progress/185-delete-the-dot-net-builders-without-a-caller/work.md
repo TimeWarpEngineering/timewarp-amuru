@@ -2,6 +2,7 @@
 
 2026-12-26 · Implementer · Codex · uncapped
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T06:36:22Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session f704763a-00bf-4a20-bf23-4643b2acd228, max-turns 200, artifacts verdict.json — 2026-12-26T06:38:43Z
 
 ## Goal (implementer restatement)
 
@@ -10,6 +11,10 @@
 - Delete the unused members of the builders that stay: `NuGet()` `Delete`, `Verify`, `Why` and the source commands, `Tool()` `Update`, `List` and `Search`, `New()` `Search` and `Update`, and every `UserSecrets()` member except `List`. Search the org checkouts again first.
 - Move `workload`, `watch`, `sln`, `solution`, `reference`, `list` and `remove` to `DotNetGapVerbs` in the same change. Without that the analyzer gives wrong advice for them.
 - Closes RR-dotnet-01, RR-dotnet-02 and RR-dotnet-05, which are in the deleted files.
+
+## Review
+
+- Round 1: Blocked — open M1, M2, M3, M4
 
 ## Notes
 
