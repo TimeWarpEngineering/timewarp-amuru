@@ -22,6 +22,3 @@ global using TimeWarp.Mediator;
 global using TimeWarp.Amuru;
 global using TimeWarp.Terminal;
 global using Microsoft.Extensions.DependencyInjection;
-global using DevCli.Endpoints;
-
-global using static System.Console;

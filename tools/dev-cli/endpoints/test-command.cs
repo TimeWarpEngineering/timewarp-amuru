@@ -6,9 +6,7 @@
 // - Handle: DotNet.Run carries the dotnet command span and TRACEPARENT into the suite.
 #endregion
 
-using static DevCli.ProcessHelpers;
-
-namespace DevCli.Endpoints;
+namespace DevCli;
 
 [NuruRoute("test", Description = "Run the integration test suite")]
 public sealed class TestCommand : ICommand<Unit>
@@ -23,7 +21,8 @@ public sealed class TestCommand : ICommand<Unit>
       if (repoRoot == null)
       {
         await TimeWarpTerminal.Default.WriteLineAsync("❌ Not in a git repository");
-        Environment.Exit(1);
+        Environment.ExitCode = 1;
+        return Unit.Value;
       }
 
       string testsDir = Path.Combine(repoRoot, "tests", "timewarp-amuru", "multi-file-runners");
@@ -32,7 +31,8 @@ public sealed class TestCommand : ICommand<Unit>
       if (!File.Exists(runTestsPath))
       {
         await TimeWarpTerminal.Default.WriteLineAsync($"❌ run-tests.cs not found: {runTestsPath}");
-        Environment.Exit(1);
+        Environment.ExitCode = 1;
+        return Unit.Value;
       }
 
       await TimeWarpTerminal.Default.WriteLineAsync($"Working from: {testsDir}");
@@ -41,17 +41,17 @@ public sealed class TestCommand : ICommand<Unit>
       try
       {
         Directory.SetCurrentDirectory(testsDir);
-        CommandOutput commandOutput = await DotNet.Run()
+        int exitCode = await DotNet.Run()
           .WithFile(runTestsPath)
           .WithConfiguration("Release")
           .WithNoValidation()
-          .CaptureAsync(cancellationToken);
-        int exitCode = await WriteOutputAsync(commandOutput);
+          .RunAsync(cancellationToken);
 
         if (exitCode != 0)
         {
           await TimeWarpTerminal.Default.WriteLineAsync($"❌ Tests failed with exit code {exitCode}");
-          Environment.Exit(1);
+          Environment.ExitCode = 1;
+          return Unit.Value;
         }
 
         await TimeWarpTerminal.Default.WriteLineAsync("✅ All tests passed!");
