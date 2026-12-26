@@ -2,6 +2,7 @@
 
 2026-12-26 · Task 198 implementation
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T06:23:27Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 728aa85f-7878-4d85-aa3e-d1e39076fac9, max-turns 200, artifacts verdict.json — 2026-12-26T06:27:33Z
 
 ## Goal (implementer restatement)
 
@@ -16,6 +17,10 @@ Tail: return separate parse results and fix the follow and store defects
 - **RR-nativetext-08:** `StreamDirectory` changes the mode of the caller's folder and deletes its `tail-*` files. Set the mode only on a folder this call creates, and delete only names that match Tail's own full pattern. If only tests need the option, make it internal.
 - **RR-x-04:** Limit the bytes held for a line window, and use the spill file above that. Today `tail -n 1` on a long stream without a newline keeps the whole line in memory (`source/timewarp-amuru/native/text/tail-slice.cs:224`).
 - RR-nativetext-04 also needs a change in ganda's output stream. Describe it in `work.md` and do not edit ganda here.
+
+## Review
+
+- Round 1: Blocked — open M1, M2, M3
 
 ## Notes
 
@@ -51,3 +56,8 @@ Smoke with the following gates and Tail runfiles. Expect exact binary suffixes a
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/tail-parser.parse.cs` passed 50 tests.
 - `tests/timewarp-amuru/test-helpers.cs` has no standalone JARIBU_MULTI guard. All six runfiles compiled the shared helper. CI covers aggregate mode.
 - `ganda repo audit --fix` passed 44 checks with no failures. One warning concerned the separate live walk for task 195.
+
+### Review
+
+- Round 1 (effort 3, roster `general`, reviewed 09c8f4bd): no disposition yet, a fix pass is needed. Open: M1 (bug), M2 (suggestion), M3 (nit). Won't fix: M4 (nit, constructed trigger).
+- Files are under `review/round-1/`. The goal restatement matches the task, so no misread is recorded.
