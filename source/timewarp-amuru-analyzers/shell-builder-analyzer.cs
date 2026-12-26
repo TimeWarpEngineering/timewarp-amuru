@@ -20,7 +20,8 @@ namespace TimeWarp.Amuru.Analyzers;
 // given arguments later reads as incomplete, so dotnet gets the generic AMURU0001 message.
 //
 // dotnet reads only the leading constants. A table row gives AMURU0001 naming the builder. A verb the table knows with a sub-verb it
-// does not, or no readable verb at all, gives the generic AMURU0001 message. A known-gap SDK verb or
+// does not recognize gives AMURU0001 with DotNet.Builder(). An unreadable verb gets generic AMURU0001.
+// A DLL first argument counts as exec. A known-gap SDK verb or
 // an unknown verb (most likely a local tool) gives AMURU0002. A `.cs` first argument is a
 // file-based app run and maps to DotNet.Run().WithFile().
 // gh (task 152): only a GhRows match reports, as AMURU0001 naming the Gh builder. A gh command no
@@ -50,6 +51,7 @@ public sealed class ShellBuilderAnalyzer : DiagnosticAnalyzer
 
   public const string GitHelperId = "AMURU0003";
 
+  private const string BuilderFallback = "DotNet.Builder() until a typed builder exists";
   private const string Category = "Usage";
   private const string ToolsPackage = "TimeWarp.Amuru.Tools";
   private const string HelpLink = "https://github.com/TimeWarpEngineering/timewarp-amuru#analyzers";
@@ -72,7 +74,7 @@ public sealed class ShellBuilderAnalyzer : DiagnosticAnalyzer
     Category,
     DiagnosticSeverity.Warning,
     isEnabledByDefault: true,
-    description: "This dotnet verb has no DotNet builder yet. File a task in timewarp-amuru so the call can move to one.",
+    description: "Use " + BuilderFallback + ". File a task in timewarp-amuru for one.",
     helpLinkUri: HelpLink);
 
   private static readonly DiagnosticDescriptor GitHelperRuleDiagnosticDescriptor = new(
@@ -183,13 +185,19 @@ public sealed class ShellBuilderAnalyzer : DiagnosticAnalyzer
 
     if (TypedBuilderTable.HasVerb(TypedBuilderTable.DotNetRows, verb))
     {
-      operationAnalysisContext.ReportDiagnostic(Diagnostic.Create(DotNetBuilderRuleDiagnosticDescriptor, location, "the DotNet.* builders", call, $" with \"{verb}\""));
+      operationAnalysisContext.ReportDiagnostic(Diagnostic.Create(DotNetBuilderRuleDiagnosticDescriptor, location, BuilderFallback, call, $" with \"{verb}\""));
       return;
     }
 
+    if (verb.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+    {
+      verb = "exec";
+    }
+
+    const string gapAdvice = "use " + BuilderFallback + " and file a task in timewarp-amuru for one";
     string advice = TypedBuilderTable.IsDotNetGap(verb)
-      ? "file a task in timewarp-amuru for a DotNet builder"
-      : $"for a local tool use DotNet.Tool().Run(\"{verb}\") ({ToolsPackage}), otherwise file a task in timewarp-amuru for a DotNet builder";
+      ? gapAdvice
+      : $"for a local tool use DotNet.Tool().Run(\"{verb}\") ({ToolsPackage}), otherwise {gapAdvice}";
     operationAnalysisContext.ReportDiagnostic(Diagnostic.Create(DotNetGapRuleDiagnosticDescriptor, location, call, verb, advice));
   }
 

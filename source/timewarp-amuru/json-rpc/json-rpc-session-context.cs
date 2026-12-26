@@ -49,6 +49,8 @@ internal sealed class JsonRpcSessionContext
       }
     );
 
+  public Exception? FaultException { get; private set; }
+
   public string? FaultReason { get; private set; }
 
   public Task Ready => ReadyGateTaskCompletionSource.Task;
@@ -67,13 +69,13 @@ internal sealed class JsonRpcSessionContext
 
   public void Accept(Send send)
   {
-    JsonRpcInFlight entryJsonRpcInFlight = new(send.Id);
+    JsonRpcInFlight entryJsonRpcInFlight = new();
     if (!Requests.TryAdd(send.Id, entryJsonRpcInFlight))
     {
       throw new InvalidOperationException("duplicate request id");
     }
 
-    string frame = JsonRpcFrames.WriteRequest(send.Id, send.Method, send.ParamsJson);
+    string frame = send.Frame;
     if (!OutboundChannel.Writer.TryWrite(frame))
     {
       throw new InvalidOperationException("the outbound frame channel is closed");
@@ -82,12 +84,23 @@ internal sealed class JsonRpcSessionContext
 
   public void Complete(Response response)
   {
-    Requests[response.Id].Complete(response.Frame);
+    Requests[response.JsonRpcResponse.Id].Complete(response.JsonRpcResponse);
   }
 
   public void TimeOut(RequestTimeout requestTimeout)
   {
     Requests[requestTimeout.Id].TimeOut();
+  }
+
+  public JsonRpcException Failure(string fallback) =>
+    FaultException is null
+      ? new JsonRpcException(FaultReason ?? fallback)
+      : new JsonRpcException(FaultException.Message, FaultException);
+
+  public void FailPending(Exception exception)
+  {
+    FaultException ??= exception;
+    FailPending(exception.Message);
   }
 
   public void FailPending(string reason)
@@ -98,7 +111,7 @@ internal sealed class JsonRpcSessionContext
     {
       if (entryJsonRpcInFlight.JsonRpcInFlightStatus == JsonRpcInFlightStatus.Pending)
       {
-        entryJsonRpcInFlight.Fail(reason);
+        entryJsonRpcInFlight.Fail();
       }
     }
   }
@@ -117,8 +130,7 @@ internal sealed class JsonRpcSessionContext
 
   public void WriteNotification(Notify notify)
   {
-    ArgumentException.ThrowIfNullOrEmpty(notify.Method);
-    string frame = JsonRpcFrames.WriteNotification(notify.Method, notify.ParamsJson);
+    string frame = notify.Frame;
     if (!OutboundChannel.Writer.TryWrite(frame))
     {
       throw new InvalidOperationException("the outbound frame channel is closed");

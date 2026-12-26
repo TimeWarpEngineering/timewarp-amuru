@@ -4,8 +4,8 @@
 
 #region Design
 // The map lives on the context. Effects on the pump are its only writers, including Release.
-// Payload is stored, then Status is published, then Completion is set. A waiter that observes
-// the task can read Payload. The task is the public client's result path.
+// The parsed response is stored, then Status is published, then Completion is set. A waiter that observes
+// the task can read the parsed response. The task is the public client's result path.
 // TimedOut completes the id and is not a session fault. The entry stays until the host sends Release.
 #endregion
 
@@ -26,23 +26,15 @@ internal sealed class JsonRpcInFlight
 
   private int StatusValue;
 
-  public JsonRpcInFlight(string id)
-  {
-    ArgumentException.ThrowIfNullOrEmpty(id);
-    Id = id;
-  }
-
-  public string Id { get; }
-
-  public string? Payload { get; private set; }
+  public JsonRpcInbound.JsonRpcResponse? JsonRpcResponse { get; private set; }
 
   public Task<JsonRpcInFlightStatus> Completion => GateTaskCompletionSource.Task;
 
   public JsonRpcInFlightStatus JsonRpcInFlightStatus => (JsonRpcInFlightStatus)Volatile.Read(ref StatusValue);
 
-  public void Complete(string payload)
+  public void Complete(JsonRpcInbound.JsonRpcResponse jsonRpcResponse)
   {
-    Payload = payload;
+    JsonRpcResponse = jsonRpcResponse;
     Publish(JsonRpcInFlightStatus.Completed);
   }
 
@@ -51,9 +43,8 @@ internal sealed class JsonRpcInFlight
     Publish(JsonRpcInFlightStatus.TimedOut);
   }
 
-  public void Fail(string reason)
+  public void Fail()
   {
-    Payload = reason;
     Publish(JsonRpcInFlightStatus.Failed);
   }
 

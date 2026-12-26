@@ -14,6 +14,4 @@ public sealed record CleanResult
 public interface IRepoCleanService
 {
   Task<CleanResult> CleanAsync(CancellationToken cancellationToken = default);
-
-  Task<int> CleanLocalFeedAsync(CancellationToken cancellationToken = default);
 }

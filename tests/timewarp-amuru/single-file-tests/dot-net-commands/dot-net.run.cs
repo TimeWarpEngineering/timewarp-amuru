@@ -89,7 +89,6 @@ namespace DotNet_
         .WithArchitecture("x64")
         .WithOperatingSystem("linux")
         .WithLaunchProfile("Development")
-        .WithForce()
         .WithInteractive()
         .WithTerminalLogger("auto")
         .WithProperty("Configuration", "Debug")
@@ -99,7 +98,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet run --project test.csproj --arch x64 --os linux --launch-profile Development --tl:auto --no-launch-profile --force --interactive --property:Configuration=Debug --property:Platform=AnyCPU -e ASPNETCORE_ENVIRONMENT=Development");
+      command.ShouldBe("dotnet run --project test.csproj --arch x64 --os linux --launch-profile Development --tl:auto --no-launch-profile --interactive --property:Configuration=Debug --property:Platform=AnyCPU -e ASPNETCORE_ENVIRONMENT=Development");
 
       await Task.CompletedTask;
     }
@@ -143,18 +142,17 @@ namespace DotNet_
       await Task.CompletedTask;
     }
 
-    public static async Task WithNoCacheNoLogoAndArtifactsPath_Should_IncludeFlags()
+    public static async Task WithNoCacheAndArtifactsPath_Should_IncludeFlags()
     {
       string command = DotNet.Run()
         .WithFile("app.cs")
         .WithNoCache()
-        .WithNoLogo()
         .WithArtifactsPath("artifacts/owned")
         .WithArguments("--repo", "src")
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet run --file app.cs --no-cache --nologo --artifacts-path artifacts/owned -- --repo src");
+      command.ShouldBe("dotnet run --file app.cs --no-cache --artifacts-path artifacts/owned -- --repo src");
 
       await Task.CompletedTask;
     }

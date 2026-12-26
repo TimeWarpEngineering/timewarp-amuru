@@ -25,6 +25,45 @@ namespace DotNet_
     [ModuleInitializer]
     internal static void Register() => RegisterTests<BuildTelemetry_Given_>();
 
+    public static async Task MultipleCommands_Should_RecordSeparateEventsWithoutSpanTags()
+    {
+      using Activity activity = new(ActivityName);
+      activity.Start();
+
+      DotNet.Publish("app.csproj").WithConfiguration("Release").WithProperty("PublishAot", "true").Build();
+      DotNet.Build().Build();
+
+      ActivityEvent[] events = [.. activity.Events];
+      events.Length.ShouldBe(2);
+      events[0].Tags.ToDictionary()["build.command"].ShouldBe("publish");
+      events[0].Tags.ToDictionary()["build.configuration"].ShouldBe("Release");
+      events[0].Tags.ToDictionary()["build.publish_aot"].ShouldBe(true);
+      events[1].Tags.ToDictionary()["build.command"].ShouldBe("build");
+      events[1].Tags.ToDictionary()["build.configuration"].ShouldBeNull();
+      events[1].Tags.ToDictionary()["build.publish_aot"].ShouldBe(false);
+      activity.GetTagItem("build.command").ShouldBeNull();
+      activity.GetTagItem("build.configuration").ShouldBeNull();
+      activity.GetTagItem("build.publish_aot").ShouldBeNull();
+
+      await Task.CompletedTask;
+    }
+
+    public static async Task MsBuildQueries_Should_SkipTelemetryUnlessRunningTargets()
+    {
+      using Activity activity = new(ActivityName);
+      activity.Start();
+
+      DotNet.MsBuild().WithGetProperty("Version").Build();
+      DotNet.MsBuild().WithGetItem("Compile").Build();
+      activity.Events.ShouldBeEmpty();
+      activity.GetTagItem("build.command").ShouldBeNull();
+
+      DotNet.MsBuild().WithTarget("Build").WithGetProperty("Version").Build();
+      activity.Events.Single().Tags.ToDictionary()["build.command"].ShouldBe("msbuild");
+
+      await Task.CompletedTask;
+    }
+
     public static async Task BuildWithReleaseConfiguration_Should_TagBuildNotAot()
     {
       using Activity activity = new(ActivityName);

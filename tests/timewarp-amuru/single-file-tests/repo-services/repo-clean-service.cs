@@ -1,4 +1,6 @@
 #!/usr/bin/env -S dotnet --
+#:include ../../../../source/timewarp-amuru-tools/repo/guarded-deletion.cs
+#:include ../../../../tools/dev-cli/endpoints/local-feed-cleaner.cs
 
 #region Purpose
 // Tests for RepoCleanService - validates repository cleaning operations
@@ -54,29 +56,130 @@ namespace Repo_Services
 
     public static async Task CleanAsync_WhenInGitRepo_ShouldDeleteObjDirectories()
     {
-      string? repoRoot = Git.FindRoot();
-      repoRoot.ShouldNotBeNull();
-
-      string testDir = Path.Combine(repoRoot, "test-obj-dir");
-      string objDir = Path.Combine(testDir, "obj");
-      Directory.CreateDirectory(objDir);
-
+      string originalDir = Directory.GetCurrentDirectory();
+      string root = await GitRepositoryFixture.CreateRepositoryAsync("clean-obj");
       try
       {
+        string objDir = Path.Combine(root, "project", "obj");
+        Directory.CreateDirectory(objDir);
+        await GitRepositoryFixture.CommitFileAsync(root, "other/obj/sub dir/keep.txt", "keep", "Track source");
+        Directory.SetCurrentDirectory(root);
         using TestTerminal testTerminal = new();
-        RepoCleanService repoCleanService = new(testTerminal);
+        CleanResult cleanResult = await new RepoCleanService(testTerminal).CleanAsync();
 
-        CleanResult cleanResult = await repoCleanService.CleanAsync();
-
-        cleanResult.ObjDirectoriesDeleted.ShouldBeGreaterThanOrEqualTo(1);
+        cleanResult.ObjDirectoriesDeleted.ShouldBe(1);
         Directory.Exists(objDir).ShouldBeFalse();
+        File.Exists(Path.Combine(root, "other", "obj", "sub dir", "keep.txt")).ShouldBeTrue();
       }
       finally
       {
-        if (Directory.Exists(testDir))
+        Directory.SetCurrentDirectory(originalDir);
+        GitRepositoryFixture.Delete(root);
+      }
+    }
+
+    public static async Task CleanAsync_WhenObjDeletionRemovesNestedBin_ShouldContinueToRootBin()
+    {
+      string originalDir = Directory.GetCurrentDirectory();
+      string root = await GitRepositoryFixture.CreateRepositoryAsync("clean-nested-bin");
+      try
+      {
+        Directory.SetCurrentDirectory(root);
+        Directory.CreateDirectory("project/obj/x/bin");
+        Directory.CreateDirectory("bin");
+        await File.WriteAllTextAsync("bin/output.txt", "output");
+
+        using TestTerminal testTerminal = new();
+        CleanResult cleanResult = await new RepoCleanService(testTerminal).CleanAsync();
+
+        cleanResult.ShouldBe(new CleanResult(1, 0, 1));
+        Directory.Exists("project/obj").ShouldBeFalse();
+        File.Exists("bin/output.txt").ShouldBeFalse();
+        testTerminal.ErrorOutput.ShouldContain("Warning: Could not delete");
+      }
+      finally
+      {
+        Directory.SetCurrentDirectory(originalDir);
+        GitRepositoryFixture.Delete(root);
+      }
+    }
+
+    public static async Task CleanAsync_WhenGitFails_ShouldSkipAllCandidates()
+    {
+      string originalDir = Directory.GetCurrentDirectory();
+      string root = await GitRepositoryFixture.CreateRepositoryAsync("clean-failure");
+      try
+      {
+        Directory.SetCurrentDirectory(root);
+        Directory.CreateDirectory("obj");
+        Directory.CreateDirectory("project/bin");
+        using TestTerminal testTerminal = new();
+        using (CommandMock.Enable())
         {
-          Directory.Delete(testDir, recursive: true);
+          CommandMock.Setup("git", "-C", root, "ls-files", "-z").ReturnsError("index unavailable", 128);
+          CleanResult cleanResult = await new RepoCleanService(testTerminal).CleanAsync();
+
+          cleanResult.ShouldBe(new CleanResult(0, 0, 0));
+          CommandMock.CallCount("git", "-C", root, "ls-files", "-z").ShouldBe(1);
+          Directory.Exists("obj").ShouldBeTrue();
+          Directory.Exists("project/bin").ShouldBeTrue();
+          testTerminal.ErrorOutput.ShouldContain("git ls-files failed");
         }
+      }
+      finally
+      {
+        Directory.SetCurrentDirectory(originalDir);
+        GitRepositoryFixture.Delete(root);
+      }
+    }
+
+    public static async Task CleanAsync_ShouldPreservePackagesGitRefsAndNestedRepositories()
+    {
+      string originalDir = Directory.GetCurrentDirectory();
+      string root = await GitRepositoryFixture.CreateRepositoryAsync("clean");
+      try
+      {
+        await GitRepositoryFixture.CommitFileAsync(root, ".gitignore", "node_modules/", "Ignore dependencies");
+        await GitRepositoryFixture.GitAsync(root, "branch", "bin/x");
+        string packageBin = Path.Combine(root, "node_modules", "x", "bin");
+        Directory.CreateDirectory(packageBin);
+        string tool = Path.Combine(packageBin, "tool");
+        await File.WriteAllTextAsync(tool, "keep");
+
+        string nested = Path.Combine(root, "nested");
+        await GitRepositoryFixture.GitAsync(root, "init", nested);
+        await GitRepositoryFixture.GitAsync(nested, "config", "user.name", "Amuru Tests");
+        await GitRepositoryFixture.GitAsync(nested, "config", "user.email", "amuru-tests@example.com");
+        await GitRepositoryFixture.CommitFileAsync(nested, "bin/tracked", "keep", "Track tool");
+        string worktree = Path.Combine(root, "bin", "linked");
+        await GitRepositoryFixture.GitAsync(root, "worktree", "add", "--detach", worktree);
+        string linkedObj = Path.Combine(worktree, "obj");
+        Directory.CreateDirectory(linkedObj);
+
+        string embedded = Path.Combine(root, "other", "obj", "vendor", "node_modules");
+        Directory.CreateDirectory(embedded);
+        string bin = Path.Combine(root, "project", "bin");
+        string obj = Path.Combine(root, "project", "obj");
+        Directory.CreateDirectory(bin);
+        Directory.CreateDirectory(obj);
+        Directory.SetCurrentDirectory(root);
+        using TestTerminal testTerminal = new();
+        CleanResult cleanResult = await new RepoCleanService(testTerminal).CleanAsync();
+
+        File.Exists(tool).ShouldBeTrue();
+        await GitRepositoryFixture.GitAsync(root, "show-ref", "--verify", "refs/heads/bin/x");
+        File.Exists(Path.Combine(nested, "bin", "tracked")).ShouldBeTrue();
+        Directory.Exists(linkedObj).ShouldBeTrue();
+        Directory.Exists(embedded).ShouldBeTrue();
+        Directory.Exists(bin).ShouldBeFalse();
+        Directory.Exists(obj).ShouldBeFalse();
+        cleanResult.BinDirectoriesDeleted.ShouldBe(1);
+        cleanResult.ObjDirectoriesDeleted.ShouldBe(1);
+      }
+      finally
+      {
+        Directory.SetCurrentDirectory(originalDir);
+        GitRepositoryFixture.Delete(root);
       }
     }
 
@@ -200,8 +303,8 @@ namespace Repo_Services
 
         Directory.SetCurrentDirectory(tempRoot);
         using TestTerminal testTerminal = new();
-        RepoCleanService repoCleanService = new(testTerminal);
-        int removed = await repoCleanService.CleanLocalFeedAsync();
+        DevCli.LocalFeedCleaner localFeedCleaner = new(testTerminal);
+        int removed = await localFeedCleaner.CleanAsync(CancellationToken.None);
 
         removed.ShouldBe(3);
         File.Exists(looseNupkg).ShouldBeFalse();

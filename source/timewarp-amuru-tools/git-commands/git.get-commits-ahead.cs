@@ -5,7 +5,7 @@
 #region Design
 // `git rev-list --count branch..HEAD` is the count. The branch argument still defaults to
 // master on the working-directory overload; GetCommitsAheadOfDefaultBranchAsync is the
-// entry point that resolves the default branch first.
+// entry point that compares with origin because the local branch may be stale or absent.
 // repositoryPath selects the repository on the three-argument overload.
 #endregion
 
@@ -60,7 +60,7 @@ public static partial class Git
       return new GitCommitCountResult(false, 0, gitDefaultBranchResult.ErrorMessage ?? "Failed to detect default branch");
     }
 
-    return await GetCommitsAheadAsync(gitDefaultBranchResult.BranchName, repositoryPath, cancellationToken)
+    return await GetCommitsAheadAsync($"origin/{gitDefaultBranchResult.BranchName}", repositoryPath, cancellationToken)
       .ConfigureAwait(false);
   }
 }

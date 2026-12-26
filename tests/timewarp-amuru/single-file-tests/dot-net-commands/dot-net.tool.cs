@@ -234,7 +234,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet tool run my-tool --version --help extra");
+      command.ShouldBe("dotnet tool run my-tool -- --version --help extra");
 
       await Task.CompletedTask;
     }

@@ -11,7 +11,7 @@
 // Each case compiles against the built Amuru assembly. CompilationWithAnalyzers drops suppressed diagnostics.
 // The editorconfig case applies tree options from AnalyzerConfigSet to reproduce compiler severity overrides.
 // - GhRowShapes_Should_EachNameTheirBuilder: Each GhRows shape needs a call here and a builder on Gh.
-// - GhSubVerbLaterInTheLine_Should_MatchOnlyTheSecondArgument: A later "list" is a value.
+// - GhSubVerbLaterInTheLine_Should_MatchOnlyTheSecondArgument: Only argument two is the sub-verb.
 // - GitHelperShapes_Should_EachNameTheirHelper: Cover each helper's argv and constant forms of
 //   SetUpstreamAsync and GetCommitsAheadAsync.
 // - GitOtherOperations_Should_NotReport: Each operation falls outside the named helper.
@@ -115,22 +115,32 @@ namespace ShellBuilderAnalyzer_
       diagnostics[2].GetMessage(CultureInfo.InvariantCulture).ShouldContain("DotNet.Format()");
     }
 
-    public static async Task KnownGapVerb_Should_WarnAndAskForATask()
+    public static async Task ExecAndDll_Should_ReportTheSameGap()
     {
-      Diagnostic diagnostic = (await AnalyzeAsync("""Shell.Builder("dotnet").WithArguments("exec", "app.dll").Build();""")).ShouldHaveSingleItem();
-
-      diagnostic.Id.ShouldBe("AMURU0002");
-      diagnostic.Severity.ShouldBe(DiagnosticSeverity.Warning);
-      diagnostic.GetMessage(CultureInfo.InvariantCulture)
-        .ShouldBe("""Shell.Builder("dotnet") with "exec" has no typed builder: file a task in timewarp-amuru for a DotNet builder""");
+      ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+        """
+        Shell.Builder("dotnet").WithArguments("exec", "app.dll").Build();
+        Shell.Builder("dotnet").WithArguments("bin/app.DLL").Build();
+        """);
+      diagnostics.Length.ShouldBe(2);
+      diagnostics.ShouldAllBe(diagnostic => diagnostic.Id == "AMURU0002" && diagnostic.Severity == DiagnosticSeverity.Warning);
+      diagnostics[0].GetMessage(CultureInfo.InvariantCulture)
+        .ShouldBe("""Shell.Builder("dotnet") with "exec" has no typed builder: use DotNet.Builder() until a typed builder exists and file a task in timewarp-amuru for one""");
+      diagnostics[1].GetMessage(CultureInfo.InvariantCulture).ShouldBe(diagnostics[0].GetMessage(CultureInfo.InvariantCulture));
     }
 
-    public static async Task UnknownVerb_Should_WarnAndPointAtToolRun()
+    public static async Task UnknownSubVerbAndTool_Should_RecommendDotNetBuilder()
     {
-      Diagnostic diagnostic = (await AnalyzeAsync("""Shell.Builder("dotnet").WithArguments("fixie").Build();""")).ShouldHaveSingleItem();
-
-      diagnostic.Id.ShouldBe("AMURU0002");
-      diagnostic.GetMessage(CultureInfo.InvariantCulture).ShouldContain("""DotNet.Tool().Run("fixie")""");
+      ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+        """
+        Shell.Builder("dotnet").WithArguments("package", "update").Build();
+        Shell.Builder("dotnet").WithArguments("fixie").Build();
+        """);
+      diagnostics.Length.ShouldBe(2);
+      diagnostics[0].Id.ShouldBe("AMURU0001");
+      diagnostics[1].Id.ShouldBe("AMURU0002");
+      diagnostics.ShouldAllBe(diagnostic => diagnostic.GetMessage(CultureInfo.InvariantCulture).Contains("DotNet.Builder() until a typed builder exists", StringComparison.Ordinal));
+      diagnostics[1].GetMessage(CultureInfo.InvariantCulture).ShouldContain("""DotNet.Tool().Run("fixie")""");
     }
 
     public static async Task NonConstantExecutable_Should_NotReport()
@@ -266,6 +276,8 @@ namespace ShellBuilderAnalyzer_
         Shell.Builder("git").WithArguments("symbolic-ref", "refs/remotes/origin/HEAD", "--short").Build();
         Shell.Builder("git").WithArguments("worktree", "add", path, branch).Build();
         Shell.Builder("git").WithArguments("worktree", "add", "-b", branch, path, "origin/main").Build();
+        Shell.Builder("git").WithArguments("worktree", "add", "--no-track", "-b", branch, path).Build();
+        Shell.Builder("git").WithArguments("worktree", "add", "--no-track", "-b", branch, path, "origin/main").Build();
         Shell.Builder("git").WithArguments("worktree", "list", "--porcelain").Build();
         Shell.Builder("git").WithArguments("worktree", "remove", "--force", path).Build();
         Shell.Run("git", ["fetch", "origin"], new CommandOptions());
@@ -279,7 +291,8 @@ namespace ShellBuilderAnalyzer_
       [
         "SetUpstreamAsync", "CloneBareAsync", "ConfigureFetchRefspecAsync", "FetchAsync", "SetRemoteHeadAutoAsync",
         "GetCommitsAheadAsync", "BranchExistsAsync", "GetDefaultBranchAsync", "WorktreeAddAsync",
-        "WorktreeAddNewBranchAsync", "WorktreeListPorcelainAsync", "WorktreeRemoveAsync", "FetchAsync",
+        "WorktreeAddNewBranchAsync", "WorktreeAddNewBranchAsync", "WorktreeAddNewBranchAsync",
+        "WorktreeListPorcelainAsync", "WorktreeRemoveAsync", "FetchAsync",
         "SetUpstreamAsync", "SetUpstreamAsync", "GetCommitsAheadAsync",
       ];
       diagnostics.Length.ShouldBe(expected.Length, string.Join(Environment.NewLine, diagnostics));
@@ -428,11 +441,7 @@ namespace ShellBuilderAnalyzer_
         cSharpCompilationOptions = cSharpCompilationOptions.WithSyntaxTreeOptionsProvider(new TreeOptions(analyzerConfigOptionsResult.TreeOptions));
       }
 
-      var cSharpCompilation = CSharpCompilation.Create(
-        "AnalyzerSample",
-        [syntaxTree],
-        References(),
-        cSharpCompilationOptions);
+      var cSharpCompilation = CSharpCompilation.Create("AnalyzerSample", [syntaxTree], References(), cSharpCompilationOptions);
 
       ImmutableArray<Diagnostic> compileErrors = [.. cSharpCompilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)];
       compileErrors.ShouldBeEmpty(string.Join(Environment.NewLine, compileErrors));

@@ -73,12 +73,13 @@ await using JsonRpcClient client = await Shell.Builder("python3")
 
 | What happened | What the caller sees |
 | --- | --- |
+| A malformed line faults the session | Pending requests and later sends and notifications throw `JsonRpcException` with a shortened copy of the line in the message and the cause in `InnerException` |
 | The response has an error object | `JsonRpcException` with `Error` set to the code, message, and raw data JSON |
 | The session refused the request, the serializer has no metadata for the type, or the result could not be read | `JsonRpcException` with `Error` null |
 | `WithTimeout` elapsed | `TimeoutException` |
 | The caller's `CancellationToken` fired | `OperationCanceledException` |
 
-A notification from the child is ignored. The next response for the outstanding request is still delivered.
+A notification from the child is ignored. The next response for the outstanding request is still delivered. The client answers a server request with error `-32601` (`Method not found`) and echoes the original id, preserving its JSON type. It never dispatches the method.
 
 ## Outbound notifications
 

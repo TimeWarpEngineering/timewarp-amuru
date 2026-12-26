@@ -166,8 +166,8 @@ GhRunListResult runs = await Gh.Run().List()
     .WithLimit(5)
     .ListRunsAsync();
 
-// Interactive selection with Fzf
-string selectedFile = await Fzf.Builder()
+// Check selection.FzfSelectionStatus before reading selection.Items or selection.Error.
+FzfSelection selection = await Fzf.Builder()
     .FromInput("file1.txt", "file2.txt", "file3.txt")
     .WithPreview("cat {}")
     .SelectAsync();
@@ -376,8 +376,8 @@ executable is a string literal or a constant. A computed executable is not repor
 
 | Id | Default | Reports |
 |----|---------|---------|
-| `AMURU0001` | error | `dotnet` with a verb that has a typed builder, for example `Use DotNet.Run() (TimeWarp.Amuru.Tools) instead of Shell.Builder("dotnet") with "run"`. When the verb cannot be read, the message names the `DotNet.*` builders. Also `gh` with a command a `Gh` builder covers (`gh run list` → `Gh.Run().List()`); the sub-verb must be the second argument, and other `gh` commands are not reported. |
-| `AMURU0002` | warning | `dotnet` with a verb that has no typed builder yet. File a task in timewarp-amuru for one. For a local tool (`dotnet fixie`), the message also points at `DotNet.Tool().Run(...)`. |
+| `AMURU0001` | error | `dotnet` with a verb that has a typed builder, for example `Use DotNet.Run() (TimeWarp.Amuru.Tools) instead of Shell.Builder("dotnet") with "run"`. For an unsupported subcommand such as `dotnet package update`, use `DotNet.Builder()` until a typed builder exists. When the verb cannot be read, the message names the `DotNet.*` builders. Also `gh` with a command a `Gh` builder covers (`gh run list` → `Gh.Run().List()`); the sub-verb must be the second argument, and other `gh` commands are not reported. |
+| `AMURU0002` | warning | `dotnet` with a verb that has no typed builder yet. Use `DotNet.Builder()` until a typed builder exists and file a task in timewarp-amuru for one. The analyzer treats `dotnet app.dll` as `dotnet exec`. For a local tool (`dotnet fixie`), the message also points at `DotNet.Tool().Run(...)`. |
 | `AMURU0003` | info | `git` with the exact command line an existing `Git.*` helper runs, for example `git worktree add <path> <branch>` → `Git.WorktreeAddAsync()`. Another flag, ref, remote, or extra argument is a different operation and is not reported, and neither is a call whose arguments the analyzer cannot see in full (a spread, an array variable, a builder stored for later). |
 
 The typed builders live in `TimeWarp.Amuru.Tools`. A project that references only
