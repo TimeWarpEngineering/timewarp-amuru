@@ -47,15 +47,15 @@ public class ReplaceInFiles_Given_
     }
   }
 
-  public static async Task Literal_Should_NotTreatThePatternAsRegex()
+  public static async Task Literal_Should_KeepPatternAndReplacementLiteral()
   {
     string directory = NewDirectory();
     try
     {
       string path = await WriteAsync(directory, "notes.txt", "a.b axb\n");
       Text.ReplaceInFilesOptions replaceInFilesOptions = new() { SimpleMatch = true };
-      await Collect(Text.Direct.ReplaceInFiles("a.b", "hit", path, replaceInFilesOptions));
-      (await File.ReadAllTextAsync(path)).ShouldBe("hit axb\n");
+      await Collect(Text.Direct.ReplaceInFiles("a.b", "$0.50 $$ $&", path, replaceInFilesOptions));
+      (await File.ReadAllTextAsync(path)).ShouldBe("$0.50 $$ $& axb\n");
     }
     finally
     {
@@ -295,6 +295,44 @@ public class ReplaceInFiles_Given_
       await Collect(Text.Direct.ReplaceInFiles("a", "x\ny", path));
 
       (await File.ReadAllBytesAsync(path)).ShouldBe(Bytes("x\r\ny\r\nb\r\n", bom: false));
+    }
+    finally
+    {
+      Directory.Delete(directory, recursive: true);
+    }
+  }
+
+  public static async Task CrlfReplacement_Should_UseTheFileNewlineOnce()
+  {
+    string directory = NewDirectory();
+    try
+    {
+      string path = await WriteAsync(directory, "notes.txt", "a\r\nb\r\n");
+      await Collect(Text.Direct.ReplaceInFiles("(a)", "$1\r\ny", path));
+      (await File.ReadAllTextAsync(path)).ShouldBe("a\r\ny\r\nb\r\n");
+    }
+    finally
+    {
+      Directory.Delete(directory, recursive: true);
+    }
+  }
+
+  public static async Task PrivateFile_Should_KeepItsUnixMode()
+  {
+    if (OperatingSystem.IsWindows())
+    {
+      return;
+    }
+
+    string directory = NewDirectory();
+    try
+    {
+      string path = await WriteAsync(directory, "private.txt", "old");
+      const UnixFileMode privateUnixFileMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+      File.SetUnixFileMode(path, privateUnixFileMode);
+      await Collect(Text.Direct.ReplaceInFiles("old", "new", path));
+      File.GetUnixFileMode(path).ShouldBe(privateUnixFileMode);
+      (await File.ReadAllTextAsync(path)).ShouldBe("new");
     }
     finally
     {

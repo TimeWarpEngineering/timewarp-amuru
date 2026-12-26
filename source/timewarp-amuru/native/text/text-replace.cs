@@ -14,7 +14,8 @@
 // so the link stays a link (sed --follow-symlinks). The .bak goes beside the link
 // path that was passed in, not beside the target. Hard links are still split by the
 // move. The temp file lives in the target's directory so the final move stays on one
-// volume.
+// volume. Create with the target mode before writing any bytes, then restore
+// permissions filtered by the process umask before moving the file.
 #endregion
 
 namespace TimeWarp.Amuru.Native.Text;
@@ -59,6 +60,7 @@ internal static class TextReplace
     string original = Decode(textFileEncoding, bytes, path);
     var newlineStyle = NewlineStyle.Detect(original);
     string normalized = newlineStyle.ToLineFeed(original);
+    string normalizedReplacement = replacement.Replace("\r\n", "\n", StringComparison.Ordinal);
     int count = 0;
     string replaced = regex.Replace(
       normalized,
@@ -70,7 +72,7 @@ internal static class TextReplace
         }
 
         count++;
-        return match.Result(replacement);
+        return replaceInFilesOptions.SimpleMatch ? normalizedReplacement : match.Result(normalizedReplacement);
       });
 
     string updated = newlineStyle.Apply(replaced);
@@ -136,10 +138,31 @@ internal static class TextReplace
     CancellationToken cancellationToken)
   {
     string temp = CreateTempPath(target);
+    FileStreamOptions fileStreamOptions = new()
+    {
+      Mode = FileMode.CreateNew,
+      Access = FileAccess.Write,
+      Share = FileShare.None,
+      Options = FileOptions.Asynchronous
+    };
+    if (!OperatingSystem.IsWindows())
+    {
+      fileStreamOptions.UnixCreateMode = File.GetUnixFileMode(target);
+    }
+
+    FileStream fileStream = new(temp, fileStreamOptions);
     try
     {
-      await File.WriteAllBytesAsync(temp, contents, cancellationToken).ConfigureAwait(false);
-      CopyUnixMode(target, temp);
+      await using (fileStream.ConfigureAwait(false))
+      {
+        await fileStream.WriteAsync(contents, cancellationToken).ConfigureAwait(false);
+      }
+
+      if (!OperatingSystem.IsWindows() && fileStreamOptions.UnixCreateMode is UnixFileMode unixFileMode)
+      {
+        File.SetUnixFileMode(temp, unixFileMode);
+      }
+
       string? backupPath = WriteBackup(path, backup);
       File.Move(temp, target, overwrite: true);
       return backupPath;
@@ -161,16 +184,6 @@ internal static class TextReplace
     return Path.Combine(
       directory,
       "." + Path.GetFileName(path) + "." + Guid.NewGuid().ToString("N") + ".tmp");
-  }
-
-  private static void CopyUnixMode(string source, string destination)
-  {
-    if (OperatingSystem.IsWindows())
-    {
-      return;
-    }
-
-    File.SetUnixFileMode(destination, File.GetUnixFileMode(source));
   }
 
   private static string? WriteBackup(string path, bool backup)
