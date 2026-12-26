@@ -9,6 +9,7 @@ Offer a literal replacement and fix the one-file search and replace
 ## Session
 
 2026-12-26. Checked task 173 decisions, T27, disposition and boundary findings against the one-file APIs retained by task 200.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T07:31:34Z
 
 ## Results
 
