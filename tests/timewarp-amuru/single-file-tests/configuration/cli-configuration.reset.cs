@@ -23,31 +23,26 @@ namespace CliConfiguration_
 
     public static async Task MultiplePaths_Should_ClearAll()
     {
-      List<string> tempFiles = [];
+      if (OperatingSystem.IsWindows())
+      {
+        return;
+      }
 
       try
       {
-        for (int i = 0; i < 3; i++)
-        {
-          tempFiles.Add(await CreateExecutableTempFile());
-        }
-
-        CliConfiguration.SetCommandPath("fzf", tempFiles[0]);
-        CliConfiguration.SetCommandPath("git", tempFiles[1]);
-        CliConfiguration.SetCommandPath("gh", tempFiles[2]);
-
-        CliConfiguration.AllCommandPaths.Count.ShouldBeGreaterThanOrEqualTo(3);
+        CliConfiguration.SetCommandPath("echo", "/bin/true");
+        (await Shell.Builder("echo").WithArguments("original").CaptureAsync()).Stdout.ShouldBeEmpty();
+        CliConfiguration.SetCommandPath("printf", "/bin/true");
+        (await Shell.Builder("printf").WithArguments("original").CaptureAsync()).Stdout.ShouldBeEmpty();
 
         CliConfiguration.Reset();
 
-        CliConfiguration.AllCommandPaths.Count.ShouldBe(0);
+        (await Shell.Builder("echo").WithArguments("original").CaptureAsync()).Stdout.ShouldBe("original");
+        (await Shell.Builder("printf").WithArguments("original").CaptureAsync()).Stdout.ShouldBe("original");
       }
       finally
       {
-        foreach (string file in tempFiles)
-        {
-          if (File.Exists(file)) File.Delete(file);
-        }
+        CliConfiguration.Reset();
       }
     }
   }

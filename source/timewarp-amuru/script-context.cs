@@ -45,9 +45,9 @@ public sealed class ScriptContext : IDisposable
 
   public static ScriptContext FromEntryPoint(bool changeToScriptDirectory = true, Action? onExit = null)
   {
-    string? scriptPath = AppContext.GetData("EntryPointFilePath") as string
+    string? scriptPath = AppContext.EntryPointFilePath()
       ?? throw new InvalidOperationException("Not running as file-based app");
-    string? scriptDir = AppContext.GetData("EntryPointFileDirectoryPath") as string
+    string? scriptDir = AppContext.EntryPointFileDirectoryPath()
       ?? throw new InvalidOperationException("Unable to determine script directory");
 
     string? targetDirectory = changeToScriptDirectory ? scriptDir : null;
@@ -56,9 +56,9 @@ public sealed class ScriptContext : IDisposable
 
   public static ScriptContext FromRelativePath(string relativePath = "..", bool changeToTargetDirectory = true, Action? onExit = null)
   {
-    string? scriptDir = AppContext.GetData("EntryPointFileDirectoryPath") as string
+    string? scriptDir = AppContext.EntryPointFileDirectoryPath()
       ?? throw new InvalidOperationException("Unable to determine script directory");
-    string scriptPath = AppContext.GetData("EntryPointFilePath") as string ?? "";
+    string scriptPath = AppContext.EntryPointFilePath() ?? "";
 
     string targetDir = Path.GetFullPath(Path.Combine(scriptDir, relativePath));
     string? targetDirectory = changeToTargetDirectory ? targetDir : null;
@@ -173,6 +173,13 @@ public sealed class ScriptContext : IDisposable
       try
       {
         Directory.SetCurrentDirectory(scriptContext.OriginalDirectory);
+      }
+      catch
+      {
+      }
+
+      try
+      {
         scriptContext.OnExit?.Invoke();
       }
       catch

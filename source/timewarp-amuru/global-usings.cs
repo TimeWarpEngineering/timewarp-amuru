@@ -3,7 +3,6 @@
 #endregion
 
 global using CliWrap;
-global using CliWrap.Buffered;
 global using CliWrap.EventStream;
 global using Microsoft.Win32.SafeHandles;
 global using System;
@@ -20,7 +19,6 @@ global using System.Text.Json.Serialization.Metadata;
 global using System.Text.RegularExpressions;
 global using System.Threading;
 global using System.Threading.Channels;
-global using System.Xml.Linq;
 global using TimeWarp.Amuru;
 global using TimeWarp.Amuru.JsonRpc;
 global using TimeWarp.Ramani;

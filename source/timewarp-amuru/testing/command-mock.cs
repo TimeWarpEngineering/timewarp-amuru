@@ -4,7 +4,7 @@
 
 #region Design
 // Enable captures the MockState and tombstones it on dispose. AsyncLocal cannot be cleared from
-// another async context, so State/IsEnabled ignore disposed instances even if the pointer remains.
+// another async context, so MockState ignores disposed instances even if the pointer remains.
 // Pipe compositions have no mock identity and never match last-stage setups.
 // Matched calls record configured standard input. Null means none was configured; empty means immediate EOF.
 // - Enable: By default the scope is MockBehavior.Strict: any command executed without a matching setup
@@ -20,8 +20,6 @@ namespace TimeWarp.Amuru.Testing;
 public static class CommandMock
 {
   private static readonly AsyncLocal<MockState?> CurrentMockStateAsyncLocal = new();
-
-  internal static bool IsEnabled => MockState != null;
 
   internal static MockState? MockState => CurrentMockStateAsyncLocal.Value is { IsDisposed: false } mockState ? mockState : null;
 

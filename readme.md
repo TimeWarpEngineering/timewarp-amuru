@@ -244,9 +244,6 @@ foreach (OutputLine line in output.OutputLines)
 {
     Console.WriteLine($"{(line.IsError ? "ERR" : "OUT")}: {line.Text}");
 }
-
-// Pretty-print a result with status coloring
-output.WriteToConsole();
 ```
 
 ### Streaming Large Data
@@ -454,7 +451,7 @@ CliConfiguration.SetCommandPath("fzf", "/tmp/mock-bin/fzf");
 CliConfiguration.Reset();
 ```
 
-API: `SetCommandPath`, `ClearCommandPath`, `Reset`, `HasCustomPath`, `AllCommandPaths`. Overrides are process-global by design — use `CommandMock` for per-test isolation.
+`SetCommandPath` resolves relative paths when you register them. Use `ClearCommandPath` to remove one override or `Reset` to remove all of them. Overrides apply to the whole process. Use `CommandMock` for per-test isolation.
 
 ## .NET 11 File-Based App Support
 
