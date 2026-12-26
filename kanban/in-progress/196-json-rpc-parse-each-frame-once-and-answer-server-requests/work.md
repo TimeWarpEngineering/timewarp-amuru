@@ -39,6 +39,20 @@ Smoke — Run the following gates in order. The test command has no files parame
 
 Expect — A server request using the pending client id receives -32601 with its original id type. Only the subsequent result completes the client call. Indented parameters stay on one line. Malformed stdout appears in the exception and a missing executable retains its Win32Exception. After a launcher banner faults the session, a second send and a notification retain the same JsonException and banner text.
 
+### Review disposition
+
+Accepted exceptions after 2 rounds (effort 2, roster: general). No finding is open. Files are under `review/`: `review-framework.md`, `round-1/`, and `round-2/`.
+
+| Severity | open | fixed | wontfix |
+|----------|------|-------|---------|
+| bug | 0 | 1 (M1) | 0 |
+| suggestion | 0 | 2 (M2, M3) | 0 |
+| nit | 0 | 0 | 2 (M4, M5) |
+
+- M4, wontfix by the reviewer: some odd response shapes fault the whole session. Constructed trigger. No org server is known to send them.
+- M5, wontfix by the reviewer: `StartupBanner_Should_SurviveSubsequentRefusals` can fail when the banner faults the session before `StartAsync` returns. A probe hit this in 1 of 1,060 starts, only with 24 starts in parallel, and in 0 of 100 sequential starts. If it shows up in CI, have the child read one line before it prints the banner.
+
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3
+- Round 2: Done
