@@ -11,6 +11,10 @@ The cross-repo `tw-release` skill step 1 already says this (timewarp-flow task 2
 
 Rule: timewarp-ganda `documentation/developer/standards/released-version.md`.
 
+## Depends on
+
+- 174
+
 ## Requirements
 
 - The guide's normal flow step 1 says the first product walk after a release carries the
@@ -30,8 +34,13 @@ Rule: timewarp-ganda `documentation/developer/standards/released-version.md`.
 - [ ] Rewrite the guide's bump step (first product walk after a release carries it)
 - [ ] Keep the attested-bump / no-hand-commits rule
 - [ ] Reword the version-typed-once line and bump remedies
+- [ ] Describe the guard that refuses a release when the commit is not attested
+- [ ] Add the missing `--prerelease`
+- [ ] Correct the claim about which step makes the packages, as task 174 leaves it
 
 ## Notes
+
+The last three checklist items are finding `RR-docs-13` of the repository review in task 173 (2026-12-26).
 
 Filed from timewarp-flow task 248 (2026-12-19). timewarp-architecture's guide already
 names the `released-version` fix; use it as a model.
