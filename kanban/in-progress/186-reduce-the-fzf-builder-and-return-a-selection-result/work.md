@@ -86,3 +86,16 @@ Merged origin/master at 6d58d74 into the task branch. Kept both the fzf API chan
 - Final counts: suggestion 1 fixed (M1), nit 1 fixed (M2). 0 open, 0 wontfix.
 - Disposition: clean.
 - Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md` (written by the host).
+
+### CI conflict fix
+
+Merged origin/master (8ac4309) into task 186. Kept the Fzf API changes alongside the DotNetRunBuilder removals and Git worktree signatures. Both analyzer files had identical executable code, so the shorter upstream Design notes cover both branches.
+
+- Smoke — Build the merged tree and run the four focused files below.
+- Expect — Public API analysis passes and the analyzer, dotnet run, selection and worktree tests stay green.
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed (24/24).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.run.cs` passed (13/13).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/fzf-command/fzf-builder.select-async.cs` passed (4/4).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/git-commands/git.worktree-add-new-branch.cs` passed (5/5).
+- `ganda repo audit --fix` passed all 45 checks with zero warnings.

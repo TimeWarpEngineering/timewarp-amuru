@@ -79,5 +79,8 @@ TimeWarp.Amuru.FzfSelectionStatus.Cancelled = 2 -> TimeWarp.Amuru.FzfSelectionSt
 TimeWarp.Amuru.FzfSelectionStatus.Failed = 3 -> TimeWarp.Amuru.FzfSelectionStatus
 TimeWarp.Amuru.FzfSelectionStatus.NoMatch = 1 -> TimeWarp.Amuru.FzfSelectionStatus
 TimeWarp.Amuru.FzfSelectionStatus.Selected = 0 -> TimeWarp.Amuru.FzfSelectionStatus
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithForce() -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithNoDependencies() -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithNoLogo() -> TimeWarp.Amuru.DotNetRunBuilder!
 *REMOVED*static TimeWarp.Amuru.Git.WorktreeAddNewBranchAsync(string! repositoryPath, string! worktreePath, string! newBranchName, string? startPoint = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitWorktreeAddResult!>!
 static TimeWarp.Amuru.Git.WorktreeAddNewBranchAsync(string! repositoryPath, string! worktreePath, string! newBranchName, string? startPoint = null, bool noTrack = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitWorktreeAddResult!>!

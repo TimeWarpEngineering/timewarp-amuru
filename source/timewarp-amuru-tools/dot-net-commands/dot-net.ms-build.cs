@@ -9,6 +9,7 @@
 // -p: would win anyway; one entry keeps the argv short).
 // WithNodeReuse emits -nodeReuse:true or -nodeReuse:false. Omitting it leaves the switch off
 // the command line, so MSBuild keeps its own default.
+// Property and item queries alone skip telemetry. Targets, target results and restore still execute work.
 // Telemetry is the same call dotnet build makes, with command word "msbuild": the configuration
 // comes from a Configuration property, and build.publish_aot is false.
 #endregion
@@ -218,13 +219,19 @@ public class DotNetMsBuildBuilder : ICommandBuilder<DotNetMsBuildBuilder>
       arguments.Add(BinaryLogPath is null ? "-bl" : $"-bl:{BinaryLogPath}");
     }
 
-    Dictionary<string, string> telemetryProperties = new(StringComparer.Ordinal);
-    foreach (KeyValuePair<string, string> propertyKeyValuePair in Properties)
+    bool queryOnly = Targets.Count == 0 && GetTargetResults.Count == 0 && !Restore
+      && (GetProperties.Count > 0 || GetItems.Count > 0);
+    if (!queryOnly)
     {
-      telemetryProperties[propertyKeyValuePair.Key] = propertyKeyValuePair.Value;
+      Dictionary<string, string> telemetryProperties = new(StringComparer.Ordinal);
+      foreach (KeyValuePair<string, string> propertyKeyValuePair in Properties)
+      {
+        telemetryProperties[propertyKeyValuePair.Key] = propertyKeyValuePair.Value;
+      }
+
+      DotNetBuildTelemetry.Tag("msbuild", null, telemetryProperties, Project, CommandOptions.WorkingDirectory);
     }
 
-    DotNetBuildTelemetry.Tag("msbuild", null, telemetryProperties, Project, CommandOptions.WorkingDirectory);
     return Shell.Run("dotnet", arguments.ToArray(), CommandOptions);
   }
 

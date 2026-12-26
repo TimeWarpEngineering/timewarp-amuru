@@ -1,6 +1,8 @@
 ## Session
 2026-12-26 · Task 195 · Codex implementer · uncapped
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T05:54:46Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 8cb111d6-6159-4924-9196-d153678300c6, max-turns 200, artifacts verdict.json — 2026-12-26T05:57:55Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T06:01:04Z
 
 ## Goal (implementer restatement)
 
@@ -12,19 +14,29 @@ Collect output lines in one place and delete unused core code
 - **RR-core-08:** A failed directory restore skips the script's `onExit`. Give the restore and the `onExit` call separate `try` blocks.
 - **RR-core-10:** A relative path override breaks when the current directory changes. Store `Path.GetFullPath(path)`.
 
+## Review
+
+- Round 1: Blocked — open M1, M2, M3
+- Round 2: Done
 ## Notes
 
 Checked task 173 decisions, T23, the disposition and the five boundary findings against this checkout after 178. The empty regions in command-result.cs were already gone. Removed the test that only enumerated AllCommandPaths and tested ClearCommandPath and Reset through actual command execution. Updated the README, skill and execution reference. The test CLI takes no files, so each changed runfile ran separately.
 
+The round 1 fix pass corrected the pipeline warning (M1), updated the capture design notes (M2) and ran six additional core test files (M3).
+
+## Spec corrections
+
+RR-docs-09 (M1) originally said “every mode connects stdout and stderr, because CliWrap makes a child fail when its output is not connected.” This applies to a standalone command or the final pipeline stage. Upstream stages leave stderr unconnected. Connecting it and adding a strict-validation regression test belong in a separate behavior change.
+
 ## Results
 
-Both capture modes now timestamp lines in callback order and preserve trailing blank lines. RunAndCaptureAsync also writes each line to the terminal. Relative command overrides survive directory changes, and script cleanup runs even when directory restoration fails. This beta removes CommandOutput.ToSummary, ToDetailedString and WriteToConsole, plus CliConfiguration.HasCustomPath and AllCommandPaths. The command design records why both CliWrap pipes must stay connected, replacing the obsolete experiments.
+Both capture modes now timestamp lines in callback order and preserve trailing blank lines. RunAndCaptureAsync also writes each line to the terminal. Relative command overrides survive directory changes, and script cleanup runs even when directory restoration fails. This beta removes CommandOutput.ToSummary, ToDetailedString and WriteToConsole, plus CliConfiguration.HasCustomPath and AllCommandPaths. The command design records why a standalone command or final pipeline stage needs both output pipes, replacing the obsolete experiments.
 
 ### How to validate
 
 Smoke — Run the commands below in order. The spaced-write test sends stderr first, pauses, then writes stdout and a blank line. The script test deletes the original directory before disposal.
 
-Expect — Both modes retain the same stream flags, sequence and final blank with distinct arrival times. The registered executable runs after changing directories and onExit runs once after a failed restore.
+Expect — Both modes retain the same stream flags, sequence and final blank with distinct arrival times. The registered executable runs after changing directories and onExit runs once after a failed restore. Check exit validation and passthrough behavior across modes, including preservation of output when a child exits during the timeout grace period.
 
 - `./bin/dev build` passed with zero warnings and errors.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/configuration/cli-configuration.clear-command-path.cs` passed 1/1.
@@ -32,4 +44,16 @@ Expect — Both modes retain the same stream flags, sequence and final blank wit
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/configuration/cli-configuration.set-command-path.cs` passed 5/5.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-result.large-output.cs` passed 5/5 after correcting TWA0023 names.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/script-support/script-context.from-entry-point.cs` passed 8/8 after correcting IDE0007.
-- `ganda repo audit --fix` passed all 45 checks with zero warnings.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.run-and-capture-async.cs` passed 3/3.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.run-async.cs` passed 1/1.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.select-async.cs` passed 5/5.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.passthrough-async.cs` passed 5/5.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.tty-passthrough-async.cs` passed 11/11.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.with-timeout.modes.cs` passed 14/14.
+- `ganda repo audit --fix` passed. The fix pass recorded 44 passes, zero failures and one kanban-landed notice for active walks 177 and 196.
+
+### Review disposition
+
+Clean after two rounds, effort 3 then effort 1, with one general reviewer. Final counts: 0 open, 3 fixed (M1 bug, M2 nit, M3 suggestion), 0 wontfix. The rounds are in `review/round-1/` and `review/round-2/`, and the budget is in `review/review-framework.md`.
+
+Connecting stderr on upstream pipeline stages is a separate behavior change with no card yet.

@@ -6,7 +6,6 @@
 // --project and --file are mutually exclusive. The builder throws before it emits both.
 // Terminal logger is one argument, --tl:<mode>. A separate mode token is parsed as the project path (MSB1009).
 // --artifacts-path is the artifacts directory. --no-cache skips up-to-date checks and always builds.
-// --nologo is emitted before program arguments. dotnet run forwards that token to the program.
 // WithTimeout and WithTimeoutGracePeriod set CommandOptions. They are not command-line tokens.
 // WithStandardInput is passed to Shell.Run. It is not a command-line token.
 // Null is rejected. An empty string is immediate EOF.
@@ -38,11 +37,8 @@ public partial class DotNetRunBuilder : ICommandBuilder<DotNetRunBuilder>
   private string? ArtifactsPath;
   private bool NoRestore;
   private bool NoBuild;
-  private bool NoDependencies;
   private bool NoCache;
-  private bool NoLogo;
   private bool NoLaunchProfile;
-  private bool Force;
   private bool Interactive;
   private string? Verbosity;
   private string? TerminalLogger;
@@ -104,21 +100,9 @@ public partial class DotNetRunBuilder : ICommandBuilder<DotNetRunBuilder>
     return this;
   }
 
-  public DotNetRunBuilder WithNoDependencies()
-  {
-    NoDependencies = true;
-    return this;
-  }
-
   public DotNetRunBuilder WithNoCache()
   {
     NoCache = true;
-    return this;
-  }
-
-  public DotNetRunBuilder WithNoLogo()
-  {
-    NoLogo = true;
     return this;
   }
 
@@ -230,19 +214,9 @@ public partial class DotNetRunBuilder : ICommandBuilder<DotNetRunBuilder>
       arguments.Add("--no-build");
     }
 
-    if (NoDependencies)
-    {
-      arguments.Add("--no-dependencies");
-    }
-
     if (NoCache)
     {
       arguments.Add("--no-cache");
-    }
-
-    if (NoLogo)
-    {
-      arguments.Add("--nologo");
     }
 
     if (!string.IsNullOrWhiteSpace(ArtifactsPath))
@@ -254,11 +228,6 @@ public partial class DotNetRunBuilder : ICommandBuilder<DotNetRunBuilder>
     if (NoLaunchProfile)
     {
       arguments.Add("--no-launch-profile");
-    }
-
-    if (Force)
-    {
-      arguments.Add("--force");
     }
 
     if (Interactive)

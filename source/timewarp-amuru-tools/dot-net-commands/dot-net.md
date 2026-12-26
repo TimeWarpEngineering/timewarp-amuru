@@ -40,14 +40,13 @@ await DotNet.Run()
 await DotNet.Run()
   .WithFile("app.cs")
   .WithNoCache()
-  .WithNoLogo()
   .WithArtifactsPath("artifacts")
   .WithTimeout(TimeSpan.FromMinutes(10))
   .WithArguments("--verbose", "--port", "8080")
   .RunAsync();
 ```
 
-`WithNoCache` adds `--no-cache` (always build). `WithNoLogo` adds `--nologo` before program arguments. `dotnet run` forwards that token to the program. `WithArtifactsPath`, `WithTimeout`, and `WithTimeoutGracePeriod` match the build builder. `WithStandardInput` pipes text to the child. An empty string is immediate EOF. The text is not a command-line token. `DotNet.Builder()` has the same method.
+`WithNoCache` adds `--no-cache` (always build). `WithArtifactsPath`, `WithTimeout`, and `WithTimeoutGracePeriod` match the build builder. `WithStandardInput` pipes text to the child. An empty string is immediate EOF. The text is not a command-line token. `DotNet.Builder()` has the same method.
 
 ### `DotNet.Build()`
 
@@ -73,7 +72,7 @@ await DotNet.Build("MyApp.csproj")
 
 ### `DotNet.MsBuild()`
 
-`MsBuild()` and `MsBuild(string project)` both exist. `WithTarget`, `WithProperty`, `WithGetProperty`, `WithGetItem`, and `WithGetTargetResult` are repeatable and emit `-t:`, `-p:`, `-getProperty:`, `-getItem:`, and `-getTargetResult:` in call order. Setting a property name again replaces its value in place. The builder tags the current span like `DotNet.Build()`, with `build.command` set to `msbuild`.
+`MsBuild()` and `MsBuild(string project)` both exist. `WithTarget`, `WithProperty`, `WithGetProperty`, `WithGetItem`, and `WithGetTargetResult` are repeatable and emit `-t:`, `-p:`, `-getProperty:`, `-getItem:`, and `-getTargetResult:` in call order. Setting a property name again replaces its value in place. Property and item queries without targets, target results or restore skip telemetry. Other calls add a `dotnet.build` event with `build.command` set to `msbuild`, and the span retains the build tags only when it has one such event.
 
 ```csharp
 await DotNet.MsBuild("MyApp.csproj")
@@ -236,7 +235,7 @@ await DotNet.RemovePackage("Microsoft.Extensions.Logging")
 
 ### `DotNet.NuGet()`
 
-Sub-builders: `Push`, `Delete`, `Verify`, `Locals`, `Why`, `ListSources`, `AddSource`, `RemoveSource`, `UpdateSource`, `EnableSource`, and `DisableSource`. No nuget sub-builder tags the current span, so a push or delete api key never reaches telemetry.
+Sub-builders: `Push`, `Delete`, `Verify`, `Locals`, `Why`, `ListSources`, `AddSource`, `RemoveSource`, `UpdateSource`, `EnableSource`, and `DisableSource`. Push and delete pass API keys through the child environment (`NUGET_API_KEY` and, for push, `NUGET_SYMBOL_API_KEY`).
 
 ```csharp
 await DotNet.NuGet()
