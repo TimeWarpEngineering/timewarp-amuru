@@ -4,8 +4,8 @@
 
 #region Design
 // SendAsync allocates a string id, sends the machine's Send signal, and waits on that entry's
-// Completion. The machine's MachineStep is the refusal. A completion source is not added to the signal.
-// After the payload is read, the client sends Release. Request timeout and caller cancellation both
+// Completion. The client retains the payload after the pump removes the id.
+// Request timeout and caller cancellation both
 // send RequestTimeout so the id does not stay pending.
 // Both serializer paths resolve JsonTypeInfo and call the JsonTypeInfo overloads.
 // A source-generated context is the NativeAOT path. Options supply a resolver, which may be
@@ -74,23 +74,12 @@ public sealed class JsonRpcClient : IAsyncDisposable
     cancellationToken.ThrowIfCancellationRequested();
     string id = Interlocked.Increment(ref NextId).ToString(CultureInfo.InvariantCulture);
     string frame = WriteFrame(method, parameters, id);
-    MachineStep sentMachineStep = await JsonRpcSessionMachine.SendAsync(new Send(id, frame))
+    JsonRpcInFlight entryJsonRpcInFlight = new();
+    MachineStep sentMachineStep = await JsonRpcSessionMachine.SendAsync(new Send(id, frame, entryJsonRpcInFlight))
       .ConfigureAwait(false);
     ThrowIfRefused(sentMachineStep, JsonRpcSessionContext);
-    if (!JsonRpcSessionContext.InFlight.TryGetValue(id, out JsonRpcInFlight? entryJsonRpcInFlight))
-    {
-      throw new JsonRpcException("the request was not accepted");
-    }
-
     JsonRpcInFlightStatus jsonRpcInFlightStatus = await WaitForEntryAsync(entryJsonRpcInFlight, id, method, cancellationToken).ConfigureAwait(false);
-    try
-    {
-      return ReadOutcome<TResult>(jsonRpcInFlightStatus, entryJsonRpcInFlight, method);
-    }
-    finally
-    {
-      await ReleaseFinishedAsync(id).ConfigureAwait(false);
-    }
+    return ReadOutcome<TResult>(jsonRpcInFlightStatus, entryJsonRpcInFlight, method);
   }
 
   public Task NotifyAsync(string method)
@@ -138,7 +127,7 @@ public sealed class JsonRpcClient : IAsyncDisposable
     }
     catch (TimeoutException)
     {
-      await JsonRpcChildProcess.StopAsync(CancellationToken.None).ConfigureAwait(false);
+      JsonRpcChildProcess.TryKill();
     }
   }
 
@@ -229,7 +218,6 @@ public sealed class JsonRpcClient : IAsyncDisposable
         }
       }
 
-      await ReleaseFinishedAsync(id).ConfigureAwait(false);
       if (cancellationToken.IsCancellationRequested)
       {
         throw;
@@ -269,16 +257,6 @@ public sealed class JsonRpcClient : IAsyncDisposable
     {
       throw new JsonRpcException("the JSON-RPC result could not be read", exception);
     }
-  }
-
-  private async Task ReleaseFinishedAsync(string id)
-  {
-    if (!JsonRpcSessionContext.ContainsFinished(id))
-    {
-      return;
-    }
-
-    await JsonRpcSessionMachine.SendAsync(new Release(id)).ConfigureAwait(false);
   }
 
   private string WriteFrame<T>(string method, T? value, string? id = null)
