@@ -8,6 +8,7 @@ The skill does not mention `Gh`, and nothing checks that the examples in the doc
 ## Session
 
 2026-12-26, Codex implementer, uncapped. Read task 173 decisions, T31 and RR-docs-02. Task 182 already fixed the npm examples and prerelease lookup.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T07:45:32Z
 
 ## Results
 
