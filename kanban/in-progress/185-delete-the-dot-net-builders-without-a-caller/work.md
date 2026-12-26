@@ -47,3 +47,11 @@ Smoke by running the commands below in order. Expect the packages to build, the 
 M1 restored the default 500-line limit for four paths. M2 checks for missing and stale subcommands in both directions. M3 removed three links for retired builders. M4 sorted the gap verbs and documented decision 2.
 
 The build, analyzer table, CLI smoke and New results above include the fix pass. Expect the table test to fail if a group gains a sub-builder without a row or a row names a missing method. The fix pass audit flagged four documentation baseline entries removed upstream. Applied the matching document and baseline deletions from task 183 (e408692f). The audit rerun passed all 45 checks without warnings.
+
+### Verify conflict fix
+
+Merged origin/master at dde0c4dc0 into task 185. Task 183 retired the root overview, so its obsolete ListPackages example stays deleted. Kept the later task log with the round 1 fixes and eight analyzer table tests.
+
+- `./bin/dev build` passed with zero warnings and errors on the merged tree.
+- Smoke check passed. The root overview is absent and no current Markdown guidance outside kanban references `DotNet.ListPackages`. No test covers the retired page or task log, and this fix touched no test files.
+- `ganda repo audit --fix` passed all 45 checks with zero warnings.

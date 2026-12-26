@@ -39,11 +39,13 @@ The client ignores notifications and errors with a null id. The client answers a
 
 The client creates three anonymous pipes and passes the child ends through `ProcessStartInfo` handle properties. The parent keeps the other ends and reads them asynchronously. CliWrap is not on this path. Standard error is drained on its own task. `WithStandardErrorObserver` receives each line. An exception from that callback is ignored so a full standard-error pipe cannot stall the child. Standard error is never merged into the JSON-RPC stream.
 
-Where the operating system supports it, the child is marked to die when the parent dies. `DisposeAsync` closes standard input, sends SIGTERM on Unix, and then waits. The grace period or a cancelled dispose kills the child. The wait for the session to settle is that grace plus a short margin. Closing standard output ends the session: the client waits asynchronously for the child to exit, then kills a child that is still running. `JsonRpcClient.ExitStatus` is a `ProcessExitStatus` once that status is known. `Signal` is set when a signal terminated the child. `Canceled` is set when shutdown killed the child because the grace period elapsed or the caller cancelled.
+Where supported, the child dies when the parent dies. `DisposeAsync` closes unbuffered standard input. Both disposal and standard output closing start the same shutdown sequence. The client sends SIGTERM on Unix, waits for the configured grace period, then kills the process tree if the child is still running. The wait for the stderr drain is capped at two seconds. `JsonRpcClient.ExitStatus` exposes the exit code or terminating signal once known.
 
 ## Session
 
-An internal Ramani machine tracks the child: Idle, Starting, Ready, Stopping, Exited, and Faulted. The public client sends the machine's signals and waits on a completion that belongs to that one in-flight request. The completion is not placed on the signal. The in-flight map is a concurrent dictionary so the client can take one entry's completion while the pump accepts or releases another id. Pump effects are the only writers of an entry. After the client reads the payload it sends Release, and the effect removes the entry.
+An internal Ramani machine tracks the child through Idle, Starting, Ready, Stopping, Exited, and Faulted. The client creates a request entry and passes it with `Send`. Only the pump accesses the dictionary of pending requests. It removes entries on completion, timeout, or failure. The client retains its entry so it can read the result after removal.
+
+The Ready activity runs independent read and write loops. Client frames and replies to server requests share one outbound queue. A blocked write leaves the reader free to process responses.
 
 A request timeout and caller cancellation both complete that entry. A response that arrives in the same moment is the result the caller receives. Otherwise caller cancellation throws `OperationCanceledException` and the timeout throws `TimeoutException`.
 

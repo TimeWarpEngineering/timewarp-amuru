@@ -48,6 +48,24 @@ for raw in sys.stdin:
     if request_id is None:
         continue
 
+    if method == "hold-input":
+        respond(request_id, {"ok": True})
+        time.sleep(10)
+        break
+
+    if method == "wait-for-write":
+        sys.stdin.read(1)
+        respond(request_id, {"ok": True})
+        time.sleep(6)
+        break
+
+    if method == "hold-stderr":
+        import subprocess
+        subprocess.Popen([sys.executable, "-c", "import time; time.sleep(8)"],
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+        respond(request_id, {"ok": True})
+        os._exit(0)
+
     if method == "initialize":
         sys.stderr.write("stderr:initialize\n")
         sys.stderr.flush()
@@ -95,6 +113,7 @@ for raw in sys.stdin:
         continue
 
     if method == "close-stdout":
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
         respond(request_id, {"ok": True})
         # CPython opens stdout with closefd=False, so closing the file object
         # leaves the descriptor open and the parent never reads end of file.

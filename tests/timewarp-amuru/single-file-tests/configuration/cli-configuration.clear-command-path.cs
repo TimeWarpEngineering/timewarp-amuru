@@ -23,21 +23,23 @@ namespace CliConfiguration_
 
     public static async Task ExistingPath_Should_RemoveCustomPath()
     {
-      string tempFile = await CreateExecutableTempFile();
+      if (OperatingSystem.IsWindows())
+      {
+        return;
+      }
 
       try
       {
-        CliConfiguration.SetCommandPath("git", tempFile);
-        CliConfiguration.HasCustomPath("git").ShouldBeTrue();
+        CliConfiguration.SetCommandPath("echo", "/bin/true");
+        (await Shell.Builder("echo").WithArguments("original").CaptureAsync()).Stdout.ShouldBeEmpty();
 
-        CliConfiguration.ClearCommandPath("git");
+        CliConfiguration.ClearCommandPath("echo");
 
-        CliConfiguration.HasCustomPath("git").ShouldBeFalse();
+        (await Shell.Builder("echo").WithArguments("original").CaptureAsync()).Stdout.ShouldBe("original");
       }
       finally
       {
         CliConfiguration.Reset();
-        File.Delete(tempFile);
       }
     }
   }

@@ -29,8 +29,6 @@ namespace CliConfiguration_
       {
         CliConfiguration.SetCommandPath("fzf", tempFile);
 
-        CliConfiguration.HasCustomPath("fzf").ShouldBeTrue();
-
         CommandResult commandResult = Fzf.Builder()
           .FromInput("test1", "test2")
           .Build();
@@ -44,8 +42,9 @@ namespace CliConfiguration_
       }
     }
 
-    public static async Task MockScript_Should_BeUsedByShellBuilder()
+    public static async Task RelativePath_Should_SurviveDirectoryChange()
     {
+      string originalDir = Directory.GetCurrentDirectory();
       string tempDir = Path.Combine(Path.GetTempPath(), $"timewarp-cli-test-{Guid.NewGuid()}");
       Directory.CreateDirectory(tempDir);
       string mockEcho = Path.Combine(tempDir, "echo");
@@ -59,7 +58,9 @@ namespace CliConfiguration_
           await Shell.Builder("chmod").WithArguments("+x", mockEcho).RunAsync();
         }
 
-        CliConfiguration.SetCommandPath("echo", mockEcho);
+        Directory.SetCurrentDirectory(tempDir);
+        CliConfiguration.SetCommandPath("echo", "./echo");
+        Directory.SetCurrentDirectory(originalDir);
 
         CommandOutput commandOutput = await Shell.Builder("echo").WithArguments("test").CaptureAsync();
 
@@ -67,6 +68,7 @@ namespace CliConfiguration_
       }
       finally
       {
+        Directory.SetCurrentDirectory(originalDir);
         CliConfiguration.ClearCommandPath("echo");
         if (Directory.Exists(tempDir))
         {
@@ -114,7 +116,7 @@ namespace CliConfiguration_
             for (int j = 0; j < 100; j++)
             {
               CliConfiguration.SetCommandPath($"cmd{index}", file);
-              CliConfiguration.HasCustomPath($"cmd{index}");
+              _ = Shell.Builder($"cmd{index}").Build();
               CliConfiguration.ClearCommandPath($"cmd{index}");
             }
           }));

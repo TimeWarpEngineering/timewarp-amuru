@@ -7,10 +7,8 @@
 // handle properties. The parent keeps the other ends. CliWrap is not on this path.
 // Stdout and stderr reads are asynchronous. Stderr is drained on its own task and never joined
 // to the JSON-RPC frames. Blank lines are not frames. StopAsync disposes the stderr cancellation source.
-// A closed stdout ends the session. The read path waits asynchronously for the child to exit,
-// then kills a child that is still running. That wait uses WaitForExitStatusAsync.
-// KillOnParentExit is set where that property exists. Stop sends SIGTERM on Unix, then
-// SafeProcessHandle.WaitForExitOrKillOnCancellationAsync when the grace period or the caller token fires.
+// Closed stdout and explicit stop share a single shutdown task. SIGTERM on Unix gives the child
+// its configured grace before a tree kill. Unbuffered stdin lets stop proceed during a blocked write.
 // ProcessExitStatus records an exit code or a terminating signal.
 // The child gets TRACEPARENT/TRACESTATE from Activity.Current at start, unless the caller set them.
 // ProcessStartInfo is banned for callers. This file is the same kind of boundary as TTY passthrough.
@@ -38,6 +36,7 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
   private StreamReader? ErrorReaderStreamReader;
   private Task? StandardErrorTask;
   private ProcessExitStatus? ExitStatusValueProcessExitStatus;
+  private readonly Lazy<Task> EndChildLazy;
   private int Stopped;
 
   public JsonRpcChildProcess
@@ -57,6 +56,7 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
     WorkingDirectory = workingDirectory;
     EnvironmentVariables = environmentVariables;
     Grace = grace;
+    EndChildLazy = new(() => EndChildAsync(grace));
     StandardErrorObserver = standardErrorObserver;
   }
 
@@ -71,7 +71,7 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
     try
     {
       ChildProcess = StartChild(pipesPipeEnds);
-      InputStream = new FileStream(pipesPipeEnds.ParentInputSafeFileHandle, FileAccess.Write, 4096, isAsync: true);
+      InputStream = new FileStream(pipesPipeEnds.ParentInputSafeFileHandle, FileAccess.Write, bufferSize: 0, isAsync: true);
       Stream outputStream = new FileStream(pipesPipeEnds.ParentOutputSafeFileHandle, FileAccess.Read, 4096, isAsync: true);
       Stream errorStream = new FileStream(pipesPipeEnds.ParentErrorSafeFileHandle, FileAccess.Read, 4096, isAsync: true);
       OutputReaderStreamReader = new StreamReader(outputStream, Encoding.UTF8);
@@ -95,7 +95,6 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
 
     byte[] bytes = Encoding.UTF8.GetBytes(frame);
     await InputStream.WriteAsync(bytes, cancellationToken).ConfigureAwait(false);
-    await InputStream.FlushAsync(cancellationToken).ConfigureAwait(false);
   }
 
   public async Task<string?> ReadFrameAsync(CancellationToken cancellationToken)
@@ -110,7 +109,7 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
       string? line = await OutputReaderStreamReader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
       if (line is null)
       {
-        await FinishAfterStdoutClosedAsync().ConfigureAwait(false);
+        await EndChildLazy.Value.ConfigureAwait(false);
         return null;
       }
 
@@ -129,27 +128,17 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
     }
 
     await DisposeWriterAsync().ConfigureAwait(false);
-    if (ChildProcess is not null && !HasExited())
-    {
-      TrySignalTerminate();
-      using CancellationTokenSource graceCancellationTokenSource = new();
-      graceCancellationTokenSource.CancelAfter(Grace);
-      using var linkedCancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource
-      (
-        cancellationToken,
-        graceCancellationTokenSource.Token
-      );
-      await WaitOrKillAsync(linkedCancellationTokenSource.Token).ConfigureAwait(false);
-    }
-
-    await RememberExitStatusAsync().ConfigureAwait(false);
+    await EndChildLazy.Value.ConfigureAwait(false);
     DisposeReaders();
     await StandardErrorCancellationTokenSource.CancelAsync().ConfigureAwait(false);
     if (StandardErrorTask is not null)
     {
       try
       {
-        await StandardErrorTask.ConfigureAwait(false);
+        await StandardErrorTask.WaitAsync(TimeSpan.FromSeconds(2), cancellationToken).ConfigureAwait(false);
+      }
+      catch (TimeoutException)
+      {
       }
       catch (OperationCanceledException)
       {
@@ -192,8 +181,9 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
         {
           StandardErrorObserver(line);
         }
-        catch (Exception exception) when (exception is not OperationCanceledException)
+        catch (Exception)
         {
+          continue;
         }
       }
     }
@@ -208,51 +198,32 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
     }
   }
 
-  private async Task FinishAfterStdoutClosedAsync()
+  private async Task EndChildAsync(TimeSpan grace)
   {
-    if (ChildProcess is null)
-    {
-      return;
-    }
-
     if (!HasExited())
     {
-      ProcessExitStatus? processExitStatus = await WaitForExitStatusAsync(TimeSpan.FromMilliseconds(500)).ConfigureAwait(false);
+      TrySignalTerminate();
+      ProcessExitStatus? processExitStatus = await WaitForExitStatusAsync(grace).ConfigureAwait(false);
       if (processExitStatus is not null)
       {
         Volatile.Write(ref ExitStatusValueProcessExitStatus, processExitStatus);
         return;
       }
 
-      try
-      {
-        ChildProcess.Kill(entireProcessTree: true);
-      }
-      catch (InvalidOperationException)
-      {
-      }
+      TryKill();
     }
 
     await RememberExitStatusAsync().ConfigureAwait(false);
   }
 
-  private async Task WaitOrKillAsync(CancellationToken cancellationToken)
+  internal void TryKill()
   {
-    if (ChildProcess is null)
-    {
-      return;
-    }
-
     try
     {
-      ProcessExitStatus processExitStatus = await ChildProcess.SafeHandle
-        .WaitForExitOrKillOnCancellationAsync(cancellationToken)
-        .ConfigureAwait(false);
-      Volatile.Write(ref ExitStatusValueProcessExitStatus, processExitStatus);
+      ChildProcess?.Kill(entireProcessTree: true);
     }
     catch (InvalidOperationException)
     {
-      await RememberExitStatusAsync().ConfigureAwait(false);
     }
   }
 

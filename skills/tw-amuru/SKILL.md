@@ -76,9 +76,10 @@ output.OutputLines   // IReadOnlyList<OutputLine> - timestamped lines
 output.GetLines()          // string[] - combined output lines
 output.GetStdoutLines()    // string[] - stdout lines only
 output.GetStderrLines()    // string[] - stderr lines only
-output.ToSummary()         // string - one-line summary
-output.ToDetailedString()  // string - multi-line details
+output.ToString()          // status, exit code and runtime
 ```
+
+<!-- why: Task 195 removed the unused CommandOutput formatting helpers. -->
 
 ### Builder Configuration
 

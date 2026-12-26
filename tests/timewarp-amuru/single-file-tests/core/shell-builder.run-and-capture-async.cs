@@ -6,7 +6,7 @@
 
 #region Design
 // Naming convention: SUT_Action_Given_Should_Result
-// RunAndCaptureAsync streams to the terminal and reconstructs CommandOutput from strings
+// RunAndCaptureAsync collects timestamped lines as they arrive and writes them to the terminal
 #endregion
 
 #if !JARIBU_MULTI
