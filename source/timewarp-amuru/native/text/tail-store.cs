@@ -3,20 +3,21 @@
 #endregion
 
 #region Design
-// The folder is <temp>/tw-agent-streams/<user>, mode 0700 on Unix, and each file is
-// named with a UTC stamp, the process id, and a random suffix so two walks do not collide.
+// On Unix, Tail creates <temp>/tw-agent-streams/<user> with mode 0700 and leaves
+// an existing folder's permissions unchanged. Each file name includes a UTC stamp,
+// the process id, and a random suffix so two walks do not collide.
 // When this process creates the shared parent, that directory is mode 01777 so other
 // users can add their own folder. An existing parent is left as it is.
-// Cleanup runs at most once an hour and deletes tail-* files last written more than 24 hours ago.
+// Cleanup runs at most once an hour and deletes matching saved streams last written more than 24 hours ago.
 // The stamp is touched before the scan so overlapping processes do not both sweep.
-// A failure to create, tighten, stamp, or open the file returns no stream. The caller slices without a copy.
+// A failure to create the folder, stamp, or open the file returns no stream. The caller slices without a copy.
 // The copy is a FileStream whose close swallows a failed flush. A full disk flushes again
 // on close, and that throw would skip deleting the partial file.
 #endregion
 
 namespace TimeWarp.Amuru.Native.Text;
 
-internal static class TailStore
+internal static partial class TailStore
 {
   private const UnixFileMode SharedParentModeUnixFileMode =
     UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
@@ -45,8 +46,15 @@ internal static class TailStore
 
     try
     {
-      Directory.CreateDirectory(directory);
-      TightenDirectory(directory);
+      if (OperatingSystem.IsWindows())
+      {
+        Directory.CreateDirectory(directory);
+      }
+      else
+      {
+        Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+      }
+
       Cleanup(directory);
       string stamp = DateTime.UtcNow.ToString("yyyyMMdd'T'HHmmssfff'Z'", CultureInfo.InvariantCulture);
       string name = $"tail-{stamp}-{Environment.ProcessId}-{Guid.NewGuid().ToString("N")[..8]}";
@@ -69,19 +77,7 @@ internal static class TailStore
     {
       fileStream?.Dispose();
       fileStream = null;
-      if (path is not null)
-      {
-        try
-        {
-          File.Delete(path);
-        }
-        catch (Exception deleteException) when (deleteException is IOException or UnauthorizedAccessException)
-        {
-        }
-
-        path = null;
-      }
-
+      path = null;
       return false;
     }
   }
@@ -138,7 +134,7 @@ internal static class TailStore
     {
       try
       {
-        if (now - File.GetLastWriteTimeUtc(file) > MaxAge)
+        if (SavedName().IsMatch(Path.GetFileName(file)) && now - File.GetLastWriteTimeUtc(file) > MaxAge)
         {
           File.Delete(file);
         }
@@ -171,17 +167,8 @@ internal static class TailStore
     return new string(chars);
   }
 
-  private static void TightenDirectory(string path)
-  {
-    if (OperatingSystem.IsWindows())
-    {
-      return;
-    }
-
-    File.SetUnixFileMode(
-      path,
-      UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-  }
+  [GeneratedRegex(@"\Atail-[0-9]{8}T[0-9]{9}Z-[1-9][0-9]*-[0-9a-f]{8}\z")]
+  private static partial Regex SavedName();
 
   private sealed class CopyStream : FileStream
   {

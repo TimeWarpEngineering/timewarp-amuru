@@ -4,3 +4,41 @@
 *REMOVED*TimeWarp.Amuru.CommandOutput.ToDetailedString() -> string!
 *REMOVED*TimeWarp.Amuru.CommandOutput.ToSummary() -> string!
 *REMOVED*TimeWarp.Amuru.CommandOutput.WriteToConsole() -> void
+*REMOVED*override TimeWarp.Amuru.Native.Text.TailParseResult.Equals(object? obj) -> bool
+*REMOVED*override TimeWarp.Amuru.Native.Text.TailParseResult.GetHashCode() -> int
+*REMOVED*override TimeWarp.Amuru.Native.Text.TailParseResult.ToString() -> string!
+*REMOVED*static TimeWarp.Amuru.Native.Text.TailParseResult.operator !=(TimeWarp.Amuru.Native.Text.TailParseResult? left, TimeWarp.Amuru.Native.Text.TailParseResult? right) -> bool
+*REMOVED*static TimeWarp.Amuru.Native.Text.TailParseResult.operator ==(TimeWarp.Amuru.Native.Text.TailParseResult? left, TimeWarp.Amuru.Native.Text.TailParseResult? right) -> bool
+*REMOVED*TimeWarp.Amuru.Native.Text.TailOptions.Help.get -> bool
+*REMOVED*TimeWarp.Amuru.Native.Text.TailOptions.Help.init -> void
+*REMOVED*TimeWarp.Amuru.Native.Text.TailOptions.StreamDirectory.get -> string?
+*REMOVED*TimeWarp.Amuru.Native.Text.TailOptions.StreamDirectory.init -> void
+*REMOVED*TimeWarp.Amuru.Native.Text.TailOptions.Version.get -> bool
+*REMOVED*TimeWarp.Amuru.Native.Text.TailOptions.Version.init -> void
+*REMOVED*TimeWarp.Amuru.Native.Text.TailOutput.HelpRequested.get -> bool
+*REMOVED*TimeWarp.Amuru.Native.Text.TailOutput.TailOutput(System.ReadOnlyMemory<byte> stdout, System.ReadOnlyMemory<byte> stderr, int exitCode, string? savedPath, bool helpRequested, bool versionRequested) -> void
+*REMOVED*TimeWarp.Amuru.Native.Text.TailOutput.VersionRequested.get -> bool
+*REMOVED*TimeWarp.Amuru.Native.Text.TailParseResult.<Clone>$() -> TimeWarp.Amuru.Native.Text.TailParseResult!
+*REMOVED*TimeWarp.Amuru.Native.Text.TailParseResult.Deconstruct(out TimeWarp.Amuru.Native.Text.TailOptions! Options, out System.Collections.Generic.IReadOnlyList<string!>! Operands, out string? Error) -> void
+*REMOVED*TimeWarp.Amuru.Native.Text.TailParseResult.Equals(TimeWarp.Amuru.Native.Text.TailParseResult? other) -> bool
+*REMOVED*TimeWarp.Amuru.Native.Text.TailParseResult.Error.get -> string?
+*REMOVED*TimeWarp.Amuru.Native.Text.TailParseResult.Error.init -> void
+*REMOVED*TimeWarp.Amuru.Native.Text.TailParseResult.Operands.get -> System.Collections.Generic.IReadOnlyList<string!>!
+*REMOVED*TimeWarp.Amuru.Native.Text.TailParseResult.Operands.init -> void
+*REMOVED*TimeWarp.Amuru.Native.Text.TailParseResult.Options.get -> TimeWarp.Amuru.Native.Text.TailOptions!
+*REMOVED*TimeWarp.Amuru.Native.Text.TailParseResult.Options.init -> void
+*REMOVED*TimeWarp.Amuru.Native.Text.TailParseResult.Success.get -> bool
+*REMOVED*TimeWarp.Amuru.Native.Text.TailParseResult.TailParseResult(TimeWarp.Amuru.Native.Text.TailOptions! Options, System.Collections.Generic.IReadOnlyList<string!>! Operands, string? Error) -> void
+TimeWarp.Amuru.Native.Text.TailOutput.TailOutput(System.ReadOnlyMemory<byte> stdout, System.ReadOnlyMemory<byte> stderr, int exitCode, string? savedPath) -> void
+TimeWarp.Amuru.Native.Text.TailParsing.Help
+TimeWarp.Amuru.Native.Text.TailParsing.Help.Help() -> void
+TimeWarp.Amuru.Native.Text.TailParsing.Run
+TimeWarp.Amuru.Native.Text.TailParsing.Run.Operands.get -> System.Collections.Generic.IReadOnlyList<string!>!
+TimeWarp.Amuru.Native.Text.TailParsing.Run.TailOptions.get -> TimeWarp.Amuru.Native.Text.TailOptions!
+TimeWarp.Amuru.Native.Text.TailParsing.Run.Run(TimeWarp.Amuru.Native.Text.TailOptions! tailOptions, System.Collections.Generic.IReadOnlyList<string!>! operands) -> void
+TimeWarp.Amuru.Native.Text.TailParseResult.TailParseResult() -> void
+TimeWarp.Amuru.Native.Text.TailParsing.UsageError
+TimeWarp.Amuru.Native.Text.TailParsing.UsageError.Text.get -> string!
+TimeWarp.Amuru.Native.Text.TailParsing.UsageError.UsageError(string! text) -> void
+TimeWarp.Amuru.Native.Text.TailParsing.Version
+TimeWarp.Amuru.Native.Text.TailParsing.Version.Version() -> void
