@@ -14,9 +14,7 @@ TimeWarp.Amuru provides extension methods for `AppContext` using C# extension me
 
 ```csharp
 #!/usr/bin/dotnet --
-#:package TimeWarp.Amuru
-#:property LangVersion=preview
-#:property EnablePreviewFeatures=true
+#:package TimeWarp.Amuru@*-*
 
 using TimeWarp.Amuru;
 
@@ -146,14 +144,9 @@ string? scriptDir = AppContext.EntryPointFileDirectoryPath();
 The script must:
 1. Use the shebang: `#!/usr/bin/dotnet --`
 2. Be executable: `chmod +x script.cs`
-3. Include preview features for C# 14 extensions:
-   ```csharp
-   #:property LangVersion=preview
-   #:property EnablePreviewFeatures=true
-   ```
 
 ## See Also
 
-- [How to Use ScriptContext](HowToUseScriptContext.md)
+- [How to Use ScriptContext](how-to-use-script-context.md)
 - [.NET file-based apps](https://learn.microsoft.com/dotnet/core/sdk/file-based-apps)
 - [C# 14 Extension Everything](https://github.com/dotnet/csharplang/blob/main/proposals/extensions.md)

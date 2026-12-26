@@ -16,7 +16,7 @@ Pass a source-generated `JsonSerializerContext`. That path works when the host d
 
 ```csharp
 #!/usr/bin/dotnet --
-#:package TimeWarp.Amuru
+#:package TimeWarp.Amuru@*-*
 
 using System.Text.Json.Serialization;
 using TimeWarp.Amuru;
