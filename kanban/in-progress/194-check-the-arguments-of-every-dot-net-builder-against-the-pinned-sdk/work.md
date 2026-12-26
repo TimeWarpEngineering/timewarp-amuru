@@ -27,6 +27,8 @@ Fix pass 2 addresses M1 through M4. Share the pinned SDK setup, remove the redun
 
 Added pinned-SDK coverage for the remaining DotNet builders. Empty MSBuild targets let the SDK validate build, clean, restore, pack, publish, test, msbuild and project run options without building a real solution. The other cases check parser diagnostics, application arguments, host flags and command-specific help. Three test files now share the SDK pin and local NuGet setup. MSBuild accepts both binary log forms and both explicit node reuse values. The tool lookup test keeps the forwarded argument, and dev-certs still rejects the invented option.
 
+Review disposition: clean after 2 rounds (effort 2, roster general). Round 1 raised one suggestion (M1) and three nits (M2, M3, M4). Round 2 confirmed all four fixed and raised nothing new. Final counts: 0 open, 4 fixed, 0 wontfix. The record is in `review/review-framework.md`, `review/round-1/` and `review/round-2/`.
+
 ### How to validate
 
 Smoke by running the commands below from the checkout. Expect exit zero for each empty-target invocation and only the invented option in distinct parser rejections. The file app must see exactly one forwarded argument and the requested environment variable.
@@ -42,3 +44,4 @@ Smoke by running the commands below from the checkout. Expect exit zero for each
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3, M4
+- Round 2: Done
