@@ -11,10 +11,10 @@ The builders accept combinations of options that `dotnet` and `gh` refuse. A bla
 
 ## Checklist
 
-- [ ] **RR-dotnet-13:** Use types that rule out what the SDK rejects: a `ToolLocation` value (`Global`, `Local`, `Path(…)`), `Locals().Clear(…)` and `.List(…)` that return the runnable command, one run target that is a project or a file, and enums for verbosity and logger mode. Delete `WithExport()`.
-- [ ] **RR-ghfzf-13:** Take run ids and pull request numbers as numbers. Change `Download` to take a `long`. Add an `int` overload to `View` and `Merge`, and keep the text one for branches and URLs.
-- [ ] **RR-ghfzf-01:** A blank option value is dropped, so a filter or a safety check disappears. Null means "not set". Throw `ArgumentException` in the `With…` method for a blank repository, commit, branch, or selector, as `Gh.Api` and `Release().Create` already do for their arguments. Pass an empty body, title, or notes through.
-- [ ] **RR-ghfzf-08:** For gh, put dependent options on the option they need: `WithPaginate(slurp: true)`, `WithWatch(interval, failFast)`, `WithJson(fields, jq)`. Skip any that task 201 deleted.
+- [x] **RR-dotnet-13:** Use types that rule out what the SDK rejects: a `ToolLocation` value (`Global`, `Local`, `Path(…)`), `Locals().Clear(…)` and `.List(…)` that return the runnable command, one run target that is a project or a file, and enums for verbosity and logger mode. Delete `WithExport()`.
+- [x] **RR-ghfzf-13:** Take run ids and pull request numbers as numbers. Change `Download` to take a `long`. Add an `int` overload to `View` and `Merge`, and keep the text one for branches and URLs.
+- [x] **RR-ghfzf-01:** A blank option value is dropped, so a filter or a safety check disappears. Null means "not set". Throw `ArgumentException` in the `With…` method for a blank repository, commit, branch, or selector, as `Gh.Api` and `Release().Create` already do for their arguments. Pass an empty body, title, or notes through.
+- [x] **RR-ghfzf-08:** For gh, put dependent options on the option they need: `WithPaginate(slurp: true)`, `WithWatch(interval, failFast)`, `WithJson(fields, jq)`. Skip any that task 201 deleted.
 
 ## Session
 
