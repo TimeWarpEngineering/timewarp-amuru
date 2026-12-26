@@ -2,6 +2,8 @@
 
 2026-12-26 — Task 177 implementation after 174 and 175. Reviewed task 173 decisions, T3, disposition and boundary findings against this checkout.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T06:00:41Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 93746517-097d-436e-bb80-7c758d75290d, max-turns 120, artifacts verdict.json — 2026-12-26T06:03:32Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T06:05:54Z
 
 ## Goal (implementer restatement)
 
@@ -15,7 +17,12 @@ Task 175 stops `clean` from deleting folders that are not build output. These ar
 
 ## Results
 
-RepoCleanService now reads the Git index once per clean and checks each candidate against tracked files and their ancestors. A failed read stops deletion. The dev CLI owns Amuru feed cleanup and shares the internal deletion guards through a source include. The public service and interface lose CleanLocalFeedAsync, so callers using that method must move their cleanup locally. Tools declares TimeWarp.Terminal directly. Tests isolate cleanup in temporary repositories and check both packages for undeclared public dependencies.
+RepoCleanService now reads the Git index once per clean and checks each candidate against tracked files and their ancestors. A failed read stops deletion. If a listed directory disappears, cleanup warns and continues with the remaining candidates. The dev CLI owns Amuru feed cleanup and shares the internal deletion guards through a source include. The public service and interface lose CleanLocalFeedAsync, so callers using that method must move their cleanup locally. Tools declares TimeWarp.Terminal directly. Tests isolate cleanup in temporary repositories and check both packages for undeclared public dependencies.
+
+### Review
+
+- M1 — Moved path checks inside the deletion exception handlers. The regression test deletes an obj containing x/bin and verifies that the missing bin produces a warning and root bin cleanup still runs.
+- M3 — The test Design region explains how its public signature check differs from the Ramani package model check.
 
 ### How to validate
 
@@ -23,7 +30,8 @@ RepoCleanService now reads the Git index once per clean and checks each candidat
 - Expect — Only untracked output disappears. Tracked content, links, nested repositories and the running checkout survive. An unavailable index prevents deletion. Both packages declare the dependencies exposed by their signatures.
 - `dotnet run --file tools/dev-cli/dev.cs -- self-install` passed after correcting identifier names and separating the two public API removal entries.
 - `./bin/dev build` passed with zero warnings and errors.
-- `dotnet run --file tests/timewarp-amuru/single-file-tests/repo-services/repo-clean-service.cs` passed 7/7.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/repo-services/repo-clean-service.cs` passed 8/8 including the nested bin regression.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/repo-services/package-conformance.cs` passed 1/1 after switching to Roslyn metadata inspection. A negative smoke test against a temporary copy of the project files with the Tools Terminal reference removed failed as expected and identified TimeWarp.Terminal.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed 24/24. The audit found this existing file at 503 lines. Formatting one compilation call on a single line brought it to 499 without changing behavior.
-- `ganda repo audit --fix` passed after the line-cap fix with 44 checks passed, zero failures and one nonblocking notice about the separate live task 195.
+- `ganda repo audit --fix` passed on the fix pass.
+- M2 — The walk reserves the full `./bin/dev test` run for PR CI. Expect the Release runner to compile both changed files together under `JARIBU_MULTI` and pass the suite. No local aggregate result is claimed.
