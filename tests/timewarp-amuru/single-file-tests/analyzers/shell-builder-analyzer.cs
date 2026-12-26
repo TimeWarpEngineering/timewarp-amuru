@@ -123,22 +123,32 @@ namespace ShellBuilderAnalyzer_
       diagnostics[2].GetMessage(CultureInfo.InvariantCulture).ShouldContain("DotNet.Format()");
     }
 
-    public static async Task KnownGapVerb_Should_WarnAndAskForATask()
+    public static async Task ExecAndDll_Should_ReportTheSameGap()
     {
-      Diagnostic diagnostic = (await AnalyzeAsync("""Shell.Builder("dotnet").WithArguments("exec", "app.dll").Build();""")).ShouldHaveSingleItem();
-
-      diagnostic.Id.ShouldBe("AMURU0002");
-      diagnostic.Severity.ShouldBe(DiagnosticSeverity.Warning);
-      diagnostic.GetMessage(CultureInfo.InvariantCulture)
-        .ShouldBe("""Shell.Builder("dotnet") with "exec" has no typed builder: file a task in timewarp-amuru for a DotNet builder""");
+      ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+        """
+        Shell.Builder("dotnet").WithArguments("exec", "app.dll").Build();
+        Shell.Builder("dotnet").WithArguments("bin/app.DLL").Build();
+        """);
+      diagnostics.Length.ShouldBe(2);
+      diagnostics.ShouldAllBe(diagnostic => diagnostic.Id == "AMURU0002" && diagnostic.Severity == DiagnosticSeverity.Warning);
+      diagnostics[0].GetMessage(CultureInfo.InvariantCulture)
+        .ShouldBe("""Shell.Builder("dotnet") with "exec" has no typed builder: use DotNet.Builder() until a typed builder exists and file a task in timewarp-amuru for one""");
+      diagnostics[1].GetMessage(CultureInfo.InvariantCulture).ShouldBe(diagnostics[0].GetMessage(CultureInfo.InvariantCulture));
     }
 
-    public static async Task UnknownVerb_Should_WarnAndPointAtToolRun()
+    public static async Task UnknownSubVerbAndTool_Should_RecommendDotNetBuilder()
     {
-      Diagnostic diagnostic = (await AnalyzeAsync("""Shell.Builder("dotnet").WithArguments("fixie").Build();""")).ShouldHaveSingleItem();
-
-      diagnostic.Id.ShouldBe("AMURU0002");
-      diagnostic.GetMessage(CultureInfo.InvariantCulture).ShouldContain("""DotNet.Tool().Run("fixie")""");
+      ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+        """
+        Shell.Builder("dotnet").WithArguments("package", "update").Build();
+        Shell.Builder("dotnet").WithArguments("fixie").Build();
+        """);
+      diagnostics.Length.ShouldBe(2);
+      diagnostics[0].Id.ShouldBe("AMURU0001");
+      diagnostics[1].Id.ShouldBe("AMURU0002");
+      diagnostics.ShouldAllBe(diagnostic => diagnostic.GetMessage(CultureInfo.InvariantCulture).Contains("DotNet.Builder() until a typed builder exists", StringComparison.Ordinal));
+      diagnostics[1].GetMessage(CultureInfo.InvariantCulture).ShouldContain("""DotNet.Tool().Run("fixie")""");
     }
 
     public static async Task NonConstantExecutable_Should_NotReport()
