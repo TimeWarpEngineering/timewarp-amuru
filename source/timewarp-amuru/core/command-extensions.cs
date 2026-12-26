@@ -37,6 +37,21 @@ internal static class CommandExtensions
 {
   private const string CSharpScriptExtension = ".cs";
 
+  internal static (string Executable, string[] Arguments) ResolveCommand(string executable, string[] arguments)
+  {
+    executable = CliConfiguration.GetCommandPath(executable);
+    if (executable.EndsWith(CSharpScriptExtension, StringComparison.OrdinalIgnoreCase))
+    {
+      arguments = ["--", .. arguments];
+      if (OperatingSystem.IsWindows())
+      {
+        return ("dotnet", [executable, .. arguments]);
+      }
+    }
+
+    return (executable, arguments);
+  }
+
   internal static CommandResult Run
   (
     string executable,
@@ -69,22 +84,10 @@ internal static class CommandExtensions
     string mockExecutable = executable;
     string[] mockArguments = arguments ?? [];
 
-    executable = CliConfiguration.GetCommandPath(executable);
-
-    if (executable.EndsWith(CSharpScriptExtension, StringComparison.OrdinalIgnoreCase))
-    {
-      List<string> newArgs = ["--", .. (arguments ?? [])];
-      arguments = [.. newArgs];
-
-      if (OperatingSystem.IsWindows())
-      {
-        arguments = [executable, .. arguments];
-        executable = "dotnet";
-      }
-    }
+    (executable, arguments) = ResolveCommand(executable, mockArguments);
 
     Command cliCommand = CliWrap.Cli.Wrap(executable)
-      .WithArguments(arguments ?? []);
+      .WithArguments(arguments);
 
     cliCommand = commandOptions.ApplyTo(cliCommand);
 

@@ -29,6 +29,31 @@ namespace JsonRpcClient_
     [ModuleInitializer]
     internal static void Register() => RegisterTests<SendAsync_Given_>();
 
+    public static async Task BlockedWrite_Should_StillEndChild()
+    {
+      await using JsonRpcClient jsonRpcClient = await StartAsync(TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(100));
+      await jsonRpcClient.SendAsync<OkResult>("hold-input");
+      await Should.ThrowAsync<TimeoutException>(() => jsonRpcClient.SendAsync<OkResult>(new string('x', 1024 * 1024)));
+      await jsonRpcClient.DisposeAsync();
+      jsonRpcClient.ExitStatus.ShouldNotBeNull();
+    }
+
+    public static async Task BlockedWrite_Should_StillReadResponses()
+    {
+      await using JsonRpcClient jsonRpcClient = await StartAsync(TimeSpan.FromSeconds(2), TimeSpan.FromMilliseconds(100));
+      Task<OkResult?> response = jsonRpcClient.SendAsync<OkResult>("wait-for-write");
+      await jsonRpcClient.NotifyAsync(new string('x', 1024 * 1024));
+      (await response).ShouldNotBeNull().Ok.ShouldBeTrue();
+    }
+
+    public static async Task InheritedStderr_Should_BoundDispose()
+    {
+      await using JsonRpcClient jsonRpcClient = await StartAsync();
+      await jsonRpcClient.SendAsync<OkResult>("hold-stderr");
+      (await WaitForStatusAsync(jsonRpcClient)).ShouldNotBeNull();
+      await jsonRpcClient.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(4));
+    }
+
     public static async Task CancelledStart_Should_LeaveBuilderAvailableForRetry()
     {
       JsonRpcClientBuilder jsonRpcClientBuilder = Shell.Builder("python3")
