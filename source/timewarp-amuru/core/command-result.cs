@@ -40,6 +40,8 @@
 //   Pipe compositions are the exception: they bypass mock matching (use MockBehavior.Loose for pipelines).
 //   Piped CommandResults have no mock identity; ResolveMockSetup must not fall back to last-stage CliWrap TargetFilePath.
 //   Matched calls record configured standard input (empty included). Null means none was configured.
+// - NotFound identifies a missing executable by native file/path lookup errors (2 and Windows 3).
+//   A missing working directory can produce the same error. Check it only after a failed start.
 // - Null commands never throw, preserving shell-like composition, but they report FAILURE:
 //   NeverRanExitCode (-1) via ExitCode/Success so a command that never ran is distinguishable from one that succeeded.
 // - CaptureAsync on true averaged 1,016 µs alone and 1,049 µs with the Ramani completion machine.
@@ -252,9 +254,26 @@ public partial class CommandResult
     return commandOutput;
   }
 
+  private bool IsProgramMissing(System.ComponentModel.Win32Exception win32Exception)
+  {
+    if (win32Exception.NativeErrorCode != 2 && !(OperatingSystem.IsWindows() && win32Exception.NativeErrorCode == 3))
+    {
+      return false;
+    }
+
+    static bool HasWorkingDirectory(Command command) =>
+      string.IsNullOrEmpty(command.WorkingDirPath) || Directory.Exists(command.WorkingDirPath);
+
+    return PipeStages?.All(HasWorkingDirectory) ?? HasWorkingDirectory(InternalCommand!);
+  }
+
+  private CommandOutput RememberNotFound(string message) =>
+    Remember(new CommandOutput(string.Empty, message, NeverRanExitCode) { NotFound = true });
+
   private readonly struct CliExecution
   {
     public bool TimedOut { get; init; }
+    public string? NotFoundMessage { get; init; }
     public int ExitCode { get; init; }
     public TimeSpan RunTime { get; init; }
   }
@@ -292,6 +311,11 @@ public partial class CommandResult
         ExitCode = commandResult.ExitCode,
         RunTime = commandResult.RunTime
       };
+    }
+    catch (System.ComponentModel.Win32Exception win32Exception)
+      when (CommandResultValidation == CommandResultValidation.None && IsProgramMissing(win32Exception))
+    {
+      return new CliExecution { NotFoundMessage = win32Exception.Message, ExitCode = NeverRanExitCode };
     }
     catch (OperationCanceledException operationCanceledException) when (timeoutSession.CallerCancelled)
     {
@@ -347,6 +371,11 @@ public partial class CommandResult
 
   private CommandOutput FinishCli(CliExecution cliExecution, IReadOnlyList<OutputLine> lines, bool throwOnStrictTimeout)
   {
+    if (cliExecution.NotFoundMessage is string message)
+    {
+      return RememberNotFound(message);
+    }
+
     if (cliExecution.TimedOut)
     {
       return RememberTimeout(new CommandOutput(lines, TimeoutExitCode) { RunTime = cliExecution.RunTime, TimedOut = true }, throwOnStrictTimeout);
@@ -485,6 +514,12 @@ public partial class CommandResult
         {
           moved = await asyncEnumerator.MoveNextAsync().ConfigureAwait(false);
         }
+        catch (System.ComponentModel.Win32Exception win32Exception)
+          when (CommandResultValidation == CommandResultValidation.None && IsProgramMissing(win32Exception))
+        {
+          RememberNotFound(win32Exception.Message);
+          yield break;
+        }
         catch (OperationCanceledException operationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
           throw PropagateCallerCancellation(operationCanceledException, cancellationToken);
@@ -605,7 +640,14 @@ public partial class CommandResult
 
     FillTtyEnvironment(process.StartInfo.EnvironmentVariables);
 
-    process.Start();
+    try
+    {
+      process.Start();
+    }
+    catch (System.ComponentModel.Win32Exception win32Exception) when (IsProgramMissing(win32Exception))
+    {
+      return RememberNotFound(win32Exception.Message);
+    }
 #pragma warning restore RS0030
 
     using var timeoutSession = new TimeoutSession(SharedCommandTimeout, cancellationToken);
@@ -679,7 +721,8 @@ public partial class CommandResult
     {
       cliExecution = await ExecuteCliAsync(interactiveCommand, cancellationToken).ConfigureAwait(false);
     }
-    catch (Exception exception) when (exception is not OperationCanceledException and not CliWrap.Exceptions.CommandExecutionException)
+    catch (Exception exception) when (exception is not OperationCanceledException and not CliWrap.Exceptions.CommandExecutionException
+      && !(exception is System.ComponentModel.Win32Exception win32Exception && IsProgramMissing(win32Exception)))
     {
       Remember(new CommandOutput(string.Empty, exception.Message, NeverRanExitCode));
       return string.Empty;

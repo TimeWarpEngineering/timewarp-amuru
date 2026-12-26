@@ -247,3 +247,5 @@ virtual TimeWarp.Amuru.CommandBuilder<TBuilder>.ExecuteAsync<TResult>(System.Fun
 virtual TimeWarp.Amuru.CommandBuilder<TBuilder>.ExecuteStreamAsync<T>(System.Func<TimeWarp.Amuru.CommandResult!, System.Threading.CancellationToken, System.Collections.Generic.IAsyncEnumerable<T>!>! stream, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IAsyncEnumerable<T>!
 override TimeWarp.Amuru.ShellBuilder.Build() -> TimeWarp.Amuru.CommandResult!
 *REMOVED*TimeWarp.Amuru.ShellBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+TimeWarp.Amuru.CommandOutput.NotFound.get -> bool
+TimeWarp.Amuru.CommandOutput.NotFound.init -> void

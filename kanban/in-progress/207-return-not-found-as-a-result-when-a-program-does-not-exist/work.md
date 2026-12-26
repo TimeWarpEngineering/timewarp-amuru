@@ -1,0 +1,33 @@
+## Session
+
+2026-12-27 · Task 207 · Implementer
+
+## Goal (implementer restatement)
+
+- Return "not found" as a result when a program does not exist.
+- RR-x-07: Each caller handles a missing program by hand, and two forgot.
+- T65 adds the result to TimeWarp.Amuru.
+- T66 deletes the 16 catches in 11 files.
+- T12 and T24 fix the two callers that forgot and do not wait for this.
+- Check that each place still looks as described before changing it. The review read snapshot 1bd08a7dd.
+- Change only what this card names. Stop before a release.
+
+## Notes
+
+The existing capture and pipeline tests expected an exception even with validation disabled. The README described the same behavior. The Nuru caller cleanup belongs to T66, with RR-hosts-03 and RR-package-05 handled independently.
+
+## Results
+
+Amuru now reports a missing executable through `CommandOutput.NotFound` under default validation. The result carries the launch diagnostic in `Stderr` and uses the existing `NeverRanExitCode` (-1). A normal child failure or an empty command leaves the flag false. Strict validation propagates the launch exception, with TTY passthrough retaining its result-only behavior.
+
+### How to validate
+
+- Smoke with `await Shell.Builder("nonexistentcommand12345").CaptureAsync()` and repeat with `.WithZeroExitCodeValidation()` before capture.
+- Expect a failed result with `NotFound` true, exit -1 and the program name in stderr by default. Expect a Win32Exception under strict validation.
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.capture-async-errors.cs` passed 13/13.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.pipe.cs` passed 14/14.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.select-async.cs` passed 5/5.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.cancellation.cs` passed 8/8.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/fzf-command/fzf-builder.select-async.cs` passed 4/4.
+- `ganda repo audit --fix` passed 47 checks with zero failures and two warnings (`pull-request-id-token` and `written-paths`).
