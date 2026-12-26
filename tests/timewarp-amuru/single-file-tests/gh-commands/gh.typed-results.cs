@@ -41,13 +41,17 @@ namespace Gh_
       CommandMock.Setup("gh", "run", "list", "--workflow", "workflow.yml", "--repo", "o/r", "--json", string.Join(',', GhWorkflowRun.JsonFields), "--limit", "2")
         .Returns(RunsJson);
 
-      GhRunListResult ghRunListResult = await Gh.Run().List()
+      GhRunListBuilder ghRunListBuilder = Gh.Run().List()
         .WithWorkflow("workflow.yml")
         .WithRepo("o/r")
         .WithJson("name")
         .WithJq(".[].name")
-        .WithLimit(2)
-        .ListRunsAsync();
+        .WithLimit(2);
+      IReadOnlyList<string> originalArguments = ghRunListBuilder.ToArguments();
+
+      GhRunListResult ghRunListResult = await ghRunListBuilder.ListRunsAsync();
+
+      ghRunListBuilder.ToArguments().ShouldBe(originalArguments);
 
       ghRunListResult.Success.ShouldBeTrue();
       ghRunListResult.Runs.Count.ShouldBe(2);

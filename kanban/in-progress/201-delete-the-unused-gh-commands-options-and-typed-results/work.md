@@ -7,6 +7,10 @@ Delete the unused gh commands, options and typed results
 - Closes RR-ghfzf-05 and RR-ghfzf-06, which are in the deleted methods.
 - Search the org checkouts for callers again before deleting.
 
+## Spec corrections
+
+- “Closes RR-ghfzf-05 and RR-ghfzf-06, which are in the deleted methods.” RR-ghfzf-06 also applies to the retained ListRunsAsync. Preserve the caller’s JSON fields and jq expression across typed execution.
+
 ## Session
 
 - Implementation: 01a2b131-64b5-71f2-b451-aabfa9d9d20b (2026-12-26)
@@ -19,21 +23,24 @@ Delete the unused gh commands, options and typed results
 
 ## Notes
 
+- Fix pass 2 (2026-12-26) addressed M1 through M3. Rechecked org master and main C# checkouts. Heroicons calls WithBody on PR creation, Ganda calls WithLabel and WithBody on issues, and Nuru calls WithPattern on a route builder. None uses the nine removed options. Corrected the release create Purpose line.
+- The first build flagged IDE0007 and TWA0023 on the copy variable. Fixed both. The new assertion reproduced the old mutation against a cached reference and passed after `ganda runfile cache --clear`.
+
 - Rechecked RR-ghfzf-10 and RR-x-01 against task 173's decisions, disposition, boundaries and synthesis. Searched the TimeWarpEngineering C# checkouts for the named methods, options and types. Ganda defines its own private ViewPullRequestAsync and the build-tasks WithTarget call is for MSBuild.
 - Nuru's shared release pipeline calls CiRunLookup.ListRunsAsync from release-pipeline.gates.cs. Its source/timewarp-nuru-devcli/content/any/services/ci-run-lookup.cs calls Gh.Run().List() and ListRunsAsync, so GhWorkflowRun and GhRunListResult stay.
 
 ## Results
 
-Removed the unused gh pr checks and release list builders, their analyzer rows, the typed PR and authentication results, and the unused options listed in RR-ghfzf-10. Use Gh.Command for those commands, WithArgument for extra flags and CaptureAsync for raw output. Nuru still uses the typed workflow run list. The four Tools entry points now document the requirement for an org caller.
+Removed the unused gh pr checks and release list builders, their analyzer rows, the typed PR and authentication results, and unused options including nine more found in review. Use Gh.Command for those commands, WithArgument for extra flags and CaptureAsync for raw output. Nuru still uses the typed workflow run list. ListRunsAsync now preserves the caller’s JSON fields and jq expression for reuse. The four Tools entry points now document the requirement for an org caller.
 
 ### How to validate
 
 - Smoke by running the commands below from the worktree root. The dev CLI has no test files parameter.
-- Expect the public API checks to pass, extra arguments to reach gh, span names to contain only command words, typed runs to deserialize and the analyzer to leave pr checks and release list alone.
-- `./bin/dev build` passed with zero warnings and errors.
-- `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.arguments.cs` passed 16 tests.
+- Expect the public API checks to pass, extra arguments to reach gh, span names to contain only command words, typed runs to deserialize without changing ToArguments() and the analyzer to leave pr checks and release list alone.
+- `./bin/dev build` passed with zero warnings and errors on fix pass 2.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.arguments.cs` passed 16 tests on fix pass 2.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.telemetry.cs` passed 14 tests.
-- `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.typed-results.cs` passed 2 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.typed-results.cs` passed 2 tests on fix pass 2.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed 20 tests.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/typed-builder-table.cs` passed 8 tests.
-- `ganda repo audit --fix` passed 45 checks with no failures or warnings.
+- `ganda repo audit --fix` passed 45 checks with no failures or warnings on fix pass 2.

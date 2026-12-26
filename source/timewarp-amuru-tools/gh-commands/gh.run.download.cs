@@ -8,7 +8,6 @@ public sealed class GhRunDownloadBuilder : GhRepoCommandBuilder<GhRunDownloadBui
 {
   private readonly string? RunId;
   private readonly List<string> Names = [];
-  private readonly List<string> Patterns = [];
   private string? Directory;
 
   internal GhRunDownloadBuilder(string command, string? runId) : base(command)
@@ -19,12 +18,6 @@ public sealed class GhRunDownloadBuilder : GhRepoCommandBuilder<GhRunDownloadBui
   public GhRunDownloadBuilder WithName(string name)
   {
     Names.Add(name);
-    return this;
-  }
-
-  public GhRunDownloadBuilder WithPattern(string pattern)
-  {
-    Patterns.Add(pattern);
     return this;
   }
 
@@ -42,7 +35,6 @@ public sealed class GhRunDownloadBuilder : GhRepoCommandBuilder<GhRunDownloadBui
     }
 
     AddOptions(arguments, "--name", Names);
-    AddOptions(arguments, "--pattern", Patterns);
     AddOption(arguments, "--dir", Directory);
   }
 }

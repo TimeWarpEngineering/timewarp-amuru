@@ -19,7 +19,6 @@ public sealed class GhApiBuilder : GhCommandBuilder<GhApiBuilder>
 {
   private readonly string Endpoint;
   private readonly List<string> Fields = [];
-  private readonly List<string> Headers = [];
   private string? Method;
   private string? Input;
   private string? JqExpression;
@@ -46,19 +45,6 @@ public sealed class GhApiBuilder : GhCommandBuilder<GhApiBuilder>
     return this;
   }
 
-  public GhApiBuilder WithField(string key, string value)
-  {
-    Fields.Add("-F");
-    Fields.Add($"{key}={value}");
-    return this;
-  }
-
-  public GhApiBuilder WithHeader(string header)
-  {
-    Headers.Add(header);
-    return this;
-  }
-
   public GhApiBuilder WithInput(string path)
   {
     Input = path;
@@ -82,7 +68,6 @@ public sealed class GhApiBuilder : GhCommandBuilder<GhApiBuilder>
     arguments.Add(Endpoint);
     AddOption(arguments, "--method", Method);
     arguments.AddRange(Fields);
-    AddOptions(arguments, "-H", Headers);
     AddOption(arguments, "--input", Input);
     AddFlag(arguments, "--paginate", Paginate);
     AddOption(arguments, "--jq", JqExpression);

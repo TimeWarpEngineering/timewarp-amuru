@@ -1,5 +1,5 @@
 #region Purpose
-// Entry point for `gh release` builder for create. Task 152.
+// Entry point for the `gh release create` builder. Task 152.
 #endregion
 
 #region Design

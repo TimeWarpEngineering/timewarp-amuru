@@ -30,7 +30,6 @@ namespace Gh_
         .WithStatus("success")
         .WithEvent("push")
         .WithCommit("abc123")
-        .WithUser("octocat")
         .WithRepo("TimeWarpEngineering/timewarp-amuru")
         .WithJson("databaseId", "event")
         .WithJson("event", "headSha")
@@ -45,7 +44,6 @@ namespace Gh_
           "--status", "success",
           "--event", "push",
           "--commit", "abc123",
-          "--user", "octocat",
           "--repo", "TimeWarpEngineering/timewarp-amuru",
           "--json", "databaseId,event,headSha",
           "--jq", ".[0].databaseId",
@@ -66,7 +64,6 @@ namespace Gh_
       Gh.Run().Download("123456789")
         .WithName("Packages-3.0.0")
         .WithName("Logs")
-        .WithPattern("Packages-*")
         .WithDirectory("artifacts/packages")
         .WithRepo("o/r")
         .ToArguments()
@@ -75,7 +72,6 @@ namespace Gh_
           "run", "download", "123456789",
           "--name", "Packages-3.0.0",
           "--name", "Logs",
-          "--pattern", "Packages-*",
           "--dir", "artifacts/packages",
           "--repo", "o/r",
         ]);
@@ -89,8 +85,6 @@ namespace Gh_
       Gh.Api("repos/{owner}/{repo}/dispatches")
         .WithMethod("POST")
         .WithRawField("event_type", "rebuild")
-        .WithField("client_payload[count]", "3")
-        .WithHeader("Accept: application/vnd.github+json")
         .WithInput("body.json")
         .WithPaginate()
         .WithJq(".id")
@@ -100,8 +94,6 @@ namespace Gh_
           "api", "repos/{owner}/{repo}/dispatches",
           "--method", "POST",
           "-f", "event_type=rebuild",
-          "-F", "client_payload[count]=3",
-          "-H", "Accept: application/vnd.github+json",
           "--input", "body.json",
           "--paginate",
           "--jq", ".id",
@@ -116,13 +108,9 @@ namespace Gh_
       await Task.CompletedTask;
     }
 
-    public static async Task AuthToken_Should_EmitUser()
+    public static async Task AuthToken_Should_EmitCommandWords()
     {
       Gh.Auth().Token().ToArguments().ShouldBe(["auth", "token"]);
-      Gh.Auth().Token()
-        .WithUser("octocat")
-        .ToArguments()
-        .ShouldBe(["auth", "token", "--user", "octocat"]);
 
       await Task.CompletedTask;
     }
@@ -140,10 +128,8 @@ namespace Gh_
     public static async Task IssueList_Should_EmitFiltersAndListFlags()
     {
       Gh.Issue().List()
-        .WithState("open")
         .WithLabel("bug")
         .WithLabel("p1")
-        .WithSearch("sort:created-asc")
         .WithRepo("o/r")
         .WithJson("number", "title")
         .WithLimit(50)
@@ -151,10 +137,8 @@ namespace Gh_
         .ShouldBe(
         [
           "issue", "list",
-          "--state", "open",
           "--label", "bug",
           "--label", "p1",
-          "--search", "sort:created-asc",
           "--repo", "o/r",
           "--json", "number,title",
           "--limit", "50",
@@ -203,7 +187,6 @@ namespace Gh_
         .WithBody("Body")
         .WithBase("master")
         .WithHead("task/152")
-        .WithLabel("enhancement")
         .WithRepo("o/r")
         .ToArguments()
         .ShouldBe(
@@ -213,7 +196,6 @@ namespace Gh_
           "--body", "Body",
           "--base", "master",
           "--head", "task/152",
-          "--label", "enhancement",
           "--repo", "o/r",
         ]);
 
@@ -225,7 +207,6 @@ namespace Gh_
       Gh.Pr().Merge("42")
         .WithMergeCommit()
         .WithAuto()
-        .WithBody("Body")
         .WithRepo("o/r")
         .ToArguments()
         .ShouldBe(
@@ -233,7 +214,6 @@ namespace Gh_
           "pr", "merge", "42",
           "--merge",
           "--auto",
-          "--body", "Body",
           "--repo", "o/r",
         ]);
 

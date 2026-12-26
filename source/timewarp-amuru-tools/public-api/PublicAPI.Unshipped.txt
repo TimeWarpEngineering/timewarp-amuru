@@ -920,3 +920,12 @@ virtual TimeWarp.Amuru.GitWorktreePathResult.PrintMembers(System.Text.StringBuil
 *REMOVED*TimeWarp.Amuru.GhReleaseListBuilder
 *REMOVED*TimeWarp.Amuru.GhReleaseListBuilder.WithExcludeDrafts() -> TimeWarp.Amuru.GhReleaseListBuilder!
 *REMOVED*TimeWarp.Amuru.GhReleaseListBuilder.WithExcludePreReleases() -> TimeWarp.Amuru.GhReleaseListBuilder!
+*REMOVED*TimeWarp.Amuru.GhApiBuilder.WithField(string! key, string! value) -> TimeWarp.Amuru.GhApiBuilder!
+*REMOVED*TimeWarp.Amuru.GhApiBuilder.WithHeader(string! header) -> TimeWarp.Amuru.GhApiBuilder!
+*REMOVED*TimeWarp.Amuru.GhAuthTokenBuilder.WithUser(string! user) -> TimeWarp.Amuru.GhAuthTokenBuilder!
+*REMOVED*TimeWarp.Amuru.GhIssueListBuilder.WithState(string! state) -> TimeWarp.Amuru.GhIssueListBuilder!
+*REMOVED*TimeWarp.Amuru.GhIssueListBuilder.WithSearch(string! query) -> TimeWarp.Amuru.GhIssueListBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrCreateBuilder.WithLabel(string! label) -> TimeWarp.Amuru.GhPrCreateBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrMergeBuilder.WithBody(string! body) -> TimeWarp.Amuru.GhPrMergeBuilder!
+*REMOVED*TimeWarp.Amuru.GhRunDownloadBuilder.WithPattern(string! pattern) -> TimeWarp.Amuru.GhRunDownloadBuilder!
+*REMOVED*TimeWarp.Amuru.GhRunListBuilder.WithUser(string! user) -> TimeWarp.Amuru.GhRunListBuilder!

@@ -10,7 +10,6 @@ namespace TimeWarp.Amuru;
 
 public sealed class GhPrCreateBuilder : GhRepoCommandBuilder<GhPrCreateBuilder>
 {
-  private readonly List<string> Labels = [];
   private string? Title;
   private string? Body;
   private string? Base;
@@ -44,18 +43,11 @@ public sealed class GhPrCreateBuilder : GhRepoCommandBuilder<GhPrCreateBuilder>
     return this;
   }
 
-  public GhPrCreateBuilder WithLabel(string label)
-  {
-    Labels.Add(label);
-    return this;
-  }
-
   private protected override void AppendVerbArguments(List<string> arguments)
   {
     AddOption(arguments, "--title", Title);
     AddOption(arguments, "--body", Body);
     AddOption(arguments, "--base", Base);
     AddOption(arguments, "--head", Head);
-    AddOptions(arguments, "--label", Labels);
   }
 }

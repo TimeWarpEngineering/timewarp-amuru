@@ -8,7 +8,6 @@ public sealed class GhPrMergeBuilder : GhRepoCommandBuilder<GhPrMergeBuilder>
 {
   private readonly string? Selector;
   private bool MergeCommit;
-  private string? Body;
   private bool Auto;
 
   internal GhPrMergeBuilder(string command, string? selector) : base(command)
@@ -28,12 +27,6 @@ public sealed class GhPrMergeBuilder : GhRepoCommandBuilder<GhPrMergeBuilder>
     return this;
   }
 
-  public GhPrMergeBuilder WithBody(string body)
-  {
-    Body = body;
-    return this;
-  }
-
   private protected override void AppendVerbArguments(List<string> arguments)
   {
     if (!string.IsNullOrWhiteSpace(Selector))
@@ -43,6 +36,5 @@ public sealed class GhPrMergeBuilder : GhRepoCommandBuilder<GhPrMergeBuilder>
 
     AddFlag(arguments, "--merge", MergeCommit);
     AddFlag(arguments, "--auto", Auto);
-    AddOption(arguments, "--body", Body);
   }
 }
