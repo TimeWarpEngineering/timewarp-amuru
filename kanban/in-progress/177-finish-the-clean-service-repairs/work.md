@@ -23,6 +23,7 @@ RepoCleanService now reads the Git index once per clean and checks each candidat
 
 - M1 — Moved path checks inside the deletion exception handlers. The regression test deletes an obj containing x/bin and verifies that the missing bin produces a warning and root bin cleanup still runs.
 - M3 — The test Design region explains how its public signature check differs from the Ramani package model check.
+- Disposition after round 2 (general reviewer) on 3bb09b9: accepted-exceptions, 0 open. M1 (bug) and M3 (nit) are fixed. M2 (suggestion) is wontfix: the walk tells implementers not to run the full `./bin/dev test`, so the PR's CI is the first aggregate run. Findings are in `review/round-1/` and `review/round-2/`.
 
 ### How to validate
 
@@ -35,3 +36,7 @@ RepoCleanService now reads the Git index once per clean and checks each candidat
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed 24/24. The audit found this existing file at 503 lines. Formatting one compilation call on a single line brought it to 499 without changing behavior.
 - `ganda repo audit --fix` passed on the fix pass.
 - M2 — The walk reserves the full `./bin/dev test` run for PR CI. Expect the Release runner to compile both changed files together under `JARIBU_MULTI` and pass the suite. No local aggregate result is claimed.
+
+## Review
+
+- Round 2: Done
