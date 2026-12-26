@@ -206,6 +206,7 @@ public class Save_Given_
     }
 
     string directory = NewDirectory();
+    Directory.Delete(directory);
     try
     {
       using PipeStream pipeStream = new(Lines(5));
@@ -223,14 +224,44 @@ public class Save_Given_
     }
   }
 
+  public static async Task LongUncutLine_Should_SpillWithoutASaveNote()
+  {
+    string directory = NewDirectory();
+    try
+    {
+      byte[] data = new byte[9 * 1024 * 1024];
+      data[^1] = 42;
+      using PipeStream pipeStream = new(data);
+      Text.TailOptions tailOptions = Options(directory, Text.TailMeasure.LastLines(1)) with { SaveLimit = 32 };
+      Text.TailOutput tailOutput = Text.Commands.Tail(tailOptions, [], pipeStream, CancellationToken.None);
+      tailOutput.Stdout.Span.SequenceEqual(data).ShouldBeTrue();
+      tailOutput.SavedPath.ShouldBeNull();
+      tailOutput.StderrText.ShouldBeEmpty();
+      Directory.EnumerateFiles(directory, "tail-*").ShouldBeEmpty();
+    }
+    finally
+    {
+      Directory.Delete(directory, recursive: true);
+    }
+  }
+
   public static async Task OldSavedFiles_Should_BeDeletedWhenTheStampIsDue()
   {
     string directory = NewDirectory();
     try
     {
-      string stale = Path.Combine(directory, "tail-stale");
+      string stale = Path.Combine(directory, "tail-20250101T000000000Z-123-abcd1234");
       await File.WriteAllBytesAsync(stale, "old"u8.ToArray());
       File.SetLastWriteTimeUtc(stale, DateTime.UtcNow.AddHours(-25));
+      string unrelated = Path.Combine(directory, "tail-notes.txt");
+      await File.WriteAllTextAsync(unrelated, "keep");
+      File.SetLastWriteTimeUtc(unrelated, DateTime.UtcNow.AddHours(-25));
+      UnixFileMode directoryUnixFileMode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute | UnixFileMode.GroupExecute;
+      if (!OperatingSystem.IsWindows())
+      {
+        File.SetUnixFileMode(directory, directoryUnixFileMode);
+      }
+
       string stamp = Path.Combine(directory, ".cleanup-stamp");
       await File.WriteAllBytesAsync(stamp, []);
       File.SetLastWriteTimeUtc(stamp, DateTime.UtcNow.AddHours(-2));
@@ -241,6 +272,12 @@ public class Save_Given_
 
       tailOutput.SavedPath.ShouldNotBeNull();
       File.Exists(stale).ShouldBeFalse();
+      File.Exists(unrelated).ShouldBeTrue();
+      if (!OperatingSystem.IsWindows())
+      {
+        File.GetUnixFileMode(directory).ShouldBe(directoryUnixFileMode);
+      }
+
       File.Exists(tailOutput.SavedPath).ShouldBeTrue();
     }
     finally
@@ -254,7 +291,7 @@ public class Save_Given_
     string directory = NewDirectory();
     try
     {
-      string stale = Path.Combine(directory, "tail-stale");
+      string stale = Path.Combine(directory, "tail-20250101T000000000Z-123-abcd1234");
       await File.WriteAllBytesAsync(stale, "old"u8.ToArray());
       File.SetLastWriteTimeUtc(stale, DateTime.UtcNow.AddHours(-25));
       string stamp = Path.Combine(directory, ".cleanup-stamp");
@@ -293,13 +330,11 @@ public class Save_Given_
   {
     Text.TailOutput helpTailOutput = Text.Commands.Tail(["--help", "-x"]);
     helpTailOutput.ExitCode.ShouldBe(0);
-    helpTailOutput.HelpRequested.ShouldBeTrue();
     helpTailOutput.Stdout.Length.ShouldBe(0);
     helpTailOutput.Stderr.Length.ShouldBe(0);
 
     Text.TailOutput versionTailOutput = Text.Commands.Tail(["--version"]);
     versionTailOutput.ExitCode.ShouldBe(0);
-    versionTailOutput.VersionRequested.ShouldBeTrue();
     versionTailOutput.Stdout.Length.ShouldBe(0);
 
     Text.TailOutput unknownTailOutput = Text.Commands.Tail(["-x"]);
@@ -310,12 +345,9 @@ public class Save_Given_
 
   private static Text.TailOptions Options(string directory, Text.TailMeasure tailMeasure)
   {
-    return new Text.TailOptions
-    {
-      Measure = tailMeasure,
-      StreamDirectory = directory,
-      SaveStream = true
-    };
+    Text.TailOptions tailOptions = new() { Measure = tailMeasure, SaveStream = true };
+    SetStreamDirectory(tailOptions, directory);
+    return tailOptions;
   }
 
   private static byte[] Lines(int count)
@@ -368,54 +400,6 @@ public class Save_Given_
     }
 
     return new string(chars);
-  }
-
-  private sealed class PipeStream : Stream
-  {
-    private readonly MemoryStream InnerMemoryStream;
-
-    public PipeStream(byte[] data)
-    {
-      InnerMemoryStream = new MemoryStream(data);
-    }
-
-    public override bool CanRead => true;
-
-    public override bool CanSeek => false;
-
-    public override bool CanWrite => false;
-
-    public override long Length => throw new NotSupportedException();
-
-    public override long Position
-    {
-      get => throw new NotSupportedException();
-      set => throw new NotSupportedException();
-    }
-
-    public override void Flush()
-    {
-    }
-
-    public override int Read(byte[] buffer, int offset, int count) => InnerMemoryStream.Read(buffer, offset, count);
-
-    public override int Read(Span<byte> buffer) => InnerMemoryStream.Read(buffer);
-
-    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-
-    public override void SetLength(long value) => throw new NotSupportedException();
-
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-    protected override void Dispose(bool disposing)
-    {
-      if (disposing)
-      {
-        InnerMemoryStream.Dispose();
-      }
-
-      base.Dispose(disposing);
-    }
   }
 
   private sealed class CountingStream : MemoryStream

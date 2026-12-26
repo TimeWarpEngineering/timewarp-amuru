@@ -29,8 +29,53 @@ using Text = TimeWarp.Amuru.Native.Text;
 [TestTag("Native")]
 public class Compare_Given_
 {
+  private static string SystemTail => File.Exists("/usr/bin/tail") ? "/usr/bin/tail" : "tail";
+
   [ModuleInitializer]
   internal static void Register() => RegisterTests<Compare_Given_>();
+
+  public static async Task VirtualFiles_Should_ReadForward()
+  {
+    if (!OperatingSystem.IsLinux())
+    {
+      return;
+    }
+
+    await Compare(["-n", "1", "/proc/version"], null);
+    await Compare(["-c", "20", "/proc/version"], null);
+    const string Enabled = "/sys/kernel/mm/transparent_hugepage/enabled";
+    if (File.Exists(Enabled))
+    {
+      await Compare(["-n", "1", Enabled], null);
+    }
+
+    using System.IO.Pipes.AnonymousPipeServerStream writerAnonymousPipeServerStream = new(System.IO.Pipes.PipeDirection.Out);
+    string path = "/proc/self/fd/" + writerAnonymousPipeServerStream.GetClientHandleAsString();
+    using FileStream readerFileStream = File.OpenRead(path);
+    writerAnonymousPipeServerStream.Write("a\nb\nc\n"u8);
+    await writerAnonymousPipeServerStream.DisposeAsync();
+    path = "/proc/self/fd/" + readerFileStream.SafeFileHandle.DangerousGetHandle();
+    using CancellationTokenSource cancellationTokenSource = new(TimeSpan.FromSeconds(3));
+    Text.TailOutput tailOutput = Text.Commands.Tail(["-f", "-n", "2", path], null, cancellationTokenSource.Token);
+    tailOutput.StdoutText.ShouldBe("b\nc\n");
+    tailOutput.ExitCode.ShouldBe(0);
+    cancellationTokenSource.IsCancellationRequested.ShouldBeFalse();
+  }
+
+  public static async Task BlockBoundaries_Should_PreserveTheExactSuffix()
+  {
+    if (!await SystemTailExists())
+    {
+      return;
+    }
+
+    byte[] data = SampleLines(12_000);
+    data[^1] = (byte)'x';
+    await Compare(["-n", "1"], data);
+    await Compare(["-n", "3000"], data);
+    await Compare(["-c", "17"], data);
+    await Compare(["-c", "8201"], data);
+  }
 
   public static async Task LineForms_Should_MatchSystemTail()
   {
@@ -208,7 +253,7 @@ public class Compare_Given_
     {
       using MemoryStream versionOutMemoryStream = new();
       using MemoryStream versionErrMemoryStream = new();
-      CommandResult commandResult = await Cli.Wrap("tail")
+      CommandResult commandResult = await Cli.Wrap(SystemTail)
         .WithArguments(["--version"])
         .WithStandardOutputPipe(PipeTarget.ToStream(versionOutMemoryStream))
         .WithStandardErrorPipe(PipeTarget.ToStream(versionErrMemoryStream))
@@ -244,7 +289,7 @@ public class Compare_Given_
   {
     using MemoryStream expectedOutMemoryStream = new();
     using MemoryStream expectedErrMemoryStream = new();
-    Command command = Cli.Wrap("tail")
+    Command command = Cli.Wrap(SystemTail)
       .WithArguments(arguments)
       .WithStandardOutputPipe(PipeTarget.ToStream(expectedOutMemoryStream))
       .WithStandardErrorPipe(PipeTarget.ToStream(expectedErrMemoryStream))
@@ -271,9 +316,8 @@ public class Compare_Given_
     }
 
     using PipeStream pipeStream = new(stdin);
-    Text.TailParseResult parsedTailParseResult = Text.TailParser.Parse(arguments);
-    Text.TailOutput pipedTailOutput = parsedTailParseResult.Success
-      ? Text.Commands.Tail(parsedTailParseResult.Options with { SaveStream = false }, parsedTailParseResult.Operands, pipeStream, CancellationToken.None)
+    Text.TailOutput pipedTailOutput = Text.TailParser.Parse(arguments) is Text.TailParsing.Run run
+      ? Text.Commands.Tail(run.TailOptions with { SaveStream = false }, run.Operands, pipeStream, CancellationToken.None)
       : Text.Commands.Tail(arguments, pipeStream, CancellationToken.None);
     string pipeLabel = label + " (pipe)";
     pipedTailOutput.ExitCode.ShouldBe(systemCommandResult.ExitCode, pipeLabel);
@@ -304,54 +348,6 @@ public class Compare_Given_
     string path = Path.Combine(directory, name);
     await File.WriteAllTextAsync(path, content);
     return path;
-  }
-
-  private sealed class PipeStream : Stream
-  {
-    private readonly MemoryStream InnerMemoryStream;
-
-    public PipeStream(byte[] data)
-    {
-      InnerMemoryStream = new MemoryStream(data);
-    }
-
-    public override bool CanRead => true;
-
-    public override bool CanSeek => false;
-
-    public override bool CanWrite => false;
-
-    public override long Length => throw new NotSupportedException();
-
-    public override long Position
-    {
-      get => throw new NotSupportedException();
-      set => throw new NotSupportedException();
-    }
-
-    public override void Flush()
-    {
-    }
-
-    public override int Read(byte[] buffer, int offset, int count) => InnerMemoryStream.Read(buffer, offset, count);
-
-    public override int Read(Span<byte> buffer) => InnerMemoryStream.Read(buffer);
-
-    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-
-    public override void SetLength(long value) => throw new NotSupportedException();
-
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-    protected override void Dispose(bool disposing)
-    {
-      if (disposing)
-      {
-        InnerMemoryStream.Dispose();
-      }
-
-      base.Dispose(disposing);
-    }
   }
 }
 }

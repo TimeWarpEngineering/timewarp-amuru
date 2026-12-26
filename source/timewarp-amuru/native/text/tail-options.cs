@@ -28,11 +28,7 @@ public sealed record TailOptions
 
   public bool SaveStream { get; init; } = true;
 
-  public string? StreamDirectory { get; init; }
+  internal string? StreamDirectory { get; init; }
 
   public long SaveLimit { get; init; } = DefaultSaveLimit;
-
-  public bool Help { get; init; }
-
-  public bool Version { get; init; }
 }

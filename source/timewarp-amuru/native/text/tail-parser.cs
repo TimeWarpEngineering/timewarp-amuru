@@ -6,7 +6,7 @@
 // Tail owns this parser. Unix tools do not share one option grammar, and an unknown
 // option must not fall through to another binary.
 // A repeated count or header flag keeps the last value. --help and --version stop
-// the parse and are reported as flags; this type does not print either.
+// the parse and are returned as separate results; this type does not print either.
 // -F, --pid, and -s are rejected in words. Rotation, pid, and the sleep interval
 // are not implemented.
 // A bare -N or +N is digits only. The obsolete [bcl][f] suffix on that form is
@@ -44,14 +44,12 @@ public static class TailParser
 
       if (token == "--help")
       {
-        tailDraft.Help = true;
-        return Success(tailDraft, []);
+        return new TailParsing.Help();
       }
 
       if (token == "--version")
       {
-        tailDraft.Version = true;
-        return Success(tailDraft, []);
+        return new TailParsing.Version();
       }
 
       string? error = token.StartsWith("--", StringComparison.Ordinal)
@@ -59,11 +57,11 @@ public static class TailParser
         : ParseShort(token, arguments, ref index, tailDraft);
       if (error is not null)
       {
-        return Failure(error);
+        return new TailParsing.UsageError(error);
       }
     }
 
-    return Success(tailDraft, operands);
+    return new TailParsing.Run(tailDraft.Build(), operands);
   }
 
   private static bool IsBareCount(string token)
@@ -257,16 +255,6 @@ public static class TailParser
     }
   }
 
-  private static TailParseResult Success(TailDraft tailDraft, IReadOnlyList<string> operands)
-  {
-    return new TailParseResult(tailDraft.Build(), operands, null);
-  }
-
-  private static TailParseResult Failure(string error)
-  {
-    return new TailParseResult(new TailOptions(), [], error);
-  }
-
   private sealed class TailDraft
   {
     public TailMeasure TailMeasure { get; private set; } = TailMeasure.LastLines(10);
@@ -276,10 +264,6 @@ public static class TailParser
     public bool ZeroTerminated { get; set; }
 
     public bool Follow { get; set; }
-
-    public bool Help { get; set; }
-
-    public bool Version { get; set; }
 
     public string? SetMeasure(TailUnit tailUnit, string text, string kind)
     {
@@ -299,9 +283,7 @@ public static class TailParser
         Measure = TailMeasure,
         Headers = TailHeaders,
         ZeroTerminated = ZeroTerminated,
-        Follow = Follow,
-        Help = Help,
-        Version = Version
+        Follow = Follow
       };
     }
   }

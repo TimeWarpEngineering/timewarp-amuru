@@ -47,6 +47,30 @@ public class Follow_Given_
     }
   }
 
+  public static async Task ClosedReader_Should_EndFollow()
+  {
+    string directory = NewDirectory();
+    using CancellationTokenSource cancellationTokenSource = new(TimeSpan.FromSeconds(5));
+    using CapturedOutput stdoutCapturedOutput = new();
+    using CapturedOutput stderrCapturedOutput = new();
+    try
+    {
+      string path = await WriteAsync(directory, "log.txt", "first\n");
+      Text.TailOptions tailOptions = new() { Follow = true, FollowInterval = TimeSpan.FromMilliseconds(10) };
+      Task<Text.TailRunResult> running = Task.Run(() =>
+        Text.Direct.Tail(tailOptions, [path], Stream.Null, stdoutCapturedOutput, stderrCapturedOutput, cancellationTokenSource.Token));
+      await WaitFor(() => TextOf(stdoutCapturedOutput) == "first\n", stdoutCapturedOutput, stderrCapturedOutput, "initial slice");
+      stdoutCapturedOutput.ReaderClosed = true;
+      await File.AppendAllTextAsync(path, "next\n");
+      await Should.ThrowAsync<IOException>(running);
+    }
+    finally
+    {
+      await cancellationTokenSource.CancelAsync();
+      Directory.Delete(directory, recursive: true);
+    }
+  }
+
   public static async Task Follow_Should_PrintAppendedBytesAndTruncation()
   {
     string directory = NewDirectory();
@@ -247,58 +271,12 @@ public class Follow_Given_
     }
   }
 
-  private sealed class PipeStream : Stream
-  {
-    private readonly MemoryStream InnerMemoryStream;
-
-    public PipeStream(byte[] data)
-    {
-      InnerMemoryStream = new MemoryStream(data);
-    }
-
-    public override bool CanRead => true;
-
-    public override bool CanSeek => false;
-
-    public override bool CanWrite => false;
-
-    public override long Length => throw new NotSupportedException();
-
-    public override long Position
-    {
-      get => throw new NotSupportedException();
-      set => throw new NotSupportedException();
-    }
-
-    public override void Flush()
-    {
-    }
-
-    public override int Read(byte[] buffer, int offset, int count) => InnerMemoryStream.Read(buffer, offset, count);
-
-    public override int Read(Span<byte> buffer) => InnerMemoryStream.Read(buffer);
-
-    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-
-    public override void SetLength(long value) => throw new NotSupportedException();
-
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-    protected override void Dispose(bool disposing)
-    {
-      if (disposing)
-      {
-        InnerMemoryStream.Dispose();
-      }
-
-      base.Dispose(disposing);
-    }
-  }
-
   private sealed class CapturedOutput : Stream
   {
     private readonly MemoryStream InnerMemoryStream = new();
     private readonly object Gate = new();
+
+    public bool ReaderClosed { get; set; }
 
     public byte[] Snapshot()
     {
@@ -336,6 +314,11 @@ public class Follow_Given_
     {
       lock (Gate)
       {
+        if (ReaderClosed)
+        {
+          throw new IOException("Reader closed");
+        }
+
         InnerMemoryStream.Write(buffer, offset, count);
       }
     }
