@@ -62,3 +62,9 @@ Expect — Both modes retain the same stream flags, sequence and final blank wit
 Clean after three rounds, effort 3 then effort 1 twice, with one general reviewer. Round 3 covered the CI fix (72db6e7) and found nothing new. Final counts: 0 open, 3 fixed (M1 bug, M2 nit, M3 suggestion), 0 wontfix. The rounds are in `review/round-1/`, `review/round-2/` and `review/round-3/`, and the budget is in `review/review-framework.md`.
 
 Connecting stderr on upstream pipeline stages is a separate behavior change with no card yet.
+
+## Parked
+
+2026-12-26 at merge: PR #179 conflicts with master. Conflicting files: source/timewarp-amuru/core/command-result.cs Merge origin/master into the branch and resolve.
+
+No failing command output.
