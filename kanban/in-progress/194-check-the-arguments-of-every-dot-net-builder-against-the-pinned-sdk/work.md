@@ -15,6 +15,7 @@ The repository pin selected SDK 11.0.101. The initial extension of cli-smoke exc
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session c1d12b14-a607-4e8b-851e-5f8ca5d8a58f, max-turns 120, artifacts verdict.json — 2026-12-26T08:47:57Z
 
 Fix pass 2 addresses M1 through M4. Share the pinned SDK setup, remove the redundant help assertion and tool lookup, and exercise both MSBuild logging and node reuse forms.
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T08:58:26Z
 
 ## Spec corrections
 
