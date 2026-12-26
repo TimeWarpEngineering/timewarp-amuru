@@ -19,3 +19,11 @@ Master CI is red. Tasks 166 and 184 each added tests to `tests/timewarp-amuru/si
 ## Session
 
 - Created: 7ef948fc-fb79-4fad-a956-513f8ad91c1d (2026-12-26), from CodeAlta session 01a2a7af-473b-7716-8c09-1d6a65247058
+
+## Resume note
+
+2026-12-26
+
+```text
+Master is green again because tasks 177 and 196 shortened comments in shell-builder-analyzer.cs, so this branch conflicts there. Fetch and merge origin/master first. Keep the split of this card and carry over what master changed in the tests that moved. Check that the same tests exist by name and number as on origin/master. Commit and push. Earlier review findings are fixed. Make no other edits.
+```

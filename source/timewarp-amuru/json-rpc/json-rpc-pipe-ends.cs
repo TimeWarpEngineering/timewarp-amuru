@@ -84,15 +84,13 @@ internal sealed partial class JsonRpcChildProcess
       DisposeHandle(ref ChildErrorHandleSafeFileHandle);
     }
 
-    public void DisposeAll()
+    public void Dispose()
     {
       DisposeChildEnds();
       DisposeHandle(ref ParentInputHandleSafeFileHandle);
       DisposeHandle(ref ParentOutputHandleSafeFileHandle);
       DisposeHandle(ref ParentErrorHandleSafeFileHandle);
     }
-
-    public void Dispose() => DisposeAll();
 
     private static SafeFileHandle Take(ref SafeFileHandle? safeFileHandle)
     {

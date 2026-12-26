@@ -7,7 +7,7 @@
 // - Immutable record holding text, error flag, and timestamp (value equality)
 // - IsError distinguishes stdout (false) from stderr (true)
 // - Timestamp tracks when the line was produced (defaults to UtcNow)
-// - Used by StreamCombinedAsync and CaptureAsync for timestamped line-by-line output
+// - Used by StreamCombinedAsync, CaptureAsync and RunAndCaptureAsync for timestamped line-by-line output
 // - CommandOutput aggregates OutputLine instances for post-execution analysis
 #endregion
 

@@ -23,3 +23,11 @@
 ## Notes
 
 Steven approved filing this on 2026-12-26. It is recommendation T23 of the repository review in task 173. Before changing anything, read `repo-review/decisions.md` there, the note on T23 in `repo-review/recommendations.md`, and RR-core-13, RR-core-15, RR-docs-09, RR-core-08, RR-core-10 in `repo-review/disposition.md` and `repo-review/boundaries/`. Where they differ, decisions come first, then the disposition. The review looked at snapshot 5fd887f, so check that each place still looks the same.
+
+## Resume note
+
+2026-12-26
+
+```text
+Master moved while this card waited to merge, and the pull request conflicts with it. Fetch and merge origin/master first, and resolve so that both changes stand: the merged tasks 177, 186 and 196 and this card's work. Regenerate or merge the public API files so that they match the merged code. Build, run the tests that cover the merged files, commit and push. Earlier review findings are fixed, so do not reopen them unless the merge brings one back.
+```
