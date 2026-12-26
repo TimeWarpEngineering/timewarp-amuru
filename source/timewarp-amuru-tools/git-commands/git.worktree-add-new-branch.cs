@@ -11,9 +11,15 @@ namespace TimeWarp.Amuru;
 
 public static partial class Git
 {
-  public static async Task<GitWorktreeAddResult> WorktreeAddNewBranchAsync(string repositoryPath, string worktreePath, string newBranchName, string? startPoint = null, CancellationToken cancellationToken = default)
+  public static async Task<GitWorktreeAddResult> WorktreeAddNewBranchAsync(string repositoryPath, string worktreePath, string newBranchName, string? startPoint = null, bool noTrack = false, CancellationToken cancellationToken = default)
   {
-    List<string> arguments = ["worktree", "add", "-b", newBranchName, worktreePath];
+    List<string> arguments = ["worktree", "add"];
+    if (noTrack)
+    {
+      arguments.Add("--no-track");
+    }
+
+    arguments.AddRange(["-b", newBranchName, worktreePath]);
 
     if (startPoint is not null)
     {

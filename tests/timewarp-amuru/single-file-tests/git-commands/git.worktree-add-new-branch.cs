@@ -8,7 +8,7 @@
 // Naming convention: SUT_Action_Given_Should_Result
 // SUT: Git (the static class providing git operations)
 // Action: WorktreeAddNewBranch (the method being tested)
-// Tests verify successful worktree creation with new branch and error handling using CommandMock
+// CommandMock checks arguments and failures. A local remote-tracking ref exercises Git’s tracking rules.
 #endregion
 
 #if !JARIBU_MULTI
@@ -38,6 +38,38 @@ namespace Git_
       }
 
       await Task.CompletedTask;
+    }
+
+    public static async Task RemoteStartPoint_Should_TrackOnlyByDefault()
+    {
+      string repository = await GitRepositoryFixture.CreateRepositoryAsync("worktree-tracking");
+      try
+      {
+        await GitRepositoryFixture.CommitFileAsync(repository, "a.txt", "a", "Initial commit");
+        await GitRepositoryFixture.GitAsync(repository, "remote", "add", "origin", repository);
+        await GitRepositoryFixture.GitAsync(repository, "update-ref", "refs/remotes/origin/main", "HEAD");
+        await GitRepositoryFixture.GitAsync(repository, "config", "branch.autoSetupMerge", "true");
+
+        GitWorktreeAddResult untrackedGitWorktreeAddResult = await Git.WorktreeAddNewBranchAsync(
+          repository, Path.Combine(repository, "untracked"), "untracked", "origin/main", noTrack: true);
+        untrackedGitWorktreeAddResult.Success.ShouldBeTrue(untrackedGitWorktreeAddResult.ErrorMessage);
+        GitWorktreeAddResult trackedGitWorktreeAddResult = await Git.WorktreeAddNewBranchAsync(
+          repository, Path.Combine(repository, "tracked"), "tracked", "origin/main");
+        trackedGitWorktreeAddResult.Success.ShouldBeTrue(trackedGitWorktreeAddResult.ErrorMessage);
+
+        string merge = await GitRepositoryFixture.GitAsync(repository, "config", "--local", "--get", "branch.tracked.merge");
+        merge.Trim().ShouldBe("refs/heads/main");
+        CommandOutput missingCommandOutput = await Shell.Builder("git")
+          .WithArguments("config", "--local", "--get", "branch.untracked.merge")
+          .WithWorkingDirectory(repository)
+          .WithNoValidation()
+          .CaptureAsync();
+        missingCommandOutput.ExitCode.ShouldBe(1);
+      }
+      finally
+      {
+        GitRepositoryFixture.Delete(repository);
+      }
     }
 
     public static async Task Error_Should_ReturnFailure()

@@ -284,6 +284,8 @@ namespace ShellBuilderAnalyzer_
         Shell.Builder("git").WithArguments("symbolic-ref", "refs/remotes/origin/HEAD", "--short").Build();
         Shell.Builder("git").WithArguments("worktree", "add", path, branch).Build();
         Shell.Builder("git").WithArguments("worktree", "add", "-b", branch, path, "origin/main").Build();
+        Shell.Builder("git").WithArguments("worktree", "add", "--no-track", "-b", branch, path).Build();
+        Shell.Builder("git").WithArguments("worktree", "add", "--no-track", "-b", branch, path, "origin/main").Build();
         Shell.Builder("git").WithArguments("worktree", "list", "--porcelain").Build();
         Shell.Builder("git").WithArguments("worktree", "remove", "--force", path).Build();
         Shell.Run("git", ["fetch", "origin"], new CommandOptions());
@@ -297,7 +299,8 @@ namespace ShellBuilderAnalyzer_
       [
         "SetUpstreamAsync", "CloneBareAsync", "ConfigureFetchRefspecAsync", "FetchAsync", "SetRemoteHeadAutoAsync",
         "GetCommitsAheadAsync", "BranchExistsAsync", "GetDefaultBranchAsync", "WorktreeAddAsync",
-        "WorktreeAddNewBranchAsync", "WorktreeListPorcelainAsync", "WorktreeRemoveAsync", "FetchAsync",
+        "WorktreeAddNewBranchAsync", "WorktreeAddNewBranchAsync", "WorktreeAddNewBranchAsync",
+        "WorktreeListPorcelainAsync", "WorktreeRemoveAsync", "FetchAsync",
         "SetUpstreamAsync", "SetUpstreamAsync", "GetCommitsAheadAsync",
       ];
       diagnostics.Length.ShouldBe(expected.Length, string.Join(Environment.NewLine, diagnostics));
