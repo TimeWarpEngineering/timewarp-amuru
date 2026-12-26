@@ -11,6 +11,11 @@ Delete the documents whose code is gone and repair the links that remain
 
 - 2026-12-26, implementer. Checked task 173 decisions, T10, disposition and documentation findings against the claimed tree.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T06:33:41Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 7e25574b-5bab-4647-a411-b2b27375dd5c, max-turns 200, artifacts verdict.json — 2026-12-26T06:35:00Z
+
+## Review
+
+- Round 1: Done
 
 ## Notes
 
@@ -19,6 +24,12 @@ Both runfile guides already use the correct lowercase paths at lines 142 and 150
 ## Results
 
 Removed 36 obsolete documents and their audit entries. The readme now directs readers to the 2.0.0 release notes for migration guidance. Restored navigation between the Git reference, guides and decision records. All ten records remain available, with current behavior documented in the five newly superseded records.
+
+### Review
+
+- Round 1, effort 3, roster `general`, reviewed commit 51d418ea. No findings (0 bug, 0 suggestion, 0 nit).
+- Disposition: clean. The restated goal matches the task.
+- Trail: `review/review-framework.md` and `review/round-1/`.
 
 ### How to validate
 
