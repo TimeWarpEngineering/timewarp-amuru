@@ -2,27 +2,28 @@
 // Entry point for `gh run` builders: list and download. Task 152.
 #endregion
 
+#region Design
+// - Verb is an instance field because CA1822 flags builder methods that use only constants.
+#endregion
+
 namespace TimeWarp.Amuru;
 
 public static partial class Gh
 {
-  public static GhRunCommand Run() => GhRunCommand.SharedGhRunCommand;
+  public static GhRunCommand Run() => new();
 }
 
 public sealed class GhRunCommand
 {
-  internal static readonly GhRunCommand SharedGhRunCommand = new();
+  private readonly string Verb = "run";
 
-  private readonly string DownloadCommand = "run download";
-  private readonly string ListCommand = "run list";
-
-  private GhRunCommand()
+  internal GhRunCommand()
   {
   }
 
-  public GhRunListBuilder List() => new(ListCommand);
+  public GhRunListBuilder List() => new($"{Verb} list");
 
-  public GhRunDownloadBuilder Download() => new(DownloadCommand, null);
+  public GhRunDownloadBuilder Download() => new($"{Verb} download", null);
 
-  public GhRunDownloadBuilder Download(string runId) => new(DownloadCommand, runId);
+  public GhRunDownloadBuilder Download(string runId) => new($"{Verb} download", runId);
 }

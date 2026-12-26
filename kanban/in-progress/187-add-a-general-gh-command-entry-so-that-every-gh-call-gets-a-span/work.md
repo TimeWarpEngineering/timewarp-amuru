@@ -18,11 +18,11 @@
 
 ## Notes
 
-Read task 173 decisions, T14, disposition and boundary findings against the claimed source. Saved SigNoz queries were unavailable, so `gh.elapsed_ms` stays. CA1822 rejects constant-only instance methods. Shared immutable groups hold complete command names and return fresh builders. Like DotNet.Builder, Gh.Command has no fixed analyzer verb. The telemetry fixture checks direct children because the walk can supply one trace for multiple tests.
+Read task 173 decisions, T14, disposition and boundary findings against the claimed source. Saved SigNoz queries were unavailable, so `gh.elapsed_ms` stays. CA1822 rejects constant-only instance methods. The round 1 fix replaces shared instances and per-command fields with one Verb field per group (M1). The root README now shows the general entry and explains when gh.repo is omitted (M2). Like DotNet.Builder, Gh.Command has no fixed analyzer verb. The telemetry fixture checks direct children because the walk can supply one trace for multiple tests.
 
 ## Results
 
-`Gh.Command("run", "view")` gives commands without typed builders the same execution spans as typed calls. Fixed words name the span. Arguments stay private, and repository URLs reach gh unchanged while only owner/repo reaches telemetry. The five typed groups reuse fixed command names.
+`Gh.Command("run", "view")` gives commands without typed builders the same execution spans as typed calls. Fixed words name the span. Arguments stay private, and repository URLs reach gh unchanged while only owner/repo reaches telemetry. Each typed group uses one fixed verb to form its commands.
 
 ### How to validate
 
@@ -30,6 +30,12 @@ Read task 173 decisions, T14, disposition and boundary findings against the clai
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.telemetry.cs` — 14 passed. Expect a single gh run view child span and no credential or argument values.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/typed-builder-table.cs` — 7 passed. Expect all typed verbs to match the analyzer table.
 - `ganda repo audit --fix` — 44 passed, 0 failed, one warning about the separate live task 198.
+
+### Round 1 fix validation
+
+- `./bin/dev build` — passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.arguments.cs` — 18 passed. Expect unchanged command words, selectors and flag order across the five groups.
+- `ganda repo audit --fix` — the new table row exceeded the README line limit. After moving the example into the paragraph, all 45 checks passed with zero warnings.
 
 ### Review
 

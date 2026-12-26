@@ -2,25 +2,26 @@
 // Entry point for `gh issue` builders: list and create. Task 152.
 #endregion
 
+#region Design
+// - Verb is an instance field because CA1822 flags builder methods that use only constants.
+#endregion
+
 namespace TimeWarp.Amuru;
 
 public static partial class Gh
 {
-  public static GhIssueCommand Issue() => GhIssueCommand.SharedGhIssueCommand;
+  public static GhIssueCommand Issue() => new();
 }
 
 public sealed class GhIssueCommand
 {
-  internal static readonly GhIssueCommand SharedGhIssueCommand = new();
+  private readonly string Verb = "issue";
 
-  private readonly string CreateCommand = "issue create";
-  private readonly string ListCommand = "issue list";
-
-  private GhIssueCommand()
+  internal GhIssueCommand()
   {
   }
 
-  public GhIssueListBuilder List() => new(ListCommand);
+  public GhIssueListBuilder List() => new($"{Verb} list");
 
-  public GhIssueCreateBuilder Create() => new(CreateCommand);
+  public GhIssueCreateBuilder Create() => new($"{Verb} create");
 }

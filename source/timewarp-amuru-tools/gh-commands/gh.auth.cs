@@ -2,25 +2,26 @@
 // Entry point for `gh auth` builders: token and status. Task 152.
 #endregion
 
+#region Design
+// - Verb is an instance field because CA1822 flags builder methods that use only constants.
+#endregion
+
 namespace TimeWarp.Amuru;
 
 public static partial class Gh
 {
-  public static GhAuthCommand Auth() => GhAuthCommand.SharedGhAuthCommand;
+  public static GhAuthCommand Auth() => new();
 }
 
 public sealed class GhAuthCommand
 {
-  internal static readonly GhAuthCommand SharedGhAuthCommand = new();
+  private readonly string Verb = "auth";
 
-  private readonly string StatusCommand = "auth status";
-  private readonly string TokenCommand = "auth token";
-
-  private GhAuthCommand()
+  internal GhAuthCommand()
   {
   }
 
-  public GhAuthTokenBuilder Token() => new(TokenCommand);
+  public GhAuthTokenBuilder Token() => new($"{Verb} token");
 
-  public GhAuthStatusBuilder Status() => new(StatusCommand);
+  public GhAuthStatusBuilder Status() => new($"{Verb} status");
 }

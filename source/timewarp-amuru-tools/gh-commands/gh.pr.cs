@@ -2,37 +2,36 @@
 // Entry point for `gh pr` builders: view, checks, create, and merge. Task 152.
 #endregion
 
+#region Design
+// - Verb is an instance field because CA1822 flags builder methods that use only constants.
+#endregion
+
 namespace TimeWarp.Amuru;
 
 public static partial class Gh
 {
-  public static GhPrCommand Pr() => GhPrCommand.SharedGhPrCommand;
+  public static GhPrCommand Pr() => new();
 }
 
 public sealed class GhPrCommand
 {
-  internal static readonly GhPrCommand SharedGhPrCommand = new();
+  private readonly string Verb = "pr";
 
-  private readonly string ChecksCommand = "pr checks";
-  private readonly string CreateCommand = "pr create";
-  private readonly string MergeCommand = "pr merge";
-  private readonly string ViewCommand = "pr view";
-
-  private GhPrCommand()
+  internal GhPrCommand()
   {
   }
 
-  public GhPrViewBuilder View() => new(ViewCommand, null);
+  public GhPrViewBuilder View() => new($"{Verb} view", null);
 
-  public GhPrViewBuilder View(string selector) => new(ViewCommand, selector);
+  public GhPrViewBuilder View(string selector) => new($"{Verb} view", selector);
 
-  public GhPrChecksBuilder Checks() => new(ChecksCommand, null);
+  public GhPrChecksBuilder Checks() => new($"{Verb} checks", null);
 
-  public GhPrChecksBuilder Checks(string selector) => new(ChecksCommand, selector);
+  public GhPrChecksBuilder Checks(string selector) => new($"{Verb} checks", selector);
 
-  public GhPrCreateBuilder Create() => new(CreateCommand);
+  public GhPrCreateBuilder Create() => new($"{Verb} create");
 
-  public GhPrMergeBuilder Merge() => new(MergeCommand, null);
+  public GhPrMergeBuilder Merge() => new($"{Verb} merge", null);
 
-  public GhPrMergeBuilder Merge(string selector) => new(MergeCommand, selector);
+  public GhPrMergeBuilder Merge(string selector) => new($"{Verb} merge", selector);
 }
