@@ -15,10 +15,10 @@ Add a way to create the branch with no tracking, so timewarp-ganda can go back t
 
 ## Checklist
 
-- [ ] Test: with `branch.autoSetupMerge=true` and start point `origin/main`, the no-track call leaves `branch.<b>.merge` unset; the default call still sets it
-- [ ] Add the no-track option (requirement 1)
-- [ ] Extend the analyzer helper table (requirement 2)
-- [ ] Record Results and How to validate
+- [x] Test: with `branch.autoSetupMerge=true` and start point `origin/main`, the no-track call leaves `branch.<b>.merge` unset; the default call still sets it
+- [x] Add the no-track option (requirement 1)
+- [x] Extend the analyzer helper table (requirement 2)
+- [x] Record Results and How to validate
 
 ## Session
 
