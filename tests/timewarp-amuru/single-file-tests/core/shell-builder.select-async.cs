@@ -75,11 +75,16 @@ namespace ShellBuilder_
 
     public static async Task NonZeroExitWithoutValidation_Should_ReturnStdout()
     {
-      string result = await Shell.Builder("sh")
-        .WithArguments("-c", "echo selected; exit 2")
-        .SelectAsync();
+      CommandResult commandResult = Shell.Builder("sh")
+        .WithArguments("-c", "echo selected; echo broken >&2; exit 2")
+        .Build();
+
+      string result = await commandResult.SelectAsync();
 
       result.ShouldBe("selected");
+      CommandOutput commandOutput = commandResult.LastOutput.ShouldNotBeNull();
+      commandOutput.Stderr.TrimEnd('\r', '\n').ShouldBe("broken");
+      commandOutput.ExitCode.ShouldBe(2);
     }
 
     private static async Task<string> CreateMockFzf()

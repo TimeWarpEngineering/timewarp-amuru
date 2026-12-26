@@ -22,6 +22,8 @@ Our repositories use 8 of the fzf builder's 74 methods. A missing fzf, a cancell
 
 ## Notes
 
+Round 1 follow-up covers M1 (capture real selector stderr and exit 2) and M2 (use WithArgument for multi-select).
+
 Ganda migration when it takes the package, under `source/ganda-worktree/endpoints/`
 
 - `worktree-add-command.cs:181` selects a task or custom branch.
@@ -67,3 +69,12 @@ Merged origin/master at 6d58d74 into the task branch. Kept both the fzf API chan
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/git-commands/git.worktree-add-new-branch.cs` passed (5/5).
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed (24/24) after shortening the upstream Design note to meet the 500-line audit limit.
 - `ganda repo audit --fix` passed after the line-cap fix, with 44 checks passed, zero failures and one unrelated kanban warning.
+
+### Round 1 fixes
+
+- Smoke — Run both selection files below and check the multi-select example in `analysis/architecture/strongly-typed-commands.md`.
+- Expect — A real shell returns `selected` while LastOutput records `broken` on stderr and exit code 2. The example uses `WithArgument("--multi")`.
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.select-async.cs` passed (5/5).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/fzf-command/fzf-builder.select-async.cs` passed (4/4).
+- `ganda repo audit --fix` passed 44 checks with no failures and one kanban warning for live walks 177 and 196.

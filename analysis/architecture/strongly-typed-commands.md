@@ -39,7 +39,7 @@ var env = await Fzf.Builder()
 // Multi-select
 var selections = await Fzf.Builder()
     .FromInput("Red", "Green", "Blue")
-    .WithMulti()
+    .WithArgument("--multi")
     .SelectAsync();
 ```
 
