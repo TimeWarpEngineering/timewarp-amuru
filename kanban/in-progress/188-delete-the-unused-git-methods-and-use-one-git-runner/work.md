@@ -13,6 +13,10 @@ Delete the unused Git methods and use one git runner
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T06:48:44Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 1868b69c-efbe-4167-8164-3aa947ae1fef, max-turns 200, artifacts verdict.json — 2026-12-26T06:51:01Z
 
+- 2026-12-26. Fix pass 2 merged origin/master at d85c1210 into the claim. Verified the resolved Tools API file matches the task version plus both Gh.Command declarations from master.
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T06:54:20Z
+- Conflict: ci found origin/master (d85c12108) conflicting in source/timewarp-amuru-tools/public-api/PublicAPI.Unshipped.txt; implement merges that commit and resolves (try 1 of 2) — 2026-12-26T06:51:20Z
+
 ## Results
 
 Removed seven unused Git helpers and their obsolete result types and analyzer rules. Git commands now share one runner and worktree parser. Worktree listing returns parsed entries, and a failed lookup stops a branch update before it can fetch. Relative removal paths resolve from the caller's directory. Updated the Git reference, README and skill examples.
@@ -37,6 +41,21 @@ Removed seven unused Git helpers and their obsolete result types and analyzer ru
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/git-commands/git.worktree-add-new-branch.cs` passed (5 tests).
 
 - `ganda repo audit --fix` passed (45 checks, zero warnings).
+
+### Fix pass 2 validation
+
+- Smoke — build and run the following files in sequence.
+- Expect — the public API analyzer accepts both sets of changes, Gh.Command emits the expected telemetry and Git worktree lookups retain their error handling.
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.telemetry.cs` passed (14 tests).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed (19 tests).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/git-commands/git.get-worktree-path.cs` passed (3 tests).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/git-commands/git.worktree-list-porcelain.cs` passed (3 tests).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/git-commands/git.update-branch.cs` passed (4 tests).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/git-commands/git.fetch.cs` passed (3 tests).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/git-commands/git.configure-fetch-refspec.cs` passed (2 tests).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/git-commands/git.set-remote-head-auto.cs` passed (2 tests).
+- `ganda repo audit --fix` passed (44 checks passed, zero failures, one advisory for the separate live task 185).
 
 ### Migration
 
