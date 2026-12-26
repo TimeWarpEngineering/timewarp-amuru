@@ -1,8 +1,10 @@
 # Opt-in Caching Strategy
 
-* Status: accepted
+* Status: superseded
 * Architect: Steven T. Cramer
 * Date: 2025-01-10
+
+> Nothing is cached and `Cached()` is gone. Every call runs the command again, as a shell does. A caller who wants a cached result keeps it in a C# variable.
 
 Technical Story: Enable command result caching to avoid redundant executions while preserving time-sensitive commands
 

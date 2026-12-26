@@ -475,9 +475,9 @@ See our [Architectural Decision Records](https://github.com/TimeWarpEngineering/
 
 ## Documentation
 
-- **[Documentation overview](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/documentation/overview.md)** - Entry point to conceptual, developer, and user docs
+- **[Documentation overview](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/documentation/overview.md)** - Developer guides, references, and samples
 - **[Native text commands](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/documentation/developer/reference/native-text-commands.md)** - `SelectString`, `ReplaceInFiles`, and `Tail`
-- **[Migration Guide](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/analysis/migration-guide.md)** - Guide for migrating from older versions
+- **[2.0.0 release notes](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/documentation/release-notes/2.0.0.md)** - Breaking changes and upgrade guide
 - **[command-extensions.cs](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/source/timewarp-amuru/core/command-extensions.cs)** - Collocated command construction design documentation
 - **[command-result.cs](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/source/timewarp-amuru/core/command-result.cs)** - Collocated command execution design documentation
 - **[Samples](https://github.com/TimeWarpEngineering/timewarp-amuru/tree/master/samples)** - Compiling example scripts referenced against the live source
