@@ -10,6 +10,7 @@ Offer a literal replacement and fix the one-file search and replace
 
 2026-12-26. Checked task 173 decisions, T27, disposition and boundary findings against the one-file APIs retained by task 200.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T07:31:34Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 06e557eb-5e3a-449e-b3b4-97328b48a1b3, max-turns 120, artifacts verdict.json — 2026-12-26T07:33:16Z
 
 ## Results
 
@@ -23,3 +24,15 @@ Direct.ReplaceInFiles now treats both arguments as literal text with SimpleMatch
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/direct.replace-in-files.cs` passed 22/22 after correcting the UnixFileMode constant name.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/direct.select-string.cs` passed 12/12.
 - `ganda repo audit --fix` passed 44 checks with no failures and one warning about the separate live task 191.
+
+### Review disposition
+
+- Rounds: 1. Effort 2, roster `general` (claude-opus-5-6). Reviewed commit 977211c1.
+- Findings: 0 bug, 0 suggestion, 0 nit. Disposition: `clean`.
+- The review read the diff and this record. It ran no build, test or audit.
+- `PrivateFile_Should_KeepItsUnixMode` checks only the final mode, which the old code also kept. That the temporary file is created with the target mode was confirmed by reading `CommitAsync`.
+- Trail: `review/review-framework.md`, `review/round-1/`.
+
+## Review
+
+- Round 1: Done
