@@ -10,9 +10,9 @@ The cache is static, so tests and callers share it. Ganda and two dev CLIs work 
 
 ## Checklist
 
-- [ ] **RR-gitrepo-08:** Give `NuGetPackageService` one cache per instance and one public constructor. Delete `ProcessRegistrations` so that each instance owns its cache. `ganda` registers the service as a singleton, so one-shot commands keep sharing one read. Replace the handler constructor with a static factory, for example `NuGetPackageService.WithHandler(handler)`.
-- [ ] **RR-gitrepo-15:** Move the version functions off `INuGetPackageService` and return an enum. Delete `ParseVersion`. Make the other two static, and return a closed `NuGetUpdateType` enum.
-- [ ] **RR-gitrepo-06:** A missing registration page gives a partial version list that is cached as complete. Throw `InvalidDataException` when the index or a page lacks what it must have, and delete the 404 branch so `EnsureSuccessStatusCode` handles it. The failed read is then dropped from the cache and retried.
+- [x] **RR-gitrepo-08:** Give `NuGetPackageService` one cache per instance and one public constructor. Delete `ProcessRegistrations` so that each instance owns its cache. `ganda` registers the service as a singleton, so one-shot commands keep sharing one read. Replace the handler constructor with a static factory, for example `NuGetPackageService.WithHandler(handler)`.
+- [x] **RR-gitrepo-15:** Move the version functions off `INuGetPackageService` and return an enum. Delete `ParseVersion`. Make the other two static, and return a closed `NuGetUpdateType` enum.
+- [x] **RR-gitrepo-06:** A missing registration page gives a partial version list that is cached as complete. Throw `InvalidDataException` when the index or a page lacks what it must have, and delete the 404 branch so `EnsureSuccessStatusCode` handles it. The failed read is then dropped from the cache and retried.
 
 ## Constraints
 
