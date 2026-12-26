@@ -43,6 +43,7 @@ public sealed class TestCommand : ICommand<Unit>
         Directory.SetCurrentDirectory(testsDir);
         CommandOutput commandOutput = await DotNet.Run()
           .WithFile(runTestsPath)
+          .WithConfiguration("Release")
           .WithNoValidation()
           .CaptureAsync(cancellationToken);
         int exitCode = await WriteOutputAsync(commandOutput);
