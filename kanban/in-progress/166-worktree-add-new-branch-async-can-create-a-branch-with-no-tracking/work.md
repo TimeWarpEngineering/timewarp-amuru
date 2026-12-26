@@ -20,12 +20,12 @@ Add a way to create the branch with no tracking, so timewarp-ganda can go back t
 
 ## Notes
 
-- RS0026 and RS0027 require optional parameters on the longest overload only. The shipped five-argument signature forwards positional cancellation tokens. The six-argument overload supplies the defaults.
+- M1 — One method with optional parameters satisfies RS0026 and RS0027. RS0026 is disabled in source/.editorconfig. Callers passing a fifth positional token must use cancellationToken: or supply noTrack first.
 - After release, timewarp-ganda can replace its task 877 workaround with the helper.
 
 ## Results
 
-Git.WorktreeAddNewBranchAsync now accepts `noTrack: true` to prevent a new worktree branch from tracking its remote start point before the caller sets its own upstream. Existing calls retain Git's default tracking behavior. AMURU0003 recommends the helper for `worktree add --no-track -b` with or without a start point.
+Git.WorktreeAddNewBranchAsync now accepts `noTrack: true` to prevent a new worktree branch from tracking its remote start point before the caller sets its own upstream. Omitting noTrack retains Git’s default tracking behavior. Rebuild callers against the new signature and name any fifth positional token with `cancellationToken:`. AMURU0003 recommends the helper for `worktree add --no-track -b` with or without a start point.
 
 ### How to validate
 
@@ -36,5 +36,5 @@ Git.WorktreeAddNewBranchAsync now accepts `noTrack: true` to prevent a new workt
 
 - `./bin/dev build` passed with zero warnings and errors.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/git-commands/git.worktree-add-new-branch.cs` passed 5/5.
-- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed 24/24.
-- `ganda repo audit --fix` passed 44 checks with no failures and one notice about the live task 179 walk.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed 24/24 in the initial implementation. M1 left the analyzer unchanged.
+- `ganda repo audit --fix` passed 45 checks with zero failures or warnings.

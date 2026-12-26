@@ -113,7 +113,7 @@ namespace Git_
         CommandMock.Setup("git", "worktree", "add", "-b", "hotfix-123", "/path/to/worktree", "abc1234")
           .Returns("");
 
-        GitWorktreeAddResult gitWorktreeAddResult = await Git.WorktreeAddNewBranchAsync("/path/to/repo.git", "/path/to/worktree", "hotfix-123", "abc1234", CancellationToken.None);
+        GitWorktreeAddResult gitWorktreeAddResult = await Git.WorktreeAddNewBranchAsync("/path/to/repo.git", "/path/to/worktree", "hotfix-123", startPoint: "abc1234");
 
         gitWorktreeAddResult.Success.ShouldBeTrue();
         gitWorktreeAddResult.WorktreePath.ShouldBe("/path/to/worktree");
