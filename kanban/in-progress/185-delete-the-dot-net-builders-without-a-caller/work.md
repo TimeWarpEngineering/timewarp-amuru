@@ -20,7 +20,7 @@
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3, M4
-
+- Round 2: Done
 ## Notes
 
 Task 173's decision 2 answers the T12 question about partial builders. Before removal, a search across 37 org master/main checkouts and linked worktrees found no external C# callers of the removed APIs. The separate timewarp-software copy of the Amuru skill still has old examples.
@@ -57,3 +57,11 @@ Merged origin/master at dde0c4dc0 into task 185. Task 183 retired the root overv
 - `./bin/dev build` passed with zero warnings and errors on the merged tree.
 - Smoke check passed. The root overview is absent and no current Markdown guidance outside kanban references `DotNet.ListPackages`. No test covers the retired page or task log, and this fix touched no test files.
 - `ganda repo audit --fix` passed all 45 checks with zero warnings.
+
+### Review disposition
+
+Clean after 2 rounds (effort 3, general reviewer). Round 2 reviewed 9c3c8a73 and raised no new findings.
+
+- Final counts: 0 open, 4 fixed (M1 and M2 suggestions, M3 and M4 nits), 0 wontfix.
+- The full `./bin/dev test` run is not recorded here, so CI covers it.
+- Files: `review/review-framework.md`, `review/round-1/` and `review/round-2/`.
