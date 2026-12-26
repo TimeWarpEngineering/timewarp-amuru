@@ -2,6 +2,10 @@
 
 2026-12-26 · Task 198 implementation
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T06:23:27Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 728aa85f-7878-4d85-aa3e-d1e39076fac9, max-turns 200, artifacts verdict.json — 2026-12-26T06:27:33Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T06:30:35Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T06:34:45Z
+- Conflict: verify found origin/master (6c14e5dce) conflicting in source/timewarp-amuru/public-api/PublicAPI.Unshipped.txt; implement merges that commit and resolves (try 1 of 2) — 2026-12-26T06:30:38Z
 
 ## Goal (implementer restatement)
 
@@ -17,7 +21,15 @@ Tail: return separate parse results and fix the follow and store defects
 - **RR-x-04:** Limit the bytes held for a line window, and use the spill file above that. Today `tail -n 1` on a long stream without a newline keeps the whole line in memory (`source/timewarp-amuru/native/text/tail-slice.cs:224`).
 - RR-nativetext-04 also needs a change in ganda's output stream. Describe it in `work.md` and do not edit ganda here.
 
+## Review
+
+- Round 1: Blocked — open M1, M2, M3
+
 ## Notes
+
+Merged origin/master (3c3b0240) into task 198. Preserved the newer task log and combined the Tail API entries with the CliConfiguration and CommandOutput removals.
+
+Fix pass 2 addresses M1 (stop at the first end of input), M2 (document follow write failures and directory creation modes), and M3 (remove the unreachable whole-block skip).
 
 Read task 173 decisions, T26, dispositions and native text findings against the claim. RR-x-04 applies here because this task changes the line window.
 
@@ -36,18 +48,31 @@ Ran a temporary .NET 11 file app referencing the local project before and after.
 
 ## Results
 
-Tail now separates runnable arguments, help, version and usage errors in a closed parse result. It reads pipes and short virtual files forward, limits the line window to about 8 MiB before spilling, and propagates output failures during follow polling. Saved-stream cleanup preserves existing directory permissions and unrelated files. Uncut output leaves no saved copy or note. This changes the public parser and removes the help and version flags and public store override.
+Tail now separates runnable arguments, help, version and usage errors in a closed parse result. It stops at the first end-of-input signal on a terminal, reads pipes and short virtual files forward, limits the line window to about 8 MiB before spilling, and propagates output failures during follow polling. Saved-stream cleanup preserves existing directory permissions and unrelated files. Uncut output leaves no saved copy or note. This changes the public parser and removes the help and version flags and public store override.
+
+After merging origin/master, the build and all 127 tests across the 12 runfiles below passed. The public API analyzer checked the combined API list.
 
 ### How to validate
 
-Smoke with the following gates and Tail runfiles. Expect exact binary suffixes across block boundaries, successful reads of pipe and virtual file operands, follow termination on a failed write, and preservation of unrelated files during cleanup.
+Smoke with the following gates and Tail runfiles. Expect a single EOF read for a short final block, exact binary suffixes across block boundaries, successful reads of pipe and virtual file operands, follow termination on a failed write, and preservation of unrelated files during cleanup.
 
 - `./bin/dev build` passed with no warnings or errors.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.compare.cs` passed 10 tests.
-- `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.cs` passed 22 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.cs` passed 23 tests.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.follow.cs` passed 7 tests.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.save.cs` passed 13 tests.
-- `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.save.full-store.cs` passed 1 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.save.full-store.cs` passed 1 test.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/tail-parser.parse.cs` passed 50 tests.
-- `tests/timewarp-amuru/test-helpers.cs` has no standalone JARIBU_MULTI guard. All six runfiles compiled the shared helper. CI covers aggregate mode.
-- `ganda repo audit --fix` passed 44 checks with no failures. One warning concerned the separate live walk for task 195.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/configuration/cli-configuration.clear-command-path.cs` passed 1 test.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/configuration/cli-configuration.reset.cs` passed 1 test.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/configuration/cli-configuration.set-command-path.cs` passed 5 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-output.get-lines.cs` passed 7 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-output.properties.cs` passed 4 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-result.large-output.cs` passed 5 tests.
+- `tests/timewarp-amuru/test-helpers.cs` has no standalone JARIBU_MULTI guard. The commands, follow and save runfiles compiled the updated helper on fix pass 2. CI covers aggregate mode.
+- `ganda repo audit --fix` passed 45 checks with no failures or warnings.
+
+### Review
+
+- Round 1 (effort 3, roster `general`, reviewed 09c8f4bd): no disposition yet, a fix pass is needed. Open: M1 (bug), M2 (suggestion), M3 (nit). Won't fix: M4 (nit, constructed trigger).
+- Files are under `review/round-1/`. The goal restatement matches the task, so no misread is recorded.
