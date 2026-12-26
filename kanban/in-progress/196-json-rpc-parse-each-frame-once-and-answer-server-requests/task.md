@@ -10,12 +10,12 @@ A request from the server is dropped without an answer. Each response is parsed 
 
 ## Checklist
 
-- [ ] **RR-jsonrpc-08:** Answer a server request with "method not found" instead of dropping it. Add a `ServerRequest` member to `JsonRpcInboundKind` and write `{"jsonrpc":"2.0","id":…,"error":{"code":-32601,"message":"Method not found"}}`, echoing the id with its original JSON type.
-- [ ] **RR-jsonrpc-09:** Keep the exception and the bad line when a session faults. Store the exception on the context, pass it as the inner exception, and put a shortened copy of the line in the malformed-frame message.
-- [ ] **RR-jsonrpc-11:** Delete the internal members the finding lists, which only tests use, and write both frames from one method with an optional id.
-- [ ] **RR-jsonrpc-12:** Parse each response once. Have `ReadInbound` return a closed union (response with result text, response with error, server request, notification, malformed) and carry that on the `Response` signal. `JsonRpcMessages.Parse` goes away.
-- [ ] **RR-jsonrpc-05:** Indented serializer options break the one-line frame. Write the parameters through the frame's own writer, which is not indented: `JsonSerializer.Serialize(utf8JsonWriter, value, jsonTypeInfo)`. This also drops one string copy.
-- [ ] **RR-jsonrpc-06:** An error with an empty message throws `ArgumentException`. Delete the guard in the constructor. The text comes from another process, so an empty value is data and not a caller mistake.
+- [x] **RR-jsonrpc-08:** Answer a server request with "method not found" instead of dropping it. Add a `ServerRequest` member to `JsonRpcInboundKind` and write `{"jsonrpc":"2.0","id":…,"error":{"code":-32601,"message":"Method not found"}}`, echoing the id with its original JSON type.
+- [x] **RR-jsonrpc-09:** Keep the exception and the bad line when a session faults. Store the exception on the context, pass it as the inner exception, and put a shortened copy of the line in the malformed-frame message.
+- [x] **RR-jsonrpc-11:** Delete the internal members the finding lists, which only tests use, and write both frames from one method with an optional id.
+- [x] **RR-jsonrpc-12:** Parse each response once. Have `ReadInbound` return a closed union (response with result text, response with error, server request, notification, malformed) and carry that on the `Response` signal. `JsonRpcMessages.Parse` goes away.
+- [x] **RR-jsonrpc-05:** Indented serializer options break the one-line frame. Write the parameters through the frame's own writer, which is not indented: `JsonSerializer.Serialize(utf8JsonWriter, value, jsonTypeInfo)`. This also drops one string copy.
+- [x] **RR-jsonrpc-06:** An error with an empty message throws `ArgumentException`. Delete the guard in the constructor. The text comes from another process, so an empty value is data and not a caller mistake.
 
 ## Constraints
 
