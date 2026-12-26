@@ -22,6 +22,7 @@ public static partial class Git
     bool force = false,
     CancellationToken cancellationToken = default)
   {
+    worktreePath = Path.GetFullPath(worktreePath);
     string? mainRepoPath = FindMainRepositoryFromWorktree(worktreePath);
 
     if (string.IsNullOrWhiteSpace(mainRepoPath))

@@ -26,10 +26,7 @@ public static partial class Git
       arguments.Add(startPoint);
     }
 
-    CommandOutput commandOutput = await Shell.Builder("git")
-      .WithArguments(arguments.ToArray())
-      .WithWorkingDirectory(repositoryPath)
-      .WithNoValidation()
+    CommandOutput commandOutput = await GitBuilder(repositoryPath, arguments.ToArray())
       .CaptureAsync(cancellationToken).ConfigureAwait(false);
 
     if (commandOutput.Success)
@@ -37,10 +34,6 @@ public static partial class Git
       return new GitWorktreeAddResult(true, worktreePath, null);
     }
 
-    string errorMessage = !string.IsNullOrWhiteSpace(commandOutput.Stderr)
-      ? commandOutput.Stderr.Trim()
-      : "Failed to add worktree with new branch";
-
-    return new GitWorktreeAddResult(false, null, errorMessage);
+    return new GitWorktreeAddResult(false, null, ErrorTextOr(commandOutput, "Failed to add worktree with new branch"));
   }
 }

@@ -20,10 +20,7 @@ public static partial class Git
       return null;
     }
 
-    CommandOutput commandOutput = await Shell.Builder("git")
-      .WithArguments("remote", "get-url", "origin")
-      .WithWorkingDirectory(gitRoot)
-      .WithNoValidation()
+    CommandOutput commandOutput = await GitBuilder(gitRoot, "remote", "get-url", "origin")
       .CaptureAsync(cancellationToken).ConfigureAwait(false);
 
     if (commandOutput.Success && !string.IsNullOrWhiteSpace(commandOutput.Stdout))

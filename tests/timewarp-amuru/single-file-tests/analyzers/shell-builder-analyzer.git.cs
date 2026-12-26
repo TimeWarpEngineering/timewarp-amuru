@@ -8,8 +8,7 @@
 #endregion
 
 #region Design
-// - GitHelperShapes_Should_EachNameTheirHelper: Cover each helper's argv and constant forms of
-//   SetUpstreamAsync and GetCommitsAheadAsync.
+// - GitHelperShapes_Should_EachNameTheirHelper: Cover each helper's argv and the constant form of GetCommitsAheadAsync.
 // - GitOtherOperations_Should_NotReport: Each operation falls outside the named helper.
 // - GitNearHelperShapes_Should_NotReport: argv shapes close to a helper's that the helper does not run.
 // - GitIncompleteArguments_Should_NotReport: Arguments the analyzer cannot see in full: a spread, an array
@@ -47,13 +46,11 @@ namespace ShellBuilderAnalyzer_
     {
       ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
         """
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", $"{remote}/{branch}", branch).Build();
         Shell.Builder("git").WithArguments("clone", "--bare", "https://x/y.git", path).Build();
         Shell.Builder("git").WithArguments("config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*").Build();
         Shell.Builder("git").WithArguments("fetch", remote).Build();
         Shell.Builder("git").WithArguments("remote", "set-head", "origin", "--auto").Build();
         Shell.Builder("git").WithArguments("rev-list", "--count", $"{branch}..HEAD").Build();
-        Shell.Builder("git").WithArguments("show-ref", "--verify", "--quiet", "refs/heads/" + branch).Build();
         Shell.Builder("git").WithArguments("symbolic-ref", "refs/remotes/origin/HEAD", "--short").Build();
         Shell.Builder("git").WithArguments("worktree", "add", path, branch).Build();
         Shell.Builder("git").WithArguments("worktree", "add", "-b", branch, path, "origin/main").Build();
@@ -62,19 +59,17 @@ namespace ShellBuilderAnalyzer_
         Shell.Builder("git").WithArguments("worktree", "list", "--porcelain").Build();
         Shell.Builder("git").WithArguments("worktree", "remove", "--force", path).Build();
         Shell.Run("git", ["fetch", "origin"], new CommandOptions());
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", "origin/main", "main").Build();
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", $"origin/{branch}", branch).Build();
         Shell.Builder("git").WithArguments("rev-list", "--count", "main..HEAD").Build();
         """,
         """static string remote = "origin"; static string branch = "main"; static string path = "../wt";""");
 
       string[] expected =
       [
-        "SetUpstreamAsync", "CloneBareAsync", "ConfigureFetchRefspecAsync", "FetchAsync", "SetRemoteHeadAutoAsync",
-        "GetCommitsAheadAsync", "BranchExistsAsync", "GetDefaultBranchAsync", "WorktreeAddAsync",
+        "CloneBareAsync", "ConfigureFetchRefspecAsync", "FetchAsync", "SetRemoteHeadAutoAsync",
+        "GetCommitsAheadAsync", "GetDefaultBranchAsync", "WorktreeAddAsync",
         "WorktreeAddNewBranchAsync", "WorktreeAddNewBranchAsync", "WorktreeAddNewBranchAsync",
         "WorktreeListPorcelainAsync", "WorktreeRemoveAsync", "FetchAsync",
-        "SetUpstreamAsync", "SetUpstreamAsync", "GetCommitsAheadAsync",
+        "GetCommitsAheadAsync",
       ];
       diagnostics.Length.ShouldBe(expected.Length, string.Join(Environment.NewLine, diagnostics));
       diagnostics.ShouldAllBe(diagnostic => diagnostic.Id == "AMURU0003");
@@ -90,9 +85,6 @@ namespace ShellBuilderAnalyzer_
     {
       ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
         """
-        Shell.Builder("git").WithArguments("show-ref", "--verify", "refs/tags/v1").Build();
-        Shell.Builder("git").WithArguments("show-ref", "--verify", "--quiet", "refs/tags/v1").Build();
-        Shell.Builder("git").WithArguments("show-ref", "--verify", "--quiet", name).Build();
         Shell.Builder("git").WithArguments("rev-list", "--count", "HEAD").Build();
         Shell.Builder("git").WithArguments("rev-list", "--count", name).Build();
         Shell.Builder("git").WithArguments("remote", "get-url", "upstream").Build();
@@ -123,17 +115,10 @@ namespace ShellBuilderAnalyzer_
         """
         Shell.Builder("git").WithArguments("symbolic-ref", "refs/remotes/origin/HEAD").Build();
         Shell.Builder("git").WithArguments("symbolic-ref", "--short", "refs/remotes/origin/HEAD").Build();
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", "origin/main", "feature").Build();
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", "origin", "main").Build();
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", "/main", "main").Build();
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", $"{remote}/{branch}", other).Build();
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", $"/{branch}", branch).Build();
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", $"{remote}-{branch}", branch).Build();
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", remote, branch).Build();
         Shell.Builder("git").WithArguments("rev-list", "--count", "main...HEAD").Build();
         Shell.Builder("git").WithArguments("rev-list", "--count", $"{branch}...HEAD").Build();
         """,
-        """static string remote = "origin"; static string branch = "main"; static string other = "dev";""");
+        """static string branch = "main";""");
 
       diagnostics.ShouldBeEmpty(string.Join(Environment.NewLine, diagnostics));
     }

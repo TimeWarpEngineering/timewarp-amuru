@@ -3,9 +3,8 @@
 #endregion
 
 #region Design
-// The type is internal. Git.ParseWorktreeList is the public entry. A record starts at a `worktree ` line,
-// `detached` clears the branch, and `bare` is its own flag. A record is flushed when the next `worktree ` line
-// starts. The split drops empty lines, so the blank-line branch only sees whitespace-only lines such as a bare `\r`.
+// Each worktree line starts a new entry with no branch until a branch line appears.
+// Bare and detached entries therefore have no branch ref.
 // The last record has no following `worktree ` line and is flushed after the loop.
 #endregion
 
@@ -13,7 +12,7 @@ namespace TimeWarp.Amuru;
 
 internal static class WorktreePorcelainParser
 {
-  public static IReadOnlyList<WorktreeEntry> ParseWorktreeList(string porcelainOutput)
+  public static IReadOnlyList<WorktreeEntry> Parse(string porcelainOutput)
   {
     List<WorktreeEntry> entries = new();
 
@@ -51,24 +50,9 @@ internal static class WorktreePorcelainParser
       {
         currentBranchRef = line["branch ".Length..].Trim();
       }
-      else if (line == "bare")
+      else if (line.TrimEnd() == "bare")
       {
         currentIsBare = true;
-      }
-      else if (line == "detached")
-      {
-        currentBranchRef = null;
-      }
-      else if (string.IsNullOrWhiteSpace(line))
-      {
-        if (currentPath != null)
-        {
-          entries.Add(new WorktreeEntry(currentPath, currentHeadCommit, currentBranchRef, currentIsBare));
-          currentPath = null;
-          currentHeadCommit = null;
-          currentBranchRef = null;
-          currentIsBare = false;
-        }
       }
     }
 

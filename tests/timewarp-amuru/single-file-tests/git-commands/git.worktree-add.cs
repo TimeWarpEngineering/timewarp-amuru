@@ -40,18 +40,18 @@ namespace Git_
       await Task.CompletedTask;
     }
 
-    public static async Task Error_Should_ReturnFailure()
+    public static async Task EmptyStderr_Should_ReturnStdoutOnFailure()
     {
       using (CommandMock.Enable())
       {
         CommandMock.Setup("git", "worktree", "add", "/path/to/worktree", "feature-branch")
-          .ReturnsError("fatal: invalid reference: feature-branch", 128);
+          .Returns("fatal: invalid reference: feature-branch", exitCode: 128);
 
         GitWorktreeAddResult gitWorktreeAddResult = await Git.WorktreeAddAsync("/path/to/repo.git", "/path/to/worktree", "feature-branch");
 
         gitWorktreeAddResult.Success.ShouldBeFalse();
         gitWorktreeAddResult.WorktreePath.ShouldBeNull();
-        gitWorktreeAddResult.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
+        gitWorktreeAddResult.ErrorMessage.ShouldBe("fatal: invalid reference: feature-branch");
       }
 
       await Task.CompletedTask;

@@ -23,7 +23,7 @@ namespace Git_
     [ModuleInitializer]
     internal static void Register() => RegisterTests<WorktreeListPorcelain_Given_>();
 
-    public static async Task ValidRepo_Should_ReturnPorcelainOutput()
+    public static async Task ValidRepo_Should_ReturnParsedEntries()
     {
       using (CommandMock.Enable())
       {
@@ -35,6 +35,9 @@ worktree /home/user/project-feature
 HEAD efgh5678
 detached
 
+worktree /home/user/bare.git
+bare
+
 ";
 
         CommandMock.Setup("git", "worktree", "list", "--porcelain")
@@ -44,14 +47,28 @@ detached
 
         gitWorktreeListResult.Success.ShouldBeTrue();
         gitWorktreeListResult.ErrorMessage.ShouldBeNull();
-        gitWorktreeListResult.Porcelain.ShouldNotBeNullOrWhiteSpace();
-        gitWorktreeListResult.Porcelain!.ShouldContain("worktree");
+        gitWorktreeListResult.Entries.Count.ShouldBe(3);
+        gitWorktreeListResult.Entries[0].ShouldBe(new WorktreeEntry("/home/user/project", "abcd1234", "refs/heads/main", false));
+        gitWorktreeListResult.Entries[1].ShouldBe(new WorktreeEntry("/home/user/project-feature", "efgh5678", null, false));
+        gitWorktreeListResult.Entries[2].ShouldBe(new WorktreeEntry("/home/user/bare.git", null, null, true));
       }
 
       await Task.CompletedTask;
     }
 
-    public static async Task GitFailure_Should_ReturnErrorInsteadOfEmptyString()
+    public static async Task EmptyList_Should_Succeed()
+    {
+      using (CommandMock.Enable())
+      {
+        CommandMock.Setup("git", "worktree", "list", "--porcelain").Returns("");
+        GitWorktreeListResult gitWorktreeListResult = await Git.WorktreeListPorcelainAsync("/path/to/repo.git");
+
+        gitWorktreeListResult.Success.ShouldBeTrue();
+        gitWorktreeListResult.Entries.ShouldBeEmpty();
+      }
+    }
+
+    public static async Task GitFailure_Should_ReturnErrorInsteadOfSuccess()
     {
       using (CommandMock.Enable())
       {
@@ -61,7 +78,7 @@ detached
         GitWorktreeListResult gitWorktreeListResult = await Git.WorktreeListPorcelainAsync("/path/to/repo.git");
 
         gitWorktreeListResult.Success.ShouldBeFalse();
-        gitWorktreeListResult.Porcelain.ShouldBeNull();
+        gitWorktreeListResult.Entries.ShouldBeEmpty();
         gitWorktreeListResult.ErrorMessage.ShouldNotBeNull();
         gitWorktreeListResult.ErrorMessage!.ShouldContain("not a git repository");
       }

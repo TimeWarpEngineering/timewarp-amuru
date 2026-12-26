@@ -17,34 +17,24 @@ namespace TimeWarp.Amuru.Analyzers;
 //
 // Slots: Literal(text) needs that constant. Value() takes a constant or non-constant that does not
 // start with '-' (a path, branch, URL or remote). Shaped(prefix, suffix) needs the literal start
-// and end, for example refs/heads/{branch} or {branch}..HEAD; an excluded suffix rejects a longer
+// and end, for example {branch}..HEAD; an excluded suffix rejects a longer
 // end that means something else ({branch}...HEAD is a symmetric range). A plain variable has no
 // known start or end, so it never fills a Shaped slot.
-//
-// A row may also check how its arguments relate. SetUpstreamAsync passes {remote}/{branch} and
-// then that same branch, so the third argument must end with '/' plus the fourth: both constants,
-// or an interpolation whose final hole is the same variable as the fourth argument (review round
-// 2, M3). Same variable means the same local, parameter, field or property name; anything else is
-// not known to be equal and is not reported.
 //
 // Rows left out on purpose (review round 1, M1):
 // - `rev-parse --show-toplevel`: Git.FindRoot() walks the file system for .git and runs no git.
 // - `remote get-url origin`: Git.GetRepositoryNameAsync() returns a repository name, not the URL.
 // GetDefaultBranchAsync has one shape, `symbolic-ref refs/remotes/origin/HEAD --short` (review
 // round 2, M2): without --short git prints the full ref, which the helper does not parse.
-// - UpstreamNamesBranch: branch --set-upstream-to {remote}/{branch} {branch}: the third argument is a
-//   non-empty remote, '/', and then the fourth argument.
 #endregion
 
 public sealed class ShellArgument
 {
-  private ShellArgument(string? text, string prefix, string suffix, string? reference, string? slashTail)
+  private ShellArgument(string? text, string prefix, string suffix)
   {
     Text = text;
     Prefix = prefix;
     Suffix = suffix;
-    Reference = reference;
-    SlashTail = slashTail;
   }
 
   public string? Text { get; }
@@ -53,14 +43,10 @@ public sealed class ShellArgument
 
   public string Suffix { get; }
 
-  public string? Reference { get; }
+  public static ShellArgument Constant(string text) => new(text, text, text);
 
-  public string? SlashTail { get; }
-
-  public static ShellArgument Constant(string text) => new(text, text, text, null, null);
-
-  public static ShellArgument Computed(string prefix, string suffix, string? reference = null, string? slashTail = null) =>
-    new(null, prefix, suffix, reference, slashTail);
+  public static ShellArgument Computed(string prefix, string suffix) =>
+    new(null, prefix, suffix);
 }
 
 public sealed class ArgumentSlot
@@ -117,15 +103,9 @@ public sealed class ArgumentSlot
 public sealed class GitHelperRow
 {
   public GitHelperRow(string method, string label, params ArgumentSlot[][] shapes)
-    : this(method, label, null, shapes)
-  {
-  }
-
-  public GitHelperRow(string method, string label, Func<IReadOnlyList<ShellArgument>, bool>? check, params ArgumentSlot[][] shapes)
   {
     Method = method;
     Label = label;
-    Check = check;
     Shapes = [.. shapes.Select(shape => shape.ToImmutableArray())];
   }
 
@@ -136,8 +116,6 @@ public sealed class GitHelperRow
   public string Label { get; }
 
   public ImmutableArray<ImmutableArray<ArgumentSlot>> Shapes { get; }
-
-  public Func<IReadOnlyList<ShellArgument>, bool>? Check { get; }
 
   public bool Matches(IReadOnlyList<ShellArgument> arguments)
   {
@@ -159,7 +137,7 @@ public sealed class GitHelperRow
         all = shape[index].Matches(arguments[index]);
       }
 
-      if (all && (Check is null || Check(arguments)))
+      if (all)
       {
         return true;
       }
@@ -175,11 +153,6 @@ public static class GitHelperTable
 
   public static ImmutableArray<GitHelperRow> Rows { get; } =
   [
-    new(
-      "SetUpstreamAsync",
-      "branch --set-upstream-to <remote>/<branch> <branch>",
-      UpstreamNamesBranch,
-      [L("branch"), L("--set-upstream-to"), AnyValueArgumentSlot, AnyValueArgumentSlot]),
     new(
       "CloneBareAsync",
       "clone --bare <url> <path>",
@@ -200,10 +173,6 @@ public static class GitHelperTable
       "GetCommitsAheadAsync",
       "rev-list --count <branch>..HEAD",
       [L("rev-list"), L("--count"), ArgumentSlot.Shaped(string.Empty, "..HEAD", "...HEAD")]),
-    new(
-      "BranchExistsAsync",
-      "show-ref --verify --quiet refs/heads/<branch>",
-      [L("show-ref"), L("--verify"), L("--quiet"), ArgumentSlot.Shaped("refs/heads/", string.Empty)]),
     new(
       "GetDefaultBranchAsync",
       "symbolic-ref refs/remotes/origin/HEAD --short",
@@ -244,18 +213,4 @@ public static class GitHelperTable
   }
 
   private static ArgumentSlot L(string text) => ArgumentSlot.Literal(text);
-
-  private static bool UpstreamNamesBranch(IReadOnlyList<ShellArgument> arguments)
-  {
-    ShellArgument upstreamShellArgument = arguments[2];
-    ShellArgument branchShellArgument = arguments[3];
-    if (upstreamShellArgument.Text is not null && branchShellArgument.Text is not null)
-    {
-      string tail = "/" + branchShellArgument.Text;
-      return upstreamShellArgument.Text.Length > tail.Length && upstreamShellArgument.Text.EndsWith(tail, StringComparison.Ordinal);
-    }
-
-    return upstreamShellArgument.SlashTail is not null &&
-      string.Equals(upstreamShellArgument.SlashTail, branchShellArgument.Reference, StringComparison.Ordinal);
-  }
 }

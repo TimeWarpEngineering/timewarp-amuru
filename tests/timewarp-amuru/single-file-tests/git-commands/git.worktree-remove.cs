@@ -47,8 +47,8 @@ namespace Git_
         await GitRepositoryFixture.GitAsync(repository, "worktree", "add", worktree, "feature");
         GitRepositoryFixture.MakeGitdirRelative(worktree);
 
-        Directory.SetCurrentDirectory(unrelated);
-        GitWorktreeRemoveResult gitWorktreeRemoveResult = await Git.WorktreeRemoveAsync(worktree);
+        Directory.SetCurrentDirectory(Directory.CreateDirectory(Path.Combine(unrelated, "nested")).FullName);
+        GitWorktreeRemoveResult gitWorktreeRemoveResult = await Git.WorktreeRemoveAsync(Path.GetRelativePath(Directory.GetCurrentDirectory(), worktree));
 
         gitWorktreeRemoveResult.Success.ShouldBeTrue(gitWorktreeRemoveResult.ErrorMessage);
         Directory.Exists(worktree).ShouldBeFalse();

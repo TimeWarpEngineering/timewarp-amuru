@@ -32,10 +32,15 @@ public static partial class Git
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(branchName);
 
-    string? worktreePath = await GetWorktreePathAsync(branchName, repositoryPath, cancellationToken)
+    GitWorktreePathResult gitWorktreePathResult = await GetWorktreePathAsync(branchName, repositoryPath, cancellationToken)
       .ConfigureAwait(false);
 
-    if (worktreePath is not null)
+    if (!gitWorktreePathResult.Success)
+    {
+      return new GitBranchUpdateResult(false, null, gitWorktreePathResult.ErrorMessage);
+    }
+
+    if (gitWorktreePathResult.Path is string worktreePath)
     {
       CommandOutput pullResultCommandOutput = await PullFastForwardAsync(worktreePath, branchName, cancellationToken)
         .ConfigureAwait(false);

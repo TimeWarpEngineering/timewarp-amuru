@@ -155,9 +155,8 @@ await DotNet.Test()
 // Git operations with typed results
 string? repoRoot = Git.FindRoot();
 GitWorktreeListResult listed = await Git.WorktreeListPorcelainAsync("/my/repo");
-IReadOnlyList<WorktreeEntry> worktrees = listed.Success
-    ? Git.ParseWorktreeList(listed.Porcelain ?? "")
-    : [];
+if (!listed.Success) throw new InvalidOperationException(listed.ErrorMessage);
+IReadOnlyList<WorktreeEntry> worktrees = listed.Entries;
 
 // GitHub CLI with a span per call (see "GitHub CLI Spans")
 GhRunListResult runs = await Gh.Run().List()

@@ -12,11 +12,11 @@ Seven public `Git` methods have no caller. The rest start git in several differe
 
 ## Checklist
 
-- [ ] **RR-gitrepo-10:** Delete `BranchExistsAsync`, `SetUpstreamAsync`, `IsWorktree`, `UpdateWorktreeAsync`, `UpdateDefaultWorktreeAsync`, `GetDefaultWorktreePathAsync` and `ParseWorktreeList`, with their analyzer rows, tests and public API lines. Keep `WorktreeAddNewBranchAsync`: Steven chose to keep it and do task 166.
-- [ ] **RR-gitrepo-13:** Use one git runner and one worktree parser. Use `GitBuilder` and `ErrorTextOr` everywhere, have the list method return the parsed entries, look up the branch in them, and delete the two dead branches.
-- [ ] **RR-gitrepo-05:** `WorktreeRemoveAsync` reads a relative path against two different folders. `worktreePath = Path.GetFullPath(worktreePath)` as the first line.
-- [ ] **RR-gitrepo-09:** Let `GetWorktreePathAsync` tell a failed `git worktree list` from "not checked out" (`source/timewarp-amuru-tools/git-commands/git.get-worktree-path.cs:32-35`).
-- [ ] **RR-docs-14:** After those deletions, replace `git-commands.md` with one short example for each group that is left. Drop the copied signatures and record definitions.
+- [x] **RR-gitrepo-10:** Delete `BranchExistsAsync`, `SetUpstreamAsync`, `IsWorktree`, `UpdateWorktreeAsync`, `UpdateDefaultWorktreeAsync`, `GetDefaultWorktreePathAsync` and `ParseWorktreeList`, with their analyzer rows, tests and public API lines. Keep `WorktreeAddNewBranchAsync`: Steven chose to keep it and do task 166.
+- [x] **RR-gitrepo-13:** Use one git runner and one worktree parser. Use `GitBuilder` and `ErrorTextOr` everywhere, have the list method return the parsed entries, look up the branch in them, and delete the two dead branches.
+- [x] **RR-gitrepo-05:** `WorktreeRemoveAsync` reads a relative path against two different folders. `worktreePath = Path.GetFullPath(worktreePath)` as the first line.
+- [x] **RR-gitrepo-09:** Let `GetWorktreePathAsync` tell a failed `git worktree list` from "not checked out" (`source/timewarp-amuru-tools/git-commands/git.get-worktree-path.cs:32-35`).
+- [x] **RR-docs-14:** After those deletions, replace `git-commands.md` with one short example for each group that is left. Drop the copied signatures and record definitions.
 
 ## Session
 

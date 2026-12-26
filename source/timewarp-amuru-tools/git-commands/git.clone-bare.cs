@@ -16,9 +16,7 @@ public static partial class Git
 #pragma warning disable CA1054 // URI parameters should not be strings
   public static async Task<GitCloneResult> CloneBareAsync(string repositoryUrl, string targetPath, CancellationToken cancellationToken = default)
   {
-    CommandOutput commandOutput = await Shell.Builder("git")
-      .WithArguments("clone", "--bare", repositoryUrl, targetPath)
-      .WithNoValidation()
+    CommandOutput commandOutput = await GitBuilder(null, "clone", "--bare", repositoryUrl, targetPath)
       .CaptureAsync(cancellationToken).ConfigureAwait(false);
 
     if (commandOutput.Success)
@@ -26,11 +24,7 @@ public static partial class Git
       return new GitCloneResult(true, targetPath, null);
     }
 
-    string errorMessage = !string.IsNullOrWhiteSpace(commandOutput.Stderr)
-      ? commandOutput.Stderr.Trim()
-      : "Failed to clone bare repository";
-
-    return new GitCloneResult(false, null, errorMessage);
+    return new GitCloneResult(false, null, ErrorTextOr(commandOutput, "Failed to clone bare repository"));
   }
 #pragma warning restore CA1054 // URI parameters should not be strings
 }

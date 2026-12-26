@@ -187,14 +187,15 @@ GitFetchResult fetched = await Git.FetchAsync(repositoryPath);
 string? repoName = await Git.GetRepositoryNameAsync(repositoryPath);
 
 // Worktree operations
-bool isWorktree = Git.IsWorktree(repositoryPath);
-string? worktreePath = await Git.GetWorktreePathAsync("main", repositoryPath);
+GitWorktreePathResult lookup = await Git.GetWorktreePathAsync("main", repositoryPath);
 GitWorktreeListResult listed = await Git.WorktreeListPorcelainAsync(repositoryPath);
-// listed.Success, listed.Porcelain, listed.ErrorMessage
+// listed.Success, listed.Entries, listed.ErrorMessage
 
 // For other git commands, use Shell.Builder
 CommandOutput log = await Shell.Builder("git").WithArguments("log", "--oneline", "-10").CaptureAsync();
 ```
+
+why: task 188 changed worktree results (2026-12-26)
 
 ## Fzf (Fuzzy Finder)
 

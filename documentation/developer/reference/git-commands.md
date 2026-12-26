@@ -1,450 +1,82 @@
-# Git Commands Reference
+# Git commands
 
-Complete reference for TimeWarp.Amuru Git helper methods.
+Reference `TimeWarp.Amuru.Tools` and import `TimeWarp.Amuru`. For commands that return a result, check `Success` before using the value. On failure, `ErrorMessage` carries Git's diagnostic when available.
 
-## Overview
-
-The `Git` static class provides convenient methods for common Git operations, integrating seamlessly with the TimeWarp.Amuru shell execution framework.
-
-## Branch Detection
-
-### GetDefaultBranchAsync
-
-Auto-detects the default branch of the repository.
-
-**Signature:**
-```csharp
-public static Task<GitDefaultBranchResult> GetDefaultBranchAsync(
-    CancellationToken cancellationToken = default)
-
-public static async Task<GitDefaultBranchResult> GetDefaultBranchAsync(
-    string? repositoryPath,
-    CancellationToken cancellationToken = default)
-```
-
-**Returns:** `GitDefaultBranchResult`
-- `Success` - True if detection succeeded
-- `BranchName` - The detected branch name (null if failed)
-- `ErrorMessage` - Error message if failed (null if succeeded)
-
-**Detection Strategy:**
-1. First tries `git symbolic-ref refs/remotes/origin/HEAD --short`
-2. Falls back to checking for common branch names: `main`, `master`, `dev`
-
-**Example:**
-```csharp
-GitDefaultBranchResult result = await Git.GetDefaultBranchAsync("/path/to/repo");
-if (result.Success)
-{
-    Console.WriteLine($"Default branch: {result.BranchName}");
-}
-else
-{
-    Console.WriteLine($"Failed to detect: {result.ErrorMessage}");
-}
-```
-
-### BranchExistsAsync
-
-Checks if a branch exists in the repository.
-
-**Signature:**
-```csharp
-public static async Task<GitBranchExistsResult> BranchExistsAsync(
-    string repoPath,
-    string branchName,
-    CancellationToken cancellationToken = default)
-```
-
-**Parameters:**
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `repoPath` | string | (required) | The path to the repository |
-| `branchName` | string | (required) | The branch name to check |
-| `cancellationToken` | CancellationToken | default | Cancellation token |
-
-**Returns:** `GitBranchExistsResult`
-- `Success` - True when the check ran
-- `Exists` - True when the branch ref exists
-- `ErrorMessage` - Git message when the check failed (null when Success is true)
-
-**Behavior:**
-- Uses `git show-ref --verify --quiet refs/heads/{branchName}` to verify branch existence
-- A missing ref is `Success` true and `Exists` false (git exit code 1 with `--quiet`; without it git exits 128)
-- Any other git failure is `Success` false with `ErrorMessage` set
-
-**Example:**
-```csharp
-GitBranchExistsResult hasMain = await Git.BranchExistsAsync("/path/to/repo", "main");
-if (hasMain.Success && hasMain.Exists)
-{
-    Console.WriteLine("Repository has a main branch");
-}
-
-GitBranchExistsResult hasFeature = await Git.BranchExistsAsync("/path/to/repo", "feature/new-ui");
-if (hasFeature.Success && !hasFeature.Exists)
-{
-    Console.WriteLine("Feature branch does not exist, safe to create");
-}
-```
-
-## Branch Updates
-
-### UpdateBranchAsync
-
-Updates a specific branch from origin, handling both worktree and regular repository configurations.
-
-**Signature:**
-```csharp
-public static Task<GitBranchUpdateResult> UpdateBranchAsync(
-    string branchName,
-    CancellationToken cancellationToken = default)
-
-public static async Task<GitBranchUpdateResult> UpdateBranchAsync(
-    string branchName,
-    string? repositoryPath,
-    CancellationToken cancellationToken = default)
-```
-
-**Parameters:**
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `branchName` | string | (required) | The branch name to update |
-| `repositoryPath` | string? | null on the working-directory overload | Repository to update. Null uses the process working directory |
-| `cancellationToken` | CancellationToken | default | Cancellation token |
-
-**Returns:** `GitBranchUpdateResult`
-- `Success` - True if the update succeeded
-- `BranchPath` - Path of the work tree where the branch is checked out (null when it is not checked out and the ref was updated by fetch)
-- `ErrorMessage` - Error message if failed (null if succeeded)
-
-**Behavior:**
-- If `branchName` is checked out in any work tree (main or linked), runs `git -C <worktree> -c pull.rebase=false pull --ff-only origin <branch>` in that work tree
-- Otherwise (including a bare repository), uses `git fetch origin <branch>:<branch>` to update the local ref
-
-**Example:**
-```csharp
-GitBranchUpdateResult result = await Git.UpdateBranchAsync("main", "/path/to/repo");
-if (result.Success)
-{
-    Console.WriteLine(result.BranchPath != null
-        ? $"Updated main at: {result.BranchPath}"
-        : "Updated main");
-}
-
-GitBranchUpdateResult featureResult = await Git.UpdateBranchAsync("feature-branch", "/path/to/repo");
-```
-
-### UpdateDefaultBranchAsync
-
-Updates the default branch (main/master/dev) from origin with auto-detection.
-
-**Signature:**
-```csharp
-public static Task<GitBranchUpdateResult> UpdateDefaultBranchAsync(
-    CancellationToken cancellationToken = default)
-
-public static async Task<GitBranchUpdateResult> UpdateDefaultBranchAsync(
-    string? repositoryPath,
-    CancellationToken cancellationToken = default)
-```
-
-**Returns:** `GitBranchUpdateResult`
-- `Success` - True if the update succeeded
-- `BranchPath` - Path of the work tree where the branch is checked out (null when it is not checked out and the ref was updated by fetch)
-- `ErrorMessage` - Error message if failed (null if succeeded)
-
-**Behavior:**
-1. Auto-detects the default branch using `GetDefaultBranchAsync()`
-2. Updates the detected branch using `UpdateBranchAsync()`
-
-**Example:**
-```csharp
-GitBranchUpdateResult result = await Git.UpdateDefaultBranchAsync();
-if (result.Success)
-{
-    Console.WriteLine(result.BranchPath != null
-        ? $"Updated default branch at: {result.BranchPath}"
-        : "Updated default branch");
-}
-else
-{
-    Console.WriteLine($"Failed: {result.ErrorMessage}");
-}
-```
-
-## Commit Comparisons
-
-### GetCommitsAheadAsync
-
-Gets the number of commits the current branch is ahead of a specified branch.
-
-**Signature:**
-```csharp
-public static Task<GitCommitCountResult> GetCommitsAheadAsync(
-    string branchName = "master",
-    CancellationToken cancellationToken = default)
-
-public static async Task<GitCommitCountResult> GetCommitsAheadAsync(
-    string branchName,
-    string? repositoryPath,
-    CancellationToken cancellationToken = default)
-```
-
-**Parameters:**
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `branchName` | string | "master" on the working-directory overload | The branch to compare against |
-| `repositoryPath` | string? | null on the working-directory overload | Repository to inspect. Null uses the process working directory |
-| `cancellationToken` | CancellationToken | default | Cancellation token |
-
-**Returns:** `GitCommitCountResult`
-- `Success` - True if the count succeeded
-- `Count` - Number of commits ahead (0 if failed or equal)
-- `ErrorMessage` - Error message if failed (null if succeeded)
-
-**Example:**
-```csharp
-// Compare against master
-GitCommitCountResult result = await Git.GetCommitsAheadAsync("master");
-if (result.Success)
-{
-    Console.WriteLine($"Commits ahead of master: {result.Count}");
-}
-
-// Compare against a different branch
-GitCommitCountResult devResult = await Git.GetCommitsAheadAsync("develop");
-```
-
-### GetCommitsAheadOfDefaultBranchAsync
-
-Gets the number of commits the current branch is ahead of the default branch with auto-detection.
-
-**Signature:**
-```csharp
-public static Task<GitCommitCountResult> GetCommitsAheadOfDefaultBranchAsync(
-    CancellationToken cancellationToken = default)
-
-public static async Task<GitCommitCountResult> GetCommitsAheadOfDefaultBranchAsync(
-    string? repositoryPath,
-    CancellationToken cancellationToken = default)
-```
-
-**Returns:** `GitCommitCountResult`
-- `Success` - True if the count succeeded
-- `Count` - Number of commits ahead (0 if failed or equal)
-- `ErrorMessage` - Error message if failed (null if succeeded)
-
-**Behavior:**
-1. Auto-detects the default branch using `GetDefaultBranchAsync()`
-2. Counts commits using `GetCommitsAheadAsync()`
-
-**Example:**
-```csharp
-GitCommitCountResult result = await Git.GetCommitsAheadOfDefaultBranchAsync();
-if (result.Success)
-{
-    Console.WriteLine($"Commits ahead of default branch: {result.Count}");
-}
-else
-{
-    Console.WriteLine($"Failed: {result.ErrorMessage}");
-}
-```
-
-## Repository Information
-
-### FindRoot
-
-Finds the root directory of the current Git repository.
-
-**Signature:**
-```csharp
-public static string? FindRoot(string? startPath = null)
-```
-
-**Parameters:**
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `startPath` | string? | null | Starting directory (current directory if null) |
-
-**Returns:** The repository root path, or null if not in a Git repository.
-
-**Example:**
-```csharp
-string? gitRoot = Git.FindRoot();
-if (gitRoot != null)
-{
-    Console.WriteLine($"Repository root: {gitRoot}");
-}
-```
-
-### GetRepositoryNameAsync
-
-Gets the name of the repository from the remote origin URL.
-
-**Signature:**
-```csharp
-public static async Task<string?> GetRepositoryNameAsync(
-    string? gitRoot = null,
-    CancellationToken cancellationToken = default)
-```
-
-**Returns:** The repository name extracted from the origin URL, or null if unavailable.
-
-**Example:**
-```csharp
-string? repoName = await Git.GetRepositoryNameAsync();
-if (repoName != null)
-{
-    Console.WriteLine($"Repository: {repoName}");
-}
-```
-
-## Worktree Support
-
-### IsWorktree
-
-Checks if the current directory is within a Git worktree.
-
-**Signature:**
-```csharp
-public static bool IsWorktree(string? path = null)
-```
-
-**Returns:** True when `path` (or the process working directory) is a linked worktree, false otherwise.
-
-### GetWorktreePathAsync
-
-Gets the path to a specific branch's worktree. The branch name is required.
-`GetDefaultWorktreePathAsync` resolves the default branch and then calls this method.
-
-**Signature:**
-```csharp
-public static Task<string?> GetWorktreePathAsync(
-    string branchName,
-    CancellationToken cancellationToken = default)
-
-public static async Task<string?> GetWorktreePathAsync(
-    string branchName,
-    string? repositoryPath,
-    CancellationToken cancellationToken = default)
-```
-
-**Returns:** The worktree path for the specified branch, or null if not found.
-
-`GetMasterWorktreePathAsync` is removed. Use `GetDefaultWorktreePathAsync`.
-
-## Result Types
-
-### GitDefaultBranchResult
+## Find a repository
 
 ```csharp
-public record GitDefaultBranchResult(
-    bool Success,
-    string? BranchName,
-    string? ErrorMessage);
-```
-
-### GitBranchUpdateResult
-
-```csharp
-public record GitBranchUpdateResult(
-    bool Success,
-    string? BranchPath,
-    string? ErrorMessage);
-```
-
-### GitCommitCountResult
-
-```csharp
-public record GitCommitCountResult(
-    bool Success,
-    int Count,
-    string? ErrorMessage);
-```
-
-### GitBranchExistsResult
-
-```csharp
-public record GitBranchExistsResult(
-    bool Success,
-    bool Exists,
-    string? ErrorMessage);
-```
-
-### GitFetchResult
-
-```csharp
-public record GitFetchResult(
-    bool Success,
-    string? ErrorMessage);
-```
-
-### GitConfigureFetchRefspecResult
-
-```csharp
-public record GitConfigureFetchRefspecResult(
-    bool Success,
-    string? ErrorMessage);
-```
-
-### GitSetRemoteHeadResult
-
-```csharp
-public record GitSetRemoteHeadResult(
-    bool Success,
-    string? ErrorMessage);
-```
-
-### GitWorktreeListResult
-
-```csharp
-public record GitWorktreeListResult(
-    bool Success,
-    string? Porcelain,
-    string? ErrorMessage);
-```
-
-`WorktreeListPorcelainAsync` returns this record. `Success` false is distinct from an empty porcelain string.
-
-## Common Usage Patterns
-
-### Sync with Default Branch
-
-```csharp
-// Update the default branch and check how far ahead we are
-GitBranchUpdateResult updateResult = await Git.UpdateDefaultBranchAsync();
-if (updateResult.Success)
-{
-    GitCommitCountResult countResult = await Git.GetCommitsAheadOfDefaultBranchAsync();
-    if (countResult.Success)
-    {
-        Console.WriteLine($"Branch is {countResult.Count} commits ahead of default branch");
-    }
-}
-```
-
-### Repository Information Script
-
-```csharp
-string? root = Git.FindRoot();
-if (root == null)
-{
-    Console.WriteLine("Not in a Git repository");
-    return;
-}
-
+string root = Git.FindRoot() ?? throw new InvalidOperationException("Outside a repository");
 string? name = await Git.GetRepositoryNameAsync(root);
-GitDefaultBranchResult defaultBranch = await Git.GetDefaultBranchAsync();
-
-Console.WriteLine($"Repository: {name}");
-Console.WriteLine($"Root: {root}");
-Console.WriteLine($"Default branch: {defaultBranch.BranchName ?? "unknown"}");
-Console.WriteLine($"Is worktree: {Git.IsWorktree()}");
 ```
 
-## See Also
+## Clone and configure a bare repository
 
-- [Command execution](command-execution.md) - Run and capture commands
-- [How to Use ScriptContext](../how-to-guides/how-to-use-script-context.md) - Script context usage
+`ConfigureFetchRefspecAsync` tells future fetches where to store remote branches.
+
+```csharp
+GitCloneResult clone = await Git.CloneBareAsync("https://example.org/team/app.git", "app.git");
+if (clone.Success)
+{
+  GitConfigureFetchRefspecResult config = await Git.ConfigureFetchRefspecAsync(clone.Path!);
+}
+```
+
+## Refresh remote branches
+
+After fetching, use `SetRemoteHeadAutoAsync` to align the local origin/HEAD with the remote default.
+
+```csharp
+GitFetchResult fetch = await Git.FetchAsync("app.git");
+if (fetch.Success)
+{
+  GitSetRemoteHeadResult head = await Git.SetRemoteHeadAutoAsync("app.git");
+}
+```
+
+## Update a branch
+
+Use `UpdateDefaultBranchAsync` to combine default branch detection and update. To choose a branch explicitly, use `UpdateBranchAsync`. It fast-forwards a checked-out branch in its worktree.
+
+```csharp
+GitDefaultBranchResult branch = await Git.GetDefaultBranchAsync();
+if (branch.Success)
+{
+  GitBranchUpdateResult update = await Git.UpdateBranchAsync(branch.BranchName!);
+}
+```
+
+## Count commits ahead
+
+Use `GetCommitsAheadAsync("origin/main")` for a specific base or let Git detect the remote default.
+
+```csharp
+GitCommitCountResult ahead = await Git.GetCommitsAheadOfDefaultBranchAsync();
+if (ahead.Success) Console.WriteLine(ahead.Count);
+```
+
+## List and locate worktrees
+
+`WorktreeListPorcelainAsync` returns parsed entries. For one branch, use `GetWorktreePathAsync`. A successful lookup with a null `Path` means the branch has no checkout. A failed lookup has `Success == false`.
+
+```csharp
+GitWorktreeListResult list = await Git.WorktreeListPorcelainAsync("app.git");
+if (!list.Success) throw new InvalidOperationException(list.ErrorMessage);
+foreach (WorktreeEntry entry in list.Entries)
+{
+  Console.WriteLine($"{entry.Path} {entry.BranchRef}");
+}
+```
+
+## Add and remove a worktree
+
+Use `WorktreeAddAsync` for an existing branch. This example creates a new branch without tracking its start point, then removes the checkout. The branch remains. Relative removal paths resolve from the caller's current directory.
+
+```csharp
+string path = Path.GetFullPath("feature");
+GitWorktreeAddResult added = await Git.WorktreeAddNewBranchAsync(
+  "app.git", path, "feature", "origin/main", noTrack: true);
+if (added.Success)
+{
+  GitWorktreeRemoveResult removed = await Git.WorktreeRemoveAsync(path);
+}
+```
