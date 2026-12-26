@@ -28,6 +28,7 @@ namespace ShellBuilder_
       string selection = await commandResult.SelectAsync();
 
       selection.ShouldBe(string.Empty);
+      commandResult.LastOutput.ShouldNotBeNull().Stderr.ShouldContain("amuru-missing-selector-178");
       commandResult.LastOutput.ShouldNotBeNull().ExitCode.ShouldBe(CommandResult.NeverRanExitCode);
     }
 

@@ -1,1 +1,81 @@
 #nullable enable
+*REMOVED*TimeWarp.Amuru.FzfBuilder.FromCommand(string! command) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.FromFiles(string! pattern) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.FromStdin() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithAnsi() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithBind(string! bindings) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithBorder(string! style) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithBorderLabel(string! label) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithBorderLabelPos(int position) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithBorderLabelPos(string! position) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithCaseInsensitive() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithCaseSensitive() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithColor(string! colors) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithCycle() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithDisabled() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithEllipsis(string! ellipsis) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithExact() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithExit0() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithExpect(string! keys) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithExtended() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithFilepathWord() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithFilter(string! filter) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithHScrollOff(int cols) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithHeaderFirst() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithHeaderLines(int lines) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithHeightPercent(int heightPercent) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithHistory(string! file) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithHistorySize(int size) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithInfo(string! style) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithJumpLabels(string! chars) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithKeepRight() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithListen() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithListen(int port) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithListen(string! address) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithLiteral() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithMargin(string! margin) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithMarker(string! marker) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithMinHeight(int minHeight) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithMulti() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithMulti(int max) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithNoBold() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithNoExtended() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithNoHScroll() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithNoMouse() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithNoScrollbar() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithNoSeparator() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithNoSort() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithPadding(string! padding) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithPointer(string! pointerString) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithPreviewLabel(string! label) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithPreviewLabelPos(int position) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithPreviewLabelPos(string! position) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithPreviewWindow(string! options) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithPrint0() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithPrintQuery() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithQuery(string! query) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithRead0() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithScheme(string! scheme) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithScrollOff(int lines) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithScrollbar() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithScrollbar(string! chars) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithSelect1() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithSeparator(string! separator) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithSync() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithTabstop(int spaces) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithTac() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithTiebreak(string! tiebreak) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithTrack() -> TimeWarp.Amuru.FzfBuilder!
+TimeWarp.Amuru.FzfBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.FzfSelection!>!
+TimeWarp.Amuru.FzfBuilder.WithArgument(string! argument) -> TimeWarp.Amuru.FzfBuilder!
+TimeWarp.Amuru.FzfBuilder.WithArguments(params string![]! arguments) -> TimeWarp.Amuru.FzfBuilder!
+TimeWarp.Amuru.FzfSelection
+TimeWarp.Amuru.FzfSelection.Error.get -> string?
+TimeWarp.Amuru.FzfSelection.Items.get -> System.Collections.Generic.IReadOnlyList<string!>!
+TimeWarp.Amuru.FzfSelection.FzfSelectionStatus.get -> TimeWarp.Amuru.FzfSelectionStatus
+TimeWarp.Amuru.FzfSelectionStatus
+TimeWarp.Amuru.FzfSelectionStatus.Cancelled = 2 -> TimeWarp.Amuru.FzfSelectionStatus
+TimeWarp.Amuru.FzfSelectionStatus.Failed = 3 -> TimeWarp.Amuru.FzfSelectionStatus
+TimeWarp.Amuru.FzfSelectionStatus.NoMatch = 1 -> TimeWarp.Amuru.FzfSelectionStatus
+TimeWarp.Amuru.FzfSelectionStatus.Selected = 0 -> TimeWarp.Amuru.FzfSelectionStatus

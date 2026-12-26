@@ -35,7 +35,7 @@ namespace FzfExtensions_
         CommandOutput commandOutput = await Shell.Builder("printf")
           .WithArguments("%s", "alpha\nbeta\nalpine\n")
           .Build()
-          .SelectWithFzf(fzfBuilder => fzfBuilder.WithMulti().WithHeight(20).WithPrompt("Select output: "))
+          .SelectWithFzf(fzfBuilder => fzfBuilder.WithArgument("--multi").WithHeight(20).WithPrompt("Select output: "))
           .CaptureAsync();
 
         commandOutput.Success.ShouldBeTrue(commandOutput.Stderr);
@@ -68,7 +68,7 @@ namespace FzfExtensions_
         CommandOutput commandOutput = await Shell.Builder("printf")
           .WithArguments("%s", "alpha\nbeta\nalpine\n")
           .Build()
-          .SelectWithFzf(fzfBuilder => fzfBuilder.WithFilter("alp").WithPrintQuery().WithHeight(20))
+          .SelectWithFzf(fzfBuilder => fzfBuilder.WithArguments("--filter=alp", "--print-query").WithHeight(20))
           .CaptureAsync();
 
         commandOutput.Success.ShouldBeTrue(commandOutput.Stderr);
@@ -113,7 +113,7 @@ namespace FzfExtensions_
           .SelectWithFzf(fzfBuilder => fzfBuilder
             .WithWorkingDirectory(root)
             .WithEnvironmentVariable("FZF_STAGE_MARKER", "stage-ok")
-            .WithMulti())
+            .WithArgument("--multi"))
           .CaptureAsync();
 
         commandOutput.Success.ShouldBeTrue(commandOutput.Stderr);

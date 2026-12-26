@@ -29,17 +29,75 @@ namespace FzfBuilder_
       {
         CliConfiguration.SetCommandPath("fzf", mockFzfPath);
 
-        string result = await Fzf.Builder()
+        FzfSelection fzfSelection = await Fzf.Builder()
           .FromInput("option1", "option2", "option3")
           .WithPrompt("Select: ")
           .SelectAsync();
 
-        result.ShouldBe("option1");
+        fzfSelection.FzfSelectionStatus.ShouldBe(FzfSelectionStatus.Selected);
+        fzfSelection.Items.Single().ShouldBe("option1");
       }
       finally
       {
         CliConfiguration.Reset();
         File.Delete(mockFzfPath);
+      }
+    }
+
+    public static async Task MultipleItems_Should_PreserveOrderAndWhitespace()
+    {
+      using (CommandMock.Enable())
+      {
+        CommandMock.Setup("fzf", "--multi", "--header=Pick some", "--style", "full")
+          .Returns(" first \nsecond\n");
+
+        FzfSelection fzfSelection = await Fzf.Builder()
+          .WithArgument("--multi")
+          .WithHeader("Pick some")
+          .WithArguments("--style", "full")
+          .SelectAsync();
+
+        fzfSelection.FzfSelectionStatus.ShouldBe(FzfSelectionStatus.Selected);
+        fzfSelection.Items.ShouldBe([" first ", "second"]);
+        fzfSelection.Error.ShouldBeNull();
+      }
+    }
+
+    public static async Task NonzeroExit_Should_DistinguishMissAbortAndError()
+    {
+      foreach ((int exitCode, FzfSelectionStatus expectedFzfSelectionStatus) in new[]
+      {
+        (1, FzfSelectionStatus.NoMatch),
+        (130, FzfSelectionStatus.Cancelled),
+        (2, FzfSelectionStatus.Failed)
+      })
+      {
+        using (CommandMock.Enable())
+        {
+          CommandMock.Setup("fzf").Returns("partial", "invalid option", exitCode);
+          FzfSelection fzfSelection = await Fzf.Builder().SelectAsync();
+          fzfSelection.FzfSelectionStatus.ShouldBe(expectedFzfSelectionStatus);
+          fzfSelection.Items.Count.ShouldBe(0);
+          fzfSelection.Error.ShouldBe(exitCode == 2 ? "invalid option" : null);
+        }
+      }
+    }
+
+    public static async Task MissingExecutable_Should_ReportStartError()
+    {
+      string missingPath = await CreateMockFzf();
+      try
+      {
+        CliConfiguration.SetCommandPath("fzf", missingPath);
+        File.Delete(missingPath);
+        FzfSelection fzfSelection = await Fzf.Builder().SelectAsync();
+        fzfSelection.FzfSelectionStatus.ShouldBe(FzfSelectionStatus.Failed);
+        fzfSelection.Error.ShouldNotBeNull().ShouldContain(missingPath);
+      }
+      finally
+      {
+        CliConfiguration.Reset();
+        File.Delete(missingPath);
       }
     }
 

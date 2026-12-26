@@ -166,8 +166,8 @@ GhRunListResult runs = await Gh.Run().List()
     .WithLimit(5)
     .ListRunsAsync();
 
-// Interactive selection with Fzf
-string selectedFile = await Fzf.Builder()
+// Check selection.FzfSelectionStatus before reading selection.Items or selection.Error.
+FzfSelection selection = await Fzf.Builder()
     .FromInput("file1.txt", "file2.txt", "file3.txt")
     .WithPreview("cat {}")
     .SelectAsync();
