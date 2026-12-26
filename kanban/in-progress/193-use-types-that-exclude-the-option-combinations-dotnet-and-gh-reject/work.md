@@ -12,17 +12,21 @@ Use types that exclude the option combinations dotnet and gh reject
 
 Task 201 removed slurp, checks, match-head-commit and notes. The remaining API endpoint supports jq directly. JSON field selection on list and view commands now owns its jq filter. Global() and Local() are factories alongside Path(directory). Setting a new location or run target replaces the previous choice in place.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T08:16:31Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 2cca7d5f-0d4c-4ea6-aa80-e60822653dec, max-turns 120, artifacts verdict.json — 2026-12-26T08:18:32Z
+
+- 2026-12-26 fix pass for M1 and M2. Moved manifest selection to Local and corrected the README examples for WithJson and View. Cleared stale project references with `ganda runfile cache --clear` after the first test compile reported CS1501.
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T08:23:31Z
 
 ## Results
 
-The dotnet builders now accept one tool location and one run target, use enums for verbosity and terminal logging, and require a NuGet cache action before execution. Certificate export uses WithExportPath alone. The gh builders accept numeric IDs, reject blank selectors at the call site, preserve empty titles and bodies, and pair JSON fields with jq. Updated the public API baseline, analyzer guidance, examples, tests and dev CLI for these breaking changes.
+The dotnet builders now accept one tool location with an optional manifest only for local tools, and one run target, use enums for verbosity and terminal logging, and require a NuGet cache action before execution. Certificate export uses WithExportPath alone. The gh builders accept numeric IDs, reject blank selectors at the call site, preserve empty titles and bodies, and pair JSON fields with jq. Updated the public API baseline, analyzer guidance, examples, tests and dev CLI for these breaking changes.
 
 ### How to validate
 
-Smoke by building both packages and running the files below in sequence. Expect the SDK smoke cases to pass, each command to emit a single target or location, and blank gh selectors to throw before execution. Check that an explicitly empty body remains in the argument list.
+Smoke by building both packages and running the files below in sequence. Expect the SDK smoke cases to pass, each command to emit a single target or location, and blank gh selectors to throw before execution. Switch from a local manifest to a path or global location and expect the manifest to disappear. Check that an explicitly empty body remains in the argument list.
 
 - `./bin/dev build` passed with zero warnings and errors.
-- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/documentation-examples.cs` passed.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/documentation-examples.cs` passed again in the fix pass (1 test).
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.with-arguments.round-trip.cs` passed.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.build.cs` passed.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.clean.cs` passed.
@@ -37,8 +41,12 @@ Smoke by building both packages and running the files below in sequence. Expect 
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.run.cs` passed.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.standard-input.cs` passed.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.test.cs` passed.
-- `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.tool.cs` passed.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.tool.cs` passed again in the fix pass (18 tests).
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.arguments.cs` passed.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.typed-results.cs` passed.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-client.send-async.cs` passed.
 - `ganda repo audit --fix` passed all 45 checks with zero warnings.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
