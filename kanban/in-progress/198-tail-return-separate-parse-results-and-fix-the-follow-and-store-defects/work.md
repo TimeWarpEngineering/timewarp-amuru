@@ -24,7 +24,7 @@ Tail: return separate parse results and fix the follow and store defects
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3
-
+- Round 2: Done
 ## Notes
 
 Merged origin/master (3c3b0240) into task 198. Preserved the newer task log and combined the Tail API entries with the CliConfiguration and CommandOutput removals.
@@ -75,4 +75,5 @@ Smoke with the following gates and Tail runfiles. Expect a single EOF read for a
 ### Review
 
 - Round 1 (effort 3, roster `general`, reviewed 09c8f4bd): no disposition yet, a fix pass is needed. Open: M1 (bug), M2 (suggestion), M3 (nit). Won't fix: M4 (nit, constructed trigger).
-- Files are under `review/round-1/`. The goal restatement matches the task, so no misread is recorded.
+- Round 2 (effort 3, roster `general`, reviewed e20e06df): disposition `accepted-exceptions`, 0 open. Fixed: M1 (bug), M2 (suggestion), M3 (nit). Won't fix: M4 (nit, constructed trigger: no org machine has a per-user store folder owned by another user). No new findings in the fix pass or the origin/master merge.
+- Files are under `review/round-1/` and `review/round-2/`. The goal restatement matches the task, so no misread is recorded.
