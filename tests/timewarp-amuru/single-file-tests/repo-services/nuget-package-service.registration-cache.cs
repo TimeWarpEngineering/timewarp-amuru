@@ -46,7 +46,7 @@ namespace NuGetPackageService_
           """));
       });
 
-      NuGetPackageService nuGetPackageService = new(recordingHandler);
+      var nuGetPackageService = NuGetPackageService.WithHandler(recordingHandler);
 
       NuGetSearchResult? nuGetSearchResult = await nuGetPackageService.SearchAsync("Contoso.Widget");
       PackageVersionInfo? latestPackageVersionInfo = await nuGetPackageService.GetLatestVersionsAsync("contoso.widget");
@@ -83,7 +83,7 @@ namespace NuGetPackageService_
           ]
         }
         """)));
-      NuGetPackageService nuGetPackageService = new(recordingHandler);
+      var nuGetPackageService = NuGetPackageService.WithHandler(recordingHandler);
 
       PackageVersionInfo? latestPackageVersionInfo = await nuGetPackageService.GetLatestVersionsAsync("Contoso.Widget");
       NuGetSearchResult? nuGetSearchResult = await nuGetPackageService.SearchAsync("Contoso.Widget");
@@ -95,11 +95,92 @@ namespace NuGetPackageService_
       recordingHandler.RequestCount.ShouldBe(1);
     }
 
+    public static async Task SeparateInstances_Should_EachReadTheSamePackage()
+    {
+      typeof(NuGetPackageService).GetConstructors().Length.ShouldBe(1);
+      using RecordingHandler recordingHandler = new(static (_, _) => Task.FromResult(Json("""
+        { "items": [ { "items": [ { "catalogEntry": { "version": "1.0.0" } } ] } ] }
+        """)));
+      var firstNuGetPackageService = NuGetPackageService.WithHandler(recordingHandler);
+      var secondNuGetPackageService = NuGetPackageService.WithHandler(recordingHandler);
+
+      await firstNuGetPackageService.SearchAsync("Contoso.Widget");
+      await secondNuGetPackageService.SearchAsync("Contoso.Widget");
+      recordingHandler.RequestCount.ShouldBe(2);
+    }
+
+    public static async Task MissingSecondPage_Should_FailAndRetryTheWholeRegistration()
+    {
+      int pageReads = 0;
+      using RecordingHandler recordingHandler = new((httpRequestMessage, _) =>
+      {
+        if (httpRequestMessage.RequestUri!.AbsolutePath.EndsWith("/index.json", StringComparison.Ordinal))
+        {
+          return Task.FromResult(Json("""
+            { "items": [
+              { "items": [ { "catalogEntry": { "version": "1.0.0" } } ] },
+              { "@id": "https://registration.test/page2.json" }
+            ] }
+            """));
+        }
+
+        return Task.FromResult(++pageReads == 1
+          ? new HttpResponseMessage(System.Net.HttpStatusCode.NotFound)
+          : Json("""{ "items": [ { "catalogEntry": { "version": "2.0.0" } } ] }"""));
+      });
+      var nuGetPackageService = NuGetPackageService.WithHandler(recordingHandler);
+
+      HttpRequestException httpRequestException = await Should.ThrowAsync<HttpRequestException>(
+        () => nuGetPackageService.SearchAsync("Contoso.Widget"));
+      httpRequestException.StatusCode.ShouldBe(System.Net.HttpStatusCode.NotFound);
+      PackageVersionInfo? latestPackageVersionInfo = await nuGetPackageService.GetLatestVersionsAsync("Contoso.Widget");
+      latestPackageVersionInfo.ShouldNotBeNull();
+      latestPackageVersionInfo.StableVersion.ShouldBe("2.0.0");
+      NuGetSearchResult? nuGetSearchResult = await nuGetPackageService.SearchAsync("Contoso.Widget");
+      nuGetSearchResult.ShouldNotBeNull();
+      nuGetSearchResult.Versions.Count.ShouldBe(2);
+      recordingHandler.RequestCount.ShouldBe(4);
+    }
+
+    public static async Task MalformedRegistration_Should_ThrowAndAllowRetry()
+    {
+      string[] invalidIndexes =
+      [
+        "{}",
+        """{ "items": null }""",
+        """{ "items": [ {} ] }""",
+        """{ "items": [ { "@id": " " } ] }""",
+        """{ "items": [ { "items": {} } ] }""",
+        """{ "items": [ { "items": [ {} ] } ] }""",
+        """{ "items": [ { "@id": "https://registration.test/missing-items.json" } ] }"""
+      ];
+      foreach (string index in invalidIndexes)
+      {
+        int reads = 0;
+        using RecordingHandler recordingHandler = new((httpRequestMessage, _) =>
+        {
+          if (!httpRequestMessage.RequestUri!.AbsolutePath.EndsWith("/index.json", StringComparison.Ordinal))
+          {
+            return Task.FromResult(Json("{}"));
+          }
+
+          return Task.FromResult(Json(++reads == 1 ? index :
+            """{ "items": [ { "items": [ { "catalogEntry": { "version": "1.0.0" } } ] } ] }"""));
+        });
+        var nuGetPackageService = NuGetPackageService.WithHandler(recordingHandler);
+
+        await Should.ThrowAsync<InvalidDataException>(() => nuGetPackageService.SearchAsync("Contoso.Widget"));
+        NuGetSearchResult? nuGetSearchResult = await nuGetPackageService.SearchAsync("Contoso.Widget");
+        nuGetSearchResult.ShouldNotBeNull();
+        reads.ShouldBe(2);
+      }
+    }
+
     public static async Task NotFound_Should_ReturnNullAndLetTheNextCallRetry()
     {
       using RecordingHandler recordingHandler = new(static (_, _) =>
         Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NotFound)));
-      NuGetPackageService nuGetPackageService = new(recordingHandler);
+      var nuGetPackageService = NuGetPackageService.WithHandler(recordingHandler);
 
       NuGetSearchResult? nuGetSearchResult = await nuGetPackageService.SearchAsync("Missing.Pkg");
       PackageVersionInfo? latestPackageVersionInfo = await nuGetPackageService.GetLatestVersionsAsync("missing.pkg");
@@ -128,7 +209,7 @@ namespace NuGetPackageService_
           }
           """));
       });
-      NuGetPackageService nuGetPackageService = new(recordingHandler);
+      var nuGetPackageService = NuGetPackageService.WithHandler(recordingHandler);
 
       Exception? exception = null;
       try
@@ -163,7 +244,7 @@ namespace NuGetPackageService_
           }
           """);
       });
-      NuGetPackageService nuGetPackageService = new(recordingHandler);
+      var nuGetPackageService = NuGetPackageService.WithHandler(recordingHandler);
 
       try
       {
@@ -209,7 +290,7 @@ namespace NuGetPackageService_
           }
           """);
       });
-      NuGetPackageService nuGetPackageService = new(recordingHandler);
+      var nuGetPackageService = NuGetPackageService.WithHandler(recordingHandler);
 
       try
       {
@@ -251,7 +332,7 @@ namespace NuGetPackageService_
           }
           """);
       });
-      NuGetPackageService nuGetPackageService = new(recordingHandler);
+      var nuGetPackageService = NuGetPackageService.WithHandler(recordingHandler);
       using CancellationTokenSource cancellationTokenSource = new();
 
       try
@@ -293,7 +374,7 @@ namespace NuGetPackageService_
     public static async Task EmptyPackageId_Should_ThrowWithoutARequest()
     {
       using RecordingHandler recordingHandler = new(static (_, _) => Task.FromResult(Json("{}")));
-      NuGetPackageService nuGetPackageService = new(recordingHandler);
+      var nuGetPackageService = NuGetPackageService.WithHandler(recordingHandler);
 
       Exception? exception = null;
       try
@@ -314,7 +395,7 @@ namespace NuGetPackageService_
       Exception? exception = null;
       try
       {
-        _ = new NuGetPackageService(null!);
+        _ = NuGetPackageService.WithHandler(null!);
       }
       catch (ArgumentNullException argumentNullException)
       {

@@ -9,14 +9,12 @@
 // so existence checks see versions nuget.org still rejects on republish. Latest
 // selection skips catalogEntry.listed == false. The service targets nuget.org
 // package version checks, not authenticated/custom feeds.
-// The parameterless constructor stores one walk per package id for the process.
+// Each instance caches one successful walk per package id. Only the HTTP client is shared.
 // SearchAsync and GetLatestVersionsAsync share that walk, including a walk that
-// is still in flight. The stored list keeps every version. A 404 and a failed
-// walk are dropped when the attempt finishes so a later call can retry. Callers
-// that already joined the attempt observe that one result. The caller's
-// cancellation token cancels only that caller's wait. The HttpMessageHandler
-// constructor keeps a separate cache so a stand-in handler cannot fill the
-// process cache. The caller owns that handler.
+// is still in flight. An index 404 means the package is absent. A missing page
+// fails the entire walk so no caller can cache a partial version list.
+// Both misses and failures are dropped for retry. Cancellation stops only the
+// caller's wait. WithHandler leaves ownership of the handler with the caller.
 // - StartRegistrationRead: Queue the walk so GetOrStartRegistration publishes the in-flight task before the
 //   walk can finish and drop a 404 or a failure.
 // - AddLeafVersions: Absent "listed" means listed. False is an unlisted version that still occupies the
@@ -37,38 +35,20 @@ public sealed class NuGetPackageService : INuGetPackageService
     }
   );
 
-  private static readonly ConcurrentDictionary<string, Task<RegistrationSnapshot>> ProcessRegistrations = new(StringComparer.Ordinal);
-
-  private readonly ConcurrentDictionary<string, Task<RegistrationSnapshot>> Registrations;
+  private readonly ConcurrentDictionary<string, Task<RegistrationSnapshot>> Registrations = new(StringComparer.Ordinal);
   private readonly Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> SendAsync;
 
-  public NuGetPackageService()
-    : this
-    (
-      ProcessRegistrations,
-      static (httpRequestMessage, cancellationToken) => SharedHttpClient.SendAsync(httpRequestMessage, cancellationToken)
-    )
+  public NuGetPackageService() : this(SharedHttpClient.SendAsync)
   {
   }
 
-  public NuGetPackageService([TypeStemIdentifier("Shipped public API name")] HttpMessageHandler handler)
-    : this
-    (
-      new ConcurrentDictionary<string, Task<RegistrationSnapshot>>(StringComparer.Ordinal),
-      CreateSend(handler)
-    )
+  private NuGetPackageService(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> sendAsync)
   {
-  }
-
-  private NuGetPackageService
-  (
-    ConcurrentDictionary<string, Task<RegistrationSnapshot>> registrations,
-    Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> sendAsync
-  )
-  {
-    Registrations = registrations;
     SendAsync = sendAsync;
   }
+
+  public static NuGetPackageService WithHandler(HttpMessageHandler httpMessageHandler) =>
+    new(CreateSend(httpMessageHandler));
 
   [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Reliability",
@@ -151,21 +131,7 @@ public sealed class NuGetPackageService : INuGetPackageService
     );
   }
 
-  public string? ParseVersion(string version)
-  {
-    ArgumentException.ThrowIfNullOrWhiteSpace(version);
-
-    string normalized = version.StartsWith('v', StringComparison.Ordinal) ? version[1..] : version;
-
-    if (NuGetVersion.TryParse(normalized, out NuGetVersion? parsedNuGetVersion))
-    {
-      return parsedNuGetVersion.ToNormalizedString();
-    }
-
-    return null;
-  }
-
-  public int CompareVersions(string version1, string version2)
+  public static int CompareVersions(string version1, string version2)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(version1);
     ArgumentException.ThrowIfNullOrWhiteSpace(version2);
@@ -183,7 +149,7 @@ public sealed class NuGetPackageService : INuGetPackageService
     return v1NuGetVersion.CompareTo(v2NuGetVersion);
   }
 
-  public string GetUpdateType(string currentVersion, string latestVersion)
+  public static NuGetUpdateType GetUpdateType(string currentVersion, string latestVersion)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(currentVersion);
     ArgumentException.ThrowIfNullOrWhiteSpace(latestVersion);
@@ -200,7 +166,7 @@ public sealed class NuGetPackageService : INuGetPackageService
 
     if (currentNuGetVersion.CompareTo(latestNuGetVersion) >= 0)
     {
-      return "none";
+      return NuGetUpdateType.None;
     }
 
     if (currentNuGetVersion.IsPrerelease && !latestNuGetVersion.IsPrerelease &&
@@ -208,12 +174,12 @@ public sealed class NuGetPackageService : INuGetPackageService
         currentNuGetVersion.Minor == latestNuGetVersion.Minor &&
         currentNuGetVersion.Patch == latestNuGetVersion.Patch)
     {
-      return "stable";
+      return NuGetUpdateType.Stable;
     }
 
-    if (latestNuGetVersion.Major > currentNuGetVersion.Major) return "major";
-    if (latestNuGetVersion.Minor > currentNuGetVersion.Minor) return "minor";
-    return "patch";
+    if (latestNuGetVersion.Major > currentNuGetVersion.Major) return NuGetUpdateType.Major;
+    if (latestNuGetVersion.Minor > currentNuGetVersion.Minor) return NuGetUpdateType.Minor;
+    return NuGetUpdateType.Patch;
   }
 
   private readonly record struct RegisteredPackageVersion(NuGetVersion NuGetVersion, bool Listed);
@@ -330,11 +296,7 @@ public sealed class NuGetPackageService : INuGetPackageService
 
     using JsonDocument jsonDocument = await ReadJsonDocumentAsync(httpResponseMessage.Content, CancellationToken.None).ConfigureAwait(false);
 
-    if (!jsonDocument.RootElement.TryGetProperty("items", out JsonElement pagesElement) ||
-        pagesElement.ValueKind != JsonValueKind.Array)
-    {
-      return new RegistrationSnapshot(true, []);
-    }
+    JsonElement pagesElement = RequiredItems(jsonDocument.RootElement);
 
     List<RegisteredPackageVersion> versions = [];
     foreach (JsonElement pageElement in pagesElement.EnumerateArray())
@@ -351,79 +313,69 @@ public sealed class NuGetPackageService : INuGetPackageService
     List<RegisteredPackageVersion> versions
   )
   {
-    if (pageElement.TryGetProperty("items", out JsonElement itemsElement))
+    if (pageElement.ValueKind != JsonValueKind.Object)
     {
-      AddLeafVersions(itemsElement, versions);
+      throw new InvalidDataException("Expected a NuGet registration page object.");
+    }
+
+    if (pageElement.TryGetProperty("items", out _))
+    {
+      AddLeafVersions(pageElement, versions);
       return;
     }
 
-    await AddExternalPageVersionsAsync(pageElement, versions).ConfigureAwait(false);
-  }
-
-  private async Task AddExternalPageVersionsAsync
-  (
-    JsonElement pageElement,
-    List<RegisteredPackageVersion> versions
-  )
-  {
-    if (!pageElement.TryGetProperty("@id", out JsonElement pageUrlElement))
+    if (!pageElement.TryGetProperty("@id", out JsonElement pageUrlElement) ||
+        pageUrlElement.ValueKind != JsonValueKind.String ||
+        !Uri.TryCreate(pageUrlElement.GetString(), UriKind.Absolute, out Uri? pageUri) ||
+        (pageUri.Scheme != Uri.UriSchemeHttps && pageUri.Scheme != Uri.UriSchemeHttp))
     {
-      return;
+      throw new InvalidDataException("A NuGet registration page without inline items requires a valid @id URL.");
     }
 
-    string? pageUrl = pageUrlElement.GetString();
-    if (string.IsNullOrWhiteSpace(pageUrl))
-    {
-      return;
-    }
-
-    using HttpRequestMessage httpRequestMessage = new(HttpMethod.Get, pageUrl);
+    using HttpRequestMessage httpRequestMessage = new(HttpMethod.Get, pageUri);
     using HttpResponseMessage httpResponseMessage = await SendAsync(httpRequestMessage, CancellationToken.None).ConfigureAwait(false);
-
-    if (httpResponseMessage.StatusCode == System.Net.HttpStatusCode.NotFound)
-    {
-      return;
-    }
 
     httpResponseMessage.EnsureSuccessStatusCode();
 
     using JsonDocument pageDocumentJsonDocument = await ReadJsonDocumentAsync(httpResponseMessage.Content, CancellationToken.None).ConfigureAwait(false);
 
-    if (!pageDocumentJsonDocument.RootElement.TryGetProperty("items", out JsonElement itemsElement))
+    AddLeafVersions(pageDocumentJsonDocument.RootElement, versions);
+  }
+
+  private static JsonElement RequiredItems(JsonElement element)
+  {
+    if (element.ValueKind != JsonValueKind.Object ||
+        !element.TryGetProperty("items", out JsonElement itemsElement) ||
+        itemsElement.ValueKind != JsonValueKind.Array)
     {
-      return;
+      throw new InvalidDataException("A NuGet registration index or page requires an items array.");
     }
 
-    AddLeafVersions(itemsElement, versions);
+    return itemsElement;
   }
 
   private static void AddLeafVersions
   (
-    JsonElement itemsElement,
+    JsonElement pageElement,
     List<RegisteredPackageVersion> versions
   )
   {
-    if (itemsElement.ValueKind != JsonValueKind.Array)
+    foreach (JsonElement itemElement in RequiredItems(pageElement).EnumerateArray())
     {
-      return;
-    }
-
-    foreach (JsonElement itemElement in itemsElement.EnumerateArray())
-    {
-      if (!itemElement.TryGetProperty("catalogEntry", out JsonElement catalogEntryElement) ||
-          !catalogEntryElement.TryGetProperty("version", out JsonElement versionElement))
+      if (itemElement.ValueKind != JsonValueKind.Object ||
+          !itemElement.TryGetProperty("catalogEntry", out JsonElement catalogEntryElement) ||
+          catalogEntryElement.ValueKind != JsonValueKind.Object ||
+          !catalogEntryElement.TryGetProperty("version", out JsonElement versionElement) ||
+          versionElement.ValueKind != JsonValueKind.String ||
+          !NuGetVersion.TryParse(versionElement.GetString(), out NuGetVersion? parsedVersionNuGetVersion))
       {
-        continue;
+        throw new InvalidDataException("A NuGet registration leaf requires a valid catalogEntry.version.");
       }
 
       bool listed = !catalogEntryElement.TryGetProperty("listed", out JsonElement listedElement)
         || listedElement.ValueKind != JsonValueKind.False;
 
-      string? version = versionElement.GetString();
-      if (version != null && NuGetVersion.TryParse(version, out NuGetVersion? parsedVersionNuGetVersion))
-      {
-        versions.Add(new RegisteredPackageVersion(parsedVersionNuGetVersion, listed));
-      }
+      versions.Add(new RegisteredPackageVersion(parsedVersionNuGetVersion, listed));
     }
   }
 
