@@ -32,13 +32,13 @@ Every executable dotnet builder supports the [shared execution and streaming met
 await DotNet.Run().RunAsync();
 
 await DotNet.Run()
-  .WithProject("MyApp.csproj")
+  .WithTarget(RunTarget.Project("MyApp.csproj"))
   .WithConfiguration("Release")
   .WithLaunchProfile("Production")
   .RunAsync();
 
 await DotNet.Run()
-  .WithFile("app.cs")
+  .WithTarget(RunTarget.File("app.cs"))
   .WithNoCache()
   .WithArtifactsPath("artifacts")
   .WithTimeout(TimeSpan.FromMinutes(10))
@@ -62,7 +62,7 @@ await DotNet.Build("MyApp.csproj")
   .WithProperty("Version", "1.0.0")
   .WithNoRestore()
   .WithNoLogo()
-  .WithVerbosity("minimal")
+  .WithVerbosity(Verbosity.Minimal)
   .WithArtifactsPath("artifacts")
   .WithTimeout(TimeSpan.FromMinutes(10))
   .RunAsync();
@@ -240,7 +240,7 @@ Builders emit positional arguments first, then typed options in call order. Sett
 
 Each `WithArguments` call appends tokens, including empty strings. A null array throws `ArgumentNullException`. Run and Tool Run put one `--` before the forwarded arguments. Test and the raw builder pass them through without a separator.
 
-`WithTerminalLogger` emits one argument, `--tl:<mode>`, where available. `dotnet pack` has no framework switch. `dotnet test` data collection is `WithCollect(dataCollector)`. `dotnet dev-certs https` export is `WithExport().WithExportPath(path)` and emits `--export-path`. `dotnet run` rejects `WithProject` together with `WithFile`.
+`WithTerminalLogger` emits one argument, `--tl:<mode>`, where available. `dotnet pack` has no framework switch. `dotnet test` data collection is `WithCollect(dataCollector)`. `dotnet dev-certs https` export is `WithExportPath(path)` and emits `--export-path`. `dotnet run` takes a single `RunTarget`. Tool install and uninstall take `WithLocation(ToolLocation.Global())`, `ToolLocation.Local()`, or `ToolLocation.Path(directory)`.
 
 ```csharp
 await DotNet.Build()

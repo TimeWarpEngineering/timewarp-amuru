@@ -25,5 +25,5 @@ public sealed class GhRunCommand
 
   public GhRunDownloadBuilder Download() => new($"{Verb} download", null);
 
-  public GhRunDownloadBuilder Download(string runId) => new($"{Verb} download", runId);
+  public GhRunDownloadBuilder Download(long runId) => new($"{Verb} download", runId.ToString(System.Globalization.CultureInfo.InvariantCulture));
 }

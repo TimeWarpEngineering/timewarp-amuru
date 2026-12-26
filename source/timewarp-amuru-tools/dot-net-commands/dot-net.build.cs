@@ -52,9 +52,9 @@ public class DotNetBuildBuilder : CommandBuilder<DotNetBuildBuilder>
     return DotNetArguments.Set(this, "--artifacts-path", artifactsPath);
   }
 
-  public DotNetBuildBuilder WithVerbosity(string verbosity) => DotNetArguments.Set(this, "--verbosity", verbosity);
+  public DotNetBuildBuilder WithVerbosity(Verbosity verbosity) => DotNetArguments.SetMode(this, "--verbosity", verbosity);
 
-  public DotNetBuildBuilder WithTerminalLogger(string mode) => DotNetArguments.Set(this, "--tl:", mode);
+  public DotNetBuildBuilder WithTerminalLogger(TerminalLoggerMode terminalLoggerMode) => DotNetArguments.SetMode(this, "--tl:", terminalLoggerMode);
 
   public DotNetBuildBuilder WithNoRestore() => DotNetArguments.Flag(this, "--no-restore");
 

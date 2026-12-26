@@ -31,7 +31,7 @@ namespace DotNet_
     {
       await AssertMissingProjectAcceptsTerminalLoggerAsync(directory =>
         DotNet.Build()
-          .WithTerminalLogger("off")
+          .WithTerminalLogger(TerminalLoggerMode.Off)
           .WithWorkingDirectory(directory)
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
@@ -64,7 +64,7 @@ namespace DotNet_
     {
       await AssertMissingProjectAcceptsTerminalLoggerAsync(directory =>
         DotNet.Restore()
-          .WithTerminalLogger("off")
+          .WithTerminalLogger(TerminalLoggerMode.Off)
           .WithWorkingDirectory(directory)
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
@@ -77,7 +77,7 @@ namespace DotNet_
       await AssertMissingProjectAcceptsTerminalLoggerAsync(
         directory =>
           DotNet.Run()
-            .WithTerminalLogger("off")
+            .WithTerminalLogger(TerminalLoggerMode.Off)
             .WithWorkingDirectory(directory)
             .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
             .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
@@ -90,7 +90,7 @@ namespace DotNet_
     {
       await AssertMissingProjectAcceptsTerminalLoggerAsync(directory =>
         DotNet.Publish()
-          .WithTerminalLogger("off")
+          .WithTerminalLogger(TerminalLoggerMode.Off)
           .WithWorkingDirectory(directory)
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
@@ -102,7 +102,7 @@ namespace DotNet_
     {
       await AssertMissingProjectAcceptsTerminalLoggerAsync(directory =>
         DotNet.Pack()
-          .WithTerminalLogger("off")
+          .WithTerminalLogger(TerminalLoggerMode.Off)
           .WithWorkingDirectory(directory)
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
@@ -116,7 +116,7 @@ namespace DotNet_
       try
       {
         CommandResult commandResult = DotNet.Test()
-          .WithTerminalLogger("off")
+          .WithTerminalLogger(TerminalLoggerMode.Off)
           .WithCollect("XPlat Code Coverage")
           .WithWorkingDirectory(directory)
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
@@ -220,7 +220,7 @@ namespace DotNet_
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
           .WithEnvironmentVariable("DOTNET_CLI_UI_LANGUAGE", "en")
           .Uninstall("NotARealPackage.Amuru.Test")
-          .WithToolPath(directory)
+          .WithLocation(ToolLocation.Path(directory))
           .Build();
 
         commandResult.ToCommandString().ShouldContain("tool uninstall");
@@ -251,7 +251,7 @@ namespace DotNet_
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
           .WithEnvironmentVariable("DOTNET_CLI_UI_LANGUAGE", "en")
           .Install("NotARealPackage.Amuru.Test")
-          .WithToolPath(toolPath)
+          .WithLocation(ToolLocation.Path(toolPath))
           .WithConfigFile(WriteClearedNuGetConfig(directory, sourceDirectory))
           .WithIgnoreFailedSources()
           .Build();

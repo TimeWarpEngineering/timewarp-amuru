@@ -3,7 +3,7 @@
 #endregion
 
 #region Design
-// --project and --file are mutually exclusive. The builder throws before it emits both.
+// --project and --file are mutually exclusive. Both targets use the same argument slot.
 // Terminal logger is one argument, --tl:<mode>. A separate mode token is parsed as the project path (MSB1009).
 // --artifacts-path is the artifacts directory. --no-cache skips up-to-date checks and always builds.
 // WithTimeout and WithTimeoutGracePeriod set CommandOptions. They are not command-line tokens.
@@ -24,27 +24,11 @@ public static partial class DotNet
 public class DotNetRunBuilder : CommandBuilder<DotNetRunBuilder>
 {
   private readonly DotNetArguments DotNetArguments = new();
-  private const string ProjectAndFileExclusiveMessage =
-    "WithProject and WithFile cannot be used together. dotnet run rejects --project and --file on the same command.";
 
-  public DotNetRunBuilder WithProject(string project)
+  public DotNetRunBuilder WithTarget(RunTarget runTarget)
   {
-    if (DotNetArguments.Has("--file"))
-    {
-      throw new InvalidOperationException(ProjectAndFileExclusiveMessage);
-    }
-
-    return DotNetArguments.Set(this, "--project", project);
-  }
-
-  public DotNetRunBuilder WithFile(string filePath)
-  {
-    if (DotNetArguments.Has("--project"))
-    {
-      throw new InvalidOperationException(ProjectAndFileExclusiveMessage);
-    }
-
-    return DotNetArguments.Set(this, "--file", filePath);
+    ArgumentNullException.ThrowIfNull(runTarget);
+    return DotNetArguments.Choice(this, "target", runTarget.Flag, runTarget.Value);
   }
 
   public DotNetRunBuilder WithConfiguration(string configuration) => DotNetArguments.Set(this, "--configuration", configuration);
@@ -59,7 +43,7 @@ public class DotNetRunBuilder : CommandBuilder<DotNetRunBuilder>
 
   public DotNetRunBuilder WithNoCache() => DotNetArguments.Flag(this, "--no-cache");
 
-  public DotNetRunBuilder WithVerbosity(string verbosity) => DotNetArguments.Set(this, "--verbosity", verbosity);
+  public DotNetRunBuilder WithVerbosity(Verbosity verbosity) => DotNetArguments.SetMode(this, "--verbosity", verbosity);
 
   public DotNetRunBuilder WithArguments(params string[] arguments) => DotNetArguments.Append(this, arguments);
 
@@ -75,7 +59,7 @@ public class DotNetRunBuilder : CommandBuilder<DotNetRunBuilder>
 
   public DotNetRunBuilder WithInteractive() => DotNetArguments.Flag(this, "--interactive");
 
-  public DotNetRunBuilder WithTerminalLogger(string mode) => DotNetArguments.Set(this, "--tl:", mode);
+  public DotNetRunBuilder WithTerminalLogger(TerminalLoggerMode terminalLoggerMode) => DotNetArguments.SetMode(this, "--tl:", terminalLoggerMode);
 
   public DotNetRunBuilder WithProperty(string name, string value) => DotNetArguments.SetProperty(this, name, value);
 

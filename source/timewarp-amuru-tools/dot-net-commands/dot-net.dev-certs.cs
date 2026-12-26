@@ -3,7 +3,7 @@
 #endregion
 
 #region Design
-// HTTPS export is --export-path. There is no --export switch. WithExport requires WithExportPath.
+// HTTPS export is --export-path. There is no --export switch.
 // Validation methods replace the options instance. Child builders keep a writable copy so a later call still applies.
 #endregion
 
@@ -28,7 +28,6 @@ public class DotNetDevCertsBuilder : CommandBuilderOptions<DotNetDevCertsBuilder
 public class DotNetDevCertsHttpsBuilder : CommandBuilder<DotNetDevCertsHttpsBuilder>
 {
   private readonly DotNetArguments DotNetArguments = new();
-  private bool Export;
 
   public DotNetDevCertsHttpsBuilder([TypeStemIdentifier("Shipped public API name")] CommandOptions options)
   {
@@ -38,12 +37,6 @@ public class DotNetDevCertsHttpsBuilder : CommandBuilder<DotNetDevCertsHttpsBuil
   public DotNetDevCertsHttpsBuilder WithCheck() => DotNetArguments.Flag(this, "--check");
 
   public DotNetDevCertsHttpsBuilder WithClean() => DotNetArguments.Flag(this, "--clean");
-
-  public DotNetDevCertsHttpsBuilder WithExport()
-  {
-    Export = true;
-    return this;
-  }
 
   public DotNetDevCertsHttpsBuilder WithTrust() => DotNetArguments.Flag(this, "--trust");
 
@@ -65,12 +58,6 @@ public class DotNetDevCertsHttpsBuilder : CommandBuilder<DotNetDevCertsHttpsBuil
 
   public override CommandResult Build()
   {
-    if (Export && !DotNetArguments.Has("--export-path"))
-    {
-      throw new InvalidOperationException(
-        "WithExport requires WithExportPath. dotnet dev-certs https exports with --export-path.");
-    }
-
     return Shell.Run("dotnet", DotNetArguments.Build(["dev-certs", "https"]), CommandOptions, StandardInput);
   }
 }

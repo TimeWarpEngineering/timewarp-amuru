@@ -87,32 +87,18 @@ public class DotNetNuGetPushBuilder : CommandBuilder<DotNetNuGetPushBuilder>
   }
 }
 
-public class DotNetNuGetLocalsBuilder : CommandBuilder<DotNetNuGetLocalsBuilder>
+public class DotNetNuGetLocalsBuilder : CommandBuilderOptions<DotNetNuGetLocalsBuilder>
 {
-  private string? Cache;
-  private readonly DotNetArguments DotNetArguments = new();
-
   public DotNetNuGetLocalsBuilder([TypeStemIdentifier("Shipped public API name")] CommandOptions options)
   {
     CommandOptions = options;
   }
 
-  public DotNetNuGetLocalsBuilder Clear([TypeStemIdentifier("Shipped public API name")] NuGetCacheType cacheType)
-  {
-    Cache = GetCacheTypeString(cacheType);
-    return DotNetArguments.Flag(this, "--clear", "action");
-  }
+  public DotNetNuGetLocalsCommand Clear(NuGetCacheType nuGetCacheType) =>
+    CopyStandardInput(new DotNetNuGetLocalsCommand(CommandOptions, GetCacheTypeString(nuGetCacheType), "--clear"));
 
-  public DotNetNuGetLocalsBuilder List([TypeStemIdentifier("Shipped public API name")] NuGetCacheType cacheType)
-  {
-    if (!DotNetArguments.HasFlag("--clear"))
-    {
-      Cache = GetCacheTypeString(cacheType);
-      DotNetArguments.Flag(this, "--list", "action");
-    }
-
-    return this;
-  }
+  public DotNetNuGetLocalsCommand List(NuGetCacheType nuGetCacheType) =>
+    CopyStandardInput(new DotNetNuGetLocalsCommand(CommandOptions, GetCacheTypeString(nuGetCacheType), "--list"));
 
   private static string GetCacheTypeString(NuGetCacheType nuGetCacheType)
   {
@@ -125,10 +111,20 @@ public class DotNetNuGetLocalsBuilder : CommandBuilder<DotNetNuGetLocalsBuilder>
       _ => throw new ArgumentOutOfRangeException(nameof(nuGetCacheType), nuGetCacheType, null)
     };
   }
+}
 
-  public override CommandResult Build()
+public sealed class DotNetNuGetLocalsCommand : CommandBuilder<DotNetNuGetLocalsCommand>
+{
+  private readonly string Cache;
+  private readonly string Action;
+
+  internal DotNetNuGetLocalsCommand(CommandOptions commandOptions, string cache, string action)
   {
-    string[] positionals = Cache is null ? ["nuget", "locals"] : ["nuget", "locals", Cache];
-    return Shell.Run("dotnet", DotNetArguments.Build(positionals), CommandOptions, StandardInput);
+    CommandOptions = commandOptions;
+    Cache = cache;
+    Action = action;
   }
+
+  public override CommandResult Build() =>
+    Shell.Run("dotnet", ["nuget", "locals", Cache, Action], CommandOptions, StandardInput);
 }

@@ -42,7 +42,7 @@ public sealed class TestCommand : ICommand<Unit>
       {
         Directory.SetCurrentDirectory(testsDir);
         int exitCode = await DotNet.Run()
-          .WithFile(runTestsPath)
+          .WithTarget(RunTarget.File(runTestsPath))
           .WithConfiguration("Release")
           .WithNoValidation()
           .RunAsync(cancellationToken);

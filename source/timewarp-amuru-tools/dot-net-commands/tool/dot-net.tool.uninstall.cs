@@ -20,11 +20,11 @@ public class DotNetToolUninstallBuilder : CommandBuilder<DotNetToolUninstallBuil
     CommandOptions = options;
   }
 
-  public DotNetToolUninstallBuilder Global() => DotNetArguments.Flag(this, "--global", "scope");
-
-  public DotNetToolUninstallBuilder Local() => DotNetArguments.Flag(this, "--local", "scope");
-
-  public DotNetToolUninstallBuilder WithToolPath(string toolPath) => DotNetArguments.Set(this, "--tool-path", toolPath);
+  public DotNetToolUninstallBuilder WithLocation(ToolLocation toolLocation)
+  {
+    ArgumentNullException.ThrowIfNull(toolLocation);
+    return DotNetArguments.Choice(this, "scope", toolLocation.Flag, toolLocation.Value);
+  }
 
   public DotNetToolUninstallBuilder WithToolManifest(string toolManifest) => DotNetArguments.Set(this, "--tool-manifest", toolManifest);
 

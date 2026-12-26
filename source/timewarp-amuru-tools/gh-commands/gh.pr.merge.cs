@@ -12,7 +12,7 @@ public sealed class GhPrMergeBuilder : GhRepoCommandBuilder<GhPrMergeBuilder>
 
   internal GhPrMergeBuilder(string command, string? selector) : base(command)
   {
-    Selector = selector;
+    Selector = ValidateSelector(selector);
   }
 
   public GhPrMergeBuilder WithMergeCommit()
@@ -29,7 +29,7 @@ public sealed class GhPrMergeBuilder : GhRepoCommandBuilder<GhPrMergeBuilder>
 
   private protected override void AppendVerbArguments(List<string> arguments)
   {
-    if (!string.IsNullOrWhiteSpace(Selector))
+    if (Selector is not null)
     {
       arguments.Add(Selector);
     }

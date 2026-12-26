@@ -3,8 +3,7 @@
 #endregion
 
 #region Design
-// Global, local, and tool-path are separate flags. The builder emits each one that was set
-// and leaves an illegal combination for the CLI to reject.
+// All locations share a single option slot.
 #endregion
 
 namespace TimeWarp.Amuru;
@@ -20,11 +19,11 @@ public class DotNetToolInstallBuilder : CommandBuilder<DotNetToolInstallBuilder>
     CommandOptions = options;
   }
 
-  public DotNetToolInstallBuilder Global() => DotNetArguments.Flag(this, "--global", "scope");
-
-  public DotNetToolInstallBuilder Local() => DotNetArguments.Flag(this, "--local", "scope");
-
-  public DotNetToolInstallBuilder WithToolPath(string toolPath) => DotNetArguments.Set(this, "--tool-path", toolPath);
+  public DotNetToolInstallBuilder WithLocation(ToolLocation toolLocation)
+  {
+    ArgumentNullException.ThrowIfNull(toolLocation);
+    return DotNetArguments.Choice(this, "scope", toolLocation.Flag, toolLocation.Value);
+  }
 
   public DotNetToolInstallBuilder WithVersion(string version) => DotNetArguments.Set(this, "--version", version);
 

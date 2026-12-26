@@ -27,6 +27,10 @@ Only pass fixed lowercase command words to `Command`. They appear in the span na
 | `Gh.Pr().Merge()` / `Merge(selector)` | `gh pr merge` | repo |
 | `Gh.Release().Create(tag)` | `gh release create` | repo |
 
+Pass a `long` run ID to `Download`. Use an `int` PR number or a branch or URL string for `View` and `Merge`.
+Blank selectors throw before execution. Empty titles and bodies are passed through.
+For JSON output with a filter, use `WithJson(["number", "title"], ".[].title")`. The API endpoint accepts `WithJq` directly.
+
 Every gh builder inherits process settings, validation and execution from `CommandBuilder<TBuilder>`.
 Use `WithWorkingDirectory`, `WithEnvironmentVariable`, `WithTimeout`, `WithTimeoutGracePeriod` and
 `WithStandardInput` to configure the process. Choose `WithNoValidation` or `WithZeroExitCodeValidation`.

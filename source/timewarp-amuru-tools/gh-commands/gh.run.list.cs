@@ -24,31 +24,31 @@ public sealed class GhRunListBuilder : GhListCommandBuilder<GhRunListBuilder>
 
   public GhRunListBuilder WithWorkflow(string workflow)
   {
-    Workflow = workflow;
+    Workflow = ValidateSelector(workflow);
     return this;
   }
 
   public GhRunListBuilder WithBranch(string branch)
   {
-    Branch = branch;
+    Branch = ValidateSelector(branch);
     return this;
   }
 
   public GhRunListBuilder WithStatus(string status)
   {
-    Status = status;
+    Status = ValidateSelector(status);
     return this;
   }
 
   public GhRunListBuilder WithEvent(string eventName)
   {
-    Event = eventName;
+    Event = ValidateSelector(eventName);
     return this;
   }
 
   public GhRunListBuilder WithCommit(string sha)
   {
-    Commit = sha;
+    Commit = ValidateSelector(sha);
     return this;
   }
 

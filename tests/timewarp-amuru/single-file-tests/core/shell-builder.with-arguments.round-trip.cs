@@ -192,7 +192,7 @@ namespace ShellBuilder_
         .WithOutput(outDir)
         .WithConfiguration("Release")
         .WithNoLogo()
-        .WithVerbosity("q")
+        .WithVerbosity(Verbosity.Quiet)
         .WithNoValidation()
         .CaptureAsync();
       if (commandOutput.ExitCode != 0)

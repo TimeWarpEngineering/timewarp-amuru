@@ -30,7 +30,7 @@ namespace DotNetRunBuilder_
           .Returns("ok");
 
         DotNetRunBuilder dotNetRunBuilder = DotNet.Run()
-          .WithFile("app.cs")
+          .WithTarget(RunTarget.File("app.cs"))
           .WithArguments("serve")
           .WithStandardInput("{\"name\":\"a\"}");
 

@@ -104,7 +104,7 @@ namespace DotNet_
         .WithNoLogo()
         .WithBinaryLog("artifacts/build.binlog")
         .WithRestore()
-        .WithVerbosity("minimal")
+        .WithVerbosity(Verbosity.Minimal)
         .WithProperty("Configuration", "Release")
         .WithTarget("Publish")
         .WithProject("app.csproj")

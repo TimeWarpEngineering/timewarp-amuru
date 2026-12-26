@@ -67,6 +67,33 @@
 *REMOVED*TimeWarp.Amuru.FzfBuilder.WithTac() -> TimeWarp.Amuru.FzfBuilder!
 *REMOVED*TimeWarp.Amuru.FzfBuilder.WithTiebreak(string! tiebreak) -> TimeWarp.Amuru.FzfBuilder!
 *REMOVED*TimeWarp.Amuru.FzfBuilder.WithTrack() -> TimeWarp.Amuru.FzfBuilder!
+override TimeWarp.Amuru.DotNetNuGetLocalsCommand.Build() -> TimeWarp.Amuru.CommandResult!
+static TimeWarp.Amuru.RunTarget.File(string! path) -> TimeWarp.Amuru.RunTarget!
+static TimeWarp.Amuru.RunTarget.Project(string! path) -> TimeWarp.Amuru.RunTarget!
+static TimeWarp.Amuru.ToolLocation.Global() -> TimeWarp.Amuru.ToolLocation!
+static TimeWarp.Amuru.ToolLocation.Local() -> TimeWarp.Amuru.ToolLocation!
+static TimeWarp.Amuru.ToolLocation.Path(string! path) -> TimeWarp.Amuru.ToolLocation!
+TimeWarp.Amuru.DotNetBuildBuilder.WithTerminalLogger(TimeWarp.Amuru.TerminalLoggerMode terminalLoggerMode) -> TimeWarp.Amuru.DotNetBuildBuilder!
+TimeWarp.Amuru.DotNetBuildBuilder.WithVerbosity(TimeWarp.Amuru.Verbosity verbosity) -> TimeWarp.Amuru.DotNetBuildBuilder!
+TimeWarp.Amuru.DotNetCleanBuilder.WithVerbosity(TimeWarp.Amuru.Verbosity verbosity) -> TimeWarp.Amuru.DotNetCleanBuilder!
+TimeWarp.Amuru.DotNetMsBuildBuilder.WithVerbosity(TimeWarp.Amuru.Verbosity verbosity) -> TimeWarp.Amuru.DotNetMsBuildBuilder!
+TimeWarp.Amuru.DotNetNewBuilder.WithVerbosity(TimeWarp.Amuru.Verbosity verbosity) -> TimeWarp.Amuru.DotNetNewBuilder!
+TimeWarp.Amuru.DotNetNuGetLocalsBuilder.Clear(TimeWarp.Amuru.NuGetCacheType nuGetCacheType) -> TimeWarp.Amuru.DotNetNuGetLocalsCommand!
+TimeWarp.Amuru.DotNetNuGetLocalsBuilder.List(TimeWarp.Amuru.NuGetCacheType nuGetCacheType) -> TimeWarp.Amuru.DotNetNuGetLocalsCommand!
+TimeWarp.Amuru.DotNetNuGetLocalsCommand
+TimeWarp.Amuru.DotNetPackBuilder.WithTerminalLogger(TimeWarp.Amuru.TerminalLoggerMode terminalLoggerMode) -> TimeWarp.Amuru.DotNetPackBuilder!
+TimeWarp.Amuru.DotNetPackBuilder.WithVerbosity(TimeWarp.Amuru.Verbosity verbosity) -> TimeWarp.Amuru.DotNetPackBuilder!
+TimeWarp.Amuru.DotNetPublishBuilder.WithTerminalLogger(TimeWarp.Amuru.TerminalLoggerMode terminalLoggerMode) -> TimeWarp.Amuru.DotNetPublishBuilder!
+TimeWarp.Amuru.DotNetPublishBuilder.WithVerbosity(TimeWarp.Amuru.Verbosity verbosity) -> TimeWarp.Amuru.DotNetPublishBuilder!
+TimeWarp.Amuru.DotNetRestoreBuilder.WithTerminalLogger(TimeWarp.Amuru.TerminalLoggerMode terminalLoggerMode) -> TimeWarp.Amuru.DotNetRestoreBuilder!
+TimeWarp.Amuru.DotNetRestoreBuilder.WithVerbosity(TimeWarp.Amuru.Verbosity verbosity) -> TimeWarp.Amuru.DotNetRestoreBuilder!
+TimeWarp.Amuru.DotNetRunBuilder.WithTarget(TimeWarp.Amuru.RunTarget! runTarget) -> TimeWarp.Amuru.DotNetRunBuilder!
+TimeWarp.Amuru.DotNetRunBuilder.WithTerminalLogger(TimeWarp.Amuru.TerminalLoggerMode terminalLoggerMode) -> TimeWarp.Amuru.DotNetRunBuilder!
+TimeWarp.Amuru.DotNetRunBuilder.WithVerbosity(TimeWarp.Amuru.Verbosity verbosity) -> TimeWarp.Amuru.DotNetRunBuilder!
+TimeWarp.Amuru.DotNetTestBuilder.WithTerminalLogger(TimeWarp.Amuru.TerminalLoggerMode terminalLoggerMode) -> TimeWarp.Amuru.DotNetTestBuilder!
+TimeWarp.Amuru.DotNetTestBuilder.WithVerbosity(TimeWarp.Amuru.Verbosity verbosity) -> TimeWarp.Amuru.DotNetTestBuilder!
+TimeWarp.Amuru.DotNetToolInstallBuilder.WithLocation(TimeWarp.Amuru.ToolLocation! toolLocation) -> TimeWarp.Amuru.DotNetToolInstallBuilder!
+TimeWarp.Amuru.DotNetToolUninstallBuilder.WithLocation(TimeWarp.Amuru.ToolLocation! toolLocation) -> TimeWarp.Amuru.DotNetToolUninstallBuilder!
 TimeWarp.Amuru.FzfBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.FzfSelection!>!
 TimeWarp.Amuru.FzfBuilder.WithArgument(string! argument) -> TimeWarp.Amuru.FzfBuilder!
 TimeWarp.Amuru.FzfBuilder.WithArguments(params string![]! arguments) -> TimeWarp.Amuru.FzfBuilder!
@@ -765,6 +792,9 @@ static TimeWarp.Amuru.GitWorktreePathResult.operator ==(TimeWarp.Amuru.GitWorktr
 *REMOVED*TimeWarp.Amuru.GitBranchExistsResult.GitBranchExistsResult(TimeWarp.Amuru.GitBranchExistsResult! original) -> void
 *REMOVED*TimeWarp.Amuru.GitBranchExistsResult.Success.get -> bool
 *REMOVED*TimeWarp.Amuru.GitBranchExistsResult.Success.init -> void
+TimeWarp.Amuru.GhJsonCommandBuilder<TBuilder>.WithJson(string![]! fields, string! jq) -> TBuilder!
+TimeWarp.Amuru.GhPrCommand.Merge(int number) -> TimeWarp.Amuru.GhPrMergeBuilder!
+TimeWarp.Amuru.GhPrCommand.View(int number) -> TimeWarp.Amuru.GhPrViewBuilder!
 TimeWarp.Amuru.GitWorktreePathResult
 TimeWarp.Amuru.GitWorktreePathResult.Deconstruct(out bool Success, out string? Path, out string? ErrorMessage) -> void
 TimeWarp.Amuru.GitWorktreePathResult.ErrorMessage.get -> string?
@@ -805,6 +835,18 @@ TimeWarp.Amuru.GitWorktreeListResult.Entries.init -> void
 *REMOVED*virtual TimeWarp.Amuru.GitBranchExistsResult.EqualityContract.get -> System.Type!
 *REMOVED*virtual TimeWarp.Amuru.GitBranchExistsResult.Equals(TimeWarp.Amuru.GitBranchExistsResult? other) -> bool
 *REMOVED*virtual TimeWarp.Amuru.GitBranchExistsResult.PrintMembers(System.Text.StringBuilder! builder) -> bool
+TimeWarp.Amuru.RunTarget
+TimeWarp.Amuru.TerminalLoggerMode
+TimeWarp.Amuru.TerminalLoggerMode.Auto = 0 -> TimeWarp.Amuru.TerminalLoggerMode
+TimeWarp.Amuru.TerminalLoggerMode.Off = 2 -> TimeWarp.Amuru.TerminalLoggerMode
+TimeWarp.Amuru.TerminalLoggerMode.On = 1 -> TimeWarp.Amuru.TerminalLoggerMode
+TimeWarp.Amuru.ToolLocation
+TimeWarp.Amuru.Verbosity
+TimeWarp.Amuru.Verbosity.Detailed = 3 -> TimeWarp.Amuru.Verbosity
+TimeWarp.Amuru.Verbosity.Diagnostic = 4 -> TimeWarp.Amuru.Verbosity
+TimeWarp.Amuru.Verbosity.Minimal = 1 -> TimeWarp.Amuru.Verbosity
+TimeWarp.Amuru.Verbosity.Normal = 2 -> TimeWarp.Amuru.Verbosity
+TimeWarp.Amuru.Verbosity.Quiet = 0 -> TimeWarp.Amuru.Verbosity
 virtual TimeWarp.Amuru.GitWorktreePathResult.<Clone>$() -> TimeWarp.Amuru.GitWorktreePathResult!
 virtual TimeWarp.Amuru.GitWorktreePathResult.EqualityContract.get -> System.Type!
 virtual TimeWarp.Amuru.GitWorktreePathResult.Equals(TimeWarp.Amuru.GitWorktreePathResult? other) -> bool
@@ -1167,7 +1209,6 @@ virtual TimeWarp.Amuru.GitWorktreePathResult.PrintMembers(System.Text.StringBuil
 override TimeWarp.Amuru.DotNetBuilder.Build() -> TimeWarp.Amuru.CommandResult!
 override TimeWarp.Amuru.DotNetNewUninstallBuilder.Build() -> TimeWarp.Amuru.CommandResult!
 override TimeWarp.Amuru.DotNetNewInstallBuilder.Build() -> TimeWarp.Amuru.CommandResult!
-override TimeWarp.Amuru.DotNetNuGetLocalsBuilder.Build() -> TimeWarp.Amuru.CommandResult!
 override TimeWarp.Amuru.FzfBuilder.Build() -> TimeWarp.Amuru.CommandResult!
 override TimeWarp.Amuru.DotNetToolUninstallBuilder.Build() -> TimeWarp.Amuru.CommandResult!
 override TimeWarp.Amuru.DotNetToolInstallBuilder.Build() -> TimeWarp.Amuru.CommandResult!
@@ -1218,3 +1259,32 @@ override TimeWarp.Amuru.DotNetCleanBuilder.Build() -> TimeWarp.Amuru.CommandResu
 TimeWarp.Amuru.DotNetRunBuilder.WithArguments(params string![]! arguments) -> TimeWarp.Amuru.DotNetRunBuilder!
 *REMOVED*TimeWarp.Amuru.DotNetTestBuilder.WithArguments(params string![]? arguments) -> TimeWarp.Amuru.DotNetTestBuilder!
 TimeWarp.Amuru.DotNetTestBuilder.WithArguments(params string![]! arguments) -> TimeWarp.Amuru.DotNetTestBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetBuildBuilder.WithTerminalLogger(string! mode) -> TimeWarp.Amuru.DotNetBuildBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetBuildBuilder.WithVerbosity(string! verbosity) -> TimeWarp.Amuru.DotNetBuildBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetCleanBuilder.WithVerbosity(string! verbosity) -> TimeWarp.Amuru.DotNetCleanBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetDevCertsHttpsBuilder.WithExport() -> TimeWarp.Amuru.DotNetDevCertsHttpsBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNewBuilder.WithVerbosity(string! verbosity) -> TimeWarp.Amuru.DotNetNewBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetLocalsBuilder.Clear(TimeWarp.Amuru.NuGetCacheType cacheType) -> TimeWarp.Amuru.DotNetNuGetLocalsBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetLocalsBuilder.List(TimeWarp.Amuru.NuGetCacheType cacheType) -> TimeWarp.Amuru.DotNetNuGetLocalsBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetPackBuilder.WithTerminalLogger(string! mode) -> TimeWarp.Amuru.DotNetPackBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetPackBuilder.WithVerbosity(string! verbosity) -> TimeWarp.Amuru.DotNetPackBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetPublishBuilder.WithTerminalLogger(string! mode) -> TimeWarp.Amuru.DotNetPublishBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetPublishBuilder.WithVerbosity(string! verbosity) -> TimeWarp.Amuru.DotNetPublishBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRestoreBuilder.WithTerminalLogger(string! mode) -> TimeWarp.Amuru.DotNetRestoreBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRestoreBuilder.WithVerbosity(string! verbosity) -> TimeWarp.Amuru.DotNetRestoreBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithFile(string! filePath) -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithProject(string! project) -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithTerminalLogger(string! mode) -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithVerbosity(string! verbosity) -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetTestBuilder.WithTerminalLogger(string! mode) -> TimeWarp.Amuru.DotNetTestBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetTestBuilder.WithVerbosity(string! verbosity) -> TimeWarp.Amuru.DotNetTestBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolInstallBuilder.Global() -> TimeWarp.Amuru.DotNetToolInstallBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolInstallBuilder.Local() -> TimeWarp.Amuru.DotNetToolInstallBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolInstallBuilder.WithToolPath(string! toolPath) -> TimeWarp.Amuru.DotNetToolInstallBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolUninstallBuilder.Global() -> TimeWarp.Amuru.DotNetToolUninstallBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolUninstallBuilder.Local() -> TimeWarp.Amuru.DotNetToolUninstallBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolUninstallBuilder.WithToolPath(string! toolPath) -> TimeWarp.Amuru.DotNetToolUninstallBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetMsBuildBuilder.WithVerbosity(string! verbosity) -> TimeWarp.Amuru.DotNetMsBuildBuilder!
+*REMOVED*TimeWarp.Amuru.GhJsonCommandBuilder<TBuilder>.WithJq(string! expression) -> TBuilder!
+TimeWarp.Amuru.GhRunCommand.Download(long runId) -> TimeWarp.Amuru.GhRunDownloadBuilder!
+*REMOVED*TimeWarp.Amuru.GhRunCommand.Download(string! runId) -> TimeWarp.Amuru.GhRunDownloadBuilder!

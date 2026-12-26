@@ -17,7 +17,18 @@ internal sealed class DotNetArguments
   private readonly List<Option> Options = [];
   private readonly List<string> Forwarded = [];
 
-  internal bool HasFlag(string flag) => Options.Exists(option => option.Flag == flag);
+  internal T Choice<T>(T builder, string key, string flag, string? value) =>
+    Set(builder, new Option(key, flag, value));
+
+  internal T SetMode<T, TMode>(T builder, string flag, TMode mode) where TMode : struct, Enum
+  {
+    if (!Enum.IsDefined(mode))
+    {
+      throw new ArgumentOutOfRangeException(nameof(mode));
+    }
+
+    return Set(builder, flag, mode.ToString().ToLowerInvariant());
+  }
 
   internal bool Has(string key) => Options.Exists(option => option.Key == key);
 

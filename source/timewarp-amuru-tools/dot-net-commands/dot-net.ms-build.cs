@@ -71,7 +71,7 @@ public class DotNetMsBuildBuilder : CommandBuilder<DotNetMsBuildBuilder>
     return DotNetArguments.Add(this, "-getTargetResult:", target);
   }
 
-  public DotNetMsBuildBuilder WithVerbosity(string verbosity) => DotNetArguments.Set(this, "-verbosity:", verbosity);
+  public DotNetMsBuildBuilder WithVerbosity(Verbosity verbosity) => DotNetArguments.SetMode(this, "-verbosity:", verbosity);
 
   public DotNetMsBuildBuilder WithRestore() => DotNetArguments.Flag(this, "-restore");
 

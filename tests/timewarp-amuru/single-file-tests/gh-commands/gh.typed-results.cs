@@ -44,8 +44,7 @@ namespace Gh_
       GhRunListBuilder ghRunListBuilder = Gh.Run().List()
         .WithWorkflow("workflow.yml")
         .WithRepo("o/r")
-        .WithJson("name")
-        .WithJq(".[].name")
+        .WithJson(["name"], ".[].name")
         .WithLimit(2);
       IReadOnlyList<string> originalArguments = ghRunListBuilder.ToArguments();
 
