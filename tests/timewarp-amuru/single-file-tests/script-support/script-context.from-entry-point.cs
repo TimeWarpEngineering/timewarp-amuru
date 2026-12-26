@@ -23,6 +23,33 @@ namespace ScriptContext_
     [ModuleInitializer]
     internal static void Register() => RegisterTests<FromEntryPoint_Given_>();
 
+    public static Task DeletedOriginalDirectory_Should_StillRunOnExit()
+    {
+      string originalDir = Directory.GetCurrentDirectory();
+      DirectoryInfo temporaryDirectoryInfo = Directory.CreateTempSubdirectory();
+      int calls = 0;
+      try
+      {
+        Directory.SetCurrentDirectory(temporaryDirectoryInfo.FullName);
+        using (var scriptContext = ScriptContext.FromEntryPoint(onExit: () => calls++))
+        {
+          temporaryDirectoryInfo.Delete();
+        }
+
+        calls.ShouldBe(1);
+      }
+      finally
+      {
+        Directory.SetCurrentDirectory(originalDir);
+        if (Directory.Exists(temporaryDirectoryInfo.FullName))
+        {
+          temporaryDirectoryInfo.Delete();
+        }
+      }
+
+      return Task.CompletedTask;
+    }
+
     public static async Task Default_Should_ChangeToScriptDirectory()
     {
       string originalDir = Directory.GetCurrentDirectory();

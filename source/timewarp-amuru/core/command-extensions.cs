@@ -28,9 +28,6 @@
 //   route through the dotnet host there (dotnet <script.cs> -- <args>).
 #endregion
 
-#region Responsibilities
-#endregion
-
 namespace TimeWarp.Amuru;
 
 internal static class CommandExtensions

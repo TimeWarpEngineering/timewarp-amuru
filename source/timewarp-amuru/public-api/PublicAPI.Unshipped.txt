@@ -1,1 +1,6 @@
 #nullable enable
+*REMOVED*static TimeWarp.Amuru.CliConfiguration.AllCommandPaths.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+*REMOVED*static TimeWarp.Amuru.CliConfiguration.HasCustomPath(string! command) -> bool
+*REMOVED*TimeWarp.Amuru.CommandOutput.ToDetailedString() -> string!
+*REMOVED*TimeWarp.Amuru.CommandOutput.ToSummary() -> string!
+*REMOVED*TimeWarp.Amuru.CommandOutput.WriteToConsole() -> void

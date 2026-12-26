@@ -1,0 +1,34 @@
+## Session
+2026-12-26 · Task 195 · Codex implementer · uncapped
+
+## Goal (implementer restatement)
+
+Collect output lines in one place and delete unused core code
+`RunAndCaptureAsync` loses the order, times and trailing blank lines that `CaptureAsync` keeps. Some core code has no user.
+- **RR-core-13:** `RunAndCaptureAsync` should collect lines the way `CaptureAsync` does. Share one line collector between both methods and add the terminal write to it. Delete the two string builders and `FinishCli`'s string overload where it is no longer used.
+- **RR-core-15:** Delete the code and public members the finding lists. Nothing uses them, and a breaking change is allowed while the package is in beta.
+- **RR-docs-09:** Delete `cliwrap-exit-code-tests/` and record the real cause. Delete the folder (9 files, 615 lines). Add one line to the Design of `command-result.cs`: every mode connects stdout and stderr, because CliWrap makes a child fail when its output is not connected. The Design does not say this today, so a later cleanup could remove a pipe that looks unused.
+- **RR-core-08:** A failed directory restore skips the script's `onExit`. Give the restore and the `onExit` call separate `try` blocks.
+- **RR-core-10:** A relative path override breaks when the current directory changes. Store `Path.GetFullPath(path)`.
+
+## Notes
+
+Checked task 173 decisions, T23, the disposition and the five boundary findings against this checkout after 178. The empty regions in command-result.cs were already gone. Removed the test that only enumerated AllCommandPaths and tested ClearCommandPath and Reset through actual command execution. Updated the README, skill and execution reference. The test CLI takes no files, so each changed runfile ran separately.
+
+## Results
+
+Both capture modes now timestamp lines in callback order and preserve trailing blank lines. RunAndCaptureAsync also writes each line to the terminal. Relative command overrides survive directory changes, and script cleanup runs even when directory restoration fails. This beta removes CommandOutput.ToSummary, ToDetailedString and WriteToConsole, plus CliConfiguration.HasCustomPath and AllCommandPaths. The command design records why both CliWrap pipes must stay connected, replacing the obsolete experiments.
+
+### How to validate
+
+Smoke — Run the commands below in order. The spaced-write test sends stderr first, pauses, then writes stdout and a blank line. The script test deletes the original directory before disposal.
+
+Expect — Both modes retain the same stream flags, sequence and final blank with distinct arrival times. The registered executable runs after changing directories and onExit runs once after a failed restore.
+
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/configuration/cli-configuration.clear-command-path.cs` passed 1/1.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/configuration/cli-configuration.reset.cs` passed 1/1.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/configuration/cli-configuration.set-command-path.cs` passed 5/5.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-result.large-output.cs` passed 5/5 after correcting TWA0023 names.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/script-support/script-context.from-entry-point.cs` passed 8/8 after correcting IDE0007.
+- `ganda repo audit --fix` passed all 45 checks with zero warnings.

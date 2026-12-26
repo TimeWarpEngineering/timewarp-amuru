@@ -78,7 +78,7 @@ There is no size limit. The limit is process memory.
 | `StreamToFileAsync` | Writes each line to the file and does not keep the text on `CommandOutput` |
 | `WithStandardOutputTee` (any mode) | Adds no memory. Copies stdout bytes to the file as they arrive |
 
-`CaptureAsync` records lines in arrival order, so stdout and stderr may interleave in `OutputLines`. `RunAndCaptureAsync`, and any `CommandOutput` built from separate stdout and stderr strings, orders all stdout lines before all stderr lines. Those two strings do not carry interleaving.
+`CaptureAsync` and `RunAndCaptureAsync` timestamp lines as they arrive and preserve trailing blank lines in `OutputLines`. Stdout and stderr can interleave in the order their callbacks run. A `CommandOutput` built from separate strings lists stdout before stderr because those strings carry no timing information.
 
 ## Standard input file and stdout tee
 
