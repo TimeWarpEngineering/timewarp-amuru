@@ -29,10 +29,13 @@ Only pass fixed lowercase command words to `Command`. They appear in the span na
 | `Gh.Release().List()` | `gh release list` | list |
 | `Gh.Release().Create(tag)` | `gh release create` | repo |
 
-Every builder has `WithWorkingDirectory`, `WithEnvironmentVariable`, `WithNoValidation`,
-`WithZeroExitCodeValidation`, `WithTimeout`, `WithArgument` / `WithArguments` (appended after the
-modeled arguments), `ToArguments()`, `Build()`, and the span-wrapped `RunAsync`, `CaptureAsync`,
-`RunAndCaptureAsync`, and `PassthroughAsync`. `Build()` opens no span.
+Every gh builder inherits process settings, validation and execution from `CommandBuilder<TBuilder>`.
+Use `WithWorkingDirectory`, `WithEnvironmentVariable`, `WithTimeout`, `WithTimeoutGracePeriod` and
+`WithStandardInput` to configure the process. Choose `WithNoValidation` or `WithZeroExitCodeValidation`.
+`WithArgument` and `WithArguments` append tokens after the modeled arguments. Inspect them with `ToArguments()`.
+
+All execution methods, including `TtyPassthroughAsync`, `SelectAsync` and streaming, open one span per execution.
+Stopping a stream early records elapsed time without an exit code. `Build()` opens no span.
 
 ## Typed results
 

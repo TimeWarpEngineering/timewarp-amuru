@@ -73,7 +73,7 @@ namespace CommandBuilder_
       using IDisposable mockDisposable = CommandMock.Enable();
       CommandMock.Setup("fzf").Returns("second");
       FzfSelection fzfSelection = await Fzf.Builder().FromInput("discarded")
-        .WithStandardInput("first\n").FromInput("second").SelectAsync();
+        .WithStandardInput("first").FromInput("second").SelectAsync();
 
       fzfSelection.FzfSelectionStatus.ShouldBe(FzfSelectionStatus.Selected);
       CommandMock.GetConfiguredStandardInput("fzf").ShouldBe("first\nsecond\n");

@@ -44,6 +44,23 @@ namespace Gh_
       SpansOf(parentActivity).ShouldHaveSingleItem().GetTagItem("gh.exit_code").ShouldBe(0);
     }
 
+    public static async Task StreamStdoutAsync_Should_RecordElapsedTimeWithoutExitCodeOnEarlyBreak()
+    {
+      using Activity parentActivity = StartParent();
+      using IDisposable mockDisposable = CommandMock.Enable();
+      CommandMock.Setup("gh", "run", "list").Returns("first\nsecond");
+
+      await foreach (string line in Gh.Run().List().StreamStdoutAsync())
+      {
+        line.ShouldBe("first");
+        break;
+      }
+
+      Activity spanActivity = SpansOf(parentActivity).ShouldHaveSingleItem();
+      spanActivity.GetTagItem("gh.elapsed_ms").ShouldBeOfType<double>().ShouldBeGreaterThanOrEqualTo(0);
+      spanActivity.GetTagItem("gh.exit_code").ShouldBeNull();
+    }
+
     public static async Task CaptureAsync_Should_OpenAChildSpanNamedAfterTheCommand()
     {
       using Activity parentActivity = StartParent();

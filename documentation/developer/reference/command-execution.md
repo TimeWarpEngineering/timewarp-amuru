@@ -14,7 +14,7 @@ CommandOutput output = await Shell.Builder("python3")
   .CaptureAsync();
 ```
 
-The same two methods exist on `CommandOptions` and on `DotNetBuilder`. Leaf tool builders do not each declare `WithTimeout`; they take a `CommandOptions` snapshot, and that snapshot already carries the timeout. `WithTimeout` rejects a non-positive duration. `WithTimeoutGracePeriod` allows zero. Both reject a duration above `Int32.MaxValue` milliseconds, because the timer is millisecond-based.
+Both methods are available on `CommandOptions` and every builder through `CommandBuilderOptions<TBuilder>`, including individual tool verbs. `WithTimeout` rejects a non-positive duration. `WithTimeoutGracePeriod` allows zero. Both reject a duration above `Int32.MaxValue` milliseconds, because the timer is millisecond-based.
 
 `CommandOptions.Timeout` is null when unset. `TimeoutGracePeriod` defaults to `CommandOptions.DefaultTimeoutGracePeriod` (5 seconds).
 

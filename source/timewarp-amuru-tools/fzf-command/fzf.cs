@@ -106,6 +106,11 @@ public class FzfBuilder : CommandBuilder<FzfBuilder>
 
     if (stringBuilder.Length > 0)
     {
+      if (!string.IsNullOrEmpty(StandardInput) && StandardInput[^1] != '\n')
+      {
+        stringBuilder.Insert(0, '\n');
+      }
+
       StandardInput += stringBuilder.ToString();
     }
   }

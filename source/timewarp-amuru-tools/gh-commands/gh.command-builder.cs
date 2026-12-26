@@ -15,6 +15,7 @@
 // Build() returns the CommandResult without a span: a caller that executes it directly gets
 // TRACEPARENT from task 149 but no gh span. The execution methods here open the span first, so it
 // is Activity.Current when CommandResult resolves TRACEPARENT at start.
+// An abandoned stream records elapsed time only. LastOutput has no exit code until the stream ends.
 #endregion
 
 namespace TimeWarp.Amuru;
@@ -134,26 +135,50 @@ public abstract class GhCommandBuilder<TBuilder> : CommandBuilder<TBuilder>
     ArgumentNullException.ThrowIfNull(stream);
     long started = Stopwatch.GetTimestamp();
     using Activity? activity = GhTelemetry.Start(Command, Repository, ApiEndpoint);
-    CommandResult commandResult = Build();
-    IAsyncEnumerator<T> asyncEnumerator = stream(commandResult, cancellationToken).GetAsyncEnumerator(cancellationToken);
-    await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable enumeratorScopeConfiguredAsyncDisposable = asyncEnumerator.ConfigureAwait(false);
-    while (true)
+    CommandResult commandResult;
+    IAsyncEnumerator<T> asyncEnumerator;
+    try
     {
-      try
-      {
-        if (!await asyncEnumerator.MoveNextAsync().ConfigureAwait(false))
-        {
-          GhTelemetry.Complete(activity, commandResult.LastOutput?.ExitCode ?? CommandResult.NeverRanExitCode, Stopwatch.GetElapsedTime(started));
-          yield break;
-        }
-      }
-      catch (Exception exception)
-      {
-        GhTelemetry.Fail(activity, exception, Stopwatch.GetElapsedTime(started));
-        throw;
-      }
+      commandResult = Build();
+      asyncEnumerator = stream(commandResult, cancellationToken).GetAsyncEnumerator(cancellationToken);
+    }
+    catch (Exception exception)
+    {
+      GhTelemetry.Fail(activity, exception, Stopwatch.GetElapsedTime(started));
+      throw;
+    }
 
-      yield return asyncEnumerator.Current;
+    await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable enumeratorScopeConfiguredAsyncDisposable = asyncEnumerator.ConfigureAwait(false);
+    bool finished = false;
+    try
+    {
+      while (true)
+      {
+        try
+        {
+          if (!await asyncEnumerator.MoveNextAsync().ConfigureAwait(false))
+          {
+            finished = true;
+            GhTelemetry.Complete(activity, commandResult.LastOutput?.ExitCode ?? CommandResult.NeverRanExitCode, Stopwatch.GetElapsedTime(started));
+            yield break;
+          }
+        }
+        catch (Exception exception)
+        {
+          finished = true;
+          GhTelemetry.Fail(activity, exception, Stopwatch.GetElapsedTime(started));
+          throw;
+        }
+
+        yield return asyncEnumerator.Current;
+      }
+    }
+    finally
+    {
+      if (!finished)
+      {
+        activity?.SetTag(GhTelemetry.ElapsedTag, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+      }
     }
   }
 }
