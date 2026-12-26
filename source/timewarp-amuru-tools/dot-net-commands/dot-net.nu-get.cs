@@ -3,6 +3,7 @@
 #endregion
 
 #region Design
+// The SDK reads NUGET_API_KEY and NUGET_SYMBOL_API_KEY from the child environment so keys stay out of process listings.
 // nuget why takes the project as a positional argument before the package id.
 // nuget delete does not accept --configfile. WithNonInteractive emits --non-interactive so a captured delete does not wait on the confirmation prompt.
 #endregion

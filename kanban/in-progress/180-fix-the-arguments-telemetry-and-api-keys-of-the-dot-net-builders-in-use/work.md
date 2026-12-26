@@ -12,9 +12,14 @@ Fix the arguments, telemetry and API keys of the DotNet builders in use
 - **RR-dotnet-04:** Three `Run` options are passed to the program instead of to `dotnet run`. Delete all three methods. A method that is documented to send a stray argument has no correct use.
 - **RR-dotnet-08:** Pass NuGet API keys through the environment, not the command line. The pinned SDK's help says push and delete read `NUGET_API_KEY`, and push also reads `NUGET_SYMBOL_API_KEY`. Have `WithApiKey` and `WithSymbolApiKey` set those variables on the child process. Callers need no change.
 
+- No push to a real feed as a test. Prove from the pinned SDK's help or source, or against a local fake feed, that it reads `NUGET_API_KEY` for the way we call it.
+- `timewarp-ganda` must drop its own `--` when it takes the new package.
+
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3
+
+- Fix pass 2 covers M1 child environment tests, M2 telemetry documentation and M3 builder Design notes.
 
 ## Notes
 
@@ -24,7 +29,7 @@ Fix the arguments, telemetry and API keys of the DotNet builders in use
 
 ## Results
 
-Tool runs separate tool arguments from SDK options. DotNet.Run removes WithForce, WithNoDependencies and WithNoLogo because they sent stray arguments to programs. Build commands each add an event to the current activity and keep span tags only for a single command. NuGet push and delete pass keys in the child environment so they stay out of command strings.
+Tool runs separate tool arguments from SDK options. DotNet.Run removes WithForce, WithNoDependencies and WithNoLogo because they sent stray arguments to programs. Build commands each add an event to the current activity and keep span tags only for a single command. NuGet push and delete pass keys in the child environment so they stay out of command strings. Child-process tests verify the exact keys, and the telemetry guides explain where to find each build on a multi-command span.
 
 ### How to validate
 
@@ -35,6 +40,13 @@ Tool runs separate tool arguments from SDK options. DotNet.Run removes WithForce
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.tool.cs` passed all 28 tests.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.run.cs` passed all 13 tests.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.nuget.cs` passed all 16 tests.
+- `ganda repo audit --fix` passed 44 checks with zero failures and one notice for the live task 184 worktree.
+
+### Fix pass 2
+
+- Smoke with the NuGet runfile below. Expect the stand-in dotnet to match both push keys and the delete key without contacting a feed.
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.nuget.cs` passed all 18 tests on Linux.
 - `ganda repo audit --fix` passed 44 checks with zero failures and one notice for the live task 184 worktree.
 
 ### Review

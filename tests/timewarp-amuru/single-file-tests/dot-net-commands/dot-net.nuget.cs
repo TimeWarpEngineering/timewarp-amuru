@@ -9,6 +9,7 @@
 // SUT: DotNet (the static class providing command builders)
 // Action: NuGet (the method being tested)
 // Tests verify command string generation for NuGet push, delete, verify, sources, and locals
+// A stand-in dotnet checks the exact keys in the child so dropping them cannot satisfy the leak guards.
 // The push api key test starts its own Activity and checks no tag or event on it carries either key (task 151).
 #endregion
 
@@ -227,6 +228,60 @@ namespace DotNet_
       command.ShouldBe("dotnet nuget verify package.nupkg");
 
       await Task.CompletedTask;
+    }
+
+    public static async Task Push_Should_PassBothKeysToChild()
+    {
+      await CheckChildKeysAsync(() => DotNet.NuGet()
+        .Push("package.nupkg")
+        .WithApiKey(PushApiKey)
+        .WithSymbolApiKey(SymbolApiKey)
+        .Build());
+    }
+
+    public static async Task Delete_Should_PassApiKeyToChild()
+    {
+      await CheckChildKeysAsync(() => DotNet.NuGet()
+        .Delete("MyPackage", "1.0.0")
+        .WithApiKey(PushApiKey)
+        .Build());
+    }
+
+    private static async Task CheckChildKeysAsync(Func<CommandResult> build)
+    {
+      DirectoryInfo directoryInfo = Directory.CreateTempSubdirectory();
+      string path = Path.Combine(directoryInfo.FullName, OperatingSystem.IsWindows() ? "dotnet.cmd" : "dotnet");
+      try
+      {
+        string script = OperatingSystem.IsWindows()
+          ? $"""
+            @echo off
+            if not "%NUGET_API_KEY%"=="{PushApiKey}" exit /b 1
+            if "%2"=="push" if not "%NUGET_SYMBOL_API_KEY%"=="{SymbolApiKey}" exit /b 2
+            echo matched
+            """
+          : $"""
+            #!/bin/sh
+            [ "$NUGET_API_KEY" = "{PushApiKey}" ] || exit 1
+            [ "$2" != push ] || [ "$NUGET_SYMBOL_API_KEY" = "{SymbolApiKey}" ] || exit 2
+            echo matched
+            """;
+        await File.WriteAllTextAsync(path, script);
+        if (!OperatingSystem.IsWindows())
+        {
+          File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        }
+
+        CliConfiguration.SetCommandPath("dotnet", path);
+        CommandOutput commandOutput = await build().CaptureAsync();
+        commandOutput.ExitCode.ShouldBe(0);
+        commandOutput.Stdout.Trim().ShouldBe("matched");
+      }
+      finally
+      {
+        CliConfiguration.ClearCommandPath("dotnet");
+        directoryInfo.Delete(true);
+      }
     }
 
     public static async Task PushApiKeys_Should_NotAppearInAnyActivityTag()

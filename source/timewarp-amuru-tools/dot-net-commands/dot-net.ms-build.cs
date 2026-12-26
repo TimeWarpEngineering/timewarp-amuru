@@ -9,6 +9,7 @@
 // -p: would win anyway; one entry keeps the argv short).
 // WithNodeReuse emits -nodeReuse:true or -nodeReuse:false. Omitting it leaves the switch off
 // the command line, so MSBuild keeps its own default.
+// Property and item queries alone skip telemetry. Targets, target results and restore still execute work.
 // Telemetry is the same call dotnet build makes, with command word "msbuild": the configuration
 // comes from a Configuration property, and build.publish_aot is false.
 #endregion

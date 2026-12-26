@@ -72,7 +72,7 @@ await DotNet.Build("MyApp.csproj")
 
 ### `DotNet.MsBuild()`
 
-`MsBuild()` and `MsBuild(string project)` both exist. `WithTarget`, `WithProperty`, `WithGetProperty`, `WithGetItem`, and `WithGetTargetResult` are repeatable and emit `-t:`, `-p:`, `-getProperty:`, `-getItem:`, and `-getTargetResult:` in call order. Setting a property name again replaces its value in place. Property and item queries without targets or restore skip telemetry. Otherwise the builder tags the current span like `DotNet.Build()`, with `build.command` set to `msbuild`.
+`MsBuild()` and `MsBuild(string project)` both exist. `WithTarget`, `WithProperty`, `WithGetProperty`, `WithGetItem`, and `WithGetTargetResult` are repeatable and emit `-t:`, `-p:`, `-getProperty:`, `-getItem:`, and `-getTargetResult:` in call order. Setting a property name again replaces its value in place. Property and item queries without targets, target results or restore skip telemetry. Other calls add a `dotnet.build` event with `build.command` set to `msbuild`, and the span retains the build tags only when it has one such event.
 
 ```csharp
 await DotNet.MsBuild("MyApp.csproj")
