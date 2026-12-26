@@ -2,6 +2,7 @@
 
 2026-12-26. Verified task 173 decisions, T4, disposition and boundary findings against the claimed source.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T05:22:01Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 0bf1a248-3387-4eca-a2d1-eda58708575c, max-turns 80, artifacts verdict.json — 2026-12-26T05:23:43Z
 
 ## Goal (implementer restatement)
 
@@ -27,3 +28,11 @@ Expect — Pre-cancelled calls throw without recording a mock call or attempting
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.select-async.cs` passed 5 tests.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-client.send-async.cs` passed 21 tests.
 - `ganda repo audit --fix` passed 44 checks with zero failures and one warning about the live task 184 walk.
+
+### Review disposition
+
+Round 1, effort 1, roster `general`, reviewed at 4d7631dc6897c586adb4b5021666772f98f9bbdc. Disposition: clean. No bugs, suggestions, or nits were raised. The goal restatement matches the task. The review read the diff and the recorded results; it ran no build, test, or audit. The recorded results cover four test files, not the full suite, so CI is the full run. Files: `review/review-framework.md` and `review/round-1/`.
+
+## Review
+
+- Round 1: Done
