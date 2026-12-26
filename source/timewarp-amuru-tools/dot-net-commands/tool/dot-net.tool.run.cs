@@ -3,8 +3,7 @@
 #endregion
 
 #region Design
-// The command name is positional. Tool arguments are appended after it with no `--` separator,
-// because `dotnet tool run` forwards the remainder to the tool.
+// Separate tool arguments so the SDK does not consume options such as --help.
 #endregion
 
 namespace TimeWarp.Amuru;
@@ -48,7 +47,11 @@ public class DotNetToolRunBuilder
   public CommandResult Build()
   {
     List<string> arguments = new() { "tool", "run", CommandName };
-    arguments.AddRange(ToolArguments);
+    if (ToolArguments.Count > 0)
+    {
+      arguments.Add("--");
+      arguments.AddRange(ToolArguments);
+    }
 
     return Shell.Run("dotnet", arguments.ToArray(), CommandOptions);
   }

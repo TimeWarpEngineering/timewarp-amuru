@@ -8,21 +8,13 @@
 #endregion
 
 #region Design
-// Naming convention: SUT_Action_Given_Should_Result
-// Each case compiles a small source in process against the built TimeWarp.Amuru assembly and runs
-// ShellBuilderAnalyzer through CompilationWithAnalyzers. Pragma-suppressed diagnostics are dropped
-// by that API, so the pragma case expects none.
-// The editorconfig case parses a real .editorconfig with AnalyzerConfigSet and feeds its tree
-// options to the compilation, which is how the compiler applies severity overrides.
-// - GhRowShapes_Should_EachNameTheirBuilder: One call per GhRows shape. A new row needs a line here and a
-//   builder on Gh.
-// - GhSubVerbLaterInTheLine_Should_MatchOnlyTheSecondArgument: The gh sub-verb is the second argument;
-//   "list" later in the line is a value.
-// - GitHelperShapes_Should_EachNameTheirHelper: One call per Git helper, in the shape that helper runs
-//   (git.*.cs in TimeWarp.Amuru.Tools), then constant forms of the SetUpstreamAsync and
-//   GetCommitsAheadAsync argv.
-// - GitOtherOperations_Should_NotReport: each line is a git call whose operation the named helper does
-//   not run.
+// Each case compiles against the built Amuru assembly. CompilationWithAnalyzers drops suppressed diagnostics.
+// The editorconfig case applies tree options from AnalyzerConfigSet to reproduce compiler severity overrides.
+// - GhRowShapes_Should_EachNameTheirBuilder: Each GhRows shape needs a call here and a builder on Gh.
+// - GhSubVerbLaterInTheLine_Should_MatchOnlyTheSecondArgument: A later "list" is a value.
+// - GitHelperShapes_Should_EachNameTheirHelper: Cover each helper's argv and constant forms of
+//   SetUpstreamAsync and GetCommitsAheadAsync.
+// - GitOtherOperations_Should_NotReport: Each operation falls outside the named helper.
 // - GitNearHelperShapes_Should_NotReport: argv shapes close to a helper's that the helper does not run.
 // - GitIncompleteArguments_Should_NotReport: Arguments the analyzer cannot see in full: a spread, an array
 //   variable, a builder kept for later, or a later WithArguments that extends the call.

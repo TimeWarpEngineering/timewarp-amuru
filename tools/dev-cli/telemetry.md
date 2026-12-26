@@ -6,11 +6,11 @@ Every route, including the DevCli routes (`clean`, `check-version`, `release`, `
 
 `dev` also registers the `TimeWarp.Amuru.Gh` `ActivitySource` (`Gh.ActivitySourceName`). The `workflow` routes call `gh` through the typed `Gh` builder, and each call is a `gh <verb> <sub-verb>` child span of the command span, tagged `gh.command`, `gh.repo` when set, `gh.api.endpoint` (path only) for `gh api`, `gh.exit_code`, and `gh.elapsed_ms`. No token, request body, or field value is tagged. See `source/timewarp-amuru-tools/gh-commands/gh.md`.
 
-The `dotnet` processes themselves are not instrumented. When a route calls `DotNet.Build()`, `DotNet.Publish()`, `DotNet.Pack()`, or `DotNet.Test()` from TimeWarp.Amuru.Tools, Amuru adds three tags to `Activity.Current` (the command span). No other argv, path, or property value is exported:
+Each build, publish, pack, test or MSBuild command adds a `dotnet.build` event to `Activity.Current` (the command span). MSBuild skips property and item queries unless they also request targets, target results or restore. The first event also sets the span's `build.*` tags. A second event clears all three span tags, so look at the events for individual builds in routes such as `verify-samples`. Each event carries the fields below. Amuru exports no other arguments, paths or property values.
 
 | Tag | Value |
 |-----|-------|
-| `build.command` | `build`, `publish`, `pack`, or `test` |
+| `build.command` | `build`, `publish`, `pack`, `test` or `msbuild` |
 | `build.configuration` | The configuration passed with `WithConfiguration` or a `Configuration` property. Absent when none is passed. |
 | `build.publish_aot` | `true` for a Native AOT publish: a `PublishAot` property, a `.cs` runfile (the SDK default) without `#:property PublishAot=false`, or a project file with `<PublishAot>true</PublishAot>`. `false` otherwise. |
 
