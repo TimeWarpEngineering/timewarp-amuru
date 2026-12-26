@@ -37,8 +37,11 @@ Smoke the two standalone files in sequence. Expect 19 general tests and 5 Git te
 - Findings: 0 bug, 0 suggestion, 0 nit. Disposition: `clean`.
 - One targeted check: a scratch runfile outside the repository compiled one shared file through the glob and two `#:include` lines, as the aggregate runner does. It built, and the module initializer ran once.
 - The review did not run the aggregate suite. The pull request CI is its first full run with the split.
-- Files: `review/review-framework.md`, `review/round-1/`.
+- Round 2, roster `general`, reviewed the master merge (571a98b) at 191092bc1e1ca4e102ef784d3f5211b15b218978. Findings: 0 bug, 0 suggestion, 0 nit. Disposition: `clean`. No targeted command was run.
+- Round 2 compared the three files with master's single file at 8ac4309: the same 24 test names and test code, with master's shorter Design comments kept. Pull request CI was still pending.
+- Files: `review/review-framework.md`, `review/round-1/`, `review/round-2/`.
 
 ## Review
 
 - Round 1: Done
+- Round 2: Done
