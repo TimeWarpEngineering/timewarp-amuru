@@ -31,10 +31,10 @@ Two more cases have the same cause. No org repo is known to hit them:
 
 ## Checklist
 
-- [ ] Add a failing test in a temporary repository with `node_modules/x/bin`, a branch `bin/x`, and a nested repository with a tracked `bin` file
-- [ ] Skip those folders in `FindDirectories`
-- [ ] Test that normal `bin` and `obj` folders are still deleted
-- [ ] Update the Design region
+- [x] Add a failing test in a temporary repository with `node_modules/x/bin`, a branch `bin/x`, and a nested repository with a tracked `bin` file
+- [x] Skip those folders in `FindDirectories`
+- [x] Test that normal `bin` and `obj` folders are still deleted
+- [x] Update the Design region
 
 ## Notes
 
