@@ -1,6 +1,7 @@
 ## Session
 
 2026-12-26 — Task 177 implementation after 174 and 175. Reviewed task 173 decisions, T3, disposition and boundary findings against this checkout.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T06:00:41Z
 
 ## Goal (implementer restatement)
 
