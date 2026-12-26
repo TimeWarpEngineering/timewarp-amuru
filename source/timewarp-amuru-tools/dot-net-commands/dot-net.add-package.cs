@@ -24,15 +24,9 @@ public static partial class DotNet
 
 public class DotNetAddPackageBuilder : CommandBuilder<DotNetAddPackageBuilder>
 {
+  private readonly DotNetArguments DotNetArguments = new();
   private readonly string PackageName;
   private string? Project;
-  private string? Framework;
-  private string? Version;
-  private string? PackageDirectory;
-  private bool NoRestore;
-  private bool Prerelease;
-  private bool Interactive;
-  private List<string> Sources = new();
 
   public DotNetAddPackageBuilder(string packageName)
   {
@@ -45,53 +39,21 @@ public class DotNetAddPackageBuilder : CommandBuilder<DotNetAddPackageBuilder>
     return this;
   }
 
-  public DotNetAddPackageBuilder WithFramework(string framework)
-  {
-    Framework = framework;
-    return this;
-  }
+  public DotNetAddPackageBuilder WithFramework(string framework) => DotNetArguments.Set(this, "--framework", framework);
 
-  public DotNetAddPackageBuilder WithVersion(string version)
-  {
-    Version = version;
-    return this;
-  }
+  public DotNetAddPackageBuilder WithVersion(string version) => DotNetArguments.Set(this, "--version", version);
 
-  public DotNetAddPackageBuilder WithPackageDirectory(string directory)
-  {
-    PackageDirectory = directory;
-    return this;
-  }
+  public DotNetAddPackageBuilder WithPackageDirectory(string directory) => DotNetArguments.Set(this, "--package-directory", directory);
 
-  public DotNetAddPackageBuilder WithNoRestore()
-  {
-    NoRestore = true;
-    return this;
-  }
+  public DotNetAddPackageBuilder WithNoRestore() => DotNetArguments.Flag(this, "--no-restore");
 
-  public DotNetAddPackageBuilder WithPrerelease()
-  {
-    Prerelease = true;
-    return this;
-  }
+  public DotNetAddPackageBuilder WithPrerelease() => DotNetArguments.Flag(this, "--prerelease");
 
-  public DotNetAddPackageBuilder WithInteractive()
-  {
-    Interactive = true;
-    return this;
-  }
+  public DotNetAddPackageBuilder WithInteractive() => DotNetArguments.Flag(this, "--interactive");
 
-  public DotNetAddPackageBuilder WithSource(string source)
-  {
-    Sources.Add(source);
-    return this;
-  }
+  public DotNetAddPackageBuilder WithSource(string source) => DotNetArguments.Add(this, "--source", source);
 
-  public DotNetAddPackageBuilder WithSources(params string[] sources)
-  {
-    Sources.AddRange(sources);
-    return this;
-  }
+  public DotNetAddPackageBuilder WithSources(params string[] sources) => DotNetArguments.Add(this, "--source", sources);
 
   public override CommandResult Build()
   {
@@ -102,45 +64,6 @@ public class DotNetAddPackageBuilder : CommandBuilder<DotNetAddPackageBuilder>
       arguments.Insert(1, Project);
     }
 
-    if (!string.IsNullOrWhiteSpace(Framework))
-    {
-      arguments.Add("--framework");
-      arguments.Add(Framework);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Version))
-    {
-      arguments.Add("--version");
-      arguments.Add(Version);
-    }
-
-    if (!string.IsNullOrWhiteSpace(PackageDirectory))
-    {
-      arguments.Add("--package-directory");
-      arguments.Add(PackageDirectory);
-    }
-
-    foreach (string source in Sources)
-    {
-      arguments.Add("--source");
-      arguments.Add(source);
-    }
-
-    if (NoRestore)
-    {
-      arguments.Add("--no-restore");
-    }
-
-    if (Prerelease)
-    {
-      arguments.Add("--prerelease");
-    }
-
-    if (Interactive)
-    {
-      arguments.Add("--interactive");
-    }
-
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
+    return Shell.Run("dotnet", DotNetArguments.Build(arguments), CommandOptions, StandardInput);
   }
 }

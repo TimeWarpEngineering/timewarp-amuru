@@ -21,223 +21,74 @@ public static partial class DotNet
   }
 }
 
-public partial class DotNetRunBuilder : CommandBuilder<DotNetRunBuilder>
+public class DotNetRunBuilder : CommandBuilder<DotNetRunBuilder>
 {
+  private readonly DotNetArguments DotNetArguments = new();
   private const string ProjectAndFileExclusiveMessage =
     "WithProject and WithFile cannot be used together. dotnet run rejects --project and --file on the same command.";
 
-  private string? Project;
-  private string? File;
-  private string? Configuration;
-  private string? Framework;
-  private string? Runtime;
-  private string? Architecture;
-  private string? OperatingSystem;
-  private string? LaunchProfile;
-  private string? ArtifactsPath;
-  private bool NoRestore;
-  private bool NoBuild;
-  private bool NoCache;
-  private bool NoLaunchProfile;
-  private bool Interactive;
-  private string? Verbosity;
-  private string? TerminalLogger;
-  private readonly Dictionary<string, string> Properties = [];
-  private readonly Dictionary<string, string> EnvironmentVariables = [];
-  private string[]? ProgramArguments;
-
   public DotNetRunBuilder WithProject(string project)
   {
-    if (!string.IsNullOrWhiteSpace(File))
+    if (DotNetArguments.Has("--file"))
     {
       throw new InvalidOperationException(ProjectAndFileExclusiveMessage);
     }
 
-    Project = project;
-    return this;
+    return DotNetArguments.Set(this, "--project", project);
   }
 
   public DotNetRunBuilder WithFile(string filePath)
   {
-    if (!string.IsNullOrWhiteSpace(Project))
+    if (DotNetArguments.Has("--project"))
     {
       throw new InvalidOperationException(ProjectAndFileExclusiveMessage);
     }
 
-    File = filePath;
-    return this;
+    return DotNetArguments.Set(this, "--file", filePath);
   }
 
-  public DotNetRunBuilder WithConfiguration(string configuration)
-  {
-    Configuration = configuration;
-    return this;
-  }
+  public DotNetRunBuilder WithConfiguration(string configuration) => DotNetArguments.Set(this, "--configuration", configuration);
 
-  public DotNetRunBuilder WithFramework(string framework)
-  {
-    Framework = framework;
-    return this;
-  }
+  public DotNetRunBuilder WithFramework(string framework) => DotNetArguments.Set(this, "--framework", framework);
 
-  public DotNetRunBuilder WithRuntime(string runtime)
-  {
-    Runtime = runtime;
-    return this;
-  }
+  public DotNetRunBuilder WithRuntime(string runtime) => DotNetArguments.Set(this, "--runtime", runtime);
 
-  public DotNetRunBuilder WithNoRestore()
-  {
-    NoRestore = true;
-    return this;
-  }
+  public DotNetRunBuilder WithNoRestore() => DotNetArguments.Flag(this, "--no-restore");
 
-  public DotNetRunBuilder WithNoBuild()
-  {
-    NoBuild = true;
-    return this;
-  }
+  public DotNetRunBuilder WithNoBuild() => DotNetArguments.Flag(this, "--no-build");
 
-  public DotNetRunBuilder WithNoCache()
-  {
-    NoCache = true;
-    return this;
-  }
+  public DotNetRunBuilder WithNoCache() => DotNetArguments.Flag(this, "--no-cache");
 
-  public DotNetRunBuilder WithVerbosity(string verbosity)
-  {
-    Verbosity = verbosity;
-    return this;
-  }
+  public DotNetRunBuilder WithVerbosity(string verbosity) => DotNetArguments.Set(this, "--verbosity", verbosity);
 
-  public DotNetRunBuilder WithArguments(params string[]? arguments)
-  {
-    ProgramArguments = arguments;
-    return this;
-  }
+  public DotNetRunBuilder WithArguments(params string[] arguments) => DotNetArguments.Append(this, arguments);
 
-  public DotNetRunBuilder WithProcessEnvironmentVariable(string key, string value)
+  public DotNetRunBuilder WithProcessEnvironmentVariable(string key, string value) => DotNetArguments.SetEnvironment(this, key, value);
+
+  public DotNetRunBuilder WithArchitecture(string architecture) => DotNetArguments.Set(this, "--arch", architecture);
+
+  public DotNetRunBuilder WithOperatingSystem(string operatingSystem) => DotNetArguments.Set(this, "--os", operatingSystem);
+
+  public DotNetRunBuilder WithLaunchProfile(string profileName) => DotNetArguments.Set(this, "--launch-profile", profileName);
+
+  public DotNetRunBuilder WithNoLaunchProfile() => DotNetArguments.Flag(this, "--no-launch-profile");
+
+  public DotNetRunBuilder WithInteractive() => DotNetArguments.Flag(this, "--interactive");
+
+  public DotNetRunBuilder WithTerminalLogger(string mode) => DotNetArguments.Set(this, "--tl:", mode);
+
+  public DotNetRunBuilder WithProperty(string name, string value) => DotNetArguments.SetProperty(this, name, value);
+
+  public DotNetRunBuilder WithProperties(Dictionary<string, string> properties) => DotNetArguments.SetProperties(this, properties);
+
+  public DotNetRunBuilder WithArtifactsPath(string artifactsPath)
   {
-    EnvironmentVariables[key] = value;
-    return this;
+    ArgumentException.ThrowIfNullOrWhiteSpace(artifactsPath);
+    return DotNetArguments.Set(this, "--artifacts-path", artifactsPath);
   }
 
   public override CommandResult Build()
   {
-    if (!string.IsNullOrWhiteSpace(Project) && !string.IsNullOrWhiteSpace(File))
-    {
-      throw new InvalidOperationException(ProjectAndFileExclusiveMessage);
-    }
-
-    List<string> arguments = new() { "run" };
-
-    if (!string.IsNullOrWhiteSpace(Project))
-    {
-      arguments.Add("--project");
-      arguments.Add(Project);
-    }
-
-    if (!string.IsNullOrWhiteSpace(File))
-    {
-      arguments.Add("--file");
-      arguments.Add(File);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Configuration))
-    {
-      arguments.Add("--configuration");
-      arguments.Add(Configuration);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Framework))
-    {
-      arguments.Add("--framework");
-      arguments.Add(Framework);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Runtime))
-    {
-      arguments.Add("--runtime");
-      arguments.Add(Runtime);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Architecture))
-    {
-      arguments.Add("--arch");
-      arguments.Add(Architecture);
-    }
-
-    if (!string.IsNullOrWhiteSpace(OperatingSystem))
-    {
-      arguments.Add("--os");
-      arguments.Add(OperatingSystem);
-    }
-
-    if (!string.IsNullOrWhiteSpace(LaunchProfile))
-    {
-      arguments.Add("--launch-profile");
-      arguments.Add(LaunchProfile);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Verbosity))
-    {
-      arguments.Add("--verbosity");
-      arguments.Add(Verbosity);
-    }
-
-    if (!string.IsNullOrWhiteSpace(TerminalLogger))
-    {
-      arguments.Add($"--tl:{TerminalLogger}");
-    }
-
-    if (NoRestore)
-    {
-      arguments.Add("--no-restore");
-    }
-
-    if (NoBuild)
-    {
-      arguments.Add("--no-build");
-    }
-
-    if (NoCache)
-    {
-      arguments.Add("--no-cache");
-    }
-
-    if (!string.IsNullOrWhiteSpace(ArtifactsPath))
-    {
-      arguments.Add("--artifacts-path");
-      arguments.Add(ArtifactsPath);
-    }
-
-    if (NoLaunchProfile)
-    {
-      arguments.Add("--no-launch-profile");
-    }
-
-    if (Interactive)
-    {
-      arguments.Add("--interactive");
-    }
-
-    foreach (KeyValuePair<string, string> propertyKeyValuePair in Properties)
-    {
-      arguments.Add($"--property:{propertyKeyValuePair.Key}={propertyKeyValuePair.Value}");
-    }
-
-    foreach (KeyValuePair<string, string> envVarKeyValuePair in EnvironmentVariables)
-    {
-      arguments.Add("-e");
-      arguments.Add($"{envVarKeyValuePair.Key}={envVarKeyValuePair.Value}");
-    }
-
-    if (ProgramArguments?.Length > 0)
-    {
-      arguments.Add("--");
-      arguments.AddRange(ProgramArguments);
-    }
-
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
+    return Shell.Run("dotnet", DotNetArguments.Build(["run"], separate: true), CommandOptions, StandardInput);
   }
 }

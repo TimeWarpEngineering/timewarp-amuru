@@ -19,55 +19,39 @@ public static partial class DotNet
 
 public class DotNetUserSecretsBuilder : CommandBuilderOptions<DotNetUserSecretsBuilder>
 {
-  private string? Project;
-  private string? Id;
+  private readonly DotNetArguments DotNetArguments = new();
 
-  public DotNetUserSecretsBuilder WithProject(string project)
-  {
-    Project = project;
-    return this;
-  }
+  public DotNetUserSecretsBuilder WithProject(string project) => DotNetArguments.Set(this, "--project", project);
 
-  public DotNetUserSecretsBuilder WithId(string id)
-  {
-    Id = id;
-    return this;
-  }
+  public DotNetUserSecretsBuilder WithId(string id) => DotNetArguments.Set(this, "--id", id);
 
   public DotNetUserSecretsListBuilder List()
   {
-    return CopyStandardInput(new DotNetUserSecretsListBuilder(Project, Id, CommandOptions));
+    return CopyStandardInput(new DotNetUserSecretsListBuilder(DotNetArguments, CommandOptions));
   }
 }
 
 public class DotNetUserSecretsListBuilder : CommandBuilder<DotNetUserSecretsListBuilder>
 {
-  private readonly string? Project;
-  private readonly string? Id;
+  private readonly string[] Arguments;
+
+  internal DotNetUserSecretsListBuilder(DotNetArguments dotNetArguments, CommandOptions commandOptions)
+  {
+    Arguments = dotNetArguments.Build(["user-secrets", "list"]);
+    CommandOptions = commandOptions;
+  }
 
   public DotNetUserSecretsListBuilder(string? project, string? id, [TypeStemIdentifier("Shipped public API name")] CommandOptions options)
   {
-    Project = project;
-    Id = id;
+    DotNetArguments dotNetArguments = new();
+    dotNetArguments.Set(this, "--project", project);
+    dotNetArguments.Set(this, "--id", id);
+    Arguments = dotNetArguments.Build(["user-secrets", "list"]);
     CommandOptions = options;
   }
 
   public override CommandResult Build()
   {
-    List<string> arguments = new() { "user-secrets", "list" };
-
-    if (!string.IsNullOrWhiteSpace(Project))
-    {
-      arguments.Add("--project");
-      arguments.Add(Project);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Id))
-    {
-      arguments.Add("--id");
-      arguments.Add(Id);
-    }
-
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
+    return Shell.Run("dotnet", Arguments, CommandOptions, StandardInput);
   }
 }

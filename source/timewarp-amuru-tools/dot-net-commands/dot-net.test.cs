@@ -20,30 +20,10 @@ public static partial class DotNet
   }
 }
 
-public partial class DotNetTestBuilder : CommandBuilder<DotNetTestBuilder>
+public class DotNetTestBuilder : CommandBuilder<DotNetTestBuilder>
 {
+  private readonly DotNetArguments DotNetArguments = new();
   private string? Project;
-  private string? Configuration;
-  private string? Framework;
-  private string? Runtime;
-  private string? Architecture;
-  private string? OperatingSystem;
-  private string? OutputPath;
-  private string? ArtifactsPath;
-  private string? Verbosity;
-  private string? TerminalLogger;
-  private string? Filter;
-  private string? TestAdapterPath;
-  private string? ResultsDirectory;
-  private string? SettingsFile;
-  private bool NoRestore;
-  private bool NoBuild;
-  private bool NoLogo;
-  private bool Blame;
-  private string? Collect;
-  private List<string> Loggers = new();
-  private readonly List<string> ExtraArguments = [];
-  private Dictionary<string, string> Properties = new();
 
   public DotNetTestBuilder WithProject(string project)
   {
@@ -51,108 +31,57 @@ public partial class DotNetTestBuilder : CommandBuilder<DotNetTestBuilder>
     return this;
   }
 
-  public DotNetTestBuilder WithConfiguration(string configuration)
-  {
-    Configuration = configuration;
-    return this;
-  }
+  public DotNetTestBuilder WithConfiguration(string configuration) => DotNetArguments.Set(this, "--configuration", configuration);
 
-  public DotNetTestBuilder WithFramework(string framework)
-  {
-    Framework = framework;
-    return this;
-  }
+  public DotNetTestBuilder WithFramework(string framework) => DotNetArguments.Set(this, "--framework", framework);
 
-  public DotNetTestBuilder WithRuntime(string runtime)
-  {
-    Runtime = runtime;
-    return this;
-  }
+  public DotNetTestBuilder WithRuntime(string runtime) => DotNetArguments.Set(this, "--runtime", runtime);
 
-  public DotNetTestBuilder WithArchitecture(string architecture)
-  {
-    Architecture = architecture;
-    return this;
-  }
+  public DotNetTestBuilder WithArchitecture(string architecture) => DotNetArguments.Set(this, "--arch", architecture);
 
-  public DotNetTestBuilder WithOperatingSystem(string operatingSystem)
-  {
-    OperatingSystem = operatingSystem;
-    return this;
-  }
+  public DotNetTestBuilder WithOperatingSystem(string operatingSystem) => DotNetArguments.Set(this, "--os", operatingSystem);
 
-  public DotNetTestBuilder WithOutput(string outputPath)
-  {
-    OutputPath = outputPath;
-    return this;
-  }
+  public DotNetTestBuilder WithOutput(string outputPath) => DotNetArguments.Set(this, "--output", outputPath);
 
   public DotNetTestBuilder WithArtifactsPath(string artifactsPath)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(artifactsPath);
-    ArtifactsPath = artifactsPath;
-    return this;
+    return DotNetArguments.Set(this, "--artifacts-path", artifactsPath);
   }
 
-  public DotNetTestBuilder WithVerbosity(string verbosity)
+  public DotNetTestBuilder WithVerbosity(string verbosity) => DotNetArguments.Set(this, "--verbosity", verbosity);
+
+  public DotNetTestBuilder WithTerminalLogger(string mode) => DotNetArguments.Set(this, "--tl:", mode);
+
+  public DotNetTestBuilder WithFilter(string filter) => DotNetArguments.Set(this, "--filter", filter);
+
+  public DotNetTestBuilder WithTestAdapterPath(string path) => DotNetArguments.Set(this, "--test-adapter-path", path);
+
+  public DotNetTestBuilder WithResultsDirectory(string directory) => DotNetArguments.Set(this, "--results-directory", directory);
+
+  public DotNetTestBuilder WithSettings(string settingsFile) => DotNetArguments.Set(this, "--settings", settingsFile);
+
+  public DotNetTestBuilder WithLogger(string logger) => DotNetArguments.Add(this, "--logger", logger);
+
+  public DotNetTestBuilder WithNoRestore() => DotNetArguments.Flag(this, "--no-restore");
+
+  public DotNetTestBuilder WithNoBuild() => DotNetArguments.Flag(this, "--no-build");
+
+  public DotNetTestBuilder WithNoLogo() => DotNetArguments.Flag(this, "--nologo");
+
+  public DotNetTestBuilder WithBlame() => DotNetArguments.Flag(this, "--blame");
+
+  public DotNetTestBuilder WithCollect(string dataCollector)
   {
-    Verbosity = verbosity;
-    return this;
+    ArgumentException.ThrowIfNullOrWhiteSpace(dataCollector);
+    return DotNetArguments.Set(this, "--collect", dataCollector);
   }
 
-  public DotNetTestBuilder WithTerminalLogger(string mode)
-  {
-    TerminalLogger = mode;
-    return this;
-  }
+  public DotNetTestBuilder WithProperty(string name, string value) => DotNetArguments.SetProperty(this, name, value);
 
-  public DotNetTestBuilder WithFilter(string filter)
-  {
-    Filter = filter;
-    return this;
-  }
+  public DotNetTestBuilder WithProperties(Dictionary<string, string> properties) => DotNetArguments.SetProperties(this, properties);
 
-  public DotNetTestBuilder WithTestAdapterPath(string path)
-  {
-    TestAdapterPath = path;
-    return this;
-  }
-
-  public DotNetTestBuilder WithResultsDirectory(string directory)
-  {
-    ResultsDirectory = directory;
-    return this;
-  }
-
-  public DotNetTestBuilder WithSettings(string settingsFile)
-  {
-    SettingsFile = settingsFile;
-    return this;
-  }
-
-  public DotNetTestBuilder WithLogger(string logger)
-  {
-    Loggers.Add(logger);
-    return this;
-  }
-
-  public DotNetTestBuilder WithNoRestore()
-  {
-    NoRestore = true;
-    return this;
-  }
-
-  public DotNetTestBuilder WithNoBuild()
-  {
-    NoBuild = true;
-    return this;
-  }
-
-  public DotNetTestBuilder WithNoLogo()
-  {
-    NoLogo = true;
-    return this;
-  }
+  public DotNetTestBuilder WithArguments(params string[] arguments) => DotNetArguments.Append(this, arguments);
 
   public override CommandResult Build()
   {
@@ -163,123 +92,7 @@ public partial class DotNetTestBuilder : CommandBuilder<DotNetTestBuilder>
       arguments.Add(Project);
     }
 
-    if (!string.IsNullOrWhiteSpace(Configuration))
-    {
-      arguments.Add("--configuration");
-      arguments.Add(Configuration);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Framework))
-    {
-      arguments.Add("--framework");
-      arguments.Add(Framework);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Runtime))
-    {
-      arguments.Add("--runtime");
-      arguments.Add(Runtime);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Architecture))
-    {
-      arguments.Add("--arch");
-      arguments.Add(Architecture);
-    }
-
-    if (!string.IsNullOrWhiteSpace(OperatingSystem))
-    {
-      arguments.Add("--os");
-      arguments.Add(OperatingSystem);
-    }
-
-    if (!string.IsNullOrWhiteSpace(OutputPath))
-    {
-      arguments.Add("--output");
-      arguments.Add(OutputPath);
-    }
-
-    if (!string.IsNullOrWhiteSpace(ArtifactsPath))
-    {
-      arguments.Add("--artifacts-path");
-      arguments.Add(ArtifactsPath);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Verbosity))
-    {
-      arguments.Add("--verbosity");
-      arguments.Add(Verbosity);
-    }
-
-    if (!string.IsNullOrWhiteSpace(TerminalLogger))
-    {
-      arguments.Add($"--tl:{TerminalLogger}");
-    }
-
-    if (!string.IsNullOrWhiteSpace(Filter))
-    {
-      arguments.Add("--filter");
-      arguments.Add(Filter);
-    }
-
-    if (!string.IsNullOrWhiteSpace(TestAdapterPath))
-    {
-      arguments.Add("--test-adapter-path");
-      arguments.Add(TestAdapterPath);
-    }
-
-    if (!string.IsNullOrWhiteSpace(ResultsDirectory))
-    {
-      arguments.Add("--results-directory");
-      arguments.Add(ResultsDirectory);
-    }
-
-    if (!string.IsNullOrWhiteSpace(SettingsFile))
-    {
-      arguments.Add("--settings");
-      arguments.Add(SettingsFile);
-    }
-
-    foreach (string logger in Loggers)
-    {
-      arguments.Add("--logger");
-      arguments.Add(logger);
-    }
-
-    if (NoRestore)
-    {
-      arguments.Add("--no-restore");
-    }
-
-    if (NoBuild)
-    {
-      arguments.Add("--no-build");
-    }
-
-    if (NoLogo)
-    {
-      arguments.Add("--nologo");
-    }
-
-    if (Blame)
-    {
-      arguments.Add("--blame");
-    }
-
-    if (!string.IsNullOrWhiteSpace(Collect))
-    {
-      arguments.Add("--collect");
-      arguments.Add(Collect);
-    }
-
-    foreach (KeyValuePair<string, string> propertyKeyValuePair in Properties)
-    {
-      arguments.Add($"--property:{propertyKeyValuePair.Key}={propertyKeyValuePair.Value}");
-    }
-
-    arguments.AddRange(ExtraArguments);
-
-    DotNetBuildTelemetry.Tag("test", Configuration, Properties, Project, CommandOptions.WorkingDirectory);
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
+    DotNetBuildTelemetry.Tag("test", DotNetArguments, Project, CommandOptions.WorkingDirectory);
+    return Shell.Run("dotnet", DotNetArguments.Build(arguments), CommandOptions, StandardInput);
   }
 }

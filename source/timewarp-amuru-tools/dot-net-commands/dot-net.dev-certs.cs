@@ -27,33 +27,17 @@ public class DotNetDevCertsBuilder : CommandBuilderOptions<DotNetDevCertsBuilder
 
 public class DotNetDevCertsHttpsBuilder : CommandBuilder<DotNetDevCertsHttpsBuilder>
 {
-  private bool Check;
-  private bool Clean;
+  private readonly DotNetArguments DotNetArguments = new();
   private bool Export;
-  private bool Trust;
-  private string? ExportPath;
-  private string? Password;
-  private string? Format;
-  private bool NoPassword;
-  private bool Verbose;
-  private bool Quiet;
 
   public DotNetDevCertsHttpsBuilder([TypeStemIdentifier("Shipped public API name")] CommandOptions options)
   {
     CommandOptions = options;
   }
 
-  public DotNetDevCertsHttpsBuilder WithCheck()
-  {
-    Check = true;
-    return this;
-  }
+  public DotNetDevCertsHttpsBuilder WithCheck() => DotNetArguments.Flag(this, "--check");
 
-  public DotNetDevCertsHttpsBuilder WithClean()
-  {
-    Clean = true;
-    return this;
-  }
+  public DotNetDevCertsHttpsBuilder WithClean() => DotNetArguments.Flag(this, "--clean");
 
   public DotNetDevCertsHttpsBuilder WithExport()
   {
@@ -61,107 +45,32 @@ public class DotNetDevCertsHttpsBuilder : CommandBuilder<DotNetDevCertsHttpsBuil
     return this;
   }
 
-  public DotNetDevCertsHttpsBuilder WithTrust()
-  {
-    Trust = true;
-    return this;
-  }
+  public DotNetDevCertsHttpsBuilder WithTrust() => DotNetArguments.Flag(this, "--trust");
 
   public DotNetDevCertsHttpsBuilder WithExportPath(string exportPath)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(exportPath);
-    ExportPath = exportPath;
-    return this;
+    return DotNetArguments.Set(this, "--export-path", exportPath);
   }
 
-  public DotNetDevCertsHttpsBuilder WithPassword(string password)
-  {
-    Password = password;
-    return this;
-  }
+  public DotNetDevCertsHttpsBuilder WithPassword(string password) => DotNetArguments.Set(this, "--password", password);
 
-  public DotNetDevCertsHttpsBuilder WithFormat(string format)
-  {
-    Format = format;
-    return this;
-  }
+  public DotNetDevCertsHttpsBuilder WithFormat(string format) => DotNetArguments.Set(this, "--format", format);
 
-  public DotNetDevCertsHttpsBuilder WithNoPassword()
-  {
-    NoPassword = true;
-    return this;
-  }
+  public DotNetDevCertsHttpsBuilder WithNoPassword() => DotNetArguments.Flag(this, "--no-password");
 
-  public DotNetDevCertsHttpsBuilder WithVerbose()
-  {
-    Verbose = true;
-    return this;
-  }
+  public DotNetDevCertsHttpsBuilder WithVerbose() => DotNetArguments.Flag(this, "--verbose");
 
-  public DotNetDevCertsHttpsBuilder WithQuiet()
-  {
-    Quiet = true;
-    return this;
-  }
+  public DotNetDevCertsHttpsBuilder WithQuiet() => DotNetArguments.Flag(this, "--quiet");
 
   public override CommandResult Build()
   {
-    List<string> arguments = new() { "dev-certs", "https" };
-
-    if (Check)
-    {
-      arguments.Add("--check");
-    }
-
-    if (Clean)
-    {
-      arguments.Add("--clean");
-    }
-
-    if (Export && string.IsNullOrWhiteSpace(ExportPath))
+    if (Export && !DotNetArguments.Has("--export-path"))
     {
       throw new InvalidOperationException(
         "WithExport requires WithExportPath. dotnet dev-certs https exports with --export-path.");
     }
 
-    if (Trust)
-    {
-      arguments.Add("--trust");
-    }
-
-    if (!string.IsNullOrWhiteSpace(ExportPath))
-    {
-      arguments.Add("--export-path");
-      arguments.Add(ExportPath);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Password))
-    {
-      arguments.Add("--password");
-      arguments.Add(Password);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Format))
-    {
-      arguments.Add("--format");
-      arguments.Add(Format);
-    }
-
-    if (NoPassword)
-    {
-      arguments.Add("--no-password");
-    }
-
-    if (Verbose)
-    {
-      arguments.Add("--verbose");
-    }
-
-    if (Quiet)
-    {
-      arguments.Add("--quiet");
-    }
-
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
+    return Shell.Run("dotnet", DotNetArguments.Build(["dev-certs", "https"]), CommandOptions, StandardInput);
   }
 }

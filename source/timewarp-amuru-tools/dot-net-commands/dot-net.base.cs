@@ -41,20 +41,12 @@ public static partial class DotNet
 
 public class DotNetBuilder : CommandBuilder<DotNetBuilder>
 {
-  private readonly List<string> Arguments = new();
+  private readonly DotNetArguments DotNetArguments = new();
 
-  public DotNetBuilder WithArguments(params string[] arguments)
-  {
-    if (arguments != null)
-    {
-      Arguments.AddRange(arguments);
-    }
-
-    return this;
-  }
+  public DotNetBuilder WithArguments(params string[] arguments) => DotNetArguments.Append(this, arguments);
 
   public override CommandResult Build()
   {
-    return Shell.Run("dotnet", Arguments.ToArray(), CommandOptions, StandardInput);
+    return Shell.Run("dotnet", DotNetArguments.Build([]), CommandOptions, StandardInput);
   }
 }

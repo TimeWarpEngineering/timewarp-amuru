@@ -42,16 +42,8 @@ public class DotNetNuGetBuilder : CommandBuilderOptions<DotNetNuGetBuilder>
 
 public class DotNetNuGetPushBuilder : CommandBuilder<DotNetNuGetPushBuilder>
 {
+  private readonly DotNetArguments DotNetArguments = new();
   private readonly string PackagePath;
-  private string? Source;
-  private string? SymbolSource;
-  private int? Timeout;
-  private bool DisableBuffering;
-  private bool NoSymbols;
-  private bool NoServiceEndpoint;
-  private bool Interactive;
-  private bool SkipDuplicate;
-  private string? ConfigFile;
 
   public DotNetNuGetPushBuilder(string packagePath, [TypeStemIdentifier("Shipped public API name")] CommandOptions options)
   {
@@ -59,23 +51,11 @@ public class DotNetNuGetPushBuilder : CommandBuilder<DotNetNuGetPushBuilder>
     CommandOptions = options;
   }
 
-  public DotNetNuGetPushBuilder WithSource(string source)
-  {
-    Source = source;
-    return this;
-  }
+  public DotNetNuGetPushBuilder WithSource(string source) => DotNetArguments.Set(this, "--source", source);
 
-  public DotNetNuGetPushBuilder WithSymbolSource(string symbolSource)
-  {
-    SymbolSource = symbolSource;
-    return this;
-  }
+  public DotNetNuGetPushBuilder WithSymbolSource(string symbolSource) => DotNetArguments.Set(this, "--symbol-source", symbolSource);
 
-  public DotNetNuGetPushBuilder WithTimeout(int timeout)
-  {
-    Timeout = timeout;
-    return this;
-  }
+  public DotNetNuGetPushBuilder WithTimeout(int timeout) => DotNetArguments.Set(this, "--timeout", timeout.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
   public DotNetNuGetPushBuilder WithApiKey(string apiKey)
   {
@@ -89,103 +69,28 @@ public class DotNetNuGetPushBuilder : CommandBuilder<DotNetNuGetPushBuilder>
     return this;
   }
 
-  public DotNetNuGetPushBuilder WithDisableBuffering()
-  {
-    DisableBuffering = true;
-    return this;
-  }
+  public DotNetNuGetPushBuilder WithDisableBuffering() => DotNetArguments.Flag(this, "--disable-buffering");
 
-  public DotNetNuGetPushBuilder WithNoSymbols()
-  {
-    NoSymbols = true;
-    return this;
-  }
+  public DotNetNuGetPushBuilder WithNoSymbols() => DotNetArguments.Flag(this, "--no-symbols");
 
-  public DotNetNuGetPushBuilder WithNoServiceEndpoint()
-  {
-    NoServiceEndpoint = true;
-    return this;
-  }
+  public DotNetNuGetPushBuilder WithNoServiceEndpoint() => DotNetArguments.Flag(this, "--no-service-endpoint");
 
-  public DotNetNuGetPushBuilder WithInteractive()
-  {
-    Interactive = true;
-    return this;
-  }
+  public DotNetNuGetPushBuilder WithInteractive() => DotNetArguments.Flag(this, "--interactive");
 
-  public DotNetNuGetPushBuilder WithSkipDuplicate()
-  {
-    SkipDuplicate = true;
-    return this;
-  }
+  public DotNetNuGetPushBuilder WithSkipDuplicate() => DotNetArguments.Flag(this, "--skip-duplicate");
 
-  public DotNetNuGetPushBuilder WithConfigFile(string configFile)
-  {
-    ConfigFile = configFile;
-    return this;
-  }
+  public DotNetNuGetPushBuilder WithConfigFile(string configFile) => DotNetArguments.Set(this, "--configfile", configFile);
 
   public override CommandResult Build()
   {
-    List<string> arguments = new() { "nuget", "push", PackagePath };
-
-    if (!string.IsNullOrWhiteSpace(Source))
-    {
-      arguments.Add("--source");
-      arguments.Add(Source);
-    }
-
-    if (!string.IsNullOrWhiteSpace(SymbolSource))
-    {
-      arguments.Add("--symbol-source");
-      arguments.Add(SymbolSource);
-    }
-
-    if (Timeout.HasValue)
-    {
-      arguments.Add("--timeout");
-      arguments.Add(Timeout.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
-    }
-
-    if (!string.IsNullOrWhiteSpace(ConfigFile))
-    {
-      arguments.Add("--configfile");
-      arguments.Add(ConfigFile);
-    }
-
-    if (DisableBuffering)
-    {
-      arguments.Add("--disable-buffering");
-    }
-
-    if (NoSymbols)
-    {
-      arguments.Add("--no-symbols");
-    }
-
-    if (NoServiceEndpoint)
-    {
-      arguments.Add("--no-service-endpoint");
-    }
-
-    if (Interactive)
-    {
-      arguments.Add("--interactive");
-    }
-
-    if (SkipDuplicate)
-    {
-      arguments.Add("--skip-duplicate");
-    }
-
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
+    return Shell.Run("dotnet", DotNetArguments.Build(["nuget", "push", PackagePath]), CommandOptions, StandardInput);
   }
 }
 
 public class DotNetNuGetLocalsBuilder : CommandBuilder<DotNetNuGetLocalsBuilder>
 {
-  private NuGetCacheType? ClearCacheTypeNuGetCacheType;
-  private NuGetCacheType? ListCacheTypeNuGetCacheType;
+  private string? Cache;
+  private readonly DotNetArguments DotNetArguments = new();
 
   public DotNetNuGetLocalsBuilder([TypeStemIdentifier("Shipped public API name")] CommandOptions options)
   {
@@ -194,13 +99,18 @@ public class DotNetNuGetLocalsBuilder : CommandBuilder<DotNetNuGetLocalsBuilder>
 
   public DotNetNuGetLocalsBuilder Clear([TypeStemIdentifier("Shipped public API name")] NuGetCacheType cacheType)
   {
-    ClearCacheTypeNuGetCacheType = cacheType;
-    return this;
+    Cache = GetCacheTypeString(cacheType);
+    return DotNetArguments.Flag(this, "--clear", "action");
   }
 
   public DotNetNuGetLocalsBuilder List([TypeStemIdentifier("Shipped public API name")] NuGetCacheType cacheType)
   {
-    ListCacheTypeNuGetCacheType = cacheType;
+    if (!DotNetArguments.HasFlag("--clear"))
+    {
+      Cache = GetCacheTypeString(cacheType);
+      DotNetArguments.Flag(this, "--list", "action");
+    }
+
     return this;
   }
 
@@ -218,19 +128,7 @@ public class DotNetNuGetLocalsBuilder : CommandBuilder<DotNetNuGetLocalsBuilder>
 
   public override CommandResult Build()
   {
-    List<string> arguments = new() { "nuget", "locals" };
-
-    if (ClearCacheTypeNuGetCacheType.HasValue)
-    {
-      arguments.Add(GetCacheTypeString(ClearCacheTypeNuGetCacheType.Value));
-      arguments.Add("--clear");
-    }
-    else if (ListCacheTypeNuGetCacheType.HasValue)
-    {
-      arguments.Add(GetCacheTypeString(ListCacheTypeNuGetCacheType.Value));
-      arguments.Add("--list");
-    }
-
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
+    string[] positionals = Cache is null ? ["nuget", "locals"] : ["nuget", "locals", Cache];
+    return Shell.Run("dotnet", DotNetArguments.Build(positionals), CommandOptions, StandardInput);
   }
 }

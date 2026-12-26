@@ -31,18 +31,8 @@ public static partial class DotNet
 
 public class DotNetMsBuildBuilder : CommandBuilder<DotNetMsBuildBuilder>
 {
-  private readonly List<string> Targets = [];
-  private readonly List<KeyValuePair<string, string>> Properties = [];
-  private readonly List<string> GetProperties = [];
-  private readonly List<string> GetItems = [];
-  private readonly List<string> GetTargetResults = [];
+  private readonly DotNetArguments DotNetArguments = new();
   private string? Project;
-  private string? Verbosity;
-  private string? BinaryLogPath;
-  private bool BinaryLog;
-  private bool Restore;
-  private bool NoLogo;
-  private bool? NodeReuse;
 
   public DotNetMsBuildBuilder WithProject(string project)
   {
@@ -53,86 +43,48 @@ public class DotNetMsBuildBuilder : CommandBuilder<DotNetMsBuildBuilder>
   public DotNetMsBuildBuilder WithTarget(string target)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(target);
-    Targets.Add(target);
-    return this;
+    return DotNetArguments.Add(this, "-t:", target);
   }
 
   public DotNetMsBuildBuilder WithProperty(string name, string value)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(name);
     ArgumentNullException.ThrowIfNull(value);
-    int index = Properties.FindIndex(propertyKeyValuePair => string.Equals(propertyKeyValuePair.Key, name, StringComparison.Ordinal));
-    KeyValuePair<string, string> entryKeyValuePair = new(name, value);
-    if (index >= 0)
-    {
-      Properties[index] = entryKeyValuePair;
-    }
-    else
-    {
-      Properties.Add(entryKeyValuePair);
-    }
-
-    return this;
+    return DotNetArguments.SetProperty(this, name, value, "-p:");
   }
 
   public DotNetMsBuildBuilder WithGetProperty(string name)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(name);
-    GetProperties.Add(name);
-    return this;
+    return DotNetArguments.Add(this, "-getProperty:", name);
   }
 
   public DotNetMsBuildBuilder WithGetItem(string itemType)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(itemType);
-    GetItems.Add(itemType);
-    return this;
+    return DotNetArguments.Add(this, "-getItem:", itemType);
   }
 
   public DotNetMsBuildBuilder WithGetTargetResult(string target)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(target);
-    GetTargetResults.Add(target);
-    return this;
+    return DotNetArguments.Add(this, "-getTargetResult:", target);
   }
 
-  public DotNetMsBuildBuilder WithVerbosity(string verbosity)
-  {
-    Verbosity = verbosity;
-    return this;
-  }
+  public DotNetMsBuildBuilder WithVerbosity(string verbosity) => DotNetArguments.Set(this, "-verbosity:", verbosity);
 
-  public DotNetMsBuildBuilder WithRestore()
-  {
-    Restore = true;
-    return this;
-  }
+  public DotNetMsBuildBuilder WithRestore() => DotNetArguments.Flag(this, "-restore");
 
-  public DotNetMsBuildBuilder WithNoLogo()
-  {
-    NoLogo = true;
-    return this;
-  }
+  public DotNetMsBuildBuilder WithNoLogo() => DotNetArguments.Flag(this, "-nologo");
 
-  public DotNetMsBuildBuilder WithNodeReuse(bool reuse)
-  {
-    NodeReuse = reuse;
-    return this;
-  }
+  public DotNetMsBuildBuilder WithNodeReuse(bool reuse) => DotNetArguments.Flag(this, reuse ? "-nodeReuse:true" : "-nodeReuse:false", "-nodeReuse");
 
-  public DotNetMsBuildBuilder WithBinaryLog()
-  {
-    BinaryLog = true;
-    BinaryLogPath = null;
-    return this;
-  }
+  public DotNetMsBuildBuilder WithBinaryLog() => DotNetArguments.Flag(this, "-bl");
 
   public DotNetMsBuildBuilder WithBinaryLog(string path)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(path);
-    BinaryLog = true;
-    BinaryLogPath = path;
-    return this;
+    return DotNetArguments.Flag(this, $"-bl:{path}", "-bl");
   }
 
   public override CommandResult Build()
@@ -144,69 +96,13 @@ public class DotNetMsBuildBuilder : CommandBuilder<DotNetMsBuildBuilder>
       arguments.Add(Project);
     }
 
-    foreach (string target in Targets)
-    {
-      arguments.Add($"-t:{target}");
-    }
-
-    foreach (KeyValuePair<string, string> propertyKeyValuePair in Properties)
-    {
-      arguments.Add($"-p:{propertyKeyValuePair.Key}={propertyKeyValuePair.Value}");
-    }
-
-    foreach (string name in GetProperties)
-    {
-      arguments.Add($"-getProperty:{name}");
-    }
-
-    foreach (string itemType in GetItems)
-    {
-      arguments.Add($"-getItem:{itemType}");
-    }
-
-    foreach (string target in GetTargetResults)
-    {
-      arguments.Add($"-getTargetResult:{target}");
-    }
-
-    if (!string.IsNullOrWhiteSpace(Verbosity))
-    {
-      arguments.Add($"-verbosity:{Verbosity}");
-    }
-
-    if (Restore)
-    {
-      arguments.Add("-restore");
-    }
-
-    if (NoLogo)
-    {
-      arguments.Add("-nologo");
-    }
-
-    if (NodeReuse is bool reuse)
-    {
-      arguments.Add(reuse ? "-nodeReuse:true" : "-nodeReuse:false");
-    }
-
-    if (BinaryLog)
-    {
-      arguments.Add(BinaryLogPath is null ? "-bl" : $"-bl:{BinaryLogPath}");
-    }
-
-    bool queryOnly = Targets.Count == 0 && GetTargetResults.Count == 0 && !Restore
-      && (GetProperties.Count > 0 || GetItems.Count > 0);
+    bool queryOnly = !DotNetArguments.Has("-t:") && !DotNetArguments.Has("-getTargetResult:") && !DotNetArguments.Has("-restore")
+      && (DotNetArguments.Has("-getProperty:") || DotNetArguments.Has("-getItem:"));
     if (!queryOnly)
     {
-      Dictionary<string, string> telemetryProperties = new(StringComparer.Ordinal);
-      foreach (KeyValuePair<string, string> propertyKeyValuePair in Properties)
-      {
-        telemetryProperties[propertyKeyValuePair.Key] = propertyKeyValuePair.Value;
-      }
-
-      DotNetBuildTelemetry.Tag("msbuild", null, telemetryProperties, Project, CommandOptions.WorkingDirectory);
+      DotNetBuildTelemetry.Tag("msbuild", DotNetArguments, Project, CommandOptions.WorkingDirectory);
     }
 
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
+    return Shell.Run("dotnet", DotNetArguments.Build(arguments), CommandOptions, StandardInput);
   }
 }

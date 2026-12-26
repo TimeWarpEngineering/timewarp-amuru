@@ -24,14 +24,8 @@ public static partial class DotNet
 
 public class DotNetCleanBuilder : CommandBuilder<DotNetCleanBuilder>
 {
+  private readonly DotNetArguments DotNetArguments = new();
   private string? Project;
-  private string? Configuration;
-  private string? Framework;
-  private string? Runtime;
-  private string? OutputPath;
-  private string? Verbosity;
-  private bool NoLogo;
-  private Dictionary<string, string> Properties = new();
 
   public DotNetCleanBuilder WithProject(string project)
   {
@@ -39,58 +33,21 @@ public class DotNetCleanBuilder : CommandBuilder<DotNetCleanBuilder>
     return this;
   }
 
-  public DotNetCleanBuilder WithConfiguration(string configuration)
-  {
-    Configuration = configuration;
-    return this;
-  }
+  public DotNetCleanBuilder WithConfiguration(string configuration) => DotNetArguments.Set(this, "--configuration", configuration);
 
-  public DotNetCleanBuilder WithFramework(string framework)
-  {
-    Framework = framework;
-    return this;
-  }
+  public DotNetCleanBuilder WithFramework(string framework) => DotNetArguments.Set(this, "--framework", framework);
 
-  public DotNetCleanBuilder WithRuntime(string runtime)
-  {
-    Runtime = runtime;
-    return this;
-  }
+  public DotNetCleanBuilder WithRuntime(string runtime) => DotNetArguments.Set(this, "--runtime", runtime);
 
-  public DotNetCleanBuilder WithOutput(string outputPath)
-  {
-    OutputPath = outputPath;
-    return this;
-  }
+  public DotNetCleanBuilder WithOutput(string outputPath) => DotNetArguments.Set(this, "--output", outputPath);
 
-  public DotNetCleanBuilder WithVerbosity(string verbosity)
-  {
-    Verbosity = verbosity;
-    return this;
-  }
+  public DotNetCleanBuilder WithVerbosity(string verbosity) => DotNetArguments.Set(this, "--verbosity", verbosity);
 
-  public DotNetCleanBuilder WithNoLogo()
-  {
-    NoLogo = true;
-    return this;
-  }
+  public DotNetCleanBuilder WithNoLogo() => DotNetArguments.Flag(this, "--nologo");
 
-  public DotNetCleanBuilder WithProperty(string name, string value)
-  {
-    Properties[name] = value;
-    return this;
-  }
+  public DotNetCleanBuilder WithProperty(string name, string value) => DotNetArguments.SetProperty(this, name, value);
 
-  public DotNetCleanBuilder WithProperties(Dictionary<string, string> properties)
-  {
-    ArgumentNullException.ThrowIfNull(properties);
-    foreach (KeyValuePair<string, string> keyValuePair in properties)
-    {
-      Properties[keyValuePair.Key] = keyValuePair.Value;
-    }
-
-    return this;
-  }
+  public DotNetCleanBuilder WithProperties(Dictionary<string, string> properties) => DotNetArguments.SetProperties(this, properties);
 
   public override CommandResult Build()
   {
@@ -101,46 +58,6 @@ public class DotNetCleanBuilder : CommandBuilder<DotNetCleanBuilder>
       arguments.Add(Project);
     }
 
-    if (!string.IsNullOrWhiteSpace(Configuration))
-    {
-      arguments.Add("--configuration");
-      arguments.Add(Configuration);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Framework))
-    {
-      arguments.Add("--framework");
-      arguments.Add(Framework);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Runtime))
-    {
-      arguments.Add("--runtime");
-      arguments.Add(Runtime);
-    }
-
-    if (!string.IsNullOrWhiteSpace(OutputPath))
-    {
-      arguments.Add("--output");
-      arguments.Add(OutputPath);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Verbosity))
-    {
-      arguments.Add("--verbosity");
-      arguments.Add(Verbosity);
-    }
-
-    if (NoLogo)
-    {
-      arguments.Add("--nologo");
-    }
-
-    foreach (KeyValuePair<string, string> propertyKeyValuePair in Properties)
-    {
-      arguments.Add($"--property:{propertyKeyValuePair.Key}={propertyKeyValuePair.Value}");
-    }
-
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
+    return Shell.Run("dotnet", DotNetArguments.Build(arguments), CommandOptions, StandardInput);
   }
 }

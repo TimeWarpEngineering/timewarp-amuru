@@ -75,7 +75,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet pack test.csproj --configuration Release --version-suffix beta --nologo --include-symbols --include-source --serviceable");
+      command.ShouldBe("dotnet pack test.csproj --configuration Release --version-suffix beta --include-symbols --include-source --serviceable --nologo");
 
       await Task.CompletedTask;
     }
@@ -109,7 +109,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet pack test.csproj --configuration Release --source https://api.nuget.org/v3/index.json --no-build --force --property:PackageVersion=1.0.0 \"--property:PackageDescription=Test package\"");
+      command.ShouldBe("dotnet pack test.csproj --configuration Release --property:PackageVersion=1.0.0 \"--property:PackageDescription=Test package\" --source https://api.nuget.org/v3/index.json --no-build --force");
 
       await Task.CompletedTask;
     }

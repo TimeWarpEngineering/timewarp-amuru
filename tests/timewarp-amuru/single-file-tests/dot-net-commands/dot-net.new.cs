@@ -55,7 +55,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet new console --output ./test-output --name TestApp --dry-run --force");
+      command.ShouldBe("dotnet new console --name TestApp --output ./test-output --force --dry-run");
 
       await Task.CompletedTask;
     }
@@ -73,7 +73,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet new web --framework net11.0 --output ./web-output --name MyWebApp --verbosity detailed --no-update-check --diagnostics");
+      command.ShouldBe("dotnet new web --framework net11.0 --name MyWebApp --output ./web-output --verbosity detailed --no-update-check --diagnostics");
 
       await Task.CompletedTask;
     }
@@ -113,7 +113,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet new console --output ./dry-run-test --name TestConsoleApp --dry-run");
+      command.ShouldBe("dotnet new console --name TestConsoleApp --output ./dry-run-test --dry-run");
 
       await Task.CompletedTask;
     }

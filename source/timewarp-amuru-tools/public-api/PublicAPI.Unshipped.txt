@@ -1214,3 +1214,7 @@ override TimeWarp.Amuru.DotNetCleanBuilder.Build() -> TimeWarp.Amuru.CommandResu
 *REMOVED*TimeWarp.Amuru.DotNetFormatBuilder.Build() -> TimeWarp.Amuru.CommandResult!
 *REMOVED*TimeWarp.Amuru.DotNetMsBuildBuilder.Build() -> TimeWarp.Amuru.CommandResult!
 *REMOVED*TimeWarp.Amuru.GhCommandBuilder<TBuilder>.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithArguments(params string![]? arguments) -> TimeWarp.Amuru.DotNetRunBuilder!
+TimeWarp.Amuru.DotNetRunBuilder.WithArguments(params string![]! arguments) -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetTestBuilder.WithArguments(params string![]? arguments) -> TimeWarp.Amuru.DotNetTestBuilder!
+TimeWarp.Amuru.DotNetTestBuilder.WithArguments(params string![]! arguments) -> TimeWarp.Amuru.DotNetTestBuilder!

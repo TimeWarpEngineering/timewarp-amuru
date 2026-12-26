@@ -27,10 +27,8 @@ public static partial class DotNet
 
 public class DotNetFormatBuilder : CommandBuilder<DotNetFormatBuilder>
 {
-  private readonly List<string> Excludes = [];
+  private readonly DotNetArguments DotNetArguments = new();
   private string? Project;
-  private string? Severity;
-  private bool VerifyNoChanges;
 
   public DotNetFormatBuilder WithProject(string projectOrSolution)
   {
@@ -42,22 +40,16 @@ public class DotNetFormatBuilder : CommandBuilder<DotNetFormatBuilder>
   public DotNetFormatBuilder WithSeverity(string severity)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(severity);
-    Severity = severity;
-    return this;
+    return DotNetArguments.Set(this, "--severity", severity);
   }
 
   public DotNetFormatBuilder WithExclude(string path)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(path);
-    Excludes.Add(path);
-    return this;
+    return DotNetArguments.Add(this, "--exclude", path);
   }
 
-  public DotNetFormatBuilder WithVerifyNoChanges()
-  {
-    VerifyNoChanges = true;
-    return this;
-  }
+  public DotNetFormatBuilder WithVerifyNoChanges() => DotNetArguments.Flag(this, "--verify-no-changes");
 
   public override CommandResult Build()
   {
@@ -68,23 +60,6 @@ public class DotNetFormatBuilder : CommandBuilder<DotNetFormatBuilder>
       arguments.Add(Project);
     }
 
-    if (!string.IsNullOrWhiteSpace(Severity))
-    {
-      arguments.Add("--severity");
-      arguments.Add(Severity);
-    }
-
-    foreach (string path in Excludes)
-    {
-      arguments.Add("--exclude");
-      arguments.Add(path);
-    }
-
-    if (VerifyNoChanges)
-    {
-      arguments.Add("--verify-no-changes");
-    }
-
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
+    return Shell.Run("dotnet", DotNetArguments.Build(arguments), CommandOptions, StandardInput);
   }
 }

@@ -10,8 +10,8 @@ namespace TimeWarp.Amuru;
 
 public class DotNetToolRunBuilder : CommandBuilder<DotNetToolRunBuilder>
 {
+  private readonly DotNetArguments DotNetArguments = new();
   private readonly string CommandName;
-  private List<string> ToolArguments = new();
 
   public DotNetToolRunBuilder(string commandName, [TypeStemIdentifier("Shipped public API name")] CommandOptions options)
   {
@@ -19,27 +19,12 @@ public class DotNetToolRunBuilder : CommandBuilder<DotNetToolRunBuilder>
     CommandOptions = options;
   }
 
-  public DotNetToolRunBuilder WithArguments(params string[] arguments)
-  {
-    ToolArguments.AddRange(arguments);
-    return this;
-  }
+  public DotNetToolRunBuilder WithArguments(params string[] arguments) => DotNetArguments.Append(this, arguments);
 
-  public DotNetToolRunBuilder WithArgument(string argument)
-  {
-    ToolArguments.Add(argument);
-    return this;
-  }
+  public DotNetToolRunBuilder WithArgument(string argument) => DotNetArguments.Append(this, argument);
 
   public override CommandResult Build()
   {
-    List<string> arguments = new() { "tool", "run", CommandName };
-    if (ToolArguments.Count > 0)
-    {
-      arguments.Add("--");
-      arguments.AddRange(ToolArguments);
-    }
-
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
+    return Shell.Run("dotnet", DotNetArguments.Build(["tool", "run", CommandName], separate: true), CommandOptions, StandardInput);
   }
 }

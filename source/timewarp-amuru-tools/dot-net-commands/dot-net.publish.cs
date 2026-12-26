@@ -22,32 +22,10 @@ public static partial class DotNet
   }
 }
 
-public partial class DotNetPublishBuilder : CommandBuilder<DotNetPublishBuilder>
+public class DotNetPublishBuilder : CommandBuilder<DotNetPublishBuilder>
 {
+  private readonly DotNetArguments DotNetArguments = new();
   private string? Project;
-  private string? Configuration;
-  private string? Framework;
-  private string? Runtime;
-  private string? Architecture;
-  private string? OperatingSystem;
-  private string? OutputPath;
-  private string? ArtifactsPath;
-  private string? Verbosity;
-  private string? TerminalLogger;
-  private string? ManifestFile;
-  private bool NoRestore;
-  private bool NoBuild;
-  private bool NoDependencies;
-  private bool NoLogo;
-  private bool SelfContained;
-  private bool NoSelfContained;
-  private bool Force;
-  private bool Interactive;
-  private bool PublishReadyToRun;
-  private bool PublishSingleFile;
-  private bool PublishTrimmed;
-  private List<string> Sources = new();
-  private Dictionary<string, string> Properties = new();
 
   public DotNetPublishBuilder WithProject(string project)
   {
@@ -55,90 +33,59 @@ public partial class DotNetPublishBuilder : CommandBuilder<DotNetPublishBuilder>
     return this;
   }
 
-  public DotNetPublishBuilder WithConfiguration(string configuration)
-  {
-    Configuration = configuration;
-    return this;
-  }
+  public DotNetPublishBuilder WithConfiguration(string configuration) => DotNetArguments.Set(this, "--configuration", configuration);
 
-  public DotNetPublishBuilder WithFramework(string framework)
-  {
-    Framework = framework;
-    return this;
-  }
+  public DotNetPublishBuilder WithFramework(string framework) => DotNetArguments.Set(this, "--framework", framework);
 
-  public DotNetPublishBuilder WithRuntime(string runtime)
-  {
-    Runtime = runtime;
-    return this;
-  }
+  public DotNetPublishBuilder WithRuntime(string runtime) => DotNetArguments.Set(this, "--runtime", runtime);
 
-  public DotNetPublishBuilder WithArchitecture(string architecture)
-  {
-    Architecture = architecture;
-    return this;
-  }
+  public DotNetPublishBuilder WithArchitecture(string architecture) => DotNetArguments.Set(this, "--arch", architecture);
 
-  public DotNetPublishBuilder WithOperatingSystem(string operatingSystem)
-  {
-    OperatingSystem = operatingSystem;
-    return this;
-  }
+  public DotNetPublishBuilder WithOperatingSystem(string operatingSystem) => DotNetArguments.Set(this, "--os", operatingSystem);
 
-  public DotNetPublishBuilder WithOutput(string outputPath)
-  {
-    OutputPath = outputPath;
-    return this;
-  }
+  public DotNetPublishBuilder WithOutput(string outputPath) => DotNetArguments.Set(this, "--output", outputPath);
 
   public DotNetPublishBuilder WithArtifactsPath(string artifactsPath)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(artifactsPath);
-    ArtifactsPath = artifactsPath;
-    return this;
+    return DotNetArguments.Set(this, "--artifacts-path", artifactsPath);
   }
 
-  public DotNetPublishBuilder WithVerbosity(string verbosity)
-  {
-    Verbosity = verbosity;
-    return this;
-  }
+  public DotNetPublishBuilder WithVerbosity(string verbosity) => DotNetArguments.Set(this, "--verbosity", verbosity);
 
-  public DotNetPublishBuilder WithTerminalLogger(string mode)
-  {
-    TerminalLogger = mode;
-    return this;
-  }
+  public DotNetPublishBuilder WithTerminalLogger(string mode) => DotNetArguments.Set(this, "--tl:", mode);
 
-  public DotNetPublishBuilder WithManifest(string manifestFile)
-  {
-    ManifestFile = manifestFile;
-    return this;
-  }
+  public DotNetPublishBuilder WithManifest(string manifestFile) => DotNetArguments.Set(this, "--manifest", manifestFile);
 
-  public DotNetPublishBuilder WithNoRestore()
-  {
-    NoRestore = true;
-    return this;
-  }
+  public DotNetPublishBuilder WithNoRestore() => DotNetArguments.Flag(this, "--no-restore");
 
-  public DotNetPublishBuilder WithNoBuild()
-  {
-    NoBuild = true;
-    return this;
-  }
+  public DotNetPublishBuilder WithNoBuild() => DotNetArguments.Flag(this, "--no-build");
 
-  public DotNetPublishBuilder WithNoDependencies()
-  {
-    NoDependencies = true;
-    return this;
-  }
+  public DotNetPublishBuilder WithNoDependencies() => DotNetArguments.Flag(this, "--no-dependencies");
 
-  public DotNetPublishBuilder WithNoLogo()
-  {
-    NoLogo = true;
-    return this;
-  }
+  public DotNetPublishBuilder WithNoLogo() => DotNetArguments.Flag(this, "--nologo");
+
+  public DotNetPublishBuilder WithSelfContained() => DotNetArguments.Flag(this, "--self-contained", "containment");
+
+  public DotNetPublishBuilder WithNoSelfContained() => DotNetArguments.Flag(this, "--no-self-contained", "containment");
+
+  public DotNetPublishBuilder WithForce() => DotNetArguments.Flag(this, "--force");
+
+  public DotNetPublishBuilder WithInteractive() => DotNetArguments.Flag(this, "--interactive");
+
+  public DotNetPublishBuilder WithReadyToRun() => DotNetArguments.SetProperty(this, "PublishReadyToRun", "true");
+
+  public DotNetPublishBuilder WithSingleFile() => DotNetArguments.SetProperty(this, "PublishSingleFile", "true");
+
+  public DotNetPublishBuilder WithTrimmed() => DotNetArguments.SetProperty(this, "PublishTrimmed", "true");
+
+  public DotNetPublishBuilder WithSource(string source) => DotNetArguments.Add(this, "--source", source);
+
+  public DotNetPublishBuilder WithSources(params string[] sources) => DotNetArguments.Add(this, "--source", sources);
+
+  public DotNetPublishBuilder WithProperty(string name, string value) => DotNetArguments.SetProperty(this, name, value);
+
+  public DotNetPublishBuilder WithProperties(Dictionary<string, string> properties) => DotNetArguments.SetProperties(this, properties);
 
   public override CommandResult Build()
   {
@@ -149,132 +96,7 @@ public partial class DotNetPublishBuilder : CommandBuilder<DotNetPublishBuilder>
       arguments.Add(Project);
     }
 
-    if (!string.IsNullOrWhiteSpace(Configuration))
-    {
-      arguments.Add("--configuration");
-      arguments.Add(Configuration);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Framework))
-    {
-      arguments.Add("--framework");
-      arguments.Add(Framework);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Runtime))
-    {
-      arguments.Add("--runtime");
-      arguments.Add(Runtime);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Architecture))
-    {
-      arguments.Add("--arch");
-      arguments.Add(Architecture);
-    }
-
-    if (!string.IsNullOrWhiteSpace(OperatingSystem))
-    {
-      arguments.Add("--os");
-      arguments.Add(OperatingSystem);
-    }
-
-    if (!string.IsNullOrWhiteSpace(OutputPath))
-    {
-      arguments.Add("--output");
-      arguments.Add(OutputPath);
-    }
-
-    if (!string.IsNullOrWhiteSpace(ArtifactsPath))
-    {
-      arguments.Add("--artifacts-path");
-      arguments.Add(ArtifactsPath);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Verbosity))
-    {
-      arguments.Add("--verbosity");
-      arguments.Add(Verbosity);
-    }
-
-    if (!string.IsNullOrWhiteSpace(TerminalLogger))
-    {
-      arguments.Add($"--tl:{TerminalLogger}");
-    }
-
-    if (!string.IsNullOrWhiteSpace(ManifestFile))
-    {
-      arguments.Add("--manifest");
-      arguments.Add(ManifestFile);
-    }
-
-    foreach (string source in Sources)
-    {
-      arguments.Add("--source");
-      arguments.Add(source);
-    }
-
-    if (NoRestore)
-    {
-      arguments.Add("--no-restore");
-    }
-
-    if (NoBuild)
-    {
-      arguments.Add("--no-build");
-    }
-
-    if (NoDependencies)
-    {
-      arguments.Add("--no-dependencies");
-    }
-
-    if (NoLogo)
-    {
-      arguments.Add("--nologo");
-    }
-
-    if (SelfContained)
-    {
-      arguments.Add("--self-contained");
-    }
-
-    if (NoSelfContained)
-    {
-      arguments.Add("--no-self-contained");
-    }
-
-    if (Force)
-    {
-      arguments.Add("--force");
-    }
-
-    if (Interactive)
-    {
-      arguments.Add("--interactive");
-    }
-
-    if (PublishReadyToRun)
-    {
-      Properties["PublishReadyToRun"] = "true";
-    }
-
-    if (PublishSingleFile)
-    {
-      Properties["PublishSingleFile"] = "true";
-    }
-
-    if (PublishTrimmed)
-    {
-      Properties["PublishTrimmed"] = "true";
-    }
-
-    foreach (KeyValuePair<string, string> propertyKeyValuePair in Properties)
-    {
-      arguments.Add($"--property:{propertyKeyValuePair.Key}={propertyKeyValuePair.Value}");
-    }
-
-    DotNetBuildTelemetry.Tag("publish", Configuration, Properties, Project, CommandOptions.WorkingDirectory);
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
+    DotNetBuildTelemetry.Tag("publish", DotNetArguments, Project, CommandOptions.WorkingDirectory);
+    return Shell.Run("dotnet", DotNetArguments.Build(arguments), CommandOptions, StandardInput);
   }
 }

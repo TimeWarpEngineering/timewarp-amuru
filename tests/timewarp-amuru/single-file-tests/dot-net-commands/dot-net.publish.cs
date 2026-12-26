@@ -77,7 +77,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet publish test.csproj --configuration Release --runtime linux-x64 --nologo --self-contained --property:PublishReadyToRun=true --property:PublishSingleFile=true --property:PublishTrimmed=true");
+      command.ShouldBe("dotnet publish test.csproj --configuration Release --runtime linux-x64 --self-contained --property:PublishReadyToRun=true --property:PublishSingleFile=true --property:PublishTrimmed=true --nologo");
 
       await Task.CompletedTask;
     }
@@ -110,7 +110,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet publish test.csproj --configuration Release --verbosity minimal --source https://api.nuget.org/v3/index.json --property:PublishProfile=Production --property:EnvironmentName=Staging");
+      command.ShouldBe("dotnet publish test.csproj --configuration Release --property:PublishProfile=Production --property:EnvironmentName=Staging --source https://api.nuget.org/v3/index.json --verbosity minimal");
 
       await Task.CompletedTask;
     }
@@ -125,7 +125,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet publish test.csproj --configuration Release --runtime win-x64 --no-build --no-self-contained");
+      command.ShouldBe("dotnet publish test.csproj --configuration Release --runtime win-x64 --no-self-contained --no-build");
 
       await Task.CompletedTask;
     }
