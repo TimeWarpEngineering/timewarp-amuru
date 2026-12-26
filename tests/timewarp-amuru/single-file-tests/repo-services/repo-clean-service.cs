@@ -78,6 +78,32 @@ namespace Repo_Services
       }
     }
 
+    public static async Task CleanAsync_WhenObjDeletionRemovesNestedBin_ShouldContinueToRootBin()
+    {
+      string originalDir = Directory.GetCurrentDirectory();
+      string root = await GitRepositoryFixture.CreateRepositoryAsync("clean-nested-bin");
+      try
+      {
+        Directory.SetCurrentDirectory(root);
+        Directory.CreateDirectory("project/obj/x/bin");
+        Directory.CreateDirectory("bin");
+        await File.WriteAllTextAsync("bin/output.txt", "output");
+
+        using TestTerminal testTerminal = new();
+        CleanResult cleanResult = await new RepoCleanService(testTerminal).CleanAsync();
+
+        cleanResult.ShouldBe(new CleanResult(1, 0, 1));
+        Directory.Exists("project/obj").ShouldBeFalse();
+        File.Exists("bin/output.txt").ShouldBeFalse();
+        testTerminal.ErrorOutput.ShouldContain("Warning: Could not delete");
+      }
+      finally
+      {
+        Directory.SetCurrentDirectory(originalDir);
+        GitRepositoryFixture.Delete(root);
+      }
+    }
+
     public static async Task CleanAsync_WhenGitFails_ShouldSkipAllCandidates()
     {
       string originalDir = Directory.GetCurrentDirectory();

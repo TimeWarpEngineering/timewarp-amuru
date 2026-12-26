@@ -54,21 +54,21 @@ internal sealed class GuardedDeletion
   )
   {
     cancellationToken.ThrowIfCancellationRequested();
-    if (IsReparsePoint(path))
-    {
-      await Terminal.WriteErrorLineAsync($"Skipped (reparse point): {path}").ConfigureAwait(false);
-      return false;
-    }
-
-    if (TrackedPaths.Contains(path))
-    {
-      string reason = isDirectory ? "contains git-tracked files" : "git-tracked file";
-      await Terminal.WriteErrorLineAsync($"Skipped ({reason}): {path}").ConfigureAwait(false);
-      return false;
-    }
-
     try
     {
+      if (IsReparsePoint(path))
+      {
+        await Terminal.WriteErrorLineAsync($"Skipped (reparse point): {path}").ConfigureAwait(false);
+        return false;
+      }
+
+      if (TrackedPaths.Contains(path))
+      {
+        string reason = isDirectory ? "contains git-tracked files" : "git-tracked file";
+        await Terminal.WriteErrorLineAsync($"Skipped ({reason}): {path}").ConfigureAwait(false);
+        return false;
+      }
+
       if (isDirectory)
       {
         Directory.Delete(path, recursive: true);

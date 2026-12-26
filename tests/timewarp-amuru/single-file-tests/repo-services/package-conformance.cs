@@ -6,6 +6,8 @@
 #endregion
 
 #region Design
+// Ramani’s PackageConformance.Check compares observed edges with a declared package model.
+// This local Check finds public types from packages missing from the project file.
 // Match assemblies to NuGet compile assets because assembly and package names can differ.
 // Public property and event accessors are methods, including their index and value parameters.
 #endregion

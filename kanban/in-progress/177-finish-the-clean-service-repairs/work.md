@@ -16,11 +16,12 @@ Task 175 stops `clean` from deleting folders that are not build output. These ar
 
 ## Results
 
-RepoCleanService now reads the Git index once per clean and checks each candidate against tracked files and their ancestors. A failed read stops deletion. The dev CLI owns Amuru feed cleanup and shares the internal deletion guards through a source include. The public service and interface lose CleanLocalFeedAsync, so callers using that method must move their cleanup locally. Tools declares TimeWarp.Terminal directly. Tests isolate cleanup in temporary repositories and check both packages for undeclared public dependencies.
+RepoCleanService now reads the Git index once per clean and checks each candidate against tracked files and their ancestors. A failed read stops deletion. If a listed directory disappears, cleanup warns and continues with the remaining candidates. The dev CLI owns Amuru feed cleanup and shares the internal deletion guards through a source include. The public service and interface lose CleanLocalFeedAsync, so callers using that method must move their cleanup locally. Tools declares TimeWarp.Terminal directly. Tests isolate cleanup in temporary repositories and check both packages for undeclared public dependencies.
 
 ### Review
 
-- Round 1 (effort 2, general) on f36fd16: three open findings (1 bug, 1 suggestion, 1 nit). No disposition yet; a fix pass is requested. M1: `TryDeletePathAsync` throws when a listed folder is already gone. M2: no recorded run of the aggregate test suite. M3: the `PackageConformance.Check` test shares its name with a different Ramani API.
+- M1 — Moved path checks inside the deletion exception handlers. The regression test deletes an obj containing x/bin and verifies that the missing bin produces a warning and root bin cleanup still runs.
+- M3 — The test Design region explains how its public signature check differs from the Ramani package model check.
 
 ### How to validate
 
@@ -28,11 +29,8 @@ RepoCleanService now reads the Git index once per clean and checks each candidat
 - Expect — Only untracked output disappears. Tracked content, links, nested repositories and the running checkout survive. An unavailable index prevents deletion. Both packages declare the dependencies exposed by their signatures.
 - `dotnet run --file tools/dev-cli/dev.cs -- self-install` passed after correcting identifier names and separating the two public API removal entries.
 - `./bin/dev build` passed with zero warnings and errors.
-- `dotnet run --file tests/timewarp-amuru/single-file-tests/repo-services/repo-clean-service.cs` passed 7/7.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/repo-services/repo-clean-service.cs` passed 8/8 including the nested bin regression.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/repo-services/package-conformance.cs` passed 1/1 after switching to Roslyn metadata inspection. A negative smoke test against a temporary copy of the project files with the Tools Terminal reference removed failed as expected and identified TimeWarp.Terminal.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed 24/24. The audit found this existing file at 503 lines. Formatting one compilation call on a single line brought it to 499 without changing behavior.
-- `ganda repo audit --fix` passed after the line-cap fix with 44 checks passed, zero failures and one nonblocking notice about the separate live task 195.
-
-## Review
-
-- Round 1: Blocked — open M1, M2, M3
+- `ganda repo audit --fix` passed on the fix pass.
+- M2 — The walk reserves the full `./bin/dev test` run for PR CI. Expect the Release runner to compile both changed files together under `JARIBU_MULTI` and pass the suite. No local aggregate result is claimed.
