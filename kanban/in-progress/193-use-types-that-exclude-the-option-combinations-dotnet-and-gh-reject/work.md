@@ -12,6 +12,7 @@ Use types that exclude the option combinations dotnet and gh reject
 
 Task 201 removed slurp, checks, match-head-commit and notes. The remaining API endpoint supports jq directly. JSON field selection on list and view commands now owns its jq filter. Global() and Local() are factories alongside Path(directory). Setting a new location or run target replaces the previous choice in place.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T08:16:31Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 2cca7d5f-0d4c-4ea6-aa80-e60822653dec, max-turns 120, artifacts verdict.json — 2026-12-26T08:18:32Z
 
 ## Results
 
@@ -42,3 +43,7 @@ Smoke by building both packages and running the files below in sequence. Expect 
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.typed-results.cs` passed.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-client.send-async.cs` passed.
 - `ganda repo audit --fix` passed all 45 checks with zero warnings.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
