@@ -13,6 +13,7 @@ Hold each DotNet builder's options as one argument list
 
 Checked the 21 changed command expectations against the fluent calls. Project and template positionals still lead, while forwarded arguments follow typed options. The telemetry guide already includes msbuild. The first build flagged IDE2003 and CA1307. Fixed the spacing and used a character pattern for joined switches.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T07:58:01Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 3a94417a-e88a-483e-9a93-58a6d42945e5, max-turns 200, artifacts verdict.json — 2026-12-26T08:01:01Z
 
 ## Results
 
@@ -40,3 +41,13 @@ DotNet builders now emit typed options in call order. Repeating a flag emits it 
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.tool.cs` passed (17 tests).
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.user-secrets.cs` passed (5 tests).
 - `ganda repo audit --fix` passed all 45 checks with zero failures or warnings.
+
+### Review disposition
+
+- Round 1, effort 3, roster `general`, on commit `e7b2d7b5`. Disposition: `accepted-exceptions`. Files are under `review/round-1/`, with the framework in `review/review-framework.md`.
+- Final counts: 0 open, 0 fixed, 1 wontfix (nit).
+- M1 (nit, wontfix, constructed trigger): a comma in an MSBuild property value still splits the switch, as it did before this task. `-p:Foo=A,B` fails with MSB1006 and `-p:Foo=A,B=1` sets `Foo` to `A`. The task asked for the semicolon only, and the search of the org `master` checkouts found no caller that passes a literal comma.
+
+## Review
+
+- Round 1: Done
