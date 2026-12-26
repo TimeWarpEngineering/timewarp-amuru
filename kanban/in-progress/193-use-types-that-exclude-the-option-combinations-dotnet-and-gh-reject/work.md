@@ -21,6 +21,10 @@ Task 201 removed slurp, checks, match-head-commit and notes. The remaining API e
 
 The dotnet builders now accept one tool location with an optional manifest only for local tools, and one run target, use enums for verbosity and terminal logging, and require a NuGet cache action before execution. Certificate export uses WithExportPath alone. The gh builders accept numeric IDs, reject blank selectors at the call site, preserve empty titles and bodies, and pair JSON fields with jq. Updated the public API baseline, analyzer guidance, examples, tests and dev CLI for these breaking changes.
 
+### Review disposition
+
+Clean after 2 rounds, with the general reviewer in each. No findings are open: M1 (suggestion) and M2 (nit) are both fixed in 6ea60f32, and none are marked wontfix. See `review/review-framework.md`, `review/round-1/merged.md` and `review/round-2/merged.md`.
+
 ### How to validate
 
 Smoke by building both packages and running the files below in sequence. Expect the SDK smoke cases to pass, each command to emit a single target or location, and blank gh selectors to throw before execution. Switch from a local manifest to a path or global location and expect the manifest to disappear. Check that an explicitly empty body remains in the argument list.
@@ -50,3 +54,4 @@ Smoke by building both packages and running the files below in sequence. Expect 
 ## Review
 
 - Round 1: Blocked — open M1, M2
+- Round 2: Done
