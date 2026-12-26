@@ -10,10 +10,10 @@
 
 ## Checklist
 
-- [ ] **RR-nativetext-14:** Offer a literal replacement. With `SimpleMatch`, insert the replacement as written. A capture group cannot exist there, so no useful case is lost.
-- [ ] **RR-nativetext-03:** A replacement that contains `\r\n` corrupts a CRLF file. Change `\r\n` to `\n` in the replacement before the match.
-- [ ] **RR-nativetext-06:** `SelectString` line numbers are wrong after a lone carriage return. Split on `\n` and drop one `\r` before it, with the file's `NewlineStyle` for files that use `\r` alone.
-- [ ] **RR-nativetext-10:** A private file's new contents are briefly readable by other users. Create the temp file with the original's mode, through `FileStreamOptions.UnixCreateMode`.
+- [x] **RR-nativetext-14:** Offer a literal replacement. With `SimpleMatch`, insert the replacement as written. A capture group cannot exist there, so no useful case is lost.
+- [x] **RR-nativetext-03:** A replacement that contains `\r\n` corrupts a CRLF file. Change `\r\n` to `\n` in the replacement before the match.
+- [x] **RR-nativetext-06:** `SelectString` line numbers are wrong after a lone carriage return. Split on `\n` and drop one `\r` before it, with the file's `NewlineStyle` for files that use `\r` alone.
+- [x] **RR-nativetext-10:** A private file's new contents are briefly readable by other users. Create the temp file with the original's mode, through `FileStreamOptions.UnixCreateMode`.
 
 ## Session
 
