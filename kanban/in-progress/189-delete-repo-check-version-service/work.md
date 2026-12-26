@@ -2,6 +2,8 @@
 
 - 2026-12-26, implementer-codex, uncapped, task 189.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T08:45:22Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 55472c49-0c39-4537-b19a-66778510f0b9, max-turns 200, artifacts verdict.json — 2026-12-26T08:47:09Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T08:48:50Z
 
 ## Goal (implementer restatement)
 
@@ -10,6 +12,11 @@
 - **RR-gitrepo-11:** Delete `RepoCheckVersionService`, its interface and its test file. Ganda has its own copy by then (TimeWarpEngineering/timewarp-ganda#938).
 - Closes RR-gitrepo-07 and the rest of RR-gitrepo-09.
 - Search the org checkouts for a caller again before deleting.
+- Round 1 M1 — Delete the unused `global using System.Xml.Linq;` and rebuild.
+
+## Review
+
+- Round 1: Blocked — open M1
 
 ## Notes
 
@@ -32,3 +39,17 @@ Remove the repository version check from TimeWarp.Amuru.Tools now that Ganda own
 - `tests/timewarp-amuru/single-file-tests/repo-services/repo-check-version-service.cs` was deleted. No remaining test references the removed types.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/repo-services/nuget-package-service.cs` passed all 31 tests for the retained NuGet service.
 - `ganda repo audit --fix` passed all 45 checks with zero warnings.
+
+### Review disposition
+
+- Round 1, roster `general` (claude-opus-5-6, budget effort 3), reviewed `afe3375e`. Outcome: fix pass needed, 1 open.
+- Counts: 0 bug, 0 suggestion, 1 nit (open).
+- M1: `source/timewarp-amuru-tools/global-usings.cs:16` still imports `System.Xml.Linq`, which only the deleted service used.
+- Artifacts: `review/review-framework.md`, `review/round-1/`.
+
+### Round 1 fix (M1)
+
+- Removed the unused `System.Xml.Linq` import from Tools. The deleted service was its only consumer in that project.
+- `./bin/dev build` passed with zero warnings and zero errors.
+- No test files changed or were named by M1. The import affects compilation only.
+- `ganda repo audit --fix` passed with 44 checks passed, zero failures and one warning about the separate live walk for task 194.
