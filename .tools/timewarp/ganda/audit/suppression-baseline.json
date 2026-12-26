@@ -1,10 +1,6 @@
 {
   "files": {
     ".editorconfig": {
-      "CA1031": 3,
-      "CA1062": 1,
-      "CA1303": 3,
-      "CA2000": 1,
       "CA2007": 1,
       "ca1308": 1
     },
@@ -13,7 +9,6 @@
       "CS1591": 1
     },
     "source/.editorconfig": {
-      "RS0026": 1,
       "SM010": 1
     },
     "source/timewarp-amuru-tools/git-commands/git.clone-bare.cs": {
@@ -132,8 +127,7 @@
       "IL2026": 1,
       "IL2104": 1,
       "IL3050": 1,
-      "IL3053": 1,
-      "RCS1046": 1
+      "IL3053": 1
     },
     "tools/dev-cli/endpoints/workflow-command.cs": {
       "CA1812": 3

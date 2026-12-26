@@ -9,7 +9,7 @@
 //   gate passes); FileName is what the CI artifact must contain and what gets pushed.
 #endregion
 
-namespace DevCli.Commands;
+namespace DevCli;
 
 public sealed partial class WorkflowCommand
 {
