@@ -10,6 +10,7 @@ Delete the documents whose code is gone and repair the links that remain
 ## Session
 
 - 2026-12-26, implementer. Checked task 173 decisions, T10, disposition and documentation findings against the claimed tree.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T06:33:41Z
 
 ## Notes
 
