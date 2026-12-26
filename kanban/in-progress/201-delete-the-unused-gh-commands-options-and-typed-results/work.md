@@ -11,6 +11,11 @@ Delete the unused gh commands, options and typed results
 
 - Implementation: 01a2b131-64b5-71f2-b451-aabfa9d9d20b (2026-12-26)
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T07:16:26Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session c11aa9fc-a61b-405d-8b6b-5897638b227f, max-turns 200, artifacts verdict.json — 2026-12-26T07:18:45Z
+
+## Review
+
+- Round 1: Blocked — open M1, M2, M3
 
 ## Notes
 
