@@ -210,6 +210,8 @@ namespace ShellBuilderAnalyzer_
     {
       ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
         """
+        Shell.Builder("gh").WithArguments("pr", "checks").Build();
+        Shell.Builder("gh").WithArguments("release", "list").Build();
         Shell.Builder("gh").WithArguments("run", "view", "1", "--log").Build();
         Shell.Builder("gh").WithArguments("repo", "view").Build();
         Shell.Builder("gh").WithArguments("auth", "login").Build();

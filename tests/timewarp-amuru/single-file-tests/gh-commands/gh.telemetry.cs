@@ -109,8 +109,8 @@ namespace Gh_
       CommandMock.Setup("gh", "pr", "checks", "42").Returns("", exitCode: 8);
       CommandMock.Setup("gh", "release", "list").Returns("");
 
-      int exitCode = await Gh.Pr().Checks("42").RunAsync();
-      CommandOutput commandOutput = await Gh.Release().List().RunAndCaptureAsync();
+      int exitCode = await Gh.Command("pr", "checks").WithArgument("42").RunAsync();
+      CommandOutput commandOutput = await Gh.Command("release", "list").RunAndCaptureAsync();
 
       exitCode.ShouldBe(8);
       commandOutput.Success.ShouldBeTrue();
@@ -154,7 +154,7 @@ namespace Gh_
       using IDisposable mockDisposable = CommandMock.Enable();
       CommandMock.Setup("gh", "auth", "token", "--hostname", "github.com").Returns(Token + "\n");
 
-      CommandOutput commandOutput = await Gh.Auth().Token().WithHostname("github.com").CaptureAsync();
+      CommandOutput commandOutput = await Gh.Auth().Token().WithArguments("--hostname", "github.com").CaptureAsync();
 
       commandOutput.Stdout.Trim().ShouldBe(Token);
       Activity spanActivity = SpansOf(parentActivity).ShouldHaveSingleItem();

@@ -817,3 +817,115 @@ virtual TimeWarp.Amuru.GitWorktreePathResult.PrintMembers(System.Text.StringBuil
 *REMOVED*virtual TimeWarp.Amuru.GitWorktreeUpdateResult.EqualityContract.get -> System.Type!
 *REMOVED*virtual TimeWarp.Amuru.GitWorktreeUpdateResult.Equals(TimeWarp.Amuru.GitWorktreeUpdateResult? other) -> bool
 *REMOVED*virtual TimeWarp.Amuru.GitWorktreeUpdateResult.PrintMembers(System.Text.StringBuilder! builder) -> bool
+*REMOVED*override TimeWarp.Amuru.GhActor.Equals(object? obj) -> bool
+*REMOVED*override TimeWarp.Amuru.GhActor.GetHashCode() -> int
+*REMOVED*override TimeWarp.Amuru.GhActor.ToString() -> string!
+*REMOVED*override TimeWarp.Amuru.GhPullRequest.Equals(object? obj) -> bool
+*REMOVED*override TimeWarp.Amuru.GhPullRequest.GetHashCode() -> int
+*REMOVED*override TimeWarp.Amuru.GhPullRequest.ToString() -> string!
+*REMOVED*static TimeWarp.Amuru.GhActor.operator !=(TimeWarp.Amuru.GhActor? left, TimeWarp.Amuru.GhActor? right) -> bool
+*REMOVED*static TimeWarp.Amuru.GhActor.operator ==(TimeWarp.Amuru.GhActor? left, TimeWarp.Amuru.GhActor? right) -> bool
+*REMOVED*static TimeWarp.Amuru.GhPullRequest.JsonFields.get -> System.Collections.Generic.IReadOnlyList<string!>!
+*REMOVED*static TimeWarp.Amuru.GhPullRequest.operator !=(TimeWarp.Amuru.GhPullRequest? left, TimeWarp.Amuru.GhPullRequest? right) -> bool
+*REMOVED*static TimeWarp.Amuru.GhPullRequest.operator ==(TimeWarp.Amuru.GhPullRequest? left, TimeWarp.Amuru.GhPullRequest? right) -> bool
+*REMOVED*TimeWarp.Amuru.GhActor
+*REMOVED*TimeWarp.Amuru.GhActor.<Clone>$() -> TimeWarp.Amuru.GhActor!
+*REMOVED*TimeWarp.Amuru.GhActor.Equals(TimeWarp.Amuru.GhActor? other) -> bool
+*REMOVED*TimeWarp.Amuru.GhActor.GhActor() -> void
+*REMOVED*TimeWarp.Amuru.GhActor.Login.get -> string?
+*REMOVED*TimeWarp.Amuru.GhActor.Login.init -> void
+*REMOVED*TimeWarp.Amuru.GhActor.Name.get -> string?
+*REMOVED*TimeWarp.Amuru.GhActor.Name.init -> void
+*REMOVED*TimeWarp.Amuru.GhApiBuilder.WithHostname(string! hostname) -> TimeWarp.Amuru.GhApiBuilder!
+*REMOVED*TimeWarp.Amuru.GhApiBuilder.WithInclude() -> TimeWarp.Amuru.GhApiBuilder!
+*REMOVED*TimeWarp.Amuru.GhApiBuilder.WithSilent() -> TimeWarp.Amuru.GhApiBuilder!
+*REMOVED*TimeWarp.Amuru.GhApiBuilder.WithSlurp() -> TimeWarp.Amuru.GhApiBuilder!
+*REMOVED*TimeWarp.Amuru.GhAuthStatus
+*REMOVED*TimeWarp.Amuru.GhAuthStatus.Host.get -> string?
+*REMOVED*TimeWarp.Amuru.GhAuthStatus.Login.get -> string?
+*REMOVED*TimeWarp.Amuru.GhAuthStatus.Output.get -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*TimeWarp.Amuru.GhAuthStatus.SignedIn.get -> bool
+*REMOVED*TimeWarp.Amuru.GhAuthStatusBuilder.GetStatusAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GhAuthStatus!>!
+*REMOVED*TimeWarp.Amuru.GhAuthStatusBuilder.WithActive() -> TimeWarp.Amuru.GhAuthStatusBuilder!
+*REMOVED*TimeWarp.Amuru.GhAuthStatusBuilder.WithHostname(string! hostname) -> TimeWarp.Amuru.GhAuthStatusBuilder!
+*REMOVED*TimeWarp.Amuru.GhAuthTokenBuilder.WithHostname(string! hostname) -> TimeWarp.Amuru.GhAuthTokenBuilder!
+*REMOVED*TimeWarp.Amuru.GhIssueCreateBuilder.WithAssignee(string! assignee) -> TimeWarp.Amuru.GhIssueCreateBuilder!
+*REMOVED*TimeWarp.Amuru.GhIssueCreateBuilder.WithBodyFile(string! path) -> TimeWarp.Amuru.GhIssueCreateBuilder!
+*REMOVED*TimeWarp.Amuru.GhIssueCreateBuilder.WithMilestone(string! milestone) -> TimeWarp.Amuru.GhIssueCreateBuilder!
+*REMOVED*TimeWarp.Amuru.GhIssueListBuilder.WithAssignee(string! assignee) -> TimeWarp.Amuru.GhIssueListBuilder!
+*REMOVED*TimeWarp.Amuru.GhIssueListBuilder.WithAuthor(string! author) -> TimeWarp.Amuru.GhIssueListBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrChecksBuilder
+*REMOVED*TimeWarp.Amuru.GhPrChecksBuilder.WithFailFast() -> TimeWarp.Amuru.GhPrChecksBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrChecksBuilder.WithInterval(int seconds) -> TimeWarp.Amuru.GhPrChecksBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrChecksBuilder.WithRequired() -> TimeWarp.Amuru.GhPrChecksBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrChecksBuilder.WithWatch() -> TimeWarp.Amuru.GhPrChecksBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrCommand.Checks() -> TimeWarp.Amuru.GhPrChecksBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrCommand.Checks(string! selector) -> TimeWarp.Amuru.GhPrChecksBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrCreateBuilder.WithAssignee(string! assignee) -> TimeWarp.Amuru.GhPrCreateBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrCreateBuilder.WithBodyFile(string! path) -> TimeWarp.Amuru.GhPrCreateBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrCreateBuilder.WithDraft() -> TimeWarp.Amuru.GhPrCreateBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrCreateBuilder.WithFill() -> TimeWarp.Amuru.GhPrCreateBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrCreateBuilder.WithReviewer(string! reviewer) -> TimeWarp.Amuru.GhPrCreateBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrMergeBuilder.WithAdmin() -> TimeWarp.Amuru.GhPrMergeBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrMergeBuilder.WithDeleteBranch() -> TimeWarp.Amuru.GhPrMergeBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrMergeBuilder.WithMatchHeadCommit(string! sha) -> TimeWarp.Amuru.GhPrMergeBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrMergeBuilder.WithRebase() -> TimeWarp.Amuru.GhPrMergeBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrMergeBuilder.WithSquash() -> TimeWarp.Amuru.GhPrMergeBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrMergeBuilder.WithSubject(string! subject) -> TimeWarp.Amuru.GhPrMergeBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrViewBuilder.ViewPullRequestAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GhPullRequestViewResult!>!
+*REMOVED*TimeWarp.Amuru.GhPrViewBuilder.WithComments() -> TimeWarp.Amuru.GhPrViewBuilder!
+*REMOVED*TimeWarp.Amuru.GhPullRequest
+*REMOVED*TimeWarp.Amuru.GhPullRequest.<Clone>$() -> TimeWarp.Amuru.GhPullRequest!
+*REMOVED*TimeWarp.Amuru.GhPullRequest.Author.get -> TimeWarp.Amuru.GhActor?
+*REMOVED*TimeWarp.Amuru.GhPullRequest.Author.init -> void
+*REMOVED*TimeWarp.Amuru.GhPullRequest.BaseRefName.get -> string?
+*REMOVED*TimeWarp.Amuru.GhPullRequest.BaseRefName.init -> void
+*REMOVED*TimeWarp.Amuru.GhPullRequest.CreatedAt.get -> System.DateTimeOffset
+*REMOVED*TimeWarp.Amuru.GhPullRequest.CreatedAt.init -> void
+*REMOVED*TimeWarp.Amuru.GhPullRequest.Equals(TimeWarp.Amuru.GhPullRequest? other) -> bool
+*REMOVED*TimeWarp.Amuru.GhPullRequest.GhPullRequest() -> void
+*REMOVED*TimeWarp.Amuru.GhPullRequest.HeadRefName.get -> string?
+*REMOVED*TimeWarp.Amuru.GhPullRequest.HeadRefName.init -> void
+*REMOVED*TimeWarp.Amuru.GhPullRequest.HeadRefOid.get -> string?
+*REMOVED*TimeWarp.Amuru.GhPullRequest.HeadRefOid.init -> void
+*REMOVED*TimeWarp.Amuru.GhPullRequest.IsDraft.get -> bool
+*REMOVED*TimeWarp.Amuru.GhPullRequest.IsDraft.init -> void
+*REMOVED*TimeWarp.Amuru.GhPullRequest.Mergeable.get -> string?
+*REMOVED*TimeWarp.Amuru.GhPullRequest.Mergeable.init -> void
+*REMOVED*TimeWarp.Amuru.GhPullRequest.MergedAt.get -> System.DateTimeOffset?
+*REMOVED*TimeWarp.Amuru.GhPullRequest.MergedAt.init -> void
+*REMOVED*TimeWarp.Amuru.GhPullRequest.MergeStateStatus.get -> string?
+*REMOVED*TimeWarp.Amuru.GhPullRequest.MergeStateStatus.init -> void
+*REMOVED*TimeWarp.Amuru.GhPullRequest.Number.get -> int
+*REMOVED*TimeWarp.Amuru.GhPullRequest.Number.init -> void
+*REMOVED*TimeWarp.Amuru.GhPullRequest.ReviewDecision.get -> string?
+*REMOVED*TimeWarp.Amuru.GhPullRequest.ReviewDecision.init -> void
+*REMOVED*TimeWarp.Amuru.GhPullRequest.State.get -> string?
+*REMOVED*TimeWarp.Amuru.GhPullRequest.State.init -> void
+*REMOVED*TimeWarp.Amuru.GhPullRequest.Title.get -> string?
+*REMOVED*TimeWarp.Amuru.GhPullRequest.Title.init -> void
+*REMOVED*TimeWarp.Amuru.GhPullRequest.Url.get -> System.Uri?
+*REMOVED*TimeWarp.Amuru.GhPullRequest.Url.init -> void
+*REMOVED*TimeWarp.Amuru.GhPullRequestViewResult
+*REMOVED*TimeWarp.Amuru.GhPullRequestViewResult.Output.get -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*TimeWarp.Amuru.GhPullRequestViewResult.PullRequest.get -> TimeWarp.Amuru.GhPullRequest?
+*REMOVED*TimeWarp.Amuru.GhPullRequestViewResult.Success.get -> bool
+*REMOVED*TimeWarp.Amuru.GhReleaseCommand.List() -> TimeWarp.Amuru.GhReleaseListBuilder!
+*REMOVED*TimeWarp.Amuru.GhReleaseCreateBuilder.WithAsset(string! path) -> TimeWarp.Amuru.GhReleaseCreateBuilder!
+*REMOVED*TimeWarp.Amuru.GhReleaseCreateBuilder.WithDraft() -> TimeWarp.Amuru.GhReleaseCreateBuilder!
+*REMOVED*TimeWarp.Amuru.GhReleaseCreateBuilder.WithLatest(bool latest) -> TimeWarp.Amuru.GhReleaseCreateBuilder!
+*REMOVED*TimeWarp.Amuru.GhReleaseCreateBuilder.WithNotes(string! notes) -> TimeWarp.Amuru.GhReleaseCreateBuilder!
+*REMOVED*TimeWarp.Amuru.GhReleaseCreateBuilder.WithNotesFile(string! path) -> TimeWarp.Amuru.GhReleaseCreateBuilder!
+*REMOVED*TimeWarp.Amuru.GhReleaseCreateBuilder.WithTarget(string! target) -> TimeWarp.Amuru.GhReleaseCreateBuilder!
+*REMOVED*TimeWarp.Amuru.GhReleaseListBuilder
+*REMOVED*TimeWarp.Amuru.GhReleaseListBuilder.WithExcludeDrafts() -> TimeWarp.Amuru.GhReleaseListBuilder!
+*REMOVED*TimeWarp.Amuru.GhReleaseListBuilder.WithExcludePreReleases() -> TimeWarp.Amuru.GhReleaseListBuilder!
+*REMOVED*TimeWarp.Amuru.GhApiBuilder.WithField(string! key, string! value) -> TimeWarp.Amuru.GhApiBuilder!
+*REMOVED*TimeWarp.Amuru.GhApiBuilder.WithHeader(string! header) -> TimeWarp.Amuru.GhApiBuilder!
+*REMOVED*TimeWarp.Amuru.GhAuthTokenBuilder.WithUser(string! user) -> TimeWarp.Amuru.GhAuthTokenBuilder!
+*REMOVED*TimeWarp.Amuru.GhIssueListBuilder.WithState(string! state) -> TimeWarp.Amuru.GhIssueListBuilder!
+*REMOVED*TimeWarp.Amuru.GhIssueListBuilder.WithSearch(string! query) -> TimeWarp.Amuru.GhIssueListBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrCreateBuilder.WithLabel(string! label) -> TimeWarp.Amuru.GhPrCreateBuilder!
+*REMOVED*TimeWarp.Amuru.GhPrMergeBuilder.WithBody(string! body) -> TimeWarp.Amuru.GhPrMergeBuilder!
+*REMOVED*TimeWarp.Amuru.GhRunDownloadBuilder.WithPattern(string! pattern) -> TimeWarp.Amuru.GhRunDownloadBuilder!
+*REMOVED*TimeWarp.Amuru.GhRunListBuilder.WithUser(string! user) -> TimeWarp.Amuru.GhRunListBuilder!

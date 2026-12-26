@@ -3,6 +3,7 @@
 #endregion
 
 #region Design
+// Every public member needs a caller in the org. Use Fzf.Builder().WithArgument for everything else.
 // Option flags live in Arguments. SelectWithFzf forwards that list and the builder's
 // CommandOptions (validation, working directory, environment) to the fzf stage.
 // FromInput writes each item as its own stdin line. Echo is not used, so a value such as

@@ -1,5 +1,5 @@
 #region Purpose
-// Entry point for `gh pr` builders: view, checks, create, and merge. Task 152.
+// Entry point for `gh pr` builders: view, create, and merge. Task 152.
 #endregion
 
 #region Design
@@ -24,10 +24,6 @@ public sealed class GhPrCommand
   public GhPrViewBuilder View() => new($"{Verb} view", null);
 
   public GhPrViewBuilder View(string selector) => new($"{Verb} view", selector);
-
-  public GhPrChecksBuilder Checks() => new($"{Verb} checks", null);
-
-  public GhPrChecksBuilder Checks(string selector) => new($"{Verb} checks", selector);
 
   public GhPrCreateBuilder Create() => new($"{Verb} create");
 
