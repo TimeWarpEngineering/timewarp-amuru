@@ -50,15 +50,17 @@ Smoke the two standalone files in sequence. Expect 19 general tests and 5 Git te
 - Round 3, roster `general`, reviewed the second master merge (6eee2fe) at 6cc32c02da6a5153f465caec338e751816d83fd0. Findings: 0 bug, 0 suggestion, 0 nit. Disposition: `clean`. No targeted command was run.
 - Round 3 compared the three files with master's single file at 9cc4dd2: the same 24 test names and test code. The merge changed one call in the shared helper to master's single-line form.
 - Pull request CI run 51907214269 passed on 350c2fd, before this merge. Its aggregate suite passed 1125 tests, 24 of them in `Diagnostics_Given_`. CI on 6eee2fe was still pending.
-- Open merge conflict: origin/master at f427e86 (task 196) reworded the `GhSubVerbLaterInTheLine` Design comment in `shell-builder-analyzer.cs`. Keep the split and take master's wording for that one line.
-- Files: `review/review-framework.md`, `review/round-1/`, `review/round-2/`, `review/round-3/`.
+- Merge conflict seen in round 3: origin/master at f427e86 (task 196) reworded the `GhSubVerbLaterInTheLine` Design comment in `shell-builder-analyzer.cs`. Resolved by 4bf6019, which keeps the split and master's wording.
+- Round 4, roster `general`, reviewed the third master merge (4bf6019) at 86d49429e93e259cea00be1875c13ccc91cacb15. Findings: 0 bug, 0 suggestion, 0 nit. Disposition: `clean`. No build or test command was run.
+- Round 4 compared each test method with master's single file at a3ebd4d: the same 24 names (19 general, 5 Git) and identical bodies. GitHub reports pull request 180 as mergeable. CI run 51908420010 on 4bf6019 was still pending.
+- Files: `review/review-framework.md`, `review/round-1/`, `review/round-2/`, `review/round-3/`, `review/round-4/`.
 
 ## Review
 
 - Round 1: Done
 - Round 2: Done
 - Round 3: Done
-
+- Round 4: Done
 ## Parked
 
 2026-12-26 at ci: The task branch still conflicts with origin/master (daab05b0f) in tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs, and the ci-fix budget is spent. Merge origin/master into the branch, resolve, and run ganda task work again.
