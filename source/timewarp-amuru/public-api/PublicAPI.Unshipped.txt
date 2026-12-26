@@ -199,3 +199,51 @@ TimeWarp.Amuru.Native.Text.TailParsing.Version.Version() -> void
 *REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Tail(params string![]! arguments) -> TimeWarp.Amuru.Native.Text.TailOutput!
 *REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Tail(TimeWarp.Amuru.Native.Text.TailOptions! options, params string![]! paths) -> TimeWarp.Amuru.Native.Text.TailOutput!
 *REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.TailDirect(TimeWarp.Amuru.Native.Text.TailOptions! options, System.Collections.Generic.IReadOnlyList<string!>! paths, System.IO.Stream! standardInput, System.IO.Stream! standardOutput, System.IO.Stream! standardError, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> TimeWarp.Amuru.Native.Text.TailRunResult
+*REMOVED*TimeWarp.Amuru.ShellBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.RunAndCaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.StreamCombinedAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<TimeWarp.Amuru.OutputLine!>!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.StreamStderrAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<string!>!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.StreamStdoutAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<string!>!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.StreamToFileAsync(string! filePath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.ShellBuilder!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.WithNoValidation() -> TimeWarp.Amuru.ShellBuilder!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.WithStandardInput(string! input) -> TimeWarp.Amuru.ShellBuilder!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.WithTimeout(System.TimeSpan timeout) -> TimeWarp.Amuru.ShellBuilder!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.WithTimeoutGracePeriod(System.TimeSpan gracePeriod) -> TimeWarp.Amuru.ShellBuilder!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.ShellBuilder!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.ShellBuilder!
+TimeWarp.Amuru.CommandBuilderOptions<TBuilder>
+TimeWarp.Amuru.CommandBuilderOptions<TBuilder>.CommandBuilderOptions() -> void
+TimeWarp.Amuru.CommandBuilder<TBuilder>
+TimeWarp.Amuru.CommandBuilder<TBuilder>.CommandBuilder() -> void
+abstract TimeWarp.Amuru.CommandBuilder<TBuilder>.Build() -> TimeWarp.Amuru.CommandResult!
+TimeWarp.Amuru.CommandBuilder<TBuilder>.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+TimeWarp.Amuru.CommandBuilderOptions<TBuilder>.CommandOptions.get -> TimeWarp.Amuru.CommandOptions!
+TimeWarp.Amuru.CommandBuilderOptions<TBuilder>.CommandOptions.set -> void
+TimeWarp.Amuru.CommandBuilderOptions<TBuilder>.StandardInput.get -> string?
+TimeWarp.Amuru.CommandBuilderOptions<TBuilder>.StandardInput.set -> void
+TimeWarp.Amuru.CommandBuilderOptions<TBuilder>.WithWorkingDirectory(string! directory) -> TBuilder!
+TimeWarp.Amuru.CommandBuilder<TBuilder>.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+TimeWarp.Amuru.CommandBuilderOptions<TBuilder>.WithEnvironmentVariable(string! key, string? value) -> TBuilder!
+TimeWarp.Amuru.CommandBuilderOptions<TBuilder>.WithNoValidation() -> TBuilder!
+TimeWarp.Amuru.CommandBuilderOptions<TBuilder>.WithZeroExitCodeValidation() -> TBuilder!
+TimeWarp.Amuru.CommandBuilder<TBuilder>.RunAndCaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+TimeWarp.Amuru.CommandBuilderOptions<TBuilder>.WithTimeout(System.TimeSpan timeout) -> TBuilder!
+TimeWarp.Amuru.CommandBuilderOptions<TBuilder>.WithTimeoutGracePeriod(System.TimeSpan gracePeriod) -> TBuilder!
+TimeWarp.Amuru.CommandBuilder<TBuilder>.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+TimeWarp.Amuru.CommandBuilderOptions<TBuilder>.WithStandardInput(string! input) -> TBuilder!
+TimeWarp.Amuru.CommandBuilderOptions<TBuilder>.CopyStandardInput<TChild>(TChild! child) -> TChild!
+TimeWarp.Amuru.CommandBuilder<TBuilder>.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+TimeWarp.Amuru.CommandBuilder<TBuilder>.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+TimeWarp.Amuru.CommandBuilder<TBuilder>.StreamStdoutAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<string!>!
+TimeWarp.Amuru.CommandBuilder<TBuilder>.StreamStderrAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<string!>!
+TimeWarp.Amuru.CommandBuilder<TBuilder>.StreamCombinedAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<TimeWarp.Amuru.OutputLine!>!
+TimeWarp.Amuru.CommandBuilder<TBuilder>.StreamToFileAsync(string! filePath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+virtual TimeWarp.Amuru.CommandBuilder<TBuilder>.ExecuteAsync<TResult>(System.Func<TimeWarp.Amuru.CommandResult!, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! execute, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult>!
+virtual TimeWarp.Amuru.CommandBuilder<TBuilder>.ExecuteStreamAsync<T>(System.Func<TimeWarp.Amuru.CommandResult!, System.Threading.CancellationToken, System.Collections.Generic.IAsyncEnumerable<T>!>! stream, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IAsyncEnumerable<T>!
+override TimeWarp.Amuru.ShellBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.ShellBuilder.Build() -> TimeWarp.Amuru.CommandResult!

@@ -22,7 +22,7 @@ public static partial class DotNet
   }
 }
 
-public class DotNetNewBuilder : ICommandBuilder<DotNetNewBuilder>
+public class DotNetNewBuilder : CommandBuilder<DotNetNewBuilder>
 {
   private readonly string? TemplateName;
   private string? Output;
@@ -34,7 +34,6 @@ public class DotNetNewBuilder : ICommandBuilder<DotNetNewBuilder>
   private bool NoUpdateCheck;
   private bool Diagnostics;
   private List<string> TemplateArgs = new();
-  private CommandOptions CommandOptions = new();
 
   public DotNetNewBuilder(string? templateName = null)
   {
@@ -101,46 +100,22 @@ public class DotNetNewBuilder : ICommandBuilder<DotNetNewBuilder>
     return this;
   }
 
-  public DotNetNewBuilder WithWorkingDirectory(string directory)
-  {
-    CommandOptions = CommandOptions.WithWorkingDirectory(directory);
-    return this;
-  }
-
-  public DotNetNewBuilder WithEnvironmentVariable(string key, string? value)
-  {
-    CommandOptions = CommandOptions.WithEnvironmentVariable(key, value);
-    return this;
-  }
-
-  public DotNetNewBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetNewBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
-  }
-
   public DotNetNewListBuilder List(string? templateName = null)
   {
-    return new DotNetNewListBuilder(templateName, CommandOptions);
+    return CopyStandardInput(new DotNetNewListBuilder(templateName, CommandOptions));
   }
 
   public DotNetNewInstallBuilder Install(string packageName)
   {
-    return new DotNetNewInstallBuilder(packageName, CommandOptions);
+    return CopyStandardInput(new DotNetNewInstallBuilder(packageName, CommandOptions));
   }
 
   public DotNetNewUninstallBuilder Uninstall(string packageName)
   {
-    return new DotNetNewUninstallBuilder(packageName, CommandOptions);
+    return CopyStandardInput(new DotNetNewUninstallBuilder(packageName, CommandOptions));
   }
 
-  public CommandResult Build()
+  public override CommandResult Build()
   {
     List<string> arguments = new() { "new" };
 
@@ -195,39 +170,13 @@ public class DotNetNewBuilder : ICommandBuilder<DotNetNewBuilder>
       arguments.Add("--diagnostics");
     }
 
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions);
-  }
-
-  public async Task<int> RunAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().CaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().PassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> TtyPassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().TtyPassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<string> SelectAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().SelectAsync(cancellationToken).ConfigureAwait(false);
+    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
   }
 }
 
-public class DotNetNewListBuilder
+public class DotNetNewListBuilder : CommandBuilder<DotNetNewListBuilder>
 {
   private readonly string? TemplateName;
-  private CommandOptions CommandOptions;
 
   public DotNetNewListBuilder(string? templateName, [TypeStemIdentifier("Shipped public API name")] CommandOptions options)
   {
@@ -235,19 +184,7 @@ public class DotNetNewListBuilder
     CommandOptions = options;
   }
 
-  public DotNetNewListBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetNewListBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
-  }
-
-  public CommandResult Build()
+  public override CommandResult Build()
   {
     List<string> arguments = new() { "new", "list" };
 
@@ -256,39 +193,13 @@ public class DotNetNewListBuilder
       arguments.Add(TemplateName);
     }
 
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions);
-  }
-
-  public async Task<int> RunAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().CaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().PassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> TtyPassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().TtyPassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<string> SelectAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().SelectAsync(cancellationToken).ConfigureAwait(false);
+    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
   }
 }
 
-public class DotNetNewInstallBuilder
+public class DotNetNewInstallBuilder : CommandBuilder<DotNetNewInstallBuilder>
 {
   private readonly string PackageName;
-  private CommandOptions CommandOptions;
 
   public DotNetNewInstallBuilder(string packageName, [TypeStemIdentifier("Shipped public API name")] CommandOptions options)
   {
@@ -296,54 +207,16 @@ public class DotNetNewInstallBuilder
     CommandOptions = options;
   }
 
-  public DotNetNewInstallBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetNewInstallBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
-  }
-
-  public CommandResult Build()
+  public override CommandResult Build()
   {
     List<string> arguments = new() { "new", "install", PackageName };
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions);
-  }
-
-  public async Task<int> RunAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().CaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().PassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> TtyPassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().TtyPassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<string> SelectAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().SelectAsync(cancellationToken).ConfigureAwait(false);
+    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
   }
 }
 
-public class DotNetNewUninstallBuilder
+public class DotNetNewUninstallBuilder : CommandBuilder<DotNetNewUninstallBuilder>
 {
   private readonly string PackageName;
-  private CommandOptions CommandOptions;
 
   public DotNetNewUninstallBuilder(string packageName, [TypeStemIdentifier("Shipped public API name")] CommandOptions options)
   {
@@ -351,46 +224,9 @@ public class DotNetNewUninstallBuilder
     CommandOptions = options;
   }
 
-  public DotNetNewUninstallBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetNewUninstallBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
-  }
-
-  public CommandResult Build()
+  public override CommandResult Build()
   {
     List<string> arguments = new() { "new", "uninstall", PackageName };
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions);
-  }
-
-  public async Task<int> RunAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().CaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().PassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> TtyPassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().TtyPassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<string> SelectAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().SelectAsync(cancellationToken).ConfigureAwait(false);
+    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
   }
 }

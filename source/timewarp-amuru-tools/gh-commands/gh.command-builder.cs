@@ -16,6 +16,7 @@
 // Build() returns the CommandResult without a span: a caller that executes it directly gets
 // TRACEPARENT from task 149 but no gh span. The execution methods here open the span first, so it
 // is Activity.Current when CommandResult resolves TRACEPARENT at start.
+// An abandoned stream records elapsed time only. LastOutput has no exit code until the stream ends.
 #endregion
 
 namespace TimeWarp.Amuru;
@@ -31,11 +32,10 @@ public sealed class GhCommandBuilder : GhCommandBuilder<GhCommandBuilder>
   }
 }
 
-public abstract class GhCommandBuilder<TBuilder> : ICommandBuilder<TBuilder>
+public abstract class GhCommandBuilder<TBuilder> : CommandBuilder<TBuilder>
   where TBuilder : GhCommandBuilder<TBuilder>
 {
   private readonly List<string> ExtraArguments = [];
-  private CommandOptions CommandOptions = new();
 
   private protected GhCommandBuilder(string command)
   {
@@ -68,36 +68,6 @@ public abstract class GhCommandBuilder<TBuilder> : ICommandBuilder<TBuilder>
     return Self;
   }
 
-  public TBuilder WithWorkingDirectory(string directory)
-  {
-    CommandOptions = CommandOptions.WithWorkingDirectory(directory);
-    return Self;
-  }
-
-  public TBuilder WithEnvironmentVariable(string key, string? value)
-  {
-    CommandOptions = CommandOptions.WithEnvironmentVariable(key, value);
-    return Self;
-  }
-
-  public TBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return Self;
-  }
-
-  public TBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return Self;
-  }
-
-  public TBuilder WithTimeout(TimeSpan timeout)
-  {
-    CommandOptions = CommandOptions.WithTimeout(timeout);
-    return Self;
-  }
-
   public IReadOnlyList<string> ToArguments()
   {
     List<string> arguments = [.. Command.Split(' ', StringSplitOptions.RemoveEmptyEntries)];
@@ -106,29 +76,9 @@ public abstract class GhCommandBuilder<TBuilder> : ICommandBuilder<TBuilder>
     return arguments;
   }
 
-  public CommandResult Build()
+  public override CommandResult Build()
   {
-    return Shell.Run(Gh.Executable, [.. ToArguments()], CommandOptions);
-  }
-
-  public Task<int> RunAsync(CancellationToken cancellationToken = default)
-  {
-    return ExecuteAsync(static (commandResult, commandCancellationToken) => commandResult.RunAsync(commandCancellationToken), static exitCode => exitCode, cancellationToken);
-  }
-
-  public Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return ExecuteAsync(static (commandResult, commandCancellationToken) => commandResult.CaptureAsync(commandCancellationToken), static commandOutput => commandOutput.ExitCode, cancellationToken);
-  }
-
-  public Task<CommandOutput> RunAndCaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return ExecuteAsync(static (commandResult, commandCancellationToken) => commandResult.RunAndCaptureAsync(commandCancellationToken), static commandOutput => commandOutput.ExitCode, cancellationToken);
-  }
-
-  public Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return ExecuteAsync(static (commandResult, commandCancellationToken) => commandResult.PassthroughAsync(commandCancellationToken), static commandOutput => commandOutput.ExitCode, cancellationToken);
+    return Shell.Run(Gh.Executable, [.. ToArguments()], CommandOptions, StandardInput);
   }
 
   private protected abstract void AppendArguments(List<string> arguments);
@@ -158,23 +108,78 @@ public abstract class GhCommandBuilder<TBuilder> : ICommandBuilder<TBuilder>
     }
   }
 
-  private async Task<TResult> ExecuteAsync<TResult>(
+  protected override async Task<TResult> ExecuteAsync<TResult>(
     Func<CommandResult, CancellationToken, Task<TResult>> execute,
-    Func<TResult, int> exitCode,
     CancellationToken cancellationToken)
   {
+    ArgumentNullException.ThrowIfNull(execute);
     long started = Stopwatch.GetTimestamp();
     using Activity? activity = GhTelemetry.Start(Command, Repository, ApiEndpoint);
     try
     {
-      TResult result = await execute(Build(), cancellationToken).ConfigureAwait(false);
-      GhTelemetry.Complete(activity, exitCode(result), Stopwatch.GetElapsedTime(started));
+      CommandResult commandResult = Build();
+      TResult result = await execute(commandResult, cancellationToken).ConfigureAwait(false);
+      GhTelemetry.Complete(activity, commandResult.LastOutput?.ExitCode ?? CommandResult.NeverRanExitCode, Stopwatch.GetElapsedTime(started));
       return result;
     }
     catch (Exception exception)
     {
       GhTelemetry.Fail(activity, exception, Stopwatch.GetElapsedTime(started));
       throw;
+    }
+  }
+
+  protected override async IAsyncEnumerable<T> ExecuteStreamAsync<T>(
+    Func<CommandResult, CancellationToken, IAsyncEnumerable<T>> stream,
+    [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
+  {
+    ArgumentNullException.ThrowIfNull(stream);
+    long started = Stopwatch.GetTimestamp();
+    using Activity? activity = GhTelemetry.Start(Command, Repository, ApiEndpoint);
+    CommandResult commandResult;
+    IAsyncEnumerator<T> asyncEnumerator;
+    try
+    {
+      commandResult = Build();
+      asyncEnumerator = stream(commandResult, cancellationToken).GetAsyncEnumerator(cancellationToken);
+    }
+    catch (Exception exception)
+    {
+      GhTelemetry.Fail(activity, exception, Stopwatch.GetElapsedTime(started));
+      throw;
+    }
+
+    await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable enumeratorScopeConfiguredAsyncDisposable = asyncEnumerator.ConfigureAwait(false);
+    bool finished = false;
+    try
+    {
+      while (true)
+      {
+        try
+        {
+          if (!await asyncEnumerator.MoveNextAsync().ConfigureAwait(false))
+          {
+            finished = true;
+            GhTelemetry.Complete(activity, commandResult.LastOutput?.ExitCode ?? CommandResult.NeverRanExitCode, Stopwatch.GetElapsedTime(started));
+            yield break;
+          }
+        }
+        catch (Exception exception)
+        {
+          finished = true;
+          GhTelemetry.Fail(activity, exception, Stopwatch.GetElapsedTime(started));
+          throw;
+        }
+
+        yield return asyncEnumerator.Current;
+      }
+    }
+    finally
+    {
+      if (!finished)
+      {
+        activity?.SetTag(GhTelemetry.ElapsedTag, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+      }
     }
   }
 }

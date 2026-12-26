@@ -22,7 +22,7 @@ string[] lines = output.GetLines();
 bool succeeded = output.Success;
 ```
 
-`RunAndCaptureAsync` is on the build, msbuild, clean, and pack builders, and on `DotNet.WithVersion()` / `WithListSdks()` / `WithInfo()` (`DotNetBuilder`). Test, Run, Publish, Restore, and AddPackage expose `RunAsync` and `CaptureAsync` only.
+Every executable dotnet builder supports the [shared execution and streaming methods](#shared-builder-members).
 
 ## Commands
 
@@ -225,7 +225,14 @@ await DotNet.NuGet().Locals().Clear(NuGetCacheType.All).RunAsync();
 
 ## Shared builder members
 
-`WithWorkingDirectory`, `WithEnvironmentVariable`, `WithNoValidation`, and `WithZeroExitCodeValidation` exist on every builder in this reference.
+Every executable dotnet builder inherits these methods from `CommandBuilder<TBuilder>`.
+
+- Configure the process with `WithWorkingDirectory`, `WithEnvironmentVariable`, `WithStandardInput`, `WithTimeout(TimeSpan)` and `WithTimeoutGracePeriod`.
+- Choose validation with `WithNoValidation` or `WithZeroExitCodeValidation`.
+- Execute with `RunAsync`, `CaptureAsync`, `RunAndCaptureAsync`, `PassthroughAsync`, `TtyPassthroughAsync` or `SelectAsync`.
+- Stream with `StreamStdoutAsync`, `StreamStderrAsync`, `StreamCombinedAsync` or `StreamToFileAsync`.
+
+NuGet Push also has `WithTimeout(int)` for the CLI's `--timeout` flag in seconds. Use `WithTimeout(TimeSpan)` to limit the lifetime of the process.
 
 `WithProperty` exists on Build, Clean, Restore, Run, Test, Publish, and Pack.
 
@@ -242,7 +249,7 @@ await DotNet.Build()
 
 `WithNoValidation()` is the default made explicit. `WithZeroExitCodeValidation()` opts into throwing when the exit code is not zero.
 
-A sub-builder (`DotNet.DevCerts().Https()`, `DotNet.Tool().Install(...)`, and similar) copies the parent's options when it is created. Set validation on the parent before creating the sub-builder, or on the sub-builder itself.
+A sub-builder (`DotNet.DevCerts().Https()`, `DotNet.Tool().Install(...)`, and similar) copies the parent’s options and standard input when it is created. Set validation on the parent before creating the sub-builder, or on the sub-builder itself.
 
 For commands without a typed builder, use `DotNet.Builder().WithArguments("watch")`.
 

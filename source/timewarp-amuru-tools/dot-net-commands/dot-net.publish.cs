@@ -22,7 +22,7 @@ public static partial class DotNet
   }
 }
 
-public partial class DotNetPublishBuilder : ICommandBuilder<DotNetPublishBuilder>
+public partial class DotNetPublishBuilder : CommandBuilder<DotNetPublishBuilder>
 {
   private string? Project;
   private string? Configuration;
@@ -48,7 +48,6 @@ public partial class DotNetPublishBuilder : ICommandBuilder<DotNetPublishBuilder
   private bool PublishTrimmed;
   private List<string> Sources = new();
   private Dictionary<string, string> Properties = new();
-  private CommandOptions CommandOptions = new();
 
   public DotNetPublishBuilder WithProject(string project)
   {
@@ -141,7 +140,7 @@ public partial class DotNetPublishBuilder : ICommandBuilder<DotNetPublishBuilder
     return this;
   }
 
-  public CommandResult Build()
+  public override CommandResult Build()
   {
     List<string> arguments = new() { "publish" };
 
@@ -276,31 +275,6 @@ public partial class DotNetPublishBuilder : ICommandBuilder<DotNetPublishBuilder
     }
 
     DotNetBuildTelemetry.Tag("publish", Configuration, Properties, Project, CommandOptions.WorkingDirectory);
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions);
-  }
-
-  public async Task<int> RunAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().CaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().PassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> TtyPassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().TtyPassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<string> SelectAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().SelectAsync(cancellationToken).ConfigureAwait(false);
+    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
   }
 }

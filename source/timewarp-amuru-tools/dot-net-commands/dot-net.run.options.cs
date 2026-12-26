@@ -1,10 +1,9 @@
 #region Purpose
-// Target, launch, property, validation, artifacts-path, and timeout methods for the dotnet run builder.
+// Target, launch, property, and artifacts-path methods for the dotnet run builder.
 #endregion
 
 #region Design
 // Lives beside dot-net.run.cs as a partial of DotNetRunBuilder because that file is at its line limit (TWA0038).
-// WithStandardInput writes the StandardInput field declared on the other partial.
 #endregion
 
 namespace TimeWarp.Amuru;
@@ -64,41 +63,10 @@ public partial class DotNetRunBuilder
     return this;
   }
 
-  public DotNetRunBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetRunBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
-  }
-
   public DotNetRunBuilder WithArtifactsPath(string artifactsPath)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(artifactsPath);
     ArtifactsPath = artifactsPath;
-    return this;
-  }
-
-  public DotNetRunBuilder WithTimeout(TimeSpan timeout)
-  {
-    CommandOptions = CommandOptions.WithTimeout(timeout);
-    return this;
-  }
-
-  public DotNetRunBuilder WithTimeoutGracePeriod(TimeSpan gracePeriod)
-  {
-    CommandOptions = CommandOptions.WithTimeoutGracePeriod(gracePeriod);
-    return this;
-  }
-
-  public DotNetRunBuilder WithStandardInput(string input)
-  {
-    ArgumentNullException.ThrowIfNull(input);
-    StandardInput = input;
     return this;
   }
 }

@@ -344,7 +344,7 @@ await Shell.Builder("tool")
 ```
 
 ### GitHub CLI Spans
-`gh` emits no OpenTelemetry of its own. The `Gh` builders in `TimeWarp.Amuru.Tools` open one span per execution (`RunAsync`, `CaptureAsync`, `RunAndCaptureAsync`, `PassthroughAsync`, and the typed methods) on the `ActivitySource` named `Gh.ActivitySourceName` (`TimeWarp.Amuru.Gh`). Subscribe to it, for example in Nuru's `UseTelemetry` activity sources, and each `gh` call shows up as a child of your span, with `TRACEPARENT` naming it.
+`gh` emits no OpenTelemetry of its own. The `Gh` builders in `TimeWarp.Amuru.Tools` open one span per execution (all `CommandBuilder<TBuilder>` execution modes, including `TtyPassthroughAsync`, `SelectAsync` and streaming, plus the typed methods) on the `ActivitySource` named `Gh.ActivitySourceName` (`TimeWarp.Amuru.Gh`). Subscribe to it, for example in Nuru's `UseTelemetry` activity sources, and each `gh` call shows up as a child of your span, with `TRACEPARENT` naming it.
 
 | Builder | Command |
 |---------|---------|

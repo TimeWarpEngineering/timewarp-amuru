@@ -21,7 +21,7 @@ public static partial class DotNet
   }
 }
 
-public partial class DotNetRunBuilder : ICommandBuilder<DotNetRunBuilder>
+public partial class DotNetRunBuilder : CommandBuilder<DotNetRunBuilder>
 {
   private const string ProjectAndFileExclusiveMessage =
     "WithProject and WithFile cannot be used together. dotnet run rejects --project and --file on the same command.";
@@ -45,8 +45,6 @@ public partial class DotNetRunBuilder : ICommandBuilder<DotNetRunBuilder>
   private readonly Dictionary<string, string> Properties = [];
   private readonly Dictionary<string, string> EnvironmentVariables = [];
   private string[]? ProgramArguments;
-  private string? StandardInput;
-  private CommandOptions CommandOptions = new();
 
   public DotNetRunBuilder WithProject(string project)
   {
@@ -118,25 +116,13 @@ public partial class DotNetRunBuilder : ICommandBuilder<DotNetRunBuilder>
     return this;
   }
 
-  public DotNetRunBuilder WithWorkingDirectory(string directory)
-  {
-    CommandOptions = CommandOptions.WithWorkingDirectory(directory);
-    return this;
-  }
-
-  public DotNetRunBuilder WithEnvironmentVariable(string key, string? value)
-  {
-    CommandOptions = CommandOptions.WithEnvironmentVariable(key, value);
-    return this;
-  }
-
   public DotNetRunBuilder WithProcessEnvironmentVariable(string key, string value)
   {
     EnvironmentVariables[key] = value;
     return this;
   }
 
-  public CommandResult Build()
+  public override CommandResult Build()
   {
     if (!string.IsNullOrWhiteSpace(Project) && !string.IsNullOrWhiteSpace(File))
     {
@@ -253,30 +239,5 @@ public partial class DotNetRunBuilder : ICommandBuilder<DotNetRunBuilder>
     }
 
     return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
-  }
-
-  public async Task<int> RunAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().CaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().PassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> TtyPassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().TtyPassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<string> SelectAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().SelectAsync(cancellationToken).ConfigureAwait(false);
   }
 }

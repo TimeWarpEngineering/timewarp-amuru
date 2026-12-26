@@ -17,51 +17,25 @@ public static partial class DotNet
   }
 }
 
-public class DotNetToolBuilder
+public class DotNetToolBuilder : CommandBuilderOptions<DotNetToolBuilder>
 {
-  private CommandOptions CommandOptions = new();
-
-  public DotNetToolBuilder WithWorkingDirectory(string directory)
-  {
-    CommandOptions = CommandOptions.WithWorkingDirectory(directory);
-    return this;
-  }
-
-  public DotNetToolBuilder WithEnvironmentVariable(string key, string? value)
-  {
-    CommandOptions = CommandOptions.WithEnvironmentVariable(key, value);
-    return this;
-  }
-
-  public DotNetToolBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetToolBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
-  }
-
   public DotNetToolInstallBuilder Install(string packageId)
   {
-    return new DotNetToolInstallBuilder(packageId, CommandOptions);
+    return CopyStandardInput(new DotNetToolInstallBuilder(packageId, CommandOptions));
   }
 
   public DotNetToolUninstallBuilder Uninstall(string packageId)
   {
-    return new DotNetToolUninstallBuilder(packageId, CommandOptions);
+    return CopyStandardInput(new DotNetToolUninstallBuilder(packageId, CommandOptions));
   }
 
   public DotNetToolRunBuilder Run(string commandName)
   {
-    return new DotNetToolRunBuilder(commandName, CommandOptions);
+    return CopyStandardInput(new DotNetToolRunBuilder(commandName, CommandOptions));
   }
 
   public DotNetToolRestoreBuilder Restore()
   {
-    return new DotNetToolRestoreBuilder(CommandOptions);
+    return CopyStandardInput(new DotNetToolRestoreBuilder(CommandOptions));
   }
 }

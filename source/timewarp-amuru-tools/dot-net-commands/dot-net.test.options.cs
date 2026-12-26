@@ -1,5 +1,5 @@
 #region Purpose
-// Blame, property, validation, extra-argument, and timeout methods for the dotnet test builder.
+// Blame, property, and extra-argument methods for the dotnet test builder.
 #endregion
 
 #region Design
@@ -40,30 +40,6 @@ public partial class DotNetTestBuilder
     return this;
   }
 
-  public DotNetTestBuilder WithWorkingDirectory(string directory)
-  {
-    CommandOptions = CommandOptions.WithWorkingDirectory(directory);
-    return this;
-  }
-
-  public DotNetTestBuilder WithEnvironmentVariable(string key, string? value)
-  {
-    CommandOptions = CommandOptions.WithEnvironmentVariable(key, value);
-    return this;
-  }
-
-  public DotNetTestBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetTestBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
-  }
-
   public DotNetTestBuilder WithArguments(params string[]? arguments)
   {
     if (arguments is null)
@@ -77,18 +53,6 @@ public partial class DotNetTestBuilder
       ExtraArguments.Add(argument);
     }
 
-    return this;
-  }
-
-  public DotNetTestBuilder WithTimeout(TimeSpan timeout)
-  {
-    CommandOptions = CommandOptions.WithTimeout(timeout);
-    return this;
-  }
-
-  public DotNetTestBuilder WithTimeoutGracePeriod(TimeSpan gracePeriod)
-  {
-    CommandOptions = CommandOptions.WithTimeoutGracePeriod(gracePeriod);
     return this;
   }
 }

@@ -6,6 +6,7 @@
 // Every public member needs a caller in the org. Use Fzf.Builder().WithArgument for everything else.
 // Option flags live in Arguments. SelectWithFzf forwards that list and the builder's
 // CommandOptions (validation, working directory, environment) to the fzf stage.
+// WithStandardInput replaces previous text. FromInput appends newline-terminated items to it.
 // FromInput writes each item as its own stdin line. Echo is not used, so a value such as
 // "-n" stays data, and Windows does not need an echo executable.
 // SelectAsync reads LastOutput because the core string alone loses exit status and diagnostics.
@@ -22,37 +23,11 @@ public static class Fzf
   }
 }
 
-public class FzfBuilder
+public class FzfBuilder : CommandBuilder<FzfBuilder>
 {
-  private CommandOptions CommandOptions = new();
   private readonly List<string> Arguments = new();
-  private readonly List<string> InputItems = new();
 
   internal CommandOptions StageOptionsCommandOptions => CommandOptions;
-
-  public FzfBuilder WithWorkingDirectory(string directory)
-  {
-    CommandOptions = CommandOptions.WithWorkingDirectory(directory);
-    return this;
-  }
-
-  public FzfBuilder WithEnvironmentVariable(string key, string? value)
-  {
-    CommandOptions = CommandOptions.WithEnvironmentVariable(key, value);
-    return this;
-  }
-
-  public FzfBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public FzfBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
-  }
 
   public FzfBuilder WithArgument(string argument)
   {
@@ -68,13 +43,15 @@ public class FzfBuilder
 
   public FzfBuilder FromInput(params string[] items)
   {
-    InputItems.AddRange(items);
+    ArgumentNullException.ThrowIfNull(items);
+    AppendInput(items);
     return this;
   }
 
   public FzfBuilder FromInput(IEnumerable<string> items)
   {
-    InputItems.AddRange(items);
+    ArgumentNullException.ThrowIfNull(items);
+    AppendInput(items);
     return this;
   }
 
@@ -96,38 +73,12 @@ public class FzfBuilder
 
   public FzfBuilder WithPreview(string command) => WithArgument($"--preview={command}");
 
-  public CommandResult Build()
+  public override CommandResult Build()
   {
-    string? stdin = InputItems.Count == 0 ? null : BuildStdin(InputItems);
-    return Shell.Run("fzf", CopyArguments(), CommandOptions, stdin);
+    return Shell.Run("fzf", CopyArguments(), CommandOptions, StandardInput);
   }
 
-  public async Task<int> RunAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().CaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> RunAndCaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAndCaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().PassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> TtyPassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().TtyPassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<FzfSelection> SelectAsync(CancellationToken cancellationToken = default)
+  public new async Task<FzfSelection> SelectAsync(CancellationToken cancellationToken = default)
   {
     CommandResult commandResult = Build();
     await commandResult.SelectAsync(cancellationToken).ConfigureAwait(false);
@@ -145,7 +96,7 @@ public class FzfBuilder
 
   internal string[] CopyArguments() => [.. Arguments];
 
-  private static string BuildStdin(List<string> items)
+  private void AppendInput(IEnumerable<string> items)
   {
     StringBuilder stringBuilder = new();
     foreach (string item in items)
@@ -154,6 +105,14 @@ public class FzfBuilder
       stringBuilder.Append('\n');
     }
 
-    return stringBuilder.ToString();
+    if (stringBuilder.Length > 0)
+    {
+      if (!string.IsNullOrEmpty(StandardInput) && StandardInput[^1] != '\n')
+      {
+        stringBuilder.Insert(0, '\n');
+      }
+
+      StandardInput += stringBuilder.ToString();
+    }
   }
 }
