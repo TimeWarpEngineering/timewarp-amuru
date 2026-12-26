@@ -2,7 +2,7 @@
 
 ## Description
 
-Its only user, `ganda repo check-version`, has moved to the check in `TimeWarp.Nuru.DevCli`.
+Its only user, `ganda repo check-version`, now has its own copy of this code.
 
 ## Depends on
 
@@ -11,7 +11,7 @@ Its only user, `ganda repo check-version`, has moved to the check in `TimeWarp.N
 
 ## Checklist
 
-- [ ] **RR-gitrepo-11:** Delete `RepoCheckVersionService`, its interface and its test file. Ganda has moved to the check in `TimeWarp.Nuru.DevCli` by then.
+- [ ] **RR-gitrepo-11:** Delete `RepoCheckVersionService`, its interface and its test file. Ganda has its own copy by then (TimeWarpEngineering/timewarp-ganda#938).
 
 ## Constraints
 
