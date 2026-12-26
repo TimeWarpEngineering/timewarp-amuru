@@ -10,7 +10,7 @@ The tests compare command text and never ask the SDK, so they confirmed argument
 
 ## Checklist
 
-- [ ] **RR-dotnet-12:** Test the arguments of every builder that is left against the pinned SDK. For commands `dotnet` parses itself, set every option plus one that does not exist, and expect only the invented one to be refused. For commands that go to MSBuild, run them on a project file with empty targets and expect exit 0.
+- [x] **RR-dotnet-12:** Test the arguments of every builder that is left against the pinned SDK. For commands `dotnet` parses itself, set every option plus one that does not exist, and expect only the invented one to be refused. For commands that go to MSBuild, run them on a project file with empty targets and expect exit 0.
 
 ## Session
 
