@@ -3,7 +3,7 @@
 #endregion
 
 #region Design
-// Returns, ReturnsError, Throws, Delays, and TimesOut each register the setup. A delay-only chain is a real setup
+// Returns, ReturnsError, Throws, Delays, ProgramNotFound, and TimesOut each register the setup. A delay-only chain is a real setup
 // whose output is empty success. TimesOut forces the timeout result shape (exit 124, TimedOut).
 // A delay greater than or equal to the command Timeout is also a timeout. The same MockSetupData instance is stored,
 // so a later call overwrites fields and registers again.
@@ -61,6 +61,13 @@ public sealed class MockSetup
   public MockSetup Delays(TimeSpan delay)
   {
     mockSetupData.Delay = delay;
+    mockState.AddSetup(executable, arguments, mockSetupData);
+    return this;
+  }
+
+  public MockSetup ProgramNotFound()
+  {
+    mockSetupData.ProgramNotFound = true;
     mockState.AddSetup(executable, arguments, mockSetupData);
     return this;
   }

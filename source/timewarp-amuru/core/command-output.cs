@@ -30,6 +30,8 @@ public class CommandOutput
 
   public bool Success => ExitCode == 0;
 
+  public bool NotFound { get; init; }
+
   public bool TimedOut { get; init; }
 
   public TimeSpan RunTime { get; init; }

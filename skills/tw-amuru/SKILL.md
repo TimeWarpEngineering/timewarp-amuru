@@ -66,6 +66,7 @@ CommandOutput output = await Shell.Builder("git").WithArguments("log").CaptureAs
 
 _ = output.ExitCode;          // int - process exit code (CommandResult.NeverRanExitCode / -1 if it never ran)
 _ = output.Success;           // bool - true if ExitCode == 0
+_ = output.NotFound;          // bool - true when the executable was missing
 _ = output.TimedOut;          // bool - true when the grace period elapsed and the child was killed (exit 124)
 _ = output.RunTime;           // TimeSpan - zero for mocks and commands that never ran
 _ = output.Stdout;            // string - captured stdout (lazy, thread-safe)
@@ -309,6 +310,9 @@ CliConfiguration.Reset();
 ## Error Handling
 
 Default validation is `None`. A non-zero exit is reported on `CommandOutput.ExitCode` and `Success`. It is not thrown. `WithNoValidation()` states that default explicitly. `WithZeroExitCodeValidation()` opts into throwing. A command that never ran reports `CommandResult.NeverRanExitCode` (`-1`), not success.
+
+<!-- why: task 207 review M4, missing executable result -->
+For a missing executable, default validation returns `NotFound` true, exit -1 and the launch error in `Stderr`. Strict validation throws `Win32Exception`. `TtyPassthroughAsync` always returns the result. Use `CommandMock.Setup("tool").ProgramNotFound()` to simulate it.
 
 <!-- why: task 191 review M2, shared builder timeouts -->
 `WithTimeout(TimeSpan)` limits a command on `CommandOptions` and every builder through `CommandBuilderOptions<TBuilder>`. On expiry the graceful signal is sent (SIGINT / Ctrl+C), then the process tree is killed after `WithTimeoutGracePeriod` (default 5 seconds). A child that exits during that wait keeps its own exit code and `TimedOut` stays false. A descendant that keeps a pipe open does not hold the run past the armed deadline; that cut-off keeps the child's code. On Unix an unhandled SIGINT is exit 130 and is that exit, not a timeout. Default validation sets `CommandOutput.TimedOut` and exit `CommandResult.TimeoutExitCode` (124) only when the grace period elapses, and does not throw. Strict validation throws `TimeoutException` for that kill, and `CommandExecutionException` for any other non-zero code. Cancelling the caller's token still throws `OperationCanceledException` and does not set `TimedOut`. Windows non-console children do not receive SIGINT, so the grace period ends in the kill. See `documentation/developer/reference/command-execution.md`.

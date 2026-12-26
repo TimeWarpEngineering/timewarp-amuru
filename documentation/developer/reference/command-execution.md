@@ -34,6 +34,7 @@ Default validation (`None`) reports a timeout as a result. It does not throw.
 
 | Outcome | What the caller sees |
 | --- | --- |
+| Missing executable | For a missing executable, default validation returns `NotFound` true, exit -1 and the launch error in `Stderr`. Strict validation throws `Win32Exception`. `TtyPassthroughAsync` always returns the result. |
 | Grace period elapses, child killed, default validation | `CommandOutput.TimedOut` is true, `ExitCode` is `CommandResult.TimeoutExitCode` (124), `Success` is false |
 | Child exits during the grace period | The child's exit code, `TimedOut` false. A handled SIGINT that exits 0 is success. A handled SIGINT that exits 7 is exit 7 |
 | Direct child has already exited, and a descendant still holds a pipe when the armed deadline fires | The child's exit code, `TimedOut` false. The run ends at that deadline. An exit before the graceful signal keeps `Timeout` plus one grace period. A zero grace period leaves that deadline at `Timeout`. An exit during a positive grace period uses `Timeout` plus two grace periods |

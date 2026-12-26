@@ -92,25 +92,27 @@ namespace ShellBuilder_
       true.ShouldBeTrue();
     }
 
-    public static async Task FirstCommandFails_Should_Throw()
+    public static async Task FirstCommandMissing_Should_ReportNotFound()
     {
-      await Should.ThrowAsync<Exception>(async () =>
-        await Shell.Builder("nonexistentcommand12345")
-          .WithNoValidation()
-          .Pipe("grep", "anything")
-          .CaptureAsync()
-      );
+      CommandOutput commandOutput = await Shell.Builder("nonexistentcommand12345")
+        .WithNoValidation()
+        .Pipe("grep", "anything")
+        .CaptureAsync();
+
+      commandOutput.NotFound.ShouldBeTrue();
+      commandOutput.Stderr.ShouldContain("nonexistentcommand12345");
     }
 
-    public static async Task SecondCommandFails_Should_Throw()
+    public static async Task SecondCommandMissing_Should_ReportNotFound()
     {
-      await Should.ThrowAsync<Exception>(async () =>
-        await Shell.Builder("echo")
-          .WithArguments("test")
-          .WithNoValidation()
-          .Pipe("nonexistentcommand12345")
-          .CaptureAsync()
-      );
+      CommandOutput commandOutput = await Shell.Builder("echo")
+        .WithArguments("test")
+        .WithNoValidation()
+        .Pipe("nonexistentcommand12345")
+        .CaptureAsync();
+
+      commandOutput.NotFound.ShouldBeTrue();
+      commandOutput.Stderr.ShouldContain("nonexistentcommand12345");
     }
 
     public static async Task FindAndFilter_Should_ReturnCsFiles()

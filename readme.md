@@ -319,7 +319,7 @@ CommandOutput result = await Shell.Builder("").CaptureAsync();
 // result.Success == false, result.ExitCode == CommandResult.NeverRanExitCode
 ```
 
-Note: a **missing executable** (e.g. a typo'd command name) still throws at execution time — that is an environment error, not an exit code.
+A **missing executable** returns `NotFound == true`, `Success == false`, and `NeverRanExitCode` under default validation. `Stderr` contains the launch error. For calls that return only an exit code, text, or a stream, inspect `LastOutput` on the built `CommandResult`. Strict validation preserves the launch exception. TTY passthrough always reports the result.
 
 ### Cancellation and Timeouts
 ```csharp

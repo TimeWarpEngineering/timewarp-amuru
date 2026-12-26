@@ -120,13 +120,7 @@ public partial class CommandResult
 
         CliExecution cliExecution = await execution.ConfigureAwait(false);
         finished = true;
-        if (cliExecution.TimedOut)
-        {
-          RememberTimeout(string.Empty, string.Empty, cliExecution.RunTime, throwOnStrictTimeout: true);
-          yield break;
-        }
-
-        Remember(new CommandOutput(string.Empty, string.Empty, cliExecution.ExitCode) { RunTime = cliExecution.RunTime });
+        FinishCli(cliExecution, [], throwOnStrictTimeout: true);
       }
       finally
       {

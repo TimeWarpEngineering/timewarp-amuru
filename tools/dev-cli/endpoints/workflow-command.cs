@@ -581,18 +581,15 @@ public sealed partial class WorkflowCommand : ICommand<Unit>
 
       string headSha = headResultCommandOutput.Stdout.Trim();
 
-      CommandOutput runListResultCommandOutput;
-      try
-      {
-        runListResultCommandOutput = await Gh.Run().List()
-          .WithWorkflow("workflow.yml")
-          .WithCommit(headSha)
-          .WithStatus("success")
-          .WithJson("databaseId", "event", "headSha", "createdAt")
-          .WithNoValidation()
-          .CaptureAsync(CancellationToken.None);
-      }
-      catch (Win32Exception)
+      CommandOutput runListResultCommandOutput = await Gh.Run().List()
+        .WithWorkflow("workflow.yml")
+        .WithCommit(headSha)
+        .WithStatus("success")
+        .WithJson("databaseId", "event", "headSha", "createdAt")
+        .WithNoValidation()
+        .CaptureAsync(CancellationToken.None);
+
+      if (runListResultCommandOutput.NotFound)
       {
         return new LocateRunOutcome(LocateRunStatus.GhUnavailable, headSha, [], null);
       }
@@ -726,15 +723,7 @@ public sealed partial class WorkflowCommand : ICommand<Unit>
         dispatchGhApiBuilder = dispatchGhApiBuilder.WithEnvironmentVariable("GH_TOKEN", rebuildToken);
       }
 
-      int exitCode;
-      try
-      {
-        exitCode = await dispatchGhApiBuilder.RunAsync();
-      }
-      catch (Win32Exception)
-      {
-        exitCode = -1;
-      }
+      int exitCode = await dispatchGhApiBuilder.RunAsync();
 
       if (exitCode == 0)
       {
