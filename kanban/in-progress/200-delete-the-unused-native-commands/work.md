@@ -14,6 +14,7 @@ No repository of ours calls the native file commands, folder search, dry-run pre
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session af370aff-bc61-4d19-a6b0-418c21e90d58, max-turns 200, artifacts verdict.json — 2026-12-26T06:57:50Z
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Blocked — 2026-12-26T07:01:35Z
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T07:08:49Z
+- Implement oracle: implement-fix-3 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T07:13:52Z
 
 ## Results
 
@@ -21,21 +22,24 @@ Removed the unused Native file commands, Bash aliases, folder and glob traversal
 
 Nuru task [648](https://github.com/TimeWarpEngineering/timewarp-nuru/tree/master/kanban/to-do/648-remove-the-unused-amuru-native-file-system-import-from-runfiles) tracks removing the unused `TimeWarp.Amuru.Native.FileSystem` import in `runfiles/Directory.Build.props:15` before upgrading Amuru. Otherwise `aot-benchmark.cs` and `generate-internals-visible-to.cs` will fail with CS0234.
 
+Round 2 M3 removed the obsolete 533-line TWA0038 override for the 462-line ReplaceInFiles test. The analyzer and audit now both apply the default 500-line limit.
+
 ### How to validate
 
 - Smoke by running the commands below. Expect the single-file tests to pass, including rejection of a directory with a matching child file and preservation of that child's contents.
 - Round 1 M2 smoke check covered the shared test imports with all eight Native text runfiles. Expect 135 passing cases. The walk reserves the aggregate suite for PR CI.
-- `./bin/dev build` passed with zero warnings and errors.
+- `./bin/dev build` passed with zero warnings and errors after the round 2 fix.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/direct.select-string.cs` passed 11/11 after removing stale global imports.
-- `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/direct.replace-in-files.cs` passed 20/20 after the same fix.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/direct.replace-in-files.cs` passed 20/20 again with the default line limit in round 2.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.compare.cs` passed 10/10.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.cs` passed 23/23.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.follow.cs` passed 7/7.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.save.cs` passed 13/13.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.save.full-store.cs` passed 1/1.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/tail-parser.parse.cs` passed 50/50.
-- `ganda repo audit --fix` passed all 45 checks with no warnings after the merge of PR #188 resolved the source-file-line-cap failure.
+- `ganda repo audit --fix` passed all 45 checks with no warnings after the round 2 fix.
 
 ## Review
 
 - Round 1: Blocked — open M1, M2
+- Round 2: Blocked — open M3
