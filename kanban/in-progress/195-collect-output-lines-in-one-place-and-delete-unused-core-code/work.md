@@ -21,15 +21,21 @@ Collect output lines in one place and delete unused core code
 
 Checked task 173 decisions, T23, the disposition and the five boundary findings against this checkout after 178. The empty regions in command-result.cs were already gone. Removed the test that only enumerated AllCommandPaths and tested ClearCommandPath and Reset through actual command execution. Updated the README, skill and execution reference. The test CLI takes no files, so each changed runfile ran separately.
 
+The round 1 fix pass corrected the pipeline warning (M1), updated the capture design notes (M2) and ran six additional core test files (M3).
+
+## Spec corrections
+
+RR-docs-09 (M1) originally said “every mode connects stdout and stderr, because CliWrap makes a child fail when its output is not connected.” This applies to a standalone command or the final pipeline stage. Upstream stages leave stderr unconnected. Connecting it and adding a strict-validation regression test belong in a separate behavior change.
+
 ## Results
 
-Both capture modes now timestamp lines in callback order and preserve trailing blank lines. RunAndCaptureAsync also writes each line to the terminal. Relative command overrides survive directory changes, and script cleanup runs even when directory restoration fails. This beta removes CommandOutput.ToSummary, ToDetailedString and WriteToConsole, plus CliConfiguration.HasCustomPath and AllCommandPaths. The command design records why both CliWrap pipes must stay connected, replacing the obsolete experiments.
+Both capture modes now timestamp lines in callback order and preserve trailing blank lines. RunAndCaptureAsync also writes each line to the terminal. Relative command overrides survive directory changes, and script cleanup runs even when directory restoration fails. This beta removes CommandOutput.ToSummary, ToDetailedString and WriteToConsole, plus CliConfiguration.HasCustomPath and AllCommandPaths. The command design records why a standalone command or final pipeline stage needs both output pipes, replacing the obsolete experiments.
 
 ### How to validate
 
 Smoke — Run the commands below in order. The spaced-write test sends stderr first, pauses, then writes stdout and a blank line. The script test deletes the original directory before disposal.
 
-Expect — Both modes retain the same stream flags, sequence and final blank with distinct arrival times. The registered executable runs after changing directories and onExit runs once after a failed restore.
+Expect — Both modes retain the same stream flags, sequence and final blank with distinct arrival times. The registered executable runs after changing directories and onExit runs once after a failed restore. Check exit validation and passthrough behavior across modes, including preservation of output when a child exits during the timeout grace period.
 
 - `./bin/dev build` passed with zero warnings and errors.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/configuration/cli-configuration.clear-command-path.cs` passed 1/1.
@@ -37,4 +43,10 @@ Expect — Both modes retain the same stream flags, sequence and final blank wit
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/configuration/cli-configuration.set-command-path.cs` passed 5/5.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-result.large-output.cs` passed 5/5 after correcting TWA0023 names.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/script-support/script-context.from-entry-point.cs` passed 8/8 after correcting IDE0007.
-- `ganda repo audit --fix` passed all 45 checks with zero warnings.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.run-and-capture-async.cs` passed 3/3.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.run-async.cs` passed 1/1.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.select-async.cs` passed 5/5.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.passthrough-async.cs` passed 5/5.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.tty-passthrough-async.cs` passed 11/11.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.with-timeout.modes.cs` passed 14/14.
+- `ganda repo audit --fix` passed. The fix pass recorded 44 passes, zero failures and one kanban-landed notice for active walks 177 and 196.

@@ -7,7 +7,8 @@
 // - CommandExtensions builds commands; this class executes them.
 // - InternalCommand may be null, representing invalid construction or graceful degradation.
 // - NullCommandResult is a shared sentinel to avoid repeated null-instance allocation.
-// - Every CliWrap mode connects stdout and stderr because an unconnected output pipe can make a writing child fail.
+// - Each CliWrap mode connects stdout and stderr for a standalone command or the final pipeline stage.
+//   Upstream Pipe stages leave stderr unconnected, so a child that writes to it can fail.
 // - Execution modes intentionally separate common scripting cases:
 //   * RunAsync: stream to terminal
 //   * CaptureAsync: capture silently
