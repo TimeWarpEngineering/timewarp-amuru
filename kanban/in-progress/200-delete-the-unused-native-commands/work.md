@@ -33,12 +33,8 @@ Nuru task [648](https://github.com/TimeWarpEngineering/timewarp-nuru/tree/master
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.save.cs` passed 13/13.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.save.full-store.cs` passed 1/1.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/tail-parser.parse.cs` passed 50/50.
-- `ganda repo audit --fix` passed 45 checks during implementation. On the fix pass it passed 44 and failed source-file-line-cap. PR #188 removed the baseline entries for dot-net.new.cs, dot-net.nu-get.cs, dot-net.workload.cs and dot-net.cli-smoke.cs on master. This branch still contains those oversized files. Sync the branch with master before repeating the audit.
+- `ganda repo audit --fix` passed all 45 checks with no warnings after the merge of PR #188 resolved the source-file-line-cap failure.
 
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
-## Blocked
-
-2026-12-26: Sync the task branch with origin/master to incorporate PR #188, then rerun ganda repo audit --fix. This oracle cannot merge branches.
