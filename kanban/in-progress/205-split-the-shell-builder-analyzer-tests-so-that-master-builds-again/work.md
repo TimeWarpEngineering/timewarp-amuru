@@ -42,9 +42,14 @@ Smoke the two standalone files in sequence. Expect 19 general tests and 5 Git te
 - The review did not run the aggregate suite. The pull request CI is its first full run with the split.
 - Round 2, roster `general`, reviewed the master merge (571a98b) at 191092bc1e1ca4e102ef784d3f5211b15b218978. Findings: 0 bug, 0 suggestion, 0 nit. Disposition: `clean`. No targeted command was run.
 - Round 2 compared the three files with master's single file at 8ac4309: the same 24 test names and test code, with master's shorter Design comments kept. Pull request CI was still pending.
-- Files: `review/review-framework.md`, `review/round-1/`, `review/round-2/`.
+- Round 3, roster `general`, reviewed the second master merge (6eee2fe) at 6cc32c02da6a5153f465caec338e751816d83fd0. Findings: 0 bug, 0 suggestion, 0 nit. Disposition: `clean`. No targeted command was run.
+- Round 3 compared the three files with master's single file at 9cc4dd2: the same 24 test names and test code. The merge changed one call in the shared helper to master's single-line form.
+- Pull request CI run 51907214269 passed on 350c2fd, before this merge. Its aggregate suite passed 1125 tests, 24 of them in `Diagnostics_Given_`. CI on 6eee2fe was still pending.
+- Open merge conflict: origin/master at f427e86 (task 196) reworded the `GhSubVerbLaterInTheLine` Design comment in `shell-builder-analyzer.cs`. Keep the split and take master's wording for that one line.
+- Files: `review/review-framework.md`, `review/round-1/`, `review/round-2/`, `review/round-3/`.
 
 ## Review
 
 - Round 1: Done
 - Round 2: Done
+- Round 3: Done
