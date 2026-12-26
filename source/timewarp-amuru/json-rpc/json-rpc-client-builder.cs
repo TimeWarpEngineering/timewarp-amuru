@@ -54,6 +54,7 @@ public sealed class JsonRpcClientBuilder
 
   public async Task<JsonRpcClient> StartAsync(CancellationToken cancellationToken = default)
   {
+    cancellationToken.ThrowIfCancellationRequested();
     if (Interlocked.Exchange(ref Started, 1) != 0)
     {
       throw new InvalidOperationException("the JSON-RPC client is already started");

@@ -6,9 +6,9 @@ A command whose token is already cancelled still starts, so a `git push` can tak
 
 ## Checklist
 
-- [ ] **RR-core-02:** Call `cancellationToken.ThrowIfCancellationRequested()` once after the null-command check, before mock matching, on all three launch paths. Do the same as the first line of `JsonRpcClientBuilder.StartAsync`, before `Started` is set.
-- [ ] **RR-core-04:** Record `CommandOutput.Empty(NeverRanExitCode)` with `Remember` in the catch. Keep the empty return value: task 111-001 chose it on purpose.
-- [ ] **RR-core-01:** Call the same non-zero check from `CompleteMock` for every mode except TTY, using the existing `throwOnStrictTimeout` argument (rename it to cover both).
+- [x] **RR-core-02:** Call `cancellationToken.ThrowIfCancellationRequested()` once after the null-command check, before mock matching, on all three launch paths. Do the same as the first line of `JsonRpcClientBuilder.StartAsync`, before `Started` is set.
+- [x] **RR-core-04:** Record `CommandOutput.Empty(NeverRanExitCode)` with `Remember` in the catch. Keep the empty return value: task 111-001 chose it on purpose.
+- [x] **RR-core-01:** Call the same non-zero check from `CompleteMock` for every mode except TTY, using the existing `throwOnStrictTimeout` argument (rename it to cover both).
 
 ## Session
 
