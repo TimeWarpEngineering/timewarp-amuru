@@ -89,7 +89,7 @@
   Scope = "type",
   Target = "~T:DevCli.SelfInstallCommand.Handler")]
 
-namespace DevCli.Commands;
+namespace DevCli;
 
 [NuruRoute("workflow", Description = "Run full CI/CD pipeline")]
 public sealed partial class WorkflowCommand : ICommand<Unit>

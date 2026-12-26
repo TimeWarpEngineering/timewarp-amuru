@@ -8,6 +8,7 @@
 
 - .NET 11 SDK
 - TimeWarp.Amuru package
+- For the build examples, add `#:package TimeWarp.Amuru.Tools@*-*` alongside the core package directive.
 
 ## Basic Usage
 
@@ -15,7 +16,7 @@
 
 ```csharp
 #!/usr/bin/dotnet --
-#:package TimeWarp.Amuru
+#:package TimeWarp.Amuru@*-*
 
 using TimeWarp.Amuru;
 
@@ -27,7 +28,8 @@ using (var context = ScriptContext.FromEntryPoint())
     
     // Your script operations here
     // Working directory is the script's directory
-    var files = await Shell.Builder("ls").GetLinesAsync();
+    var output = await Shell.Builder("ls").CaptureAsync();
+    var files = output.GetStdoutLines();
 }
 // Original directory automatically restored
 ```
@@ -42,7 +44,7 @@ When your script needs to work from a different directory relative to the script
 using (var context = ScriptContext.FromRelativePath(".."))
 {
     // Now working from parent directory
-    await Shell.Builder("dotnet", "build").ExecuteAsync();
+    await DotNet.Build().RunAsync();
 }
 // Original directory restored
 ```
@@ -61,7 +63,7 @@ using (var context = ScriptContext.FromEntryPoint(
     }))
 {
     // Your script work
-    if (error)
+    if (args.Contains("--fail"))
         Environment.Exit(1); // Cleanup still runs!
 }
 ```
@@ -102,7 +104,7 @@ using (var context = ScriptContext.FromRelativePath(".."))
 {
     await DotNet.Build()
         .WithProject("./Source/Project.csproj")
-        .ExecuteAsync();
+        .RunAsync();
 }
 ```
 
@@ -110,13 +112,13 @@ using (var context = ScriptContext.FromRelativePath(".."))
 ```csharp
 using (var context = ScriptContext.FromEntryPoint())
 {
-    var testFiles = await Shell.Builder("find")
+    var output = await Shell.Builder("find")
         .WithArguments(".", "-name", "*.Test.cs")
-        .GetLinesAsync();
+        .CaptureAsync();
         
-    foreach (var test in testFiles)
+    foreach (var test in output.GetStdoutLines())
     {
-        await Shell.Builder(test).ExecuteAsync();
+        await Shell.Builder(test).RunAsync();
     }
 }
 ```
@@ -137,5 +139,5 @@ using (var context = ScriptContext.FromEntryPoint())
 
 ## See Also
 
-- [How to Use AppContext Extensions](HowToUseAppContextExtensions.md)
+- [How to Use AppContext Extensions](how-to-use-app-context-extensions.md)
 - [.NET file-based apps](https://learn.microsoft.com/dotnet/core/sdk/file-based-apps)

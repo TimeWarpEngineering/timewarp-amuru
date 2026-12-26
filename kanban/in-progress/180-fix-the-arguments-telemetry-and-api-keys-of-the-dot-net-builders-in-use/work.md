@@ -50,6 +50,17 @@ Tool runs separate tool arguments from SDK options. DotNet.Run removes WithForce
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.nuget.cs` passed all 18 tests on Linux.
 - `ganda repo audit --fix` passed 44 checks with zero failures and one notice for the live task 184 worktree.
 
+### Fix pass 3
+
+Merged origin/master at 7b9e697 into the task branch. Kept the three DotNetRunBuilder removals and both entries for the Git.WorktreeAddNewBranchAsync signature change.
+
+- Smoke with the runfiles below. Expect the Run options to match the API baseline and both tracked and untracked worktree commands to map to the Git helper.
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.run.cs` passed 13 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/git-commands/git.worktree-add-new-branch.cs` passed 5 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed 24 tests after shortening Design comments to resolve TWA0038.
+- `ganda repo audit --fix` passed 44 checks with zero failures and one notice for the live task 186 worktree.
+
 ### Review
 
 - Round 1 (effort 2, roster `general`, commit 05a5586): not disposed, fix pass needed. Open: M1 bug (no test proves the API keys reach the child process), M2 suggestion (telemetry docs do not mention the events or the cleared tags), M3 nit (Design regions miss the query skip and the key variables). Wontfix: M4 nit (constructed, an empty key sets an empty variable). Findings are in `review/round-1/`.

@@ -214,9 +214,11 @@ public static class GitHelperTable
       [L("worktree"), L("add"), AnyValueArgumentSlot, AnyValueArgumentSlot]),
     new(
       "WorktreeAddNewBranchAsync",
-      "worktree add -b <branch> <path>",
+      "worktree add [--no-track] -b <branch> <path> [<start>]",
       [L("worktree"), L("add"), L("-b"), AnyValueArgumentSlot, AnyValueArgumentSlot],
-      [L("worktree"), L("add"), L("-b"), AnyValueArgumentSlot, AnyValueArgumentSlot, AnyValueArgumentSlot]),
+      [L("worktree"), L("add"), L("-b"), AnyValueArgumentSlot, AnyValueArgumentSlot, AnyValueArgumentSlot],
+      [L("worktree"), L("add"), L("--no-track"), L("-b"), AnyValueArgumentSlot, AnyValueArgumentSlot],
+      [L("worktree"), L("add"), L("--no-track"), L("-b"), AnyValueArgumentSlot, AnyValueArgumentSlot, AnyValueArgumentSlot]),
     new(
       "WorktreeListPorcelainAsync",
       "worktree list --porcelain",

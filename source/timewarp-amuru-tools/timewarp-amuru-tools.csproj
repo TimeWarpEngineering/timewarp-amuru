@@ -5,7 +5,6 @@
     <Description>Fluent builders for common CLI tools (dotnet, gh, git, fzf) plus TimeWarp repo services, built on TimeWarp.Amuru</Description>
     <PackageTags>cli;scripting;fluent;dotnet;gh;github;git;fzf;amuru</PackageTags>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
-    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
