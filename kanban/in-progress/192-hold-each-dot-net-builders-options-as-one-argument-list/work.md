@@ -12,6 +12,7 @@ Hold each DotNet builder's options as one argument list
 2026-12-26. Read task 173 decisions, T20 and the four DotNet findings. Checked the remaining builders after tasks 180 and 191.
 
 Checked the 21 changed command expectations against the fluent calls. Project and template positionals still lead, while forwarded arguments follow typed options. The telemetry guide already includes msbuild. The first build flagged IDE2003 and CA1307. Fixed the spacing and used a character pattern for joined switches.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T07:58:01Z
 
 ## Results
 
