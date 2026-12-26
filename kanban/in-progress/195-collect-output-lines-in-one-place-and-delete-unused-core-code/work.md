@@ -17,7 +17,7 @@ Collect output lines in one place and delete unused core code
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3
-
+- Round 2: Done
 ## Notes
 
 Checked task 173 decisions, T23, the disposition and the five boundary findings against this checkout after 178. The empty regions in command-result.cs were already gone. Removed the test that only enumerated AllCommandPaths and tested ClearCommandPath and Reset through actual command execution. Updated the README, skill and execution reference. The test CLI takes no files, so each changed runfile ran separately.
@@ -51,3 +51,9 @@ Expect — Both modes retain the same stream flags, sequence and final blank wit
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.tty-passthrough-async.cs` passed 11/11.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.with-timeout.modes.cs` passed 14/14.
 - `ganda repo audit --fix` passed. The fix pass recorded 44 passes, zero failures and one kanban-landed notice for active walks 177 and 196.
+
+### Review disposition
+
+Clean after two rounds, effort 3 then effort 1, with one general reviewer. Final counts: 0 open, 3 fixed (M1 bug, M2 nit, M3 suggestion), 0 wontfix. The rounds are in `review/round-1/` and `review/round-2/`, and the budget is in `review/review-framework.md`.
+
+Connecting stderr on upstream pipeline stages is a separate behavior change with no card yet.
