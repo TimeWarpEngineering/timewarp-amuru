@@ -199,12 +199,13 @@ public partial class CommandResult
     "RCS1075",
     Justification = "Swallowing is the contract: the callback must never throw."
   )]
-  private static void TryKill(Process process)
+  private static void TryKill(Process process, Action? noteSignal = null)
   {
     try
     {
       if (!process.HasExited)
       {
+        noteSignal?.Invoke();
         process.Kill(entireProcessTree: true);
       }
     }
@@ -223,7 +224,7 @@ public partial class CommandResult
     "RCS1075",
     Justification = "Swallowing is the contract: the callback must never throw."
   )]
-  private static void TryInterrupt(Process process)
+  private static void TryInterrupt(Process process, Action noteSignal)
   {
     try
     {
@@ -234,6 +235,7 @@ public partial class CommandResult
 
       if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
       {
+        noteSignal();
         _ = NativeSignals.Kill(process.Id, NativeSignals.Interrupt);
       }
     }
@@ -293,11 +295,10 @@ public partial class CommandResult
   {
     private readonly CancellationToken CallerTokenCancellationToken;
     private readonly CancellationToken AbandonTokenCancellationToken;
-    private readonly TimeSpan Grace;
+    private readonly CommandTimeout CommandTimeout;
     private readonly CancellationTokenSource? GracefulSourceCancellationTokenSource;
     private readonly CancellationTokenSource? ForcefulDelaySourceCancellationTokenSource;
     private readonly CancellationTokenSource? LinkedForcefulSourceCancellationTokenSource;
-    private readonly TimeSpan Limit;
     private readonly long StartedTimestamp;
     private int ChildExitedBeforeDeadlineFlag;
 
@@ -316,7 +317,7 @@ public partial class CommandResult
       HasTimeout
       && !CallerTokenCancellationToken.IsCancellationRequested
       && ((ForcefulDelaySourceCancellationTokenSource?.IsCancellationRequested ?? false)
-        || (Grace == TimeSpan.Zero && GracefulSignaled));
+        || (CommandTimeout.Grace == TimeSpan.Zero && GracefulSignaled));
 
     public bool ChildExitedBeforeDeadline => Volatile.Read(ref ChildExitedBeforeDeadlineFlag) == 1;
 
@@ -334,7 +335,7 @@ public partial class CommandResult
           return;
         }
 
-        if (Grace <= TimeSpan.Zero)
+        if (CommandTimeout.Grace <= TimeSpan.Zero)
         {
           if (!GracefulSignaled)
           {
@@ -346,7 +347,7 @@ public partial class CommandResult
 
         if (GracefulSignaled)
         {
-          TimeSpan target = AddGrace(AddGrace(Limit, Grace), Grace);
+          TimeSpan target = AddGrace(AddGrace(CommandTimeout.Limit, CommandTimeout.Grace), CommandTimeout.Grace);
           TimeSpan elapsed = Stopwatch.GetElapsedTime(StartedTimestamp);
           TimeSpan remaining = target - elapsed;
           if (remaining > TimeSpan.Zero)
@@ -366,17 +367,14 @@ public partial class CommandResult
     }
 
     public TimeoutSession(
-      TimeSpan? timeout,
-      TimeSpan grace,
+      CommandTimeout? commandTimeout,
       CancellationToken callerTokenCancellationToken,
       CancellationToken abandonTokenCancellationToken = default)
     {
       CallerTokenCancellationToken = callerTokenCancellationToken;
       AbandonTokenCancellationToken = abandonTokenCancellationToken;
-      Grace = grace;
-      if (timeout is not TimeSpan limit)
+      if (commandTimeout is not CommandTimeout windowCommandTimeout)
       {
-        Limit = TimeSpan.Zero;
         StartedTimestamp = 0;
         GracefulTokenCancellationToken = CancellationToken.None;
         ForcefulTokenCancellationToken = callerTokenCancellationToken;
@@ -384,10 +382,10 @@ public partial class CommandResult
       }
 
       HasTimeout = true;
-      Limit = limit;
+      CommandTimeout = windowCommandTimeout;
       StartedTimestamp = Stopwatch.GetTimestamp();
-      GracefulSourceCancellationTokenSource = new CancellationTokenSource(limit);
-      ForcefulDelaySourceCancellationTokenSource = new CancellationTokenSource(AddGrace(limit, grace));
+      GracefulSourceCancellationTokenSource = new CancellationTokenSource(CommandTimeout.Limit);
+      ForcefulDelaySourceCancellationTokenSource = new CancellationTokenSource(AddGrace(CommandTimeout.Limit, CommandTimeout.Grace));
       LinkedForcefulSourceCancellationTokenSource = abandonTokenCancellationToken.CanBeCanceled
         ? CancellationTokenSource.CreateLinkedTokenSource(callerTokenCancellationToken, ForcefulDelaySourceCancellationTokenSource.Token, abandonTokenCancellationToken)
         : CancellationTokenSource.CreateLinkedTokenSource(callerTokenCancellationToken, ForcefulDelaySourceCancellationTokenSource.Token);
