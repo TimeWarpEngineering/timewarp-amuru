@@ -74,7 +74,7 @@ namespace DotNet_
         .WithOperatingSystem("linux")
         .WithNoRestore()
         .WithNoBuild()
-        .WithVerbosity("minimal")
+        .WithVerbosity(Verbosity.Minimal)
         .WithFilter("TestCategory=Integration")
         .WithLogger("trx")
         .WithLogger("html")

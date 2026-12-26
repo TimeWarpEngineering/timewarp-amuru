@@ -23,11 +23,15 @@ public sealed class GhPrCommand
 
   public GhPrViewBuilder View() => new($"{Verb} view", null);
 
+  public GhPrViewBuilder View(int number) => View(number.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
   public GhPrViewBuilder View(string selector) => new($"{Verb} view", selector);
 
   public GhPrCreateBuilder Create() => new($"{Verb} create");
 
   public GhPrMergeBuilder Merge() => new($"{Verb} merge", null);
+
+  public GhPrMergeBuilder Merge(int number) => Merge(number.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
   public GhPrMergeBuilder Merge(string selector) => new($"{Verb} merge", selector);
 }

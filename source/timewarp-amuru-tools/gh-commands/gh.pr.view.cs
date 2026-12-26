@@ -10,12 +10,12 @@ public sealed class GhPrViewBuilder : GhJsonCommandBuilder<GhPrViewBuilder>
 
   internal GhPrViewBuilder(string command, string? selector) : base(command)
   {
-    Selector = selector;
+    Selector = ValidateSelector(selector);
   }
 
   private protected override void AppendVerbArguments(List<string> arguments)
   {
-    if (!string.IsNullOrWhiteSpace(Selector))
+    if (Selector is not null)
     {
       arguments.Add(Selector);
     }

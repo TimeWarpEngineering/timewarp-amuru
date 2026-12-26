@@ -14,6 +14,7 @@ public sealed class GhIssueListBuilder : GhListCommandBuilder<GhIssueListBuilder
 
   public GhIssueListBuilder WithLabel(string label)
   {
+    ArgumentException.ThrowIfNullOrWhiteSpace(label);
     Labels.Add(label);
     return this;
   }

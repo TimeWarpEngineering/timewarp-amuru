@@ -32,8 +32,7 @@ namespace Gh_
         .WithCommit("abc123")
         .WithRepo("TimeWarpEngineering/timewarp-amuru")
         .WithJson("databaseId", "event")
-        .WithJson("event", "headSha")
-        .WithJq(".[0].databaseId")
+        .WithJson(["event", "headSha"], ".[0].databaseId")
         .WithLimit(5)
         .ToArguments()
         .ShouldBe(
@@ -61,7 +60,7 @@ namespace Gh_
 
     public static async Task RunDownload_Should_PutRunIdFirst()
     {
-      Gh.Run().Download("123456789")
+      Gh.Run().Download(123456789L)
         .WithName("Packages-3.0.0")
         .WithName("Logs")
         .WithDirectory("artifacts/packages")
@@ -167,12 +166,27 @@ namespace Gh_
       await Task.CompletedTask;
     }
 
+    public static async Task BlankSelectors_Should_ThrowAndEmptyText_Should_PassThrough()
+    {
+      Should.Throw<ArgumentException>(() => Gh.Pr().View(""));
+      Should.Throw<ArgumentException>(() => Gh.Pr().Merge(" "));
+      Should.Throw<ArgumentException>(() => Gh.Pr().Create().WithHead(""));
+      Should.Throw<ArgumentException>(() => Gh.Pr().Create().WithBase(" "));
+      Should.Throw<ArgumentException>(() => Gh.Run().List().WithCommit(""));
+      Should.Throw<ArgumentException>(() => Gh.Run().List().WithBranch(" "));
+      Should.Throw<ArgumentException>(() => Gh.Run().List().WithRepo(""));
+      Should.Throw<ArgumentException>(() => Gh.Run().List().WithJson([], ".id"));
+      Gh.Pr().Create().WithTitle("").WithBody("").ToArguments().ShouldBe(["pr", "create", "--title", "", "--body", ""]);
+      Gh.Pr().View("feature").ToArguments().ShouldBe(["pr", "view", "feature"]);
+
+      await Task.CompletedTask;
+    }
+
     public static async Task PrView_Should_EmitSelectorAndJson()
     {
-      Gh.Pr().View("42")
+      Gh.Pr().View(42)
         .WithRepo("o/r")
-        .WithJson("state", "mergeStateStatus")
-        .WithJq(".state")
+        .WithJson(["state", "mergeStateStatus"], ".state")
         .ToArguments()
         .ShouldBe(["pr", "view", "42", "--repo", "o/r", "--json", "state,mergeStateStatus", "--jq", ".state"]);
 
@@ -204,7 +218,7 @@ namespace Gh_
 
     public static async Task PrMerge_Should_EmitMergeOptions()
     {
-      Gh.Pr().Merge("42")
+      Gh.Pr().Merge(42)
         .WithMergeCommit()
         .WithAuto()
         .WithRepo("o/r")

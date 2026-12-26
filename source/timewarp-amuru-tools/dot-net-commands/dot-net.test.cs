@@ -49,9 +49,9 @@ public class DotNetTestBuilder : CommandBuilder<DotNetTestBuilder>
     return DotNetArguments.Set(this, "--artifacts-path", artifactsPath);
   }
 
-  public DotNetTestBuilder WithVerbosity(string verbosity) => DotNetArguments.Set(this, "--verbosity", verbosity);
+  public DotNetTestBuilder WithVerbosity(Verbosity verbosity) => DotNetArguments.SetMode(this, "--verbosity", verbosity);
 
-  public DotNetTestBuilder WithTerminalLogger(string mode) => DotNetArguments.Set(this, "--tl:", mode);
+  public DotNetTestBuilder WithTerminalLogger(TerminalLoggerMode terminalLoggerMode) => DotNetArguments.SetMode(this, "--tl:", terminalLoggerMode);
 
   public DotNetTestBuilder WithFilter(string filter) => DotNetArguments.Set(this, "--filter", filter);
 

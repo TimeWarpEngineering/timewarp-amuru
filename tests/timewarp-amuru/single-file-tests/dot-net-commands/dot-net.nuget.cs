@@ -51,10 +51,11 @@ namespace DotNet_
 
     public static async Task Locals_Should_BuildLocalsCommands()
     {
-      string clearCommand = DotNet.NuGet().Locals().Clear(NuGetCacheType.HttpCache).Build().ToCommandString();
-      string listCommand = DotNet.NuGet().Locals().List(NuGetCacheType.GlobalPackages).Build().ToCommandString();
+      DotNetNuGetLocalsBuilder dotNetNuGetLocalsBuilder = DotNet.NuGet().Locals();
+      DotNetNuGetLocalsCommand dotNetNuGetLocalsCommand = dotNetNuGetLocalsBuilder.Clear(NuGetCacheType.HttpCache);
+      string listCommand = dotNetNuGetLocalsBuilder.List(NuGetCacheType.GlobalPackages).Build().ToCommandString();
 
-      clearCommand.ShouldBe("dotnet nuget locals http-cache --clear");
+      dotNetNuGetLocalsCommand.Build().ToCommandString().ShouldBe("dotnet nuget locals http-cache --clear");
       listCommand.ShouldBe("dotnet nuget locals global-packages --list");
 
       await Task.CompletedTask;

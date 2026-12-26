@@ -57,7 +57,7 @@ public sealed class VerifySamplesCommand : ICommand<Unit>
 
         int exitCode = await DotNet.Build(sampleFile)
           .WithConfiguration("Release")
-          .WithVerbosity("minimal")
+          .WithVerbosity(Verbosity.Minimal)
           .WithNoValidation()
           .RunAsync(cancellationToken);
 

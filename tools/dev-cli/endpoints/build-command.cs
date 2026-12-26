@@ -36,7 +36,7 @@ public sealed class BuildCommand : ICommand<Unit>
 
       int exitCode = await DotNet.Build(solutionPath)
         .WithConfiguration("Release")
-        .WithVerbosity("minimal")
+        .WithVerbosity(Verbosity.Minimal)
         .WithNoValidation()
         .RunAsync(cancellationToken);
 

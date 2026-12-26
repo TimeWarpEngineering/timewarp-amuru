@@ -106,7 +106,7 @@ namespace DotNet_
         .WithProperty("PublishProfile", "Production")
         .WithProperty("EnvironmentName", "Staging")
         .WithSource("https://api.nuget.org/v3/index.json")
-        .WithVerbosity("minimal")
+        .WithVerbosity(Verbosity.Minimal)
         .Build()
         .ToCommandString();
 

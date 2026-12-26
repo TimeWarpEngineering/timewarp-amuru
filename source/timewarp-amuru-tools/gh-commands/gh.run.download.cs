@@ -17,6 +17,7 @@ public sealed class GhRunDownloadBuilder : GhRepoCommandBuilder<GhRunDownloadBui
 
   public GhRunDownloadBuilder WithName(string name)
   {
+    ArgumentException.ThrowIfNullOrWhiteSpace(name);
     Names.Add(name);
     return this;
   }
@@ -29,7 +30,7 @@ public sealed class GhRunDownloadBuilder : GhRepoCommandBuilder<GhRunDownloadBui
 
   private protected override void AppendVerbArguments(List<string> arguments)
   {
-    if (!string.IsNullOrWhiteSpace(RunId))
+    if (RunId is not null)
     {
       arguments.Add(RunId);
     }

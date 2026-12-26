@@ -86,8 +86,8 @@ namespace DotNet_
         .WithProject("test.csproj")
         .WithWorkingDirectory("/tmp")
         .WithEnvironmentVariable("PACK_ENV", "production")
-        .WithVerbosity("detailed")
-        .WithTerminalLogger("on")
+        .WithVerbosity(Verbosity.Detailed)
+        .WithTerminalLogger(TerminalLoggerMode.On)
         .Build()
         .ToCommandString();
 

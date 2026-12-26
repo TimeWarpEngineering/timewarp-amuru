@@ -53,7 +53,7 @@ namespace DotNet_
         .WithConfiguration("Debug")
         .WithFramework("net11.0")
         .WithOutput("bin/Debug")
-        .WithVerbosity("minimal")
+        .WithVerbosity(Verbosity.Minimal)
         .Build()
         .ToCommandString();
 
@@ -85,7 +85,7 @@ namespace DotNet_
         .WithProject("test.csproj")
         .WithWorkingDirectory("/tmp")
         .WithEnvironmentVariable("CLEAN_ENV", "test")
-        .WithVerbosity("quiet")
+        .WithVerbosity(Verbosity.Quiet)
         .Build()
         .ToCommandString();
 

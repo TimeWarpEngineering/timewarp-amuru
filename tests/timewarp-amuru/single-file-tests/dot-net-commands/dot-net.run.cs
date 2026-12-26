@@ -38,7 +38,7 @@ namespace DotNet_
     public static async Task FluentConfiguration_Should_BuildCompleteCommand()
     {
       string command = DotNet.Run()
-        .WithProject("test.csproj")
+        .WithTarget(RunTarget.Project("test.csproj"))
         .WithConfiguration("Debug")
         .WithFramework("net11.0")
         .WithNoRestore()
@@ -54,11 +54,11 @@ namespace DotNet_
     public static async Task MethodChaining_Should_BuildCompleteCommand()
     {
       string command = DotNet.Run()
-        .WithProject("test.csproj")
+        .WithTarget(RunTarget.Project("test.csproj"))
         .WithConfiguration("Release")
         .WithNoRestore()
         .WithNoBuild()
-        .WithVerbosity("minimal")
+        .WithVerbosity(Verbosity.Minimal)
         .WithArguments("arg1", "arg2")
         .Build()
         .ToCommandString();
@@ -71,7 +71,7 @@ namespace DotNet_
     public static async Task WorkingDirectoryAndEnvVars_Should_NotAppearInCommandString()
     {
       string command = DotNet.Run()
-        .WithProject("test.csproj")
+        .WithTarget(RunTarget.Project("test.csproj"))
         .WithWorkingDirectory("/tmp")
         .WithEnvironmentVariable("TEST_VAR", "test_value")
         .Build()
@@ -85,12 +85,12 @@ namespace DotNet_
     public static async Task ExtendedOptions_Should_IncludeAllOptions()
     {
       string command = DotNet.Run()
-        .WithProject("test.csproj")
+        .WithTarget(RunTarget.Project("test.csproj"))
         .WithArchitecture("x64")
         .WithOperatingSystem("linux")
         .WithLaunchProfile("Development")
         .WithInteractive()
-        .WithTerminalLogger("auto")
+        .WithTerminalLogger(TerminalLoggerMode.Auto)
         .WithProperty("Configuration", "Debug")
         .WithProperty("Platform", "AnyCPU")
         .WithProcessEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Development")
@@ -106,7 +106,7 @@ namespace DotNet_
     public static async Task WithFile_Should_IncludeFileOption()
     {
       string command = DotNet.Run()
-        .WithFile("app.cs")
+        .WithTarget(RunTarget.File("app.cs"))
         .Build()
         .ToCommandString();
 
@@ -115,15 +115,12 @@ namespace DotNet_
       await Task.CompletedTask;
     }
 
-    public static async Task WithProjectAndWithFile_Should_Throw()
+    public static async Task LastTarget_Should_ReplacePreviousTarget()
     {
-      DotNetRunBuilder dotNetRunBuilder = DotNet.Run().WithProject("test.csproj");
-
-      Should.Throw<InvalidOperationException>(() => dotNetRunBuilder.WithFile("app.cs"));
-
-      DotNetRunBuilder fileBuilderDotNetRunBuilder = DotNet.Run().WithFile("app.cs");
-
-      Should.Throw<InvalidOperationException>(() => fileBuilderDotNetRunBuilder.WithProject("test.csproj"));
+      DotNet.Run().WithTarget(RunTarget.Project("test.csproj")).WithTarget(RunTarget.File("app.cs"))
+        .Build().ToCommandString().ShouldBe("dotnet run --file app.cs");
+      Should.Throw<ArgumentException>(() => RunTarget.File(" "));
+      Should.Throw<ArgumentOutOfRangeException>(() => DotNet.Run().WithVerbosity((Verbosity)999));
 
       await Task.CompletedTask;
     }
@@ -131,7 +128,7 @@ namespace DotNet_
     public static async Task NonExistentProject_Should_BuildValidCommand()
     {
       string command = DotNet.Run()
-        .WithProject("nonexistent.csproj")
+        .WithTarget(RunTarget.Project("nonexistent.csproj"))
         .WithConfiguration("Debug")
         .WithNoRestore()
         .Build()
@@ -145,7 +142,7 @@ namespace DotNet_
     public static async Task WithNoCacheAndArtifactsPath_Should_IncludeFlags()
     {
       string command = DotNet.Run()
-        .WithFile("app.cs")
+        .WithTarget(RunTarget.File("app.cs"))
         .WithNoCache()
         .WithArtifactsPath("artifacts/owned")
         .WithArguments("--repo", "src")
@@ -197,7 +194,7 @@ namespace DotNet_
           .Returns("ran");
 
         CommandOutput commandOutput = await DotNet.Run()
-          .WithFile("app.cs")
+          .WithTarget(RunTarget.File("app.cs"))
           .WithTimeout(TimeSpan.FromMilliseconds(200))
           .WithTimeoutGracePeriod(TimeSpan.Zero)
           .Build()

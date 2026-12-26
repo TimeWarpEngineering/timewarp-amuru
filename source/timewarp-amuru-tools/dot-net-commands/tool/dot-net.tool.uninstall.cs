@@ -3,8 +3,8 @@
 #endregion
 
 #region Design
-// The package id is positional. Location flags match install: global, local, or tool-path,
-// plus an optional manifest path.
+// The package id is positional. Location flags match install: global, local, or tool-path.
+// Only a local tool can specify a manifest.
 #endregion
 
 namespace TimeWarp.Amuru;
@@ -20,13 +20,11 @@ public class DotNetToolUninstallBuilder : CommandBuilder<DotNetToolUninstallBuil
     CommandOptions = options;
   }
 
-  public DotNetToolUninstallBuilder Global() => DotNetArguments.Flag(this, "--global", "scope");
-
-  public DotNetToolUninstallBuilder Local() => DotNetArguments.Flag(this, "--local", "scope");
-
-  public DotNetToolUninstallBuilder WithToolPath(string toolPath) => DotNetArguments.Set(this, "--tool-path", toolPath);
-
-  public DotNetToolUninstallBuilder WithToolManifest(string toolManifest) => DotNetArguments.Set(this, "--tool-manifest", toolManifest);
+  public DotNetToolUninstallBuilder WithLocation(ToolLocation toolLocation)
+  {
+    ArgumentNullException.ThrowIfNull(toolLocation);
+    return toolLocation.Apply(this, DotNetArguments);
+  }
 
   public override CommandResult Build()
   {

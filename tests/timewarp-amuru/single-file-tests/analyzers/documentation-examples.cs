@@ -78,7 +78,7 @@ namespace DocumentationExamples_
         }
 
         count.ShouldBeGreaterThan(0);
-        CommandOutput commandOutput = await DotNet.Build(project).WithVerbosity("quiet").CaptureAsync();
+        CommandOutput commandOutput = await DotNet.Build(project).WithVerbosity(Verbosity.Quiet).CaptureAsync();
         commandOutput.ExitCode.ShouldBe(0, commandOutput.Combined);
       }
       finally

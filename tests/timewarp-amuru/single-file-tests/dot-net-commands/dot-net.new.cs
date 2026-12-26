@@ -67,7 +67,7 @@ namespace DotNet_
         .WithOutput("./web-output")
         .WithTemplateArg("--framework")
         .WithTemplateArg("net11.0")
-        .WithVerbosity("detailed")
+        .WithVerbosity(Verbosity.Detailed)
         .WithNoUpdateCheck()
         .WithDiagnostics()
         .Build()

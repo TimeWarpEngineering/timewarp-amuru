@@ -51,9 +51,9 @@ public class DotNetPublishBuilder : CommandBuilder<DotNetPublishBuilder>
     return DotNetArguments.Set(this, "--artifacts-path", artifactsPath);
   }
 
-  public DotNetPublishBuilder WithVerbosity(string verbosity) => DotNetArguments.Set(this, "--verbosity", verbosity);
+  public DotNetPublishBuilder WithVerbosity(Verbosity verbosity) => DotNetArguments.SetMode(this, "--verbosity", verbosity);
 
-  public DotNetPublishBuilder WithTerminalLogger(string mode) => DotNetArguments.Set(this, "--tl:", mode);
+  public DotNetPublishBuilder WithTerminalLogger(TerminalLoggerMode terminalLoggerMode) => DotNetArguments.SetMode(this, "--tl:", terminalLoggerMode);
 
   public DotNetPublishBuilder WithManifest(string manifestFile) => DotNetArguments.Set(this, "--manifest", manifestFile);
 

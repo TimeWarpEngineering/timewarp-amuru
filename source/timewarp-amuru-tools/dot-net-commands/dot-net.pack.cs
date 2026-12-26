@@ -45,9 +45,9 @@ public class DotNetPackBuilder : CommandBuilder<DotNetPackBuilder>
     return DotNetArguments.Set(this, "--artifacts-path", artifactsPath);
   }
 
-  public DotNetPackBuilder WithVerbosity(string verbosity) => DotNetArguments.Set(this, "--verbosity", verbosity);
+  public DotNetPackBuilder WithVerbosity(Verbosity verbosity) => DotNetArguments.SetMode(this, "--verbosity", verbosity);
 
-  public DotNetPackBuilder WithTerminalLogger(string mode) => DotNetArguments.Set(this, "--tl:", mode);
+  public DotNetPackBuilder WithTerminalLogger(TerminalLoggerMode terminalLoggerMode) => DotNetArguments.SetMode(this, "--tl:", terminalLoggerMode);
 
   public DotNetPackBuilder WithVersionSuffix(string suffix) => DotNetArguments.Set(this, "--version-suffix", suffix);
 

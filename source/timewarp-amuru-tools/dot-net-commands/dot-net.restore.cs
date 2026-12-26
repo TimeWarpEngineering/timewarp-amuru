@@ -34,13 +34,13 @@ public class DotNetRestoreBuilder : CommandBuilder<DotNetRestoreBuilder>
 
   public DotNetRestoreBuilder WithRuntime(string runtime) => DotNetArguments.Set(this, "--runtime", runtime);
 
-  public DotNetRestoreBuilder WithVerbosity(string verbosity) => DotNetArguments.Set(this, "--verbosity", verbosity);
+  public DotNetRestoreBuilder WithVerbosity(Verbosity verbosity) => DotNetArguments.SetMode(this, "--verbosity", verbosity);
 
   public DotNetRestoreBuilder WithPackagesDirectory(string directory) => DotNetArguments.Set(this, "--packages", directory);
 
   public DotNetRestoreBuilder WithLockFilePath(string lockFilePath) => DotNetArguments.Set(this, "--lock-file-path", lockFilePath);
 
-  public DotNetRestoreBuilder WithTerminalLogger(string mode) => DotNetArguments.Set(this, "--tl:", mode);
+  public DotNetRestoreBuilder WithTerminalLogger(TerminalLoggerMode terminalLoggerMode) => DotNetArguments.SetMode(this, "--tl:", terminalLoggerMode);
 
   public DotNetRestoreBuilder WithNoCache() => DotNetArguments.Flag(this, "--no-cache");
 

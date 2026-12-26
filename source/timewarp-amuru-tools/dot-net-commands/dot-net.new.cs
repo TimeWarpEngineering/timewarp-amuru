@@ -39,7 +39,7 @@ public class DotNetNewBuilder : CommandBuilder<DotNetNewBuilder>
 
   public DotNetNewBuilder WithProject(string project) => DotNetArguments.Set(this, "--project", project);
 
-  public DotNetNewBuilder WithVerbosity(string verbosity) => DotNetArguments.Set(this, "--verbosity", verbosity);
+  public DotNetNewBuilder WithVerbosity(Verbosity verbosity) => DotNetArguments.SetMode(this, "--verbosity", verbosity);
 
   public DotNetNewBuilder WithDryRun() => DotNetArguments.Flag(this, "--dry-run");
 

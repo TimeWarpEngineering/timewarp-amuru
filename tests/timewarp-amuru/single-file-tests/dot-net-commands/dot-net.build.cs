@@ -93,7 +93,7 @@ namespace DotNet_
         .WithNoRestore()
         .WithNoDependencies()
         .WithNoIncremental()
-        .WithVerbosity("minimal")
+        .WithVerbosity(Verbosity.Minimal)
         .WithProperty("Platform", "AnyCPU")
         .Build()
         .ToCommandString();
@@ -180,7 +180,7 @@ namespace DotNet_
       string command = DotNet.Build("entry.cs")
         .WithArtifactsPath("artifacts/owned")
         .WithNoLogo()
-        .WithVerbosity("minimal")
+        .WithVerbosity(Verbosity.Minimal)
         .Build()
         .ToCommandString();
 

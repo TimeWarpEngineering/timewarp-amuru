@@ -33,13 +33,13 @@ public sealed class GhPrCreateBuilder : GhRepoCommandBuilder<GhPrCreateBuilder>
 
   public GhPrCreateBuilder WithBase(string branch)
   {
-    Base = branch;
+    Base = ValidateSelector(branch);
     return this;
   }
 
   public GhPrCreateBuilder WithHead(string branch)
   {
-    Head = branch;
+    Head = ValidateSelector(branch);
     return this;
   }
 

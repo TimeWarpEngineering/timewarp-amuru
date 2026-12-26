@@ -83,9 +83,21 @@ public abstract class GhCommandBuilder<TBuilder> : CommandBuilder<TBuilder>
 
   private protected abstract void AppendArguments(List<string> arguments);
 
+  private protected static string? ValidateSelector(
+    string? value,
+    [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(value))] string? parameterName = null)
+  {
+    if (value is not null)
+    {
+      ArgumentException.ThrowIfNullOrWhiteSpace(value, parameterName);
+    }
+
+    return value;
+  }
+
   private protected static void AddOption(List<string> arguments, string flag, string? value)
   {
-    if (!string.IsNullOrWhiteSpace(value))
+    if (value is not null)
     {
       arguments.Add(flag);
       arguments.Add(value);
@@ -197,7 +209,7 @@ public abstract class GhRepoCommandBuilder<TBuilder> : GhCommandBuilder<TBuilder
 
   public TBuilder WithRepo(string repository)
   {
-    Repo = repository;
+    Repo = ValidateSelector(repository);
     return (TBuilder)this;
   }
 
@@ -228,9 +240,14 @@ public abstract class GhJsonCommandBuilder<TBuilder> : GhRepoCommandBuilder<TBui
   public TBuilder WithJson(params string[] fields)
   {
     ArgumentNullException.ThrowIfNull(fields);
+    if (fields.Length == 0 || Array.Exists(fields, string.IsNullOrWhiteSpace))
+    {
+      throw new ArgumentException("Supply at least one field and no blank fields.", nameof(fields));
+    }
+
     foreach (string field in fields)
     {
-      if (!string.IsNullOrWhiteSpace(field) && !JsonFields.Contains(field, StringComparer.Ordinal))
+      if (!JsonFields.Contains(field, StringComparer.Ordinal))
       {
         JsonFields.Add(field);
       }
@@ -239,9 +256,11 @@ public abstract class GhJsonCommandBuilder<TBuilder> : GhRepoCommandBuilder<TBui
     return (TBuilder)this;
   }
 
-  public TBuilder WithJq(string expression)
+  public TBuilder WithJson(string[] fields, string jq)
   {
-    JqExpression = expression;
+    ArgumentException.ThrowIfNullOrWhiteSpace(jq);
+    WithJson(fields);
+    JqExpression = jq;
     return (TBuilder)this;
   }
 

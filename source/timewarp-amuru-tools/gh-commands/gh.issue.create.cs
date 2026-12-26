@@ -32,6 +32,7 @@ public sealed class GhIssueCreateBuilder : GhRepoCommandBuilder<GhIssueCreateBui
 
   public GhIssueCreateBuilder WithLabel(string label)
   {
+    ArgumentException.ThrowIfNullOrWhiteSpace(label);
     Labels.Add(label);
     return this;
   }

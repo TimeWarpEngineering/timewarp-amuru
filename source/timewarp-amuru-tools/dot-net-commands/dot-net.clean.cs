@@ -41,7 +41,7 @@ public class DotNetCleanBuilder : CommandBuilder<DotNetCleanBuilder>
 
   public DotNetCleanBuilder WithOutput(string outputPath) => DotNetArguments.Set(this, "--output", outputPath);
 
-  public DotNetCleanBuilder WithVerbosity(string verbosity) => DotNetArguments.Set(this, "--verbosity", verbosity);
+  public DotNetCleanBuilder WithVerbosity(Verbosity verbosity) => DotNetArguments.SetMode(this, "--verbosity", verbosity);
 
   public DotNetCleanBuilder WithNoLogo() => DotNetArguments.Flag(this, "--nologo");
 

@@ -73,7 +73,6 @@ namespace DotNet_
     {
       string command = DotNet.DevCerts()
         .Https()
-        .WithExport()
         .WithExportPath("./localhost.pfx")
         .WithPassword("testpassword")
         .WithFormat("Pfx")
@@ -81,15 +80,6 @@ namespace DotNet_
         .ToCommandString();
 
       command.ShouldBe("dotnet dev-certs https --export-path ./localhost.pfx --password testpassword --format Pfx");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task HttpsWithExportWithoutPath_Should_Throw()
-    {
-      DotNetDevCertsHttpsBuilder dotNetDevCertsHttpsBuilder = DotNet.DevCerts().Https().WithExport();
-
-      Should.Throw<InvalidOperationException>(() => dotNetDevCertsHttpsBuilder.Build());
 
       await Task.CompletedTask;
     }
@@ -111,7 +101,6 @@ namespace DotNet_
     {
       string command = DotNet.DevCerts()
         .Https()
-        .WithExport()
         .WithExportPath("./localhost.pfx")
         .WithNoPassword()
         .Build()
@@ -137,7 +126,6 @@ namespace DotNet_
     {
       string command = DotNet.DevCerts()
         .Https()
-        .WithExport()
         .WithExportPath("./localhost.pem")
         .WithFormat("Pem")
         .WithNoPassword()

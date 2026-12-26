@@ -39,7 +39,7 @@ namespace DotNet_
       string command = DotNet.Restore()
         .WithProject("test.csproj")
         .WithRuntime("linux-x64")
-        .WithVerbosity("minimal")
+        .WithVerbosity(Verbosity.Minimal)
         .WithPackagesDirectory("./packages")
         .WithNoCache()
         .Build()
@@ -58,7 +58,7 @@ namespace DotNet_
         .WithSource("https://nuget.pkg.github.com/MyOrg/index.json")
         .WithNoDependencies()
         .WithInteractive()
-        .WithTerminalLogger("auto")
+        .WithTerminalLogger(TerminalLoggerMode.Auto)
         .WithProperty("RestoreNoCache", "true")
         .WithProperty("RestoreIgnoreFailedSources", "true")
         .Build()
@@ -90,7 +90,7 @@ namespace DotNet_
     {
       string command = DotNet.Restore("test.csproj")
         .WithRuntime("win-x64")
-        .WithVerbosity("quiet")
+        .WithVerbosity(Verbosity.Quiet)
         .WithNoCache()
         .Build()
         .ToCommandString();

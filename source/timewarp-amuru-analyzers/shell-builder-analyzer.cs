@@ -21,7 +21,7 @@ namespace TimeWarp.Amuru.Analyzers;
 // does not recognize gives AMURU0001 with DotNet.Builder(). An unreadable verb gets generic AMURU0001.
 // A DLL first argument counts as exec. A known-gap SDK verb or
 // an unknown verb (most likely a local tool) gives AMURU0002. A `.cs` first argument is a
-// file-based app run and maps to DotNet.Run().WithFile().
+// file-based app run and maps to DotNet.Run().WithTarget(RunTarget.File(path)).
 // gh (task 152): only a GhRows match reports, as AMURU0001 naming the Gh builder. A gh command no
 // row covers, or one whose first two arguments are not constants, is left alone.
 // git: only a complete argument list that has exactly the shape a Git helper runs reports, as
@@ -173,7 +173,7 @@ public sealed class ShellBuilderAnalyzer : DiagnosticAnalyzer
 
     if (verb.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
     {
-      operationAnalysisContext.ReportDiagnostic(Diagnostic.Create(DotNetBuilderRuleDiagnosticDescriptor, location, "DotNet.Run().WithFile()", call, $" with \"{verb}\""));
+      operationAnalysisContext.ReportDiagnostic(Diagnostic.Create(DotNetBuilderRuleDiagnosticDescriptor, location, "DotNet.Run().WithTarget(RunTarget.File(path))", call, $" with \"{verb}\""));
       return;
     }
 
