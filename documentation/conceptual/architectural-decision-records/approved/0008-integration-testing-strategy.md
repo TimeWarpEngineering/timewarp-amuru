@@ -1,8 +1,10 @@
 # Integration Testing Strategy
 
-* Status: accepted
+* Status: superseded
 * Architect: Steven T. Cramer
 * Date: 2025-01-10
+
+> Tests run real commands and also use `CommandMock`. A failed command is reported in the result and no longer gives an empty string.
 
 Technical Story: Choose testing approach that validates real command execution behavior
 
@@ -152,6 +154,6 @@ Integration testing provides high confidence because:
 
 ## Links
 
-* Related to [ADR-0002](0002-graceful-failure-philosophy.md) - Graceful Failure Philosophy
+* Related to [ADR-0002](0002-error-handling-philosophy.md) - Error Handling Philosophy
 * Related to [ADR-0004](0004-omit-interface-abstractions.md) - Omit Interface Abstractions
 * Related to [ADR-0009](0009-build-system-independence.md) - Build System Independence

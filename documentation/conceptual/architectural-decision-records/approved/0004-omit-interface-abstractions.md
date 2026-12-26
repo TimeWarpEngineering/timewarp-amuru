@@ -1,8 +1,10 @@
 # Omit Interface Abstractions
 
-* Status: accepted
+* Status: superseded
 * Architect: Steven T. Cramer
 * Date: 2025-01-10
+
+> `ICommandBuilder<TBuilder>` is public, and tests can replace commands with `CommandMock`, which needs no dependency injection. There is still no `ICommandResult`.
 
 Technical Story: Evaluate whether to include ICommandResult interface for improved testability
 

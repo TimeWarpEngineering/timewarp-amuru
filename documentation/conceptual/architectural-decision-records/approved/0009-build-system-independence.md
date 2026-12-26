@@ -1,8 +1,10 @@
 # Build System Independence
 
-* Status: accepted
+* Status: superseded
 * Architect: Steven T. Cramer
 * Date: 2025-01-10
+
+> The dev CLI replaced the build scripts and references both Amuru projects. `ProcessStartInfo` is a banned symbol.
 
 Technical Story: Ensure build scripts remain stable and avoid circular dependencies
 

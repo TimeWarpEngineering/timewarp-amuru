@@ -12,10 +12,10 @@ About 10,000 lines of documentation describe code that was removed or renamed.
 
 ## Checklist
 
-- [ ] **RR-docs-04:** Delete `documentation/user/installation.md`, `documentation/developer/reference/shell-commands.md`, `analysis/`, `.agent/`, the root `overview.md` and the three architecture documents (`architectural-layers.md`, `progressive-enhancement-pattern.md`, `timewarp-ecosystem…`). Remove their incoming links, the `.agent` entry in `.editorconfig` and their lines in the audit baseline.
-- [ ] **RR-docs-08:** Do not delete the decision records. Mark 0003, 0004, 0008, 0009 and 0010 superseded, each with the line on what the code does now from the table in `repo-review/decisions.md`. Record 0001 still matches the code and stays.
-- [ ] **RR-docs-11:** Repair the broken links that remain: one in each of the two how-to guides, `documentation/developer/reference/git-commands.md:449-450`, the index of the decision records, and records 0006 and 0008. The template example at `adr-template.md:3` may stay.
-- [ ] Also delete `analysis/migration-guide.md` and its readme link. `documentation/release-notes/2.0.0.md` holds the breaking changes.
+- [x] **RR-docs-04:** Delete `documentation/user/installation.md`, `documentation/developer/reference/shell-commands.md`, `analysis/`, `.agent/`, the root `overview.md` and the three architecture documents (`architectural-layers.md`, `progressive-enhancement-pattern.md`, `timewarp-ecosystem…`). Remove their incoming links, the `.agent` entry in `.editorconfig` and their lines in the audit baseline.
+- [x] **RR-docs-08:** Do not delete the decision records. Mark 0003, 0004, 0008, 0009 and 0010 superseded, each with the line on what the code does now from the table in `repo-review/decisions.md`. Record 0001 still matches the code and stays.
+- [x] **RR-docs-11:** Repair the broken links that remain: one in each of the two how-to guides, `documentation/developer/reference/git-commands.md:449-450`, the index of the decision records, and records 0006 and 0008. The template example at `adr-template.md:3` may stay.
+- [x] Also delete `analysis/migration-guide.md` and its readme link. `documentation/release-notes/2.0.0.md` holds the breaking changes.
 
 ## Constraints
 
