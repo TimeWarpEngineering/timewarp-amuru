@@ -57,6 +57,8 @@ partial class ProtocolJsonContext : JsonSerializerContext
 A host can pass `JsonSerializerOptions` instead of a context. The client resolves metadata with `JsonSerializerOptions.GetTypeInfo` and serializes through that `JsonTypeInfo`. When both are set, the context performs serialization. NativeAOT and the file-based programs in this repository disable reflection, so options need a `TypeInfoResolver` (often the same source-generated context). A missing parameter or result type throws `JsonRpcException`.
 
 ```csharp
+using System.Text.Json;
+
 JsonSerializerOptions options = new()
 {
   PropertyNamingPolicy = JsonNamingPolicy.CamelCase
@@ -85,13 +87,23 @@ A notification from the child is ignored. The next response for the outstanding 
 
 `NotifyAsync` writes one frame with no id and does not wait for a response. MCP clients send `notifications/initialized` after `initialize` and before `tools/list`.
 
+This example reuses `ToolsListResult` from Basic usage. For source generation, add `[JsonSerializable(typeof(InitializeParams))]` and `[JsonSerializable(typeof(InitializeResult))]` to `ProtocolJsonContext`.
+
 ```csharp
-InitializeResult? initialize = await client.SendAsync<InitializeParams, InitializeResult>(
-  "initialize",
-  new InitializeParams("2025-06-18", new ClientCapabilities(), new ClientInfo("amuru", "1"))
-);
-await client.NotifyAsync("notifications/initialized");
-ToolsListResult? tools = await client.SendAsync<ToolsListResult>("tools/list");
+async Task<ToolsListResult?> InitializeAndListAsync(JsonRpcClient client)
+{
+  _ = await client.SendAsync<InitializeParams, InitializeResult>(
+    "initialize",
+    new InitializeParams("2025-06-18", new ClientCapabilities(), new ClientInfo("amuru", "1"))
+  );
+  await client.NotifyAsync("notifications/initialized");
+  return await client.SendAsync<ToolsListResult>("tools/list");
+}
+
+sealed record InitializeParams(string ProtocolVersion, ClientCapabilities Capabilities, ClientInfo ClientInfo);
+sealed record ClientCapabilities();
+sealed record ClientInfo(string Name, string Version);
+sealed record InitializeResult(string ProtocolVersion);
 ```
 
 ## Standard error

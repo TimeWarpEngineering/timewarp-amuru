@@ -110,6 +110,7 @@ WriteLine($"Stdout: {output.Stdout}");
 WriteLine($"Stderr: {output.Stderr}");
 WriteLine($"Combined: {output.Combined}");
 
+CancellationToken cancellationToken = CancellationToken.None;
 // Use the fluent builder API for complex commands
 CommandOutput log = await Shell.Builder("git")
     .WithArguments("log", "--oneline", "-n", "10")
@@ -235,7 +236,7 @@ Console.WriteLine($"Runtime: {output.RunTime}");
 // Line processing (interior blank lines preserved; no trailing empty entry)
 foreach (string line in output.GetLines())
 {
-    ProcessLine(line);
+    Console.WriteLine(line);
 }
 
 // Or line-level access with source-stream metadata
@@ -248,6 +249,7 @@ foreach (OutputLine line in output.OutputLines)
 ### Streaming Large Data
 
 ```csharp
+CancellationToken cancellationToken = CancellationToken.None;
 // Stream lines as they arrive (no buffering)
 await foreach (string line in Shell.Builder("tail")
     .WithArguments("-f", "/var/log/app.log")
@@ -279,8 +281,10 @@ await Shell.Builder("date").RunAsync();  // Shows current time
 await Shell.Builder("date").RunAsync();  // Shows NEW current time
 
 // If you need caching, it's trivial in C#:
-private static CommandOutput? cachedResult;
-CommandOutput result = cachedResult ??= await Shell.Builder("expensive-command").CaptureAsync();
+CommandOutput? cachedResult = null;
+async Task<CommandOutput> GetResultAsync() =>
+    cachedResult ??= await Shell.Builder("expensive-command").CaptureAsync();
+CommandOutput result = await GetResultAsync();
 ```
 
 ## Error Handling
