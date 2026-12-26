@@ -13,7 +13,6 @@ public sealed class JsonRpcError
 {
   public JsonRpcError(int code, string message, string? dataJson)
   {
-    ArgumentException.ThrowIfNullOrEmpty(message);
     Code = code;
     Message = message;
     DataJson = dataJson;

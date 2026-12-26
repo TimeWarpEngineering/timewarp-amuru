@@ -143,7 +143,7 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
     }
 
     await RememberExitStatusAsync().ConfigureAwait(false);
-    await DisposeReadersAsync().ConfigureAwait(false);
+    DisposeReaders();
     await StandardErrorCancellationTokenSource.CancelAsync().ConfigureAwait(false);
     if (StandardErrorTask is not null)
     {
@@ -215,7 +215,7 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
       return;
     }
 
-    if (!HasExited() && !OperatingSystem.IsIOS() && !OperatingSystem.IsTvOS())
+    if (!HasExited())
     {
       ProcessExitStatus? processExitStatus = await WaitForExitStatusAsync(TimeSpan.FromMilliseconds(500)).ConfigureAwait(false);
       if (processExitStatus is not null)
@@ -243,21 +243,6 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
       return;
     }
 
-    if (OperatingSystem.IsIOS() || OperatingSystem.IsTvOS())
-    {
-      try
-      {
-        await ChildProcess.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
-      }
-      catch (OperationCanceledException)
-      {
-        TryKill();
-        await ChildProcess.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
-      }
-
-      return;
-    }
-
     try
     {
       ProcessExitStatus processExitStatus = await ChildProcess.SafeHandle
@@ -273,7 +258,7 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
 
   private async Task RememberExitStatusAsync()
   {
-    if (ProcessExitStatus is not null || ChildProcess is null || OperatingSystem.IsIOS() || OperatingSystem.IsTvOS())
+    if (ProcessExitStatus is not null || ChildProcess is null)
     {
       return;
     }
@@ -339,17 +324,6 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
     }
   }
 
-  private void TryKill()
-  {
-    try
-    {
-      ChildProcess?.Kill(entireProcessTree: true);
-    }
-    catch (InvalidOperationException)
-    {
-    }
-  }
-
   private async Task DisposeWriterAsync()
   {
     if (InputStream is null)
@@ -361,7 +335,7 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
     InputStream = null;
   }
 
-  private async Task DisposeReadersAsync()
+  private void DisposeReaders()
   {
     if (OutputReaderStreamReader is not null)
     {
@@ -374,8 +348,6 @@ internal sealed partial class JsonRpcChildProcess : IJsonRpcProcessSeam
       ErrorReaderStreamReader.Dispose();
       ErrorReaderStreamReader = null;
     }
-
-    await Task.CompletedTask.ConfigureAwait(false);
   }
 
   private async Task DisposeQuietlyAsync()

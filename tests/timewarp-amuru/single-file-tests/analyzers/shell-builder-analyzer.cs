@@ -11,7 +11,7 @@
 // Each case compiles against the built Amuru assembly. CompilationWithAnalyzers drops suppressed diagnostics.
 // The editorconfig case applies tree options from AnalyzerConfigSet to reproduce compiler severity overrides.
 // - GhRowShapes_Should_EachNameTheirBuilder: Each GhRows shape needs a call here and a builder on Gh.
-// - GhSubVerbLaterInTheLine_Should_MatchOnlyTheSecondArgument: A later "list" is a value.
+// - GhSubVerbLaterInTheLine_Should_MatchOnlyTheSecondArgument: Only argument two is the sub-verb.
 // - GitHelperShapes_Should_EachNameTheirHelper: Cover each helper's argv and constant forms of
 //   SetUpstreamAsync and GetCommitsAheadAsync.
 // - GitOtherOperations_Should_NotReport: Each operation falls outside the named helper.

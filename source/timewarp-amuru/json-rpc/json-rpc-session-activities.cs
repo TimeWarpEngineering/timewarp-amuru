@@ -8,7 +8,7 @@
 // StopChildAsync's bool result posts ChildExited the same way. The host does not send either signal.
 // RunReadyAsync drains the outbound channel and reads frames in one activity, because a state has one Do.
 // It posts Response for a response frame, and ChildExited for a null read, with Send. It does not write the context.
-// A notification, a null-id error, and a server request are ignored. A malformed frame is thrown so OnFault runs.
+// Notifications and null-id errors are ignored. Server methods receive a fixed refusal. A malformed frame is thrown so OnFault runs.
 // After ChildExited from the read loop the activity waits on the token the exit cancels, so its own completion
 // does not overtake that signal. Activity ends are drained before host signals.
 // - RunReadyAsync: Send posts and returns. SendAsync is the host's step. CA1849 treats the pair as
@@ -53,17 +53,22 @@ internal static class JsonRpcSessionActivities
           return;
         }
 
-        JsonRpcInbound jsonRpcInbound = JsonRpcFrames.ReadInbound(frame);
-        if (jsonRpcInbound.JsonRpcInboundKind == JsonRpcInboundKind.Malformed)
+        switch (JsonRpcFrames.ReadInbound(frame))
         {
-          throw new JsonException("a JSON-RPC frame is not a response");
-        }
-
-        if (jsonRpcInbound.JsonRpcInboundKind == JsonRpcInboundKind.Response)
-        {
-          #pragma warning disable CA1849
-          jsonRpcSessionContext.JsonRpcSessionMachine.Send(new Response(jsonRpcInbound.Id, frame));
-          #pragma warning restore CA1849
+          case JsonRpcInbound.Malformed:
+            string excerpt = frame.Length > 160 ? frame[..160] + "..." : frame;
+            throw new JsonException($"a JSON-RPC frame is not a response: {excerpt}");
+          case JsonRpcInbound.ServerRequest serverRequest:
+            string reply = JsonRpcFrames.MethodNotFound(serverRequest.RawId);
+            await jsonRpcSessionContext.JsonRpcProcessSeam.WriteFrameAsync(reply, cancellationToken).ConfigureAwait(false);
+            break;
+          case JsonRpcInbound.JsonRpcResponse jsonRpcResponse:
+            #pragma warning disable CA1849
+            jsonRpcSessionContext.JsonRpcSessionMachine.Send(new Response(jsonRpcResponse));
+            #pragma warning restore CA1849
+            break;
+          case JsonRpcInbound.Notification or JsonRpcInbound.Ignored:
+            break;
         }
 
         pendingRead = jsonRpcSessionContext.JsonRpcProcessSeam.ReadFrameAsync(cancellationToken);
@@ -89,11 +94,6 @@ internal static class JsonRpcSessionActivities
   {
     while (jsonRpcSessionContext.OutboundChannel.Reader.TryRead(out string? frame))
     {
-      if (frame is null)
-      {
-        continue;
-      }
-
       await jsonRpcSessionContext.JsonRpcProcessSeam.WriteFrameAsync(frame, cancellationToken).ConfigureAwait(false);
     }
   }
