@@ -1,0 +1,53 @@
+## Session
+
+2026-12-26 · Task 198 implementation
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T06:23:27Z
+
+## Goal (implementer restatement)
+
+Tail: return separate parse results and fix the follow and store defects
+- **RR-nativetext-13:** Make help, version, and usage errors separate parse results. Return a closed set of results: `Run(options, operands)`, `Help`, `Version`, and `UsageError(text)`. Remove both bools from `TailOptions` and `TailOutput`. The repository already targets .NET 11, which has closed types.
+- **RR-nativetext-12:** Copy spans into the byte window, keep recent blocks for the line window, and share one counting loop (`tail-slice.cs:346-419` holds two). The gain is a guess: measure both pipe paths before and after.
+- **RR-nativetext-15:** Share one pipe stream between the Tail tests. Move it to the shared test infrastructure.
+- **RR-nativetext-01:** `Tail` fails on a pipe given as a file, and prints nothing for `/proc` files. Read forward, as for stdin, when the file cannot be seeked or its reported length is one block or less. Do not add a file that cannot be seeked to the follow list.
+- **RR-nativetext-04:** `tail -f` keeps running after its reader exits. Keep the catch around the file read only, and let a failed write end the follow. ganda then needs an output stream that reports a closed pipe.
+- **RR-nativetext-05:** A locked file is reported as "Is a directory" when its path contains that word. Delete both text checks. `Directory.Exists` and `UnauthorizedAccessException` already cover those cases. For the lock, the ganda `tail` can turn off .NET's file locking (`System.IO.DisableFileLocking`).
+- **RR-nativetext-07:** The saved-stream note claims a cut that did not happen. Delete the `!tailCaptureStream.Capped` condition, so an uncut stream always drops its file.
+- **RR-nativetext-08:** `StreamDirectory` changes the mode of the caller's folder and deletes its `tail-*` files. Set the mode only on a folder this call creates, and delete only names that match Tail's own full pattern. If only tests need the option, make it internal.
+- **RR-x-04:** Limit the bytes held for a line window, and use the spill file above that. Today `tail -n 1` on a long stream without a newline keeps the whole line in memory (`source/timewarp-amuru/native/text/tail-slice.cs:224`).
+- RR-nativetext-04 also needs a change in ganda's output stream. Describe it in `work.md` and do not edit ganda here.
+
+## Notes
+
+Read task 173 decisions, T26, dispositions and native text findings against the claim. RR-x-04 applies here because this task changes the line window.
+
+Ganda must match the four TailParsing cases and pass Run.TailOptions and Run.Operands to Direct.Tail. For RR-nativetext-04, replace Console.OpenStandardOutput() on Unix with a stream that reports a closed downstream pipe (EPIPE) as IOException. Let the command terminate on that failure. Check with `tail -f log | head -n 1` and append again after head exits. Ganda can opt out of .NET file locking with System.IO.DisableFileLocking. No Ganda files changed.
+
+The shared test helper sets internal StreamDirectory by reflection because each standalone test compiles into a different assembly. The comparison suite prefers /usr/bin/tail where available because the PATH entry here runs the installed Ganda implementation and returned empty output for /proc/version.
+
+### Pipe measurements
+
+Ran a temporary .NET 11 file app referencing the local project before and after. Commands.Tail read a 128 MiB MemoryStream subclass with CanSeek false, a newline every 16 bytes and SaveStream false. Each case used a fresh stream over the same bytes. Stopwatch measured one warm-up and three timed calls. GC.GetAllocatedBytesForCurrentThread measured managed allocation including captured output. These are local in-memory timings, excluding OS pipe and save costs.
+
+| Request | Before ms | After ms | Before bytes allocated | After bytes allocated | Output bytes |
+| --- | --- | --- | --- | --- | --- |
+| LastLines(5) | 1270, 1102, 1164 | 16, 19, 16 | 335554304 | 17480 | 80 |
+| LastBytes(1048576) | 467, 471, 445 | 13, 14, 14 | 3154520 | 3154520 | 1048576 |
+
+## Results
+
+Tail now separates runnable arguments, help, version and usage errors in a closed parse result. It reads pipes and short virtual files forward, limits the line window to about 8 MiB before spilling, and propagates output failures during follow polling. Saved-stream cleanup preserves existing directory permissions and unrelated files. Uncut output leaves no saved copy or note. This changes the public parser and removes the help and version flags and public store override.
+
+### How to validate
+
+Smoke with the following gates and Tail runfiles. Expect exact binary suffixes across block boundaries, successful reads of pipe and virtual file operands, follow termination on a failed write, and preservation of unrelated files during cleanup.
+
+- `./bin/dev build` passed with no warnings or errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.compare.cs` passed 10 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.cs` passed 22 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.follow.cs` passed 7 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.save.cs` passed 13 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/commands.tail.save.full-store.cs` passed 1 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/tail-parser.parse.cs` passed 50 tests.
+- `tests/timewarp-amuru/test-helpers.cs` has no standalone JARIBU_MULTI guard. All six runfiles compiled the shared helper. CI covers aggregate mode.
+- `ganda repo audit --fix` passed 44 checks with no failures. One warning concerned the separate live walk for task 195.
