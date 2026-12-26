@@ -8,7 +8,7 @@
 // Naming convention: SUT_Action_Given_Should_Result
 // SUT: DotNet (the static class providing command builders)
 // Action: UserSecrets (the method being tested)
-// Tests verify command string generation for init, set, remove, list, and clear operations
+// Tests verify command string generation for list operations
 #endregion
 
 #if !JARIBU_MULTI
@@ -32,81 +32,6 @@ namespace DotNet_
       await Task.CompletedTask;
     }
 
-    public static async Task Init_Should_BuildInitCommand()
-    {
-      string command = DotNet.UserSecrets()
-        .Init()
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet user-secrets init");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task InitWithProject_Should_IncludeProjectOption()
-    {
-      string command = DotNet.UserSecrets()
-        .WithProject("MyApp.csproj")
-        .Init()
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet user-secrets init --project MyApp.csproj");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task InitWithId_Should_IncludeIdOption()
-    {
-      string command = DotNet.UserSecrets()
-        .WithId("my-app-secrets")
-        .Init()
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet user-secrets init --id my-app-secrets");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Set_Should_BuildSetCommand()
-    {
-      string command = DotNet.UserSecrets()
-        .Set("ConnectionString", "Server=localhost;Database=MyApp;")
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet user-secrets set ConnectionString Server=localhost;Database=MyApp;");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task SetWithProject_Should_IncludeProjectOption()
-    {
-      string command = DotNet.UserSecrets()
-        .WithProject("MyApp.csproj")
-        .Set("ApiKey", "secret-key-value")
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet user-secrets set ApiKey secret-key-value --project MyApp.csproj");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Remove_Should_BuildRemoveCommand()
-    {
-      string command = DotNet.UserSecrets()
-        .Remove("ConnectionString")
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet user-secrets remove ConnectionString");
-
-      await Task.CompletedTask;
-    }
-
     public static async Task List_Should_BuildListCommand()
     {
       string command = DotNet.UserSecrets()
@@ -119,28 +44,16 @@ namespace DotNet_
       await Task.CompletedTask;
     }
 
-    public static async Task Clear_Should_BuildClearCommand()
-    {
-      string command = DotNet.UserSecrets()
-        .Clear()
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet user-secrets clear");
-
-      await Task.CompletedTask;
-    }
-
     public static async Task AllOptions_Should_IncludeAllOptions()
     {
       string command = DotNet.UserSecrets()
         .WithProject("MyApp.csproj")
         .WithId("my-app-secrets")
-        .Set("DatabaseConnection", "Server=localhost;")
+        .List()
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet user-secrets set DatabaseConnection Server=localhost; --project MyApp.csproj --id my-app-secrets");
+      command.ShouldBe("dotnet user-secrets list --project MyApp.csproj --id my-app-secrets");
 
       await Task.CompletedTask;
     }

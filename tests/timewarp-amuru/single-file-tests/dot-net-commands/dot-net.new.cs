@@ -104,17 +104,6 @@ namespace DotNet_
       await Task.CompletedTask;
     }
 
-    public static async Task SearchSubcommand_Should_BuildSearchCommand()
-    {
-      string command = DotNet.New().Search("blazor")
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet new search blazor");
-
-      await Task.CompletedTask;
-    }
-
     public static async Task DryRun_Should_IncludeDryRunOption()
     {
       string command = DotNet.New("console")
