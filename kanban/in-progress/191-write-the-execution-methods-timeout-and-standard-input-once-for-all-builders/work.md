@@ -21,7 +21,7 @@ Write the execution methods, timeout and standard input once for all builders
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3, M4
-
+- Round 2: Done
 ## Notes
 
 Read task 173's decisions, T19, disposition and RR-core-12. Tasks 185–188 are done. At cab481f8 the Tools count for `return await Build().XAsync(cancellationToken)` was 126 (24 each for Run, Capture, Passthrough and TtyPassthrough, 23 Select, 7 RunAndCapture). Afterward it is zero. The six modes now have six shared implementations in core, alongside four streaming methods. Gh's four separate tracing wrappers were outside this count. Fzf still translates selection into FzfSelection.
@@ -38,6 +38,13 @@ All command builders now share execution, streaming, validation, timeouts, grace
 - M2 fixed. The dotnet and gh references, execution guide, README and tw-amuru skill describe the shared APIs and distinguish the NuGet flag from the process timeout.
 - M3 addressed with the affected files below. The walk reserves the full suite for PR CI.
 - M4 fixed. Stream setup failures record an error. Breaking after the first line records elapsed time on one span without reporting an exit code.
+
+### Review disposition
+
+- Outcome: clean. Two rounds, effort 3, roster general. Round 2 reviewed 4324facf.
+- Final counts: 1 bug and 3 suggestions fixed, 0 open, 0 wontfix. Round 2 raised no new findings.
+- The full suite has not run on this branch. Pull request CI runs it.
+- Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`.
 
 ### How to validate
 
