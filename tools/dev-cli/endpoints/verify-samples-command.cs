@@ -6,9 +6,7 @@
 // Uses dotnet build to verify compilation without running
 #endregion
 
-using static DevCli.ProcessHelpers;
-
-namespace DevCli.Commands;
+namespace DevCli;
 
 [NuruRoute("verify-samples", Description = "Verify code samples compile")]
 public sealed class VerifySamplesCommand : ICommand<Unit>
@@ -57,12 +55,11 @@ public sealed class VerifySamplesCommand : ICommand<Unit>
         string relativePath = Path.GetRelativePath(repoRoot, sampleFile);
         Terminal.WriteLine($"  Compiling: {relativePath}");
 
-        CommandOutput commandOutput = await DotNet.Build(sampleFile)
+        int exitCode = await DotNet.Build(sampleFile)
           .WithConfiguration("Release")
           .WithVerbosity("minimal")
           .WithNoValidation()
-          .CaptureAsync(cancellationToken);
-        int exitCode = await WriteOutputAsync(commandOutput);
+          .RunAsync(cancellationToken);
 
         if (exitCode != 0)
         {

@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/mascot/amuru-hero.png" alt="Amuru, the TimeWarp Amuru mascot" width="240" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TimeWarpEngineering/timewarp-amuru/master/assets/mascot/amuru-hero.png" alt="Amuru, the TimeWarp Amuru mascot" width="240" /></p>
 
 [![Stars](https://img.shields.io/github/stars/TimeWarpEngineering/timewarp-amuru?logo=github)](https://github.com/TimeWarpEngineering/timewarp-amuru)
 [![workflow](https://github.com/TimeWarpEngineering/timewarp-amuru/actions/workflows/workflow.yml/badge.svg)](https://github.com/TimeWarpEngineering/timewarp-amuru/actions)
@@ -46,17 +46,17 @@ If you find this project useful, please give it a star. Thanks!
 
 ```bash
 # Core library: process execution, mocking, native file and text operations
-dotnet add package TimeWarp.Amuru
+dotnet add package TimeWarp.Amuru --prerelease
 
 # Optional: fluent builders for dotnet/gh/git/fzf plus repo services
-dotnet add package TimeWarp.Amuru.Tools
+dotnet add package TimeWarp.Amuru.Tools --prerelease
 ```
 
-This readme documents the 2.0 API, first available in `2.0.0`. See [the 2.0 release notes](documentation/release-notes/2.0.0.md). The package version is `3.0.0-beta.4`. See [the 3.0.0-beta.4 release notes](documentation/release-notes/3.0.0-beta.4.md).
+See [GitHub Releases](https://github.com/TimeWarpEngineering/timewarp-amuru/releases) for available versions and release notes.
 
 Or reference in your C# runfile:
 ```csharp
-#:package TimeWarp.Amuru@<latest-version>
+#:package TimeWarp.Amuru@*-*
 ```
 
 Both packages share the `TimeWarp.Amuru` namespace — adding the Tools reference lights up `DotNet.*`, `Git.*`, and `Fzf.*` with no code changes.
@@ -74,7 +74,7 @@ See the [Ganda repository](https://github.com/TimeWarpEngineering/timewarp-ganda
 
 ```csharp
 #!/usr/bin/dotnet --
-#:package TimeWarp.Amuru
+#:package TimeWarp.Amuru@*-*
 
 using TimeWarp.Amuru;
 using static System.Console;
@@ -190,7 +190,7 @@ string selectedFile = await Fzf.Builder()
 - **Cross-Platform**: Works on Windows, Linux, and macOS (including `.cs` script execution on Windows via the dotnet host)
 - **Interactive Commands**: `PassthroughAsync()` for stream-based tools, `TtyPassthroughAsync()` for TUI apps (vim, nano), `SelectAsync()` for selection tools
 - **.NET 11 Script Support**: AppContext extensions and ScriptContext for file-based apps
-- **Native text**: `SelectString` (grep), `ReplaceInFiles` (in-place replace), and `Tail` under `TimeWarp.Amuru.Native.Text`, with `Grep` / `Sed` / `Tail` bash aliases. See [Native text commands](documentation/developer/reference/native-text-commands.md)
+- **Native text**: `SelectString` (grep), `ReplaceInFiles` (in-place replace), and `Tail` under `TimeWarp.Amuru.Native.Text`, with `Grep` / `Sed` / `Tail` bash aliases. See [Native text commands](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/documentation/developer/reference/native-text-commands.md)
 
 ## Output Handling
 
@@ -206,7 +206,7 @@ CommandOutput result = await Shell.Builder("git").WithArguments("status").Captur
 // Returns: CommandOutput; no console output
 
 // RunAndCaptureAsync() - Stream to console AND capture
-CommandOutput logged = await Shell.Builder("dotnet").WithArguments("build").RunAndCaptureAsync();
+CommandOutput logged = await Shell.Builder("npm").WithArguments("run", "build").RunAndCaptureAsync();
 
 // PassthroughAsync() - Stream-based interactive tools (fzf, REPLs)
 CommandOutput fzfResult = await Shell.Builder("fzf").PassthroughAsync();
@@ -464,7 +464,7 @@ TimeWarp.Amuru provides specialized support for .NET 11 file-based apps (single-
 - **ScriptContext** — scoped working-directory management with cleanup on dispose or process exit (contexts nest safely)
 - **`.cs` as a command** — `Shell.Builder("script.cs")` runs another runfile (shebang on Unix, dotnet host on Windows)
 
-📖 **[See the documentation](documentation/developer/how-to-guides/)** for detailed usage guides and examples.
+📖 **[See the documentation](https://github.com/TimeWarpEngineering/timewarp-amuru/tree/master/documentation/developer/how-to-guides)** for detailed usage guides and examples.
 
 ## Architecture
 
@@ -474,16 +474,16 @@ TimeWarp.Amuru provides specialized support for .NET 11 file-based apps (single-
 - **Predictable Error Handling**: never-ran, non-zero-exit, and environment failures are all distinguishable
 - **Opt-in Complexity**: Advanced features available when needed
 
-See our [Architectural Decision Records](documentation/conceptual/architectural-decision-records/overview.md) for detailed design rationale.
+See our [Architectural Decision Records](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/documentation/conceptual/architectural-decision-records/overview.md) for detailed design rationale.
 
 ## Documentation
 
-- **[Documentation overview](documentation/overview.md)** - Entry point to conceptual, developer, and user docs
-- **[Native text commands](documentation/developer/reference/native-text-commands.md)** - `SelectString`, `ReplaceInFiles`, and `Tail`
-- **[Migration Guide](analysis/migration-guide.md)** - Guide for migrating from older versions
-- **[command-extensions.cs](source/timewarp-amuru/core/command-extensions.cs)** - Collocated command construction design documentation
-- **[command-result.cs](source/timewarp-amuru/core/command-result.cs)** - Collocated command execution design documentation
-- **[Samples](samples/)** - Compiling example scripts referenced against the live source
+- **[Documentation overview](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/documentation/overview.md)** - Entry point to conceptual, developer, and user docs
+- **[Native text commands](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/documentation/developer/reference/native-text-commands.md)** - `SelectString`, `ReplaceInFiles`, and `Tail`
+- **[Migration Guide](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/analysis/migration-guide.md)** - Guide for migrating from older versions
+- **[command-extensions.cs](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/source/timewarp-amuru/core/command-extensions.cs)** - Collocated command construction design documentation
+- **[command-result.cs](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/source/timewarp-amuru/core/command-result.cs)** - Collocated command execution design documentation
+- **[Samples](https://github.com/TimeWarpEngineering/timewarp-amuru/tree/master/samples)** - Compiling example scripts referenced against the live source
 
 ## Unlicense
 
@@ -500,7 +500,7 @@ This project is licensed under the [Unlicense](https://unlicense.org).
 
 Your contributions are welcome! Before starting any work, please open a [discussion](https://github.com/TimeWarpEngineering/timewarp-amuru/discussions).
 
-See our [Kanban board](kanban/overview.md) for current development tasks and priorities.
+See our [Kanban board](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/kanban/overview.md) for current development tasks and priorities.
 
 ## Contact
 

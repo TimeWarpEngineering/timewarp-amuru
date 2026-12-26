@@ -6,10 +6,10 @@ The install commands give 2.0.0 while the readme describes 3.0, the ScriptContex
 
 ## Checklist
 
-- [ ] **RR-docs-03:** The install commands give 2.0.0, but the readme describes 3.0. Add `--prerelease` to the commands and `@*-*` to the runfile examples while 3.0 is in beta. Delete the version sentence at `readme.md:55` and link to GitHub Releases.
-- [ ] **RR-docs-05:** The ScriptContext guide does not compile. Use `CaptureAsync` with `GetStdoutLines()`, and `RunAsync`. Remove both properties from the guide and the samples.
-- [ ] **RR-docs-15:** Use absolute URLs in the readme, because it is also the nuget.org page. Use the raw GitHub URL for the image and full GitHub URLs for the links. The logo at `readme.md:20` already does this.
-- [ ] **RR-docs-02:** Fix the examples in the `tw-amuru` skill that the analyzer rejects (`skills/tw-amuru/SKILL.md:43` and `:49`): use a neutral command such as `npm`.
+- [x] **RR-docs-03:** The install commands give 2.0.0, but the readme describes 3.0. Add `--prerelease` to the commands and `@*-*` to the runfile examples while 3.0 is in beta. Delete the version sentence at `readme.md:55` and link to GitHub Releases.
+- [x] **RR-docs-05:** The ScriptContext guide does not compile. Use `CaptureAsync` with `GetStdoutLines()`, and `RunAsync`. Remove both properties from the guide and the samples.
+- [x] **RR-docs-15:** Use absolute URLs in the readme, because it is also the nuget.org page. Use the raw GitHub URL for the image and full GitHub URLs for the links. The logo at `readme.md:20` already does this.
+- [x] **RR-docs-02:** Fix the examples in the `tw-amuru` skill that the analyzer rejects (`skills/tw-amuru/SKILL.md:43` and `:49`): use a neutral command such as `npm`.
 
 ## Constraints
 

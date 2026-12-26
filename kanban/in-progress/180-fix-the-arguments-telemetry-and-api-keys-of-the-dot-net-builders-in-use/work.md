@@ -21,7 +21,7 @@ Fix the arguments, telemetry and API keys of the DotNet builders in use
 - Round 1: Blocked — open M1, M2, M3
 
 - Fix pass 2 covers M1 child environment tests, M2 telemetry documentation and M3 builder Design notes.
-
+- Round 2: Done
 ## Notes
 
 - When timewarp-ganda adopts this package, remove its explicit `--` from `tools/dev-cli/endpoints/test-coverage-session.cs` or the tool will receive a second separator.
@@ -53,3 +53,10 @@ Tool runs separate tool arguments from SDK options. DotNet.Run removes WithForce
 ### Review
 
 - Round 1 (effort 2, roster `general`, commit 05a5586): not disposed, fix pass needed. Open: M1 bug (no test proves the API keys reach the child process), M2 suggestion (telemetry docs do not mention the events or the cleared tags), M3 nit (Design regions miss the query skip and the key variables). Wontfix: M4 nit (constructed, an empty key sets an empty variable). Findings are in `review/round-1/`.
+- Round 2 (effort 2, roster `general`, commit e90b0bc): disposition `accepted-exceptions`, 0 open. Fixed: M1 bug, M2 suggestion, M3 nit. Wontfix: M4 nit, because no org caller was found that passes a blank key. No new findings. The result is in `review/round-2/`.
+
+## Parked
+
+2026-12-26 at merge: gh pr merge failed: GraphQL: Base branch was modified. Review and try the merge again. (mergePullRequest)
+
+No failing command output.

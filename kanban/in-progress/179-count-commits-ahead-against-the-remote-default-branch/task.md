@@ -6,7 +6,7 @@
 
 ## Checklist
 
-- [ ] **RR-gitrepo-03:** "Commits ahead of the default branch" counts against the local copy of that branch. Count against `origin/<name>` in `GetCommitsAheadOfDefaultBranchAsync`. Other ganda code already compares with `origin/{defaultBranch}` (`attest-kitchen-scope.cs:66`, `branch-build-diff.cs:47`).
+- [x] **RR-gitrepo-03:** "Commits ahead of the default branch" counts against the local copy of that branch. Count against `origin/<name>` in `GetCommitsAheadOfDefaultBranchAsync`. Other ganda code already compares with `origin/{defaultBranch}` (`attest-kitchen-scope.cs:66`, `branch-build-diff.cs:47`).
 
 ## Session
 
