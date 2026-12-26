@@ -24,3 +24,11 @@ No repository of ours calls the native file commands, folder search, dry-run pre
 ## Notes
 
 Steven approved filing this on 2026-12-26. It is recommendation T28 of the repository review in task 173. Before changing anything, read `repo-review/decisions.md` there, the note on T28 in `repo-review/recommendations.md`, and RR-nativefs-10 in `repo-review/disposition.md` and `repo-review/boundaries/`. Where they differ, decisions come first, then the disposition. The review looked at snapshot 5fd887f, so check that each place still looks the same.
+
+## Resume note
+
+2026-12-26
+
+```text
+origin/master is merged into the task branch and pushed, so the blocker is resolved. Remove the Blocked section, run the audit again, fix what the merge brought up, commit and push. Make no other edits.
+```
