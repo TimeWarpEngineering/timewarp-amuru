@@ -3,13 +3,14 @@
 #endregion
 
 #region Design
-// The folder is <temp>/tw-agent-streams/<user>, mode 0700 on Unix, and each file is
-// named with a UTC stamp, the process id, and a random suffix so two walks do not collide.
+// On Unix, Tail creates <temp>/tw-agent-streams/<user> with mode 0700 and leaves
+// an existing folder's permissions unchanged. Each file name includes a UTC stamp,
+// the process id, and a random suffix so two walks do not collide.
 // When this process creates the shared parent, that directory is mode 01777 so other
 // users can add their own folder. An existing parent is left as it is.
 // Cleanup runs at most once an hour and deletes matching saved streams last written more than 24 hours ago.
 // The stamp is touched before the scan so overlapping processes do not both sweep.
-// A failure to create, tighten, stamp, or open the file returns no stream. The caller slices without a copy.
+// A failure to create the folder, stamp, or open the file returns no stream. The caller slices without a copy.
 // The copy is a FileStream whose close swallows a failed flush. A full disk flushes again
 // on close, and that throw would skip deleting the partial file.
 #endregion

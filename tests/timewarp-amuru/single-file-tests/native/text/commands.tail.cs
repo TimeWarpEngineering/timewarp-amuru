@@ -70,6 +70,22 @@ public class Tail_Given_
     await Task.CompletedTask;
   }
 
+  public static async Task LastLinesOnAPipe_Should_StopAtTheFirstEndOfInput()
+  {
+    using PipeStream pipeStream = new("first\nlast"u8.ToArray());
+    Text.TailOptions tailOptions = new()
+    {
+      Measure = Text.TailMeasure.LastLines(1),
+      SaveStream = false
+    };
+
+    Text.TailOutput tailOutput = Text.Commands.Tail(tailOptions, [], pipeStream, CancellationToken.None);
+
+    tailOutput.StdoutText.ShouldBe("last");
+    pipeStream.EndOfInputReads.ShouldBe(1);
+    await Task.CompletedTask;
+  }
+
   public static async Task LargeByteCountOnAPipe_Should_KeepTheTail()
   {
     byte[] data = new byte[64];

@@ -95,9 +95,20 @@ public static class TestHelpers
     {
     }
 
-    public override int Read(byte[] buffer, int offset, int count) => InnerMemoryStream.Read(buffer, offset, count);
+    public int EndOfInputReads { get; private set; }
 
-    public override int Read(Span<byte> buffer) => InnerMemoryStream.Read(buffer);
+    public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+
+    public override int Read(Span<byte> buffer)
+    {
+      int read = InnerMemoryStream.Read(buffer);
+      if (read == 0 && !buffer.IsEmpty)
+      {
+        EndOfInputReads++;
+      }
+
+      return read;
+    }
 
     public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
 

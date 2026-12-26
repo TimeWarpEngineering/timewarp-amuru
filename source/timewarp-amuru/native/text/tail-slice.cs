@@ -307,6 +307,11 @@ internal static class TailSlice
         retained -= oldest.Delimiters;
       }
 
+      if (read < BlockSize)
+      {
+        break;
+      }
+
       if (kept.Count * BlockSize > ByteWindowLimit)
       {
         Spill(stream =>
@@ -327,14 +332,8 @@ internal static class TailSlice
     }
 
     long skip = retained + (partial ? 1 : 0) - count;
-    foreach ((byte[] bytes, int size, int delimiters) in kept)
+    foreach ((byte[] bytes, int size, _) in kept)
     {
-      if (skip > delimiters)
-      {
-        skip -= delimiters;
-        continue;
-      }
-
       ReadOnlySpan<byte> remaining = bytes.AsSpan(0, size);
       while (skip > 0)
       {

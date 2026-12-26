@@ -5,6 +5,7 @@
 #region Design
 // File errors are stderr and exit code 1, matching the command. Programmer errors
 // (a null argument, a negative count, follow without a token) throw.
+// A failed output write during follow polling propagates IOException to the caller.
 #endregion
 
 namespace TimeWarp.Amuru.Native.Text;

@@ -15,6 +15,7 @@
 // Follow polls regular files. When headers are on and the next bytes come from a
 // different file, that file's header is written first. A pipe is read until it closes.
 // -F is not implemented, so a replaced path is not reopened.
+// A failed output write during follow polling propagates IOException to the caller.
 // - ReadStandardInput: CopyStream swallows a failed flush on close so the delete below still runs.
 #endregion
 
