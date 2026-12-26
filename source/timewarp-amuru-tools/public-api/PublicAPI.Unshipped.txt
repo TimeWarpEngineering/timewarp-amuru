@@ -86,3 +86,5 @@ TimeWarp.Amuru.FzfSelectionStatus.Selected = 0 -> TimeWarp.Amuru.FzfSelectionSta
 static TimeWarp.Amuru.Git.WorktreeAddNewBranchAsync(string! repositoryPath, string! worktreePath, string! newBranchName, string? startPoint = null, bool noTrack = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitWorktreeAddResult!>!
 *REMOVED*TimeWarp.Amuru.IRepoCleanService.CleanLocalFeedAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
 *REMOVED*TimeWarp.Amuru.RepoCleanService.CleanLocalFeedAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+TimeWarp.Amuru.GhCommandBuilder
+static TimeWarp.Amuru.Gh.Command(params string![]! words) -> TimeWarp.Amuru.GhCommandBuilder!
