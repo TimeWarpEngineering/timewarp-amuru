@@ -51,7 +51,7 @@ Expect — A server request using the pending client id receives -32601 with its
 
 ### Review disposition
 
-Accepted exceptions after 2 rounds (effort 2, roster: general). No finding is open. Files are under `review/`: `review-framework.md`, `round-1/`, and `round-2/`.
+Accepted exceptions after 3 rounds (roster: general). No finding is open. Round 3 covered the merge of origin/master (411f256) and raised nothing new. Files are under `review/`: `review-framework.md`, `round-1/`, `round-2/`, and `round-3/`.
 
 | Severity | open | fixed | wontfix |
 |----------|------|-------|---------|
@@ -66,3 +66,4 @@ Accepted exceptions after 2 rounds (effort 2, roster: general). No finding is op
 
 - Round 1: Blocked — open M1, M2, M3
 - Round 2: Done
+- Round 3: Done
