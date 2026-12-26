@@ -23,9 +23,10 @@
 //   capturing output - interactive passthrough or TTY behavior - streaming output
 // - Run: Preserve the caller's logical command identity for mock matching before path override and before
 //   the ".cs on Windows" rewrite of executable/arguments.
-// - Run: Insert -- at the beginning of arguments to prevent dotnet from intercepting them
-// - Run: Direct execution of a .cs file relies on the Unix shebang + exec bit; Windows has neither, so
-//   route through the dotnet host there (dotnet <script.cs> -- <args>).
+// - ResolveCommand: Run and JsonRpcClientBuilder.StartAsync share path overrides and script handling.
+// - ResolveCommand: Insert -- at the beginning of arguments to prevent dotnet from intercepting them
+// - ResolveCommand: Direct execution of a .cs file relies on the Unix shebang and execute bit.
+//   Windows has neither, so route through the dotnet host there (dotnet <script.cs> -- <args>).
 #endregion
 
 namespace TimeWarp.Amuru;
@@ -33,6 +34,21 @@ namespace TimeWarp.Amuru;
 internal static class CommandExtensions
 {
   private const string CSharpScriptExtension = ".cs";
+
+  internal static (string Executable, string[] Arguments) ResolveCommand(string executable, string[] arguments)
+  {
+    executable = CliConfiguration.GetCommandPath(executable);
+    if (executable.EndsWith(CSharpScriptExtension, StringComparison.OrdinalIgnoreCase))
+    {
+      arguments = ["--", .. arguments];
+      if (OperatingSystem.IsWindows())
+      {
+        return ("dotnet", [executable, .. arguments]);
+      }
+    }
+
+    return (executable, arguments);
+  }
 
   internal static CommandResult Run
   (
@@ -66,22 +82,10 @@ internal static class CommandExtensions
     string mockExecutable = executable;
     string[] mockArguments = arguments ?? [];
 
-    executable = CliConfiguration.GetCommandPath(executable);
-
-    if (executable.EndsWith(CSharpScriptExtension, StringComparison.OrdinalIgnoreCase))
-    {
-      List<string> newArgs = ["--", .. (arguments ?? [])];
-      arguments = [.. newArgs];
-
-      if (OperatingSystem.IsWindows())
-      {
-        arguments = [executable, .. arguments];
-        executable = "dotnet";
-      }
-    }
+    (executable, arguments) = ResolveCommand(executable, mockArguments);
 
     Command cliCommand = CliWrap.Cli.Wrap(executable)
-      .WithArguments(arguments ?? []);
+      .WithArguments(arguments);
 
     cliCommand = commandOptions.ApplyTo(cliCommand);
 

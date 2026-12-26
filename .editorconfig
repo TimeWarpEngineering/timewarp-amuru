@@ -324,10 +324,8 @@ dotnet_diagnostic.TWA0038.max_lines = 533
 dotnet_diagnostic.TWA0038.max_lines = 815
 
 [ganda.audit]
-# .agent/workspace reports follow tw-analysis-report's mandated ISO-8601 prefix
-# (YYYY-MM-DDTHH-MM-SS_slug.md), which is intentionally not kebab-case.
 # public-api holds Roslyn-mandated PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt.
-kebab-path-names.prune = .agent, public-api
+kebab-path-names.prune = public-api
 # Test entry is the dev-cli runner (dotnet run of tests/timewarp-amuru/multi-file-runners/run-tests.cs),
 # not Microsoft.Testing.Platform, so the coverage flags cannot be threaded through. task 143
 ci-code-coverage.severity = off

@@ -46,9 +46,9 @@ partial class ProtocolJsonContext : JsonSerializerContext
 }
 ```
 
-`WithTimeout` limits each request. Dispose stops the child. `WithTimeoutGracePeriod` is the time shutdown waits after the terminate signal before the process is killed. Dispose waits for the session to settle, and that wait is the grace period plus a short margin.
+`StartAsync` throws `InvalidOperationException` inside a strict `CommandMock` scope. Use `CommandMock.Enable(MockBehavior.Loose)` to run the real child.
 
-Closing the child's standard output ends the session. The client waits briefly for the process to exit, then kills a child that is still running.
+`WithTimeout` limits each request. Closing the child's standard output starts the same shutdown sequence as disposing the client. On Unix, the client immediately sends `SIGTERM`. The client waits up to `WithTimeoutGracePeriod` (five seconds by default) for the child to exit, then kills the process tree if the child is still running. Disposal allows a short margin beyond the grace period for the session to settle.
 
 `samples/json-rpc/aot-json-rpc-example.cs` is a file-based program in this shape. Build it, or publish it with `PublishAot=true`. Pass `run` to start the repository fixture. A second argument is the fixture path when the process has no entry-point directory, which is the published binary.
 

@@ -6,11 +6,9 @@
 // The chain is one expression with a constant name, which is what the Ramani generator reads.
 // .Exhaustive() and .Signals close every (state, signal) pair. Refusals are per state.
 // A machine-wide RefuseOthers would make that proof vacuous.
-// Ready keeps Send, Notify, Response, RequestTimeout, and Release internal so the do-activity keeps running.
+// Ready keeps Send, Notify, Response, and RequestTimeout internal so the do-activity keeps running.
 // Notify writes one outbound frame and does not touch the in-flight map.
-// Send is guarded on "id not in the map". A duplicate, including a finished id, is Refuse.
-// Release is guarded on a finished id. It removes that id and stays in the state. Accept does not.
-// Release is a second Signals call and Notify is a third. One call holds eight type arguments.
+// Send is guarded on "id not in the map". A duplicate is Refuse.
 // An unknown id is a guard plus Refuse. A guard alone would leave the pair undecided.
 // Stopping's activity completion posts ChildExited, the same way Starting posts Started.
 // OnFault on Ready, Starting, and Stopping maps a thrown activity to Faulted.
@@ -24,9 +22,7 @@ internal sealed partial class JsonRpcSessionMachine
   public static StateMachineDefinition Definition() =>
     Machine.Named<JsonRpcSessionState, JsonRpcSessionContext>("json-rpc-session")
       .Exhaustive()
-      .Signals<Start, Started, Send, Response, RequestTimeout, ChildExited, Dispose>()
-      .Signals<Release>()
-      .Signals<Notify>()
+      .Signals<Start, Started, Send, Response, RequestTimeout, ChildExited, Dispose, Notify>()
       .Initial(JsonRpcSessionState.Idle)
       .State(JsonRpcSessionState.Idle)
         .On<Start>().GoTo(JsonRpcSessionState.Starting).Done()
@@ -35,7 +31,6 @@ internal sealed partial class JsonRpcSessionMachine
         .Refuse<Notify>("the child is not ready")
         .Refuse<Response>("the child is not ready")
         .Refuse<RequestTimeout>("the child is not ready")
-        .Refuse<Release>("the child is not running")
         .Refuse<ChildExited>("the child is not running")
         .Refuse<Dispose>("the child is not running")
         .Done()
@@ -49,7 +44,6 @@ internal sealed partial class JsonRpcSessionMachine
         .Refuse<Notify>("the child is not ready")
         .Refuse<Response>("the child is not ready")
         .Refuse<RequestTimeout>("the child is not ready")
-        .Refuse<Release>("the child is not ready")
         .Refuse<Dispose>("the child is not ready")
         .Done()
       .State(JsonRpcSessionState.Ready)
@@ -57,12 +51,10 @@ internal sealed partial class JsonRpcSessionMachine
         .On<Send>().When(static (jsonRpcSessionContext, send) => !jsonRpcSessionContext.Contains(send.Id)).Internal().Effect(static (jsonRpcSessionContext, send) => jsonRpcSessionContext.Accept(send)).Done()
         .Refuse<Send>("duplicate request id")
         .On<Notify>().Internal().Effect(static (jsonRpcSessionContext, notify) => jsonRpcSessionContext.WriteNotification(notify)).Done()
-        .On<Response>().When(static (jsonRpcSessionContext, response) => jsonRpcSessionContext.ContainsPending(response.JsonRpcResponse.Id)).Internal().Effect(static (jsonRpcSessionContext, response) => jsonRpcSessionContext.Complete(response)).Done()
+        .On<Response>().When(static (jsonRpcSessionContext, response) => jsonRpcSessionContext.Contains(response.JsonRpcResponse.Id)).Internal().Effect(static (jsonRpcSessionContext, response) => jsonRpcSessionContext.Complete(response)).Done()
         .Refuse<Response>("unknown request id")
-        .On<RequestTimeout>().When(static (jsonRpcSessionContext, requestTimeout) => jsonRpcSessionContext.ContainsPending(requestTimeout.Id)).Internal().Effect(static (jsonRpcSessionContext, requestTimeout) => jsonRpcSessionContext.TimeOut(requestTimeout)).Done()
+        .On<RequestTimeout>().When(static (jsonRpcSessionContext, requestTimeout) => jsonRpcSessionContext.Contains(requestTimeout.Id)).Internal().Effect(static (jsonRpcSessionContext, requestTimeout) => jsonRpcSessionContext.TimeOut(requestTimeout)).Done()
         .Refuse<RequestTimeout>("unknown request id")
-        .On<Release>().When(static (jsonRpcSessionContext, release) => jsonRpcSessionContext.ContainsFinished(release.Id)).Internal().Effect(static (jsonRpcSessionContext, release) => jsonRpcSessionContext.Release(release)).Done()
-        .Refuse<Release>("the request is not finished")
         .On<ChildExited>().GoTo(JsonRpcSessionState.Exited).Effect(static (jsonRpcSessionContext, _) => jsonRpcSessionContext.FailPending("the child exited")).Done()
         .On<Dispose>().GoTo(JsonRpcSessionState.Stopping).Done()
         .OnFault().GoTo(JsonRpcSessionState.Faulted).Effect(static (jsonRpcSessionContext, doActivityFaulted) => jsonRpcSessionContext.FailPending(doActivityFaulted.Exception)).Done()
@@ -73,8 +65,6 @@ internal sealed partial class JsonRpcSessionMachine
         .Do<bool>(JsonRpcSessionActivities.StopChildAsync, static (jsonRpcSessionContext, _) => jsonRpcSessionContext.JsonRpcSessionMachine.Send(new ChildExited()))
         .On<ChildExited>().GoTo(JsonRpcSessionState.Exited).Effect(static (jsonRpcSessionContext, _) => jsonRpcSessionContext.FailPending("the child exited")).Done()
         .OnFault().GoTo(JsonRpcSessionState.Faulted).Effect(static (jsonRpcSessionContext, doActivityFaulted) => jsonRpcSessionContext.FailPending(doActivityFaulted.Exception)).Done()
-        .On<Release>().When(static (jsonRpcSessionContext, release) => jsonRpcSessionContext.ContainsFinished(release.Id)).Internal().Effect(static (jsonRpcSessionContext, release) => jsonRpcSessionContext.Release(release)).Done()
-        .Refuse<Release>("the request is not finished")
         .Refuse<Start>("the child is stopping")
         .Refuse<Started>("the child is stopping")
         .Refuse<Send>("the child is stopping")
@@ -84,8 +74,6 @@ internal sealed partial class JsonRpcSessionMachine
         .Refuse<Dispose>("the child is stopping")
         .Done()
       .State(JsonRpcSessionState.Exited)
-        .On<Release>().When(static (jsonRpcSessionContext, release) => jsonRpcSessionContext.ContainsFinished(release.Id)).Internal().Effect(static (jsonRpcSessionContext, release) => jsonRpcSessionContext.Release(release)).Done()
-        .Refuse<Release>("the request is not finished")
         .Refuse<Start>("the child has exited")
         .Refuse<Started>("the child has exited")
         .Refuse<Send>("the child has exited")
@@ -96,8 +84,6 @@ internal sealed partial class JsonRpcSessionMachine
         .Refuse<Dispose>("the child has exited")
         .Done()
       .State(JsonRpcSessionState.Faulted)
-        .On<Release>().When(static (jsonRpcSessionContext, release) => jsonRpcSessionContext.ContainsFinished(release.Id)).Internal().Effect(static (jsonRpcSessionContext, release) => jsonRpcSessionContext.Release(release)).Done()
-        .Refuse<Release>("the request is not finished")
         .Refuse<Start>("the session is faulted")
         .Refuse<Started>("the session is faulted")
         .Refuse<Send>("the session is faulted")

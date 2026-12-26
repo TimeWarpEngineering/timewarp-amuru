@@ -11,9 +11,9 @@ Seven `DotNet` builder files and several methods on the others have no caller in
 
 ## Checklist
 
-- [ ] **RR-dotnet-09:** Delete `dot-net.workload.cs`, `dot-net.watch.cs`, `dot-net.sln.cs`, `dot-net.reference.cs`, `dot-net.package-search.cs`, `dot-net.list-packages.cs` and `dot-net.remove-package.cs`, with their tests and analyzer rows. `DotNet.Builder().WithArguments(…)` still reaches every command.
-- [ ] Delete the unused members of the builders that stay: `NuGet()` `Delete`, `Verify`, `Why` and the source commands, `Tool()` `Update`, `List` and `Search`, `New()` `Search` and `Update`, and every `UserSecrets()` member except `List`. Search the org checkouts again first.
-- [ ] Move `workload`, `watch`, `sln`, `solution`, `reference`, `list` and `remove` to `DotNetGapVerbs` in the same change. Without that the analyzer gives wrong advice for them.
+- [x] **RR-dotnet-09:** Delete `dot-net.workload.cs`, `dot-net.watch.cs`, `dot-net.sln.cs`, `dot-net.reference.cs`, `dot-net.package-search.cs`, `dot-net.list-packages.cs` and `dot-net.remove-package.cs`, with their tests and analyzer rows. `DotNet.Builder().WithArguments(…)` still reaches every command.
+- [x] Delete the unused members of the builders that stay: `NuGet()` `Delete`, `Verify`, `Why` and the source commands, `Tool()` `Update`, `List` and `Search`, `New()` `Search` and `Update`, and every `UserSecrets()` member except `List`. Search the org checkouts again first.
+- [x] Move `workload`, `watch`, `sln`, `solution`, `reference`, `list` and `remove` to `DotNetGapVerbs` in the same change. Without that the analyzer gives wrong advice for them.
 
 ## Constraints
 
