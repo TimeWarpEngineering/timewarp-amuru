@@ -23,6 +23,7 @@
 
 - Round 1: Blocked — open M1, M2, M3, M4
 - Round 2: Done
+- Round 3: Done
 ## Notes
 
 Task 173's decision 2 answers the T12 question about partial builders. Before removal, a search across 37 org master/main checkouts and linked worktrees found no external C# callers of the removed APIs. The separate timewarp-software copy of the Amuru skill still has old examples.
@@ -62,11 +63,11 @@ Merged origin/master at dde0c4dc0 into task 185. Task 183 retired the root overv
 
 ### Review disposition
 
-Clean after 2 rounds (effort 3, general reviewer). Round 2 reviewed 9c3c8a73 and raised no new findings.
+Clean after 3 rounds (effort 3, general reviewer). Round 2 reviewed 9c3c8a73. Round 3 reviewed the origin/master merge (7209c426) at ab777992. Neither raised new findings.
 
 - Final counts: 0 open, 4 fixed (M1 and M2 suggestions, M3 and M4 nits), 0 wontfix.
 - The full `./bin/dev test` run is not recorded here, so CI covers it.
-- Files: `review/review-framework.md`, `review/round-1/` and `review/round-2/`.
+- Files: `review/review-framework.md`, `review/round-1/`, `review/round-2/` and `review/round-3/`.
 
 ### CI conflict fix (round 3)
 
