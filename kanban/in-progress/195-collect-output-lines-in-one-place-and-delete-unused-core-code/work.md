@@ -24,6 +24,7 @@ Collect output lines in one place and delete unused core code
 - Round 1: Blocked — open M1, M2, M3
 - Round 2: Done
 - Round 3: Done
+- Round 4: Done
 ## Notes
 
 CI run 51906537460 compiled a 503-line shell-builder-analyzer.cs. PR #172 (2f46fdc) shortened its Design notes after that run started. Applied the identical comment change here so the next CI run uses the fix without changing test coverage. A three-way file comparison confirmed the combined file matches master at 495 lines, below the 500-line limit.
@@ -89,7 +90,7 @@ The merge retained the clean service, fzf and JSON-RPC changes from tasks 177, 1
 
 ### Review disposition
 
-Clean after three rounds, effort 3 then effort 1 twice, with one general reviewer. Round 3 covered the CI fix (72db6e7) and found nothing new. Final counts: 0 open, 3 fixed (M1 bug, M2 nit, M3 suggestion), 0 wontfix. The rounds are in `review/round-1/`, `review/round-2/` and `review/round-3/`, and the budget is in `review/review-framework.md`.
+Clean after four rounds, effort 3 then effort 1 three times, with one general reviewer. Round 3 covered the CI fix (72db6e7) and round 4 covered the merge of master (c59da1b2). Neither found anything new. Final counts: 0 open, 3 fixed (M1 bug, M2 nit, M3 suggestion), 0 wontfix. The rounds are in `review/round-1/` to `review/round-4/`, and the budget is in `review/review-framework.md`.
 
 Connecting stderr on upstream pipeline stages is a separate behavior change with no card yet.
 
