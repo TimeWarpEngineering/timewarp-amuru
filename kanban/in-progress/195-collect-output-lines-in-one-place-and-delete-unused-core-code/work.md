@@ -3,6 +3,7 @@
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T05:54:46Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 8cb111d6-6159-4924-9196-d153678300c6, max-turns 200, artifacts verdict.json — 2026-12-26T05:57:55Z
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T06:01:04Z
+- Implement oracle: implement-fix-3 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T06:07:00Z
 
 ## Goal (implementer restatement)
 
@@ -19,6 +20,8 @@ Collect output lines in one place and delete unused core code
 - Round 1: Blocked — open M1, M2, M3
 - Round 2: Done
 ## Notes
+
+CI run 51906537460 compiled a 503-line shell-builder-analyzer.cs. PR #172 (2f46fdc) shortened its Design notes after that run started. Applied the identical comment change here so the next CI run uses the fix without changing test coverage. A three-way file comparison confirmed the combined file matches master at 495 lines, below the 500-line limit.
 
 Checked task 173 decisions, T23, the disposition and the five boundary findings against this checkout after 178. The empty regions in command-result.cs were already gone. Removed the test that only enumerated AllCommandPaths and tested ClearCommandPath and Reset through actual command execution. Updated the README, skill and execution reference. The test CLI takes no files, so each changed runfile ran separately.
 
@@ -50,7 +53,8 @@ Expect — Both modes retain the same stream flags, sequence and final blank wit
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.passthrough-async.cs` passed 5/5.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.tty-passthrough-async.cs` passed 11/11.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.with-timeout.modes.cs` passed 14/14.
-- `ganda repo audit --fix` passed. The fix pass recorded 44 passes, zero failures and one kanban-landed notice for active walks 177 and 196.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed 24/24 on the CI fix pass.
+- `ganda repo audit --fix` passed. The CI fix pass recorded 45 passes, zero failures and zero warnings.
 
 ### Review disposition
 
