@@ -23,6 +23,7 @@ Our repositories use 8 of the fzf builder's 74 methods. A missing fzf, a cancell
 
 - Round 1: Blocked — open M1, M2
 - Round 2: Done
+- Round 3: Done
 ## Notes
 
 Round 1 follow-up covers M1 (capture real selector stderr and exit 2) and M2 (use WithArgument for multi-select).
@@ -84,10 +85,10 @@ Merged origin/master at 6d58d74 into the task branch. Kept both the fzf API chan
 
 ### Review disposition
 
-- Rounds: 2, effort 1 in round 2, roster `general`.
+- Rounds: 3, roster `general`. Round 3 covered the merge of origin/master (8ac4309) and raised no findings.
 - Final counts: suggestion 1 fixed (M1), nit 1 fixed (M2). 0 open, 0 wontfix.
 - Disposition: clean.
-- Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md` (written by the host).
+- Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`, `review/round-3/merged.md` (written by the host).
 
 ### CI conflict fix
 
