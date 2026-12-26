@@ -30,4 +30,39 @@ Steven's answers and decisions on this review, from 2026-12-25. A recommendation
 | Recommendation | Decision | Date |
 |----------------|----------|------|
 | T1 | Filed as task 174 | 2026-12-25 |
-| T3 | Filed in part as task 175: `RR-gitrepo-01` only. `RR-gitrepo-02`, `04`, `12` and `14` are not decided | 2026-12-25 |
+| T2 | Filed as task 176 | 2026-12-26 |
+| T3 | Filed as task 175 (`RR-gitrepo-01`) and task 177 (`RR-gitrepo-02`, `04`, `12` and `14`) | 2026-12-26 |
+| T4 | Filed as task 178 | 2026-12-26 |
+| T5 | Filed as task 179 | 2026-12-26 |
+| T6 | Filed as task 180 | 2026-12-26 |
+| T7 | Filed as task 181 | 2026-12-26 |
+| T8 | Filed as TimeWarpEngineering/timewarp-ganda#937 | 2026-12-26 |
+| T9 | Filed as task 182 | 2026-12-26 |
+| T10 | Filed as task 183 | 2026-12-26 |
+| T11 | Filed as task 184 | 2026-12-26 |
+| T12 | Filed as task 185 | 2026-12-26 |
+| T13 | Filed as task 186 | 2026-12-26 |
+| T14 | Filed as task 187 | 2026-12-26 |
+| T15 | Filed as task 188 | 2026-12-26 |
+| T16 | Filed as TimeWarpEngineering/timewarp-ganda#938 | 2026-12-26 |
+| T17 | Filed as task 189 | 2026-12-26 |
+| T18 | Filed as task 190 | 2026-12-26 |
+| T19 | Filed as task 191 | 2026-12-26 |
+| T20 | Filed as task 192 | 2026-12-26 |
+| T21 | Filed as task 193 | 2026-12-26 |
+| T22 | Filed as task 194 | 2026-12-26 |
+| T23 | Filed as task 195 | 2026-12-26 |
+| T24 | Filed as task 196 | 2026-12-26 |
+| T25 | Filed as task 197 | 2026-12-26 |
+| T26 | Filed as task 198 | 2026-12-26 |
+| T27 | Filed as task 199 | 2026-12-26 |
+| T28 | Filed as task 200 | 2026-12-26 |
+| T29 | Filed as task 201 | 2026-12-26 |
+| T30 | Filed as task 202 | 2026-12-26 |
+| T31 | Filed as task 203 | 2026-12-26 |
+| T32 | Filed as TimeWarpEngineering/timewarp-ganda#939 | 2026-12-26 |
+| T33 | Filed as TimeWarpEngineering/timewarp-nuru#646 | 2026-12-26 |
+| T34 | Filed as TimeWarpEngineering/timewarp-nuru#647 | 2026-12-26 |
+| T35 | Filed as task 204 | 2026-12-26 |
+
+Every recommendation is filed. The dependencies follow the review, with more added for tasks that edit the same files. T12 also deletes the unused members of the `DotNet` builders that stay, as answer 2 decides. T35 waits for a released `TimeWarp.Nuru.DevCli` that has the shared release pipeline. `RR-docs-13` is added to task 167. `RR-core-07` and `RR-core-09` have no task, as the review recommends.
