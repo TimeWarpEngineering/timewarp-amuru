@@ -11,11 +11,11 @@ Task 175 stops `clean` from deleting folders that are not build output. These ar
 
 ## Checklist
 
-- [ ] **RR-gitrepo-02:** A clean test deletes the build output of the repository it runs in. Run it in a temporary repository, as `CleanAsync_RootBin_…` in the same file already does.
-- [ ] **RR-gitrepo-04:** Tools exposes `ITerminal` without declaring `TimeWarp.Terminal`. Add `<PackageReference Include="TimeWarp.Terminal" />` to the Tools csproj. `RepoCleanService` is the only file in Tools that uses the package.
-- [ ] **RR-gitrepo-12:** Delete `CleanLocalFeedAsync` from the package and its interface. This repository's dev CLI deletes its own packages under `artifacts/`.
-- [ ] **RR-gitrepo-14:** Give `RepoCleanService` one delete method and one git call. Have `DeleteDirectoriesAsync` call `TryDeletePathAsync`. Read `git ls-files -z` once per clean and test each candidate against that set.
-- [ ] Add a `PackageConformance.Check` test that fails when a public type comes from a package the csproj does not declare.
+- [x] **RR-gitrepo-02:** A clean test deletes the build output of the repository it runs in. Run it in a temporary repository, as `CleanAsync_RootBin_…` in the same file already does.
+- [x] **RR-gitrepo-04:** Tools exposes `ITerminal` without declaring `TimeWarp.Terminal`. Add `<PackageReference Include="TimeWarp.Terminal" />` to the Tools csproj. `RepoCleanService` is the only file in Tools that uses the package.
+- [x] **RR-gitrepo-12:** Delete `CleanLocalFeedAsync` from the package and its interface. This repository's dev CLI deletes its own packages under `artifacts/`.
+- [x] **RR-gitrepo-14:** Give `RepoCleanService` one delete method and one git call. Have `DeleteDirectoriesAsync` call `TryDeletePathAsync`. Read `git ls-files -z` once per clean and test each candidate against that set.
+- [x] Add a `PackageConformance.Check` test that fails when a public type comes from a package the csproj does not declare.
 
 ## Session
 
