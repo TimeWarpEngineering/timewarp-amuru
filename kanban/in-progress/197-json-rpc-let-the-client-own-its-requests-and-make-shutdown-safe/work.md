@@ -15,6 +15,7 @@ A blocked write can stop the read loop or leave the child process running after 
 2026-12-26. Checked task 173 decisions, T25 and the six findings against the post-196 code. Server refusals now need to share the outbound queue.
 
 Before production edits, `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-client.send-async.cs` reproduced all three findings. RR-jsonrpc-02 left ExitStatus null, RR-jsonrpc-03 timed out on wait-for-write, and RR-jsonrpc-04 exceeded four seconds waiting on inherited stderr. The closed-stdout fixture now ignores SIGTERM so it exercises escalation after grace.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T06:25:28Z
 
 ## Results
 
