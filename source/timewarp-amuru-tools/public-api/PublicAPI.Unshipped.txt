@@ -1333,3 +1333,19 @@ TimeWarp.Amuru.GhRunCommand.Download(long runId) -> TimeWarp.Amuru.GhRunDownload
 *REMOVED*TimeWarp.Amuru.RepoCheckVersionService.CheckGitTagVersionAsync(string? tag = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitTagCheckResult!>!
 *REMOVED*TimeWarp.Amuru.RepoCheckVersionService.CheckNuGetVersionAsync(System.Collections.Generic.IReadOnlyList<string!>! packages, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.NuGetCheckResult!>!
 *REMOVED*TimeWarp.Amuru.RepoCheckVersionService.RepoCheckVersionService(TimeWarp.Amuru.INuGetPackageService! nuGetPackageService) -> void
+*REMOVED*TimeWarp.Amuru.INuGetPackageService.CompareVersions(string! version1, string! version2) -> int
+*REMOVED*TimeWarp.Amuru.INuGetPackageService.GetUpdateType(string! currentVersion, string! latestVersion) -> string!
+*REMOVED*TimeWarp.Amuru.INuGetPackageService.ParseVersion(string! version) -> string?
+*REMOVED*TimeWarp.Amuru.NuGetPackageService.CompareVersions(string! version1, string! version2) -> int
+*REMOVED*TimeWarp.Amuru.NuGetPackageService.GetUpdateType(string! currentVersion, string! latestVersion) -> string!
+*REMOVED*TimeWarp.Amuru.NuGetPackageService.ParseVersion(string! version) -> string?
+*REMOVED*TimeWarp.Amuru.NuGetPackageService.NuGetPackageService(System.Net.Http.HttpMessageHandler! handler) -> void
+TimeWarp.Amuru.NuGetUpdateType
+TimeWarp.Amuru.NuGetUpdateType.None = 0 -> TimeWarp.Amuru.NuGetUpdateType
+TimeWarp.Amuru.NuGetUpdateType.Stable = 1 -> TimeWarp.Amuru.NuGetUpdateType
+TimeWarp.Amuru.NuGetUpdateType.Major = 2 -> TimeWarp.Amuru.NuGetUpdateType
+TimeWarp.Amuru.NuGetUpdateType.Minor = 3 -> TimeWarp.Amuru.NuGetUpdateType
+TimeWarp.Amuru.NuGetUpdateType.Patch = 4 -> TimeWarp.Amuru.NuGetUpdateType
+static TimeWarp.Amuru.NuGetPackageService.CompareVersions(string! version1, string! version2) -> int
+static TimeWarp.Amuru.NuGetPackageService.GetUpdateType(string! currentVersion, string! latestVersion) -> TimeWarp.Amuru.NuGetUpdateType
+static TimeWarp.Amuru.NuGetPackageService.WithHandler(System.Net.Http.HttpMessageHandler! httpMessageHandler) -> TimeWarp.Amuru.NuGetPackageService!
