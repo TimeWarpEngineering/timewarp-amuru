@@ -22,7 +22,7 @@ public static partial class DotNet
   }
 }
 
-public class DotNetAddPackageBuilder : ICommandBuilder<DotNetAddPackageBuilder>
+public class DotNetAddPackageBuilder : CommandBuilder<DotNetAddPackageBuilder>
 {
   private readonly string PackageName;
   private string? Project;
@@ -33,7 +33,6 @@ public class DotNetAddPackageBuilder : ICommandBuilder<DotNetAddPackageBuilder>
   private bool Prerelease;
   private bool Interactive;
   private List<string> Sources = new();
-  private CommandOptions CommandOptions = new();
 
   public DotNetAddPackageBuilder(string packageName)
   {
@@ -94,31 +93,7 @@ public class DotNetAddPackageBuilder : ICommandBuilder<DotNetAddPackageBuilder>
     return this;
   }
 
-  public DotNetAddPackageBuilder WithWorkingDirectory(string directory)
-  {
-    CommandOptions = CommandOptions.WithWorkingDirectory(directory);
-    return this;
-  }
-
-  public DotNetAddPackageBuilder WithEnvironmentVariable(string key, string? value)
-  {
-    CommandOptions = CommandOptions.WithEnvironmentVariable(key, value);
-    return this;
-  }
-
-  public DotNetAddPackageBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetAddPackageBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
-  }
-
-  public CommandResult Build()
+  public override CommandResult Build()
   {
     List<string> arguments = new() { "add", "package", PackageName };
 
@@ -166,31 +141,6 @@ public class DotNetAddPackageBuilder : ICommandBuilder<DotNetAddPackageBuilder>
       arguments.Add("--interactive");
     }
 
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions);
-  }
-
-  public async Task<int> RunAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().CaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().PassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> TtyPassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().TtyPassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<string> SelectAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().SelectAsync(cancellationToken).ConfigureAwait(false);
+    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
   }
 }

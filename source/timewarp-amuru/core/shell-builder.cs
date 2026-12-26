@@ -29,13 +29,10 @@
 
 namespace TimeWarp.Amuru;
 
-public class ShellBuilder : ICommandBuilder<ShellBuilder>
+public class ShellBuilder : CommandBuilder<ShellBuilder>
 {
   private readonly string Executable;
   private readonly List<string> Arguments = new();
-  private CommandOptions CommandOptions = new();
-  private string? StandardInput;
-  private string? StandardInputFile;
   private string? StandardOutputTeeFile;
 
   public ShellBuilder(string executable)
@@ -50,49 +47,6 @@ public class ShellBuilder : ICommandBuilder<ShellBuilder>
       Arguments.AddRange(arguments);
     }
 
-    return this;
-  }
-
-  public ShellBuilder WithWorkingDirectory(string directory)
-  {
-    CommandOptions = CommandOptions.WithWorkingDirectory(directory);
-    return this;
-  }
-
-  public ShellBuilder WithEnvironmentVariable(string key, string? value)
-  {
-    CommandOptions = CommandOptions.WithEnvironmentVariable(key, value);
-    return this;
-  }
-
-  public ShellBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public ShellBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
-  }
-
-  public ShellBuilder WithTimeout(TimeSpan timeout)
-  {
-    CommandOptions = CommandOptions.WithTimeout(timeout);
-    return this;
-  }
-
-  public ShellBuilder WithTimeoutGracePeriod(TimeSpan gracePeriod)
-  {
-    CommandOptions = CommandOptions.WithTimeoutGracePeriod(gracePeriod);
-    return this;
-  }
-
-  public ShellBuilder WithStandardInput(string input)
-  {
-    StandardInput = input ?? throw new ArgumentNullException(nameof(input));
-    StandardInputFile = null;
     return this;
   }
 
@@ -111,7 +65,7 @@ public class ShellBuilder : ICommandBuilder<ShellBuilder>
     return this;
   }
 
-  public CommandResult Build()
+  public override CommandResult Build()
   {
     return CommandExtensions.Run(
       Executable,
@@ -122,21 +76,6 @@ public class ShellBuilder : ICommandBuilder<ShellBuilder>
       StandardOutputTeeFile);
   }
 
-  public async Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().PassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> TtyPassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().TtyPassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<string> SelectAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().SelectAsync(cancellationToken).ConfigureAwait(false);
-  }
-
   public CommandResult Pipe(string executable, params string[] arguments)
   {
     return Build().Pipe(executable, arguments);
@@ -145,53 +84,6 @@ public class ShellBuilder : ICommandBuilder<ShellBuilder>
   public CommandResult Pipe(string executable, [TypeStemIdentifier("Shipped public API name")] CommandOptions options, params string[] arguments)
   {
     return Build().Pipe(executable, options, arguments);
-  }
-
-  public async Task<int> RunAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().CaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> RunAndCaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAndCaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async IAsyncEnumerable<string> StreamStdoutAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
-  {
-    CommandResult commandResult = Build();
-    await foreach (string line in commandResult.StreamStdoutAsync(cancellationToken).ConfigureAwait(false))
-    {
-      yield return line;
-    }
-  }
-
-  public async IAsyncEnumerable<string> StreamStderrAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
-  {
-    CommandResult commandResult = Build();
-    await foreach (string line in commandResult.StreamStderrAsync(cancellationToken).ConfigureAwait(false))
-    {
-      yield return line;
-    }
-  }
-
-  public async IAsyncEnumerable<OutputLine> StreamCombinedAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
-  {
-    CommandResult commandResult = Build();
-    await foreach (OutputLine outputLine in commandResult.StreamCombinedAsync(cancellationToken).ConfigureAwait(false))
-    {
-      yield return outputLine;
-    }
-  }
-
-  public async Task StreamToFileAsync(string filePath, CancellationToken cancellationToken = default)
-  {
-    await Build().StreamToFileAsync(filePath, cancellationToken).ConfigureAwait(false);
   }
 
   public JsonRpcClientBuilder AsJsonRpcClient()

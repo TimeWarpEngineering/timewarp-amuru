@@ -29,7 +29,7 @@ public static partial class DotNet
   }
 }
 
-public class DotNetMsBuildBuilder : ICommandBuilder<DotNetMsBuildBuilder>
+public class DotNetMsBuildBuilder : CommandBuilder<DotNetMsBuildBuilder>
 {
   private readonly List<string> Targets = [];
   private readonly List<KeyValuePair<string, string>> Properties = [];
@@ -43,7 +43,6 @@ public class DotNetMsBuildBuilder : ICommandBuilder<DotNetMsBuildBuilder>
   private bool Restore;
   private bool NoLogo;
   private bool? NodeReuse;
-  private CommandOptions CommandOptions = new();
 
   public DotNetMsBuildBuilder WithProject(string project)
   {
@@ -136,31 +135,7 @@ public class DotNetMsBuildBuilder : ICommandBuilder<DotNetMsBuildBuilder>
     return this;
   }
 
-  public DotNetMsBuildBuilder WithWorkingDirectory(string directory)
-  {
-    CommandOptions = CommandOptions.WithWorkingDirectory(directory);
-    return this;
-  }
-
-  public DotNetMsBuildBuilder WithEnvironmentVariable(string key, string? value)
-  {
-    CommandOptions = CommandOptions.WithEnvironmentVariable(key, value);
-    return this;
-  }
-
-  public DotNetMsBuildBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetMsBuildBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
-  }
-
-  public CommandResult Build()
+  public override CommandResult Build()
   {
     List<string> arguments = ["msbuild"];
 
@@ -232,36 +207,6 @@ public class DotNetMsBuildBuilder : ICommandBuilder<DotNetMsBuildBuilder>
       DotNetBuildTelemetry.Tag("msbuild", null, telemetryProperties, Project, CommandOptions.WorkingDirectory);
     }
 
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions);
-  }
-
-  public async Task<int> RunAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().CaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> RunAndCaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAndCaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().PassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> TtyPassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().TtyPassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<string> SelectAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().SelectAsync(cancellationToken).ConfigureAwait(false);
+    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
   }
 }

@@ -9,10 +9,9 @@
 
 namespace TimeWarp.Amuru;
 
-public class DotNetToolUninstallBuilder
+public class DotNetToolUninstallBuilder : CommandBuilder<DotNetToolUninstallBuilder>
 {
   private readonly string PackageId;
-  private CommandOptions CommandOptions;
   private bool IsGlobal;
   private bool IsLocal;
   private string? ToolPath;
@@ -22,18 +21,6 @@ public class DotNetToolUninstallBuilder
   {
     PackageId = packageId ?? throw new ArgumentNullException(nameof(packageId));
     CommandOptions = options;
-  }
-
-  public DotNetToolUninstallBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetToolUninstallBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
   }
 
   public DotNetToolUninstallBuilder Global()
@@ -62,7 +49,7 @@ public class DotNetToolUninstallBuilder
     return this;
   }
 
-  public CommandResult Build()
+  public override CommandResult Build()
   {
     List<string> arguments = new() { "tool", "uninstall", PackageId };
 
@@ -88,31 +75,6 @@ public class DotNetToolUninstallBuilder
       arguments.Add(ToolManifest);
     }
 
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions);
-  }
-
-  public async Task<int> RunAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().CaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().PassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> TtyPassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().TtyPassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<string> SelectAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().SelectAsync(cancellationToken).ConfigureAwait(false);
+    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
   }
 }

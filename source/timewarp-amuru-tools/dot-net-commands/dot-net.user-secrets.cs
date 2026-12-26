@@ -17,35 +17,10 @@ public static partial class DotNet
   }
 }
 
-public class DotNetUserSecretsBuilder
+public class DotNetUserSecretsBuilder : CommandBuilderOptions<DotNetUserSecretsBuilder>
 {
-  private CommandOptions CommandOptions = new();
   private string? Project;
   private string? Id;
-
-  public DotNetUserSecretsBuilder WithWorkingDirectory(string directory)
-  {
-    CommandOptions = CommandOptions.WithWorkingDirectory(directory);
-    return this;
-  }
-
-  public DotNetUserSecretsBuilder WithEnvironmentVariable(string key, string? value)
-  {
-    CommandOptions = CommandOptions.WithEnvironmentVariable(key, value);
-    return this;
-  }
-
-  public DotNetUserSecretsBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetUserSecretsBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
-  }
 
   public DotNetUserSecretsBuilder WithProject(string project)
   {
@@ -61,15 +36,14 @@ public class DotNetUserSecretsBuilder
 
   public DotNetUserSecretsListBuilder List()
   {
-    return new DotNetUserSecretsListBuilder(Project, Id, CommandOptions);
+    return CopyStandardInput(new DotNetUserSecretsListBuilder(Project, Id, CommandOptions));
   }
 }
 
-public class DotNetUserSecretsListBuilder
+public class DotNetUserSecretsListBuilder : CommandBuilder<DotNetUserSecretsListBuilder>
 {
   private readonly string? Project;
   private readonly string? Id;
-  private CommandOptions CommandOptions;
 
   public DotNetUserSecretsListBuilder(string? project, string? id, [TypeStemIdentifier("Shipped public API name")] CommandOptions options)
   {
@@ -78,19 +52,7 @@ public class DotNetUserSecretsListBuilder
     CommandOptions = options;
   }
 
-  public DotNetUserSecretsListBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetUserSecretsListBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
-  }
-
-  public CommandResult Build()
+  public override CommandResult Build()
   {
     List<string> arguments = new() { "user-secrets", "list" };
 
@@ -106,31 +68,6 @@ public class DotNetUserSecretsListBuilder
       arguments.Add(Id);
     }
 
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions);
-  }
-
-  public async Task<int> RunAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().CaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().PassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> TtyPassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().TtyPassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<string> SelectAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().SelectAsync(cancellationToken).ConfigureAwait(false);
+    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
   }
 }

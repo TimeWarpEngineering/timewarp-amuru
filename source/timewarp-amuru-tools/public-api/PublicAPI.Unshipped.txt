@@ -817,3 +817,288 @@ virtual TimeWarp.Amuru.GitWorktreePathResult.PrintMembers(System.Text.StringBuil
 *REMOVED*virtual TimeWarp.Amuru.GitWorktreeUpdateResult.EqualityContract.get -> System.Type!
 *REMOVED*virtual TimeWarp.Amuru.GitWorktreeUpdateResult.Equals(TimeWarp.Amuru.GitWorktreeUpdateResult? other) -> bool
 *REMOVED*virtual TimeWarp.Amuru.GitWorktreeUpdateResult.PrintMembers(System.Text.StringBuilder! builder) -> bool
+*REMOVED*TimeWarp.Amuru.DotNetAddPackageBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetAddPackageBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetAddPackageBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetAddPackageBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetAddPackageBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetAddPackageBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.DotNetAddPackageBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetAddPackageBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetAddPackageBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetAddPackageBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.DotNetAddPackageBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetAddPackageBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetAddPackageBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetBuildBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetBuildBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetBuildBuilder.RunAndCaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetBuildBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetBuildBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetBuildBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetBuildBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.DotNetBuildBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetBuildBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetBuildBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetBuildBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.DotNetBuildBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetBuildBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetBuildBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetBuilder.RunAndCaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.DotNetBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetBuilder.WithTimeout(System.TimeSpan timeout) -> TimeWarp.Amuru.DotNetBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetBuilder.WithTimeoutGracePeriod(System.TimeSpan gracePeriod) -> TimeWarp.Amuru.DotNetBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.DotNetBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetCleanBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetCleanBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetCleanBuilder.RunAndCaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetCleanBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetCleanBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetCleanBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetCleanBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.DotNetCleanBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetCleanBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetCleanBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetCleanBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.DotNetCleanBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetCleanBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetCleanBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetDevCertsBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.DotNetDevCertsBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetDevCertsBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetDevCertsBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetDevCertsBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.DotNetDevCertsBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetDevCertsBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetDevCertsBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetDevCertsHttpsBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetDevCertsHttpsBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetDevCertsHttpsBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetDevCertsHttpsBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetDevCertsHttpsBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetDevCertsHttpsBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetDevCertsHttpsBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetDevCertsHttpsBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetDevCertsHttpsBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNewBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNewBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNewBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetNewBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetNewBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNewBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.DotNetNewBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNewBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetNewBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNewBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.DotNetNewBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNewBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetNewBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNewInstallBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNewInstallBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNewInstallBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetNewInstallBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetNewInstallBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNewInstallBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetNewInstallBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNewInstallBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetNewInstallBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNewListBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNewListBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNewListBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetNewListBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetNewListBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNewListBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetNewListBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNewListBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetNewListBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNewUninstallBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNewUninstallBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNewUninstallBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetNewUninstallBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetNewUninstallBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNewUninstallBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetNewUninstallBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNewUninstallBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetNewUninstallBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.DotNetNuGetBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetNuGetBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.DotNetNuGetBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetNuGetBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetLocalsBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetLocalsBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetLocalsBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetLocalsBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetLocalsBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetLocalsBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetNuGetLocalsBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetLocalsBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetNuGetLocalsBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetPushBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetPushBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetPushBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetPushBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetPushBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetPushBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetNuGetPushBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetPushBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetNuGetPushBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetPackBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetPackBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetPackBuilder.RunAndCaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetPackBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetPackBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetPackBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetPackBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.DotNetPackBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetPackBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetPackBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetPackBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.DotNetPackBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetPackBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetPackBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetPublishBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetPublishBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetPublishBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetPublishBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetPublishBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetPublishBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.DotNetPublishBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetPublishBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetPublishBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetPublishBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.DotNetPublishBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetPublishBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetPublishBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRestoreBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetRestoreBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetRestoreBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetRestoreBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetRestoreBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetRestoreBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.DotNetRestoreBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRestoreBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetRestoreBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRestoreBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.DotNetRestoreBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRestoreBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetRestoreBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetTestBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetTestBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetTestBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetTestBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetTestBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetTestBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.DotNetTestBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetTestBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetTestBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetTestBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.DotNetTestBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetTestBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetTestBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.DotNetToolBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetToolBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.DotNetToolBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetToolBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolInstallBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetToolInstallBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetToolInstallBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetToolInstallBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetToolInstallBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetToolInstallBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetToolInstallBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolInstallBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetToolInstallBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolRestoreBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetToolRestoreBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetToolRestoreBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetToolRestoreBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetToolRestoreBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetToolRestoreBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetToolRestoreBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolRestoreBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetToolRestoreBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolRunBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetToolRunBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetToolRunBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetToolRunBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetToolRunBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetToolRunBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetToolRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolRunBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetToolRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolUninstallBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetToolUninstallBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetToolUninstallBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetToolUninstallBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetToolUninstallBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetToolUninstallBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetToolUninstallBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetToolUninstallBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetToolUninstallBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetUserSecretsBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.DotNetUserSecretsBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetUserSecretsBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetUserSecretsBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetUserSecretsBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.DotNetUserSecretsBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetUserSecretsBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetUserSecretsBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetUserSecretsListBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetUserSecretsListBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetUserSecretsListBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetUserSecretsListBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetUserSecretsListBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetUserSecretsListBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetUserSecretsListBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetUserSecretsListBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetUserSecretsListBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.RunAndCaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithNoValidation() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.FzfBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetBuilder.WithStandardInput(string! input) -> TimeWarp.Amuru.DotNetBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetBuildBuilder.WithTimeout(System.TimeSpan timeout) -> TimeWarp.Amuru.DotNetBuildBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetBuildBuilder.WithTimeoutGracePeriod(System.TimeSpan gracePeriod) -> TimeWarp.Amuru.DotNetBuildBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetFormatBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetFormatBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetFormatBuilder.RunAndCaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetFormatBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetFormatBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetFormatBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetFormatBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.DotNetFormatBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetFormatBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetFormatBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetFormatBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.DotNetFormatBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetFormatBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetFormatBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetMsBuildBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetMsBuildBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetMsBuildBuilder.RunAndCaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetMsBuildBuilder.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.DotNetMsBuildBuilder.SelectAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+*REMOVED*TimeWarp.Amuru.DotNetMsBuildBuilder.TtyPassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.DotNetMsBuildBuilder.WithEnvironmentVariable(string! key, string? value) -> TimeWarp.Amuru.DotNetMsBuildBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetMsBuildBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetMsBuildBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetMsBuildBuilder.WithWorkingDirectory(string! directory) -> TimeWarp.Amuru.DotNetMsBuildBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetMsBuildBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetMsBuildBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithStandardInput(string! input) -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithTimeout(System.TimeSpan timeout) -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithTimeoutGracePeriod(System.TimeSpan gracePeriod) -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetTestBuilder.WithTimeout(System.TimeSpan timeout) -> TimeWarp.Amuru.DotNetTestBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetTestBuilder.WithTimeoutGracePeriod(System.TimeSpan gracePeriod) -> TimeWarp.Amuru.DotNetTestBuilder!
+*REMOVED*TimeWarp.Amuru.GhCommandBuilder<TBuilder>.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.GhCommandBuilder<TBuilder>.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.GhCommandBuilder<TBuilder>.RunAndCaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
+*REMOVED*TimeWarp.Amuru.GhCommandBuilder<TBuilder>.RunAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+*REMOVED*TimeWarp.Amuru.GhCommandBuilder<TBuilder>.WithEnvironmentVariable(string! key, string? value) -> TBuilder!
+*REMOVED*TimeWarp.Amuru.GhCommandBuilder<TBuilder>.WithNoValidation() -> TBuilder!
+*REMOVED*TimeWarp.Amuru.GhCommandBuilder<TBuilder>.WithTimeout(System.TimeSpan timeout) -> TBuilder!
+*REMOVED*TimeWarp.Amuru.GhCommandBuilder<TBuilder>.WithWorkingDirectory(string! directory) -> TBuilder!
+*REMOVED*TimeWarp.Amuru.GhCommandBuilder<TBuilder>.WithZeroExitCodeValidation() -> TBuilder!
+override TimeWarp.Amuru.DotNetBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetNewUninstallBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetNewInstallBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetNuGetLocalsBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.FzfBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetToolUninstallBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetToolInstallBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetRestoreBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetRunBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetPackBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetPublishBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetNewListBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetNuGetPushBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.GhCommandBuilder<TBuilder>.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetTestBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetToolRunBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetUserSecretsListBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetFormatBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetNewBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetDevCertsHttpsBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetAddPackageBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetToolRestoreBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetMsBuildBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetBuildBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+override TimeWarp.Amuru.DotNetCleanBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetAddPackageBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetBuildBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetCleanBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetDevCertsHttpsBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetNewBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetNewInstallBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetNewListBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetNewUninstallBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetLocalsBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetNuGetPushBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetPackBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetPublishBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetRestoreBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetTestBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetToolInstallBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetToolRestoreBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetToolRunBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetToolUninstallBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetUserSecretsListBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.FzfBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetFormatBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.DotNetMsBuildBuilder.Build() -> TimeWarp.Amuru.CommandResult!
+*REMOVED*TimeWarp.Amuru.GhCommandBuilder<TBuilder>.Build() -> TimeWarp.Amuru.CommandResult!

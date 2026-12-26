@@ -1,5 +1,5 @@
 #region Purpose
-// Publish-profile, source, property, and validation methods for the dotnet publish builder.
+// Publish-profile, source, property methods for the dotnet publish builder.
 #endregion
 
 #region Design
@@ -80,30 +80,6 @@ public partial class DotNetPublishBuilder
       Properties[keyValuePair.Key] = keyValuePair.Value;
     }
 
-    return this;
-  }
-
-  public DotNetPublishBuilder WithWorkingDirectory(string directory)
-  {
-    CommandOptions = CommandOptions.WithWorkingDirectory(directory);
-    return this;
-  }
-
-  public DotNetPublishBuilder WithEnvironmentVariable(string key, string? value)
-  {
-    CommandOptions = CommandOptions.WithEnvironmentVariable(key, value);
-    return this;
-  }
-
-  public DotNetPublishBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetPublishBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
     return this;
   }
 }

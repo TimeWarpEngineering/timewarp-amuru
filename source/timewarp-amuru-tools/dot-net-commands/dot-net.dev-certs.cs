@@ -17,43 +17,16 @@ public static partial class DotNet
   }
 }
 
-public class DotNetDevCertsBuilder
+public class DotNetDevCertsBuilder : CommandBuilderOptions<DotNetDevCertsBuilder>
 {
-  private CommandOptions CommandOptions = new();
-
-  public DotNetDevCertsBuilder WithWorkingDirectory(string directory)
-  {
-    CommandOptions = CommandOptions.WithWorkingDirectory(directory);
-    return this;
-  }
-
-  public DotNetDevCertsBuilder WithEnvironmentVariable(string key, string? value)
-  {
-    CommandOptions = CommandOptions.WithEnvironmentVariable(key, value);
-    return this;
-  }
-
-  public DotNetDevCertsBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetDevCertsBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
-  }
-
   public DotNetDevCertsHttpsBuilder Https()
   {
-    return new DotNetDevCertsHttpsBuilder(CommandOptions);
+    return CopyStandardInput(new DotNetDevCertsHttpsBuilder(CommandOptions));
   }
 }
 
-public class DotNetDevCertsHttpsBuilder
+public class DotNetDevCertsHttpsBuilder : CommandBuilder<DotNetDevCertsHttpsBuilder>
 {
-  private CommandOptions CommandOptions;
   private bool Check;
   private bool Clean;
   private bool Export;
@@ -68,18 +41,6 @@ public class DotNetDevCertsHttpsBuilder
   public DotNetDevCertsHttpsBuilder([TypeStemIdentifier("Shipped public API name")] CommandOptions options)
   {
     CommandOptions = options;
-  }
-
-  public DotNetDevCertsHttpsBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetDevCertsHttpsBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
   }
 
   public DotNetDevCertsHttpsBuilder WithCheck()
@@ -143,7 +104,7 @@ public class DotNetDevCertsHttpsBuilder
     return this;
   }
 
-  public CommandResult Build()
+  public override CommandResult Build()
   {
     List<string> arguments = new() { "dev-certs", "https" };
 
@@ -201,31 +162,6 @@ public class DotNetDevCertsHttpsBuilder
       arguments.Add("--quiet");
     }
 
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions);
-  }
-
-  public async Task<int> RunAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().CaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().PassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> TtyPassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().TtyPassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<string> SelectAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().SelectAsync(cancellationToken).ConfigureAwait(false);
+    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
   }
 }

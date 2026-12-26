@@ -27,49 +27,22 @@ public static partial class DotNet
   }
 }
 
-public class DotNetNuGetBuilder
+public class DotNetNuGetBuilder : CommandBuilderOptions<DotNetNuGetBuilder>
 {
-  private CommandOptions CommandOptions = new();
-
-  public DotNetNuGetBuilder WithWorkingDirectory(string directory)
-  {
-    CommandOptions = CommandOptions.WithWorkingDirectory(directory);
-    return this;
-  }
-
-  public DotNetNuGetBuilder WithEnvironmentVariable(string key, string? value)
-  {
-    CommandOptions = CommandOptions.WithEnvironmentVariable(key, value);
-    return this;
-  }
-
-  public DotNetNuGetBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetNuGetBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
-  }
-
   public DotNetNuGetPushBuilder Push(string packagePath)
   {
-    return new DotNetNuGetPushBuilder(packagePath, CommandOptions);
+    return CopyStandardInput(new DotNetNuGetPushBuilder(packagePath, CommandOptions));
   }
 
   public DotNetNuGetLocalsBuilder Locals()
   {
-    return new DotNetNuGetLocalsBuilder(CommandOptions);
+    return CopyStandardInput(new DotNetNuGetLocalsBuilder(CommandOptions));
   }
 }
 
-public class DotNetNuGetPushBuilder
+public class DotNetNuGetPushBuilder : CommandBuilder<DotNetNuGetPushBuilder>
 {
   private readonly string PackagePath;
-  private CommandOptions CommandOptions;
   private string? Source;
   private string? SymbolSource;
   private int? Timeout;
@@ -84,18 +57,6 @@ public class DotNetNuGetPushBuilder
   {
     PackagePath = packagePath ?? throw new ArgumentNullException(nameof(packagePath));
     CommandOptions = options;
-  }
-
-  public DotNetNuGetPushBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetNuGetPushBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
   }
 
   public DotNetNuGetPushBuilder WithSource(string source)
@@ -164,7 +125,7 @@ public class DotNetNuGetPushBuilder
     return this;
   }
 
-  public CommandResult Build()
+  public override CommandResult Build()
   {
     List<string> arguments = new() { "nuget", "push", PackagePath };
 
@@ -217,56 +178,18 @@ public class DotNetNuGetPushBuilder
       arguments.Add("--skip-duplicate");
     }
 
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions);
-  }
-
-  public async Task<int> RunAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().CaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().PassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> TtyPassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().TtyPassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<string> SelectAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().SelectAsync(cancellationToken).ConfigureAwait(false);
+    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
   }
 }
 
-public class DotNetNuGetLocalsBuilder
+public class DotNetNuGetLocalsBuilder : CommandBuilder<DotNetNuGetLocalsBuilder>
 {
-  private CommandOptions CommandOptions;
   private NuGetCacheType? ClearCacheTypeNuGetCacheType;
   private NuGetCacheType? ListCacheTypeNuGetCacheType;
 
   public DotNetNuGetLocalsBuilder([TypeStemIdentifier("Shipped public API name")] CommandOptions options)
   {
     CommandOptions = options;
-  }
-
-  public DotNetNuGetLocalsBuilder WithNoValidation()
-  {
-    CommandOptions = CommandOptions.WithNoValidation();
-    return this;
-  }
-
-  public DotNetNuGetLocalsBuilder WithZeroExitCodeValidation()
-  {
-    CommandOptions = CommandOptions.WithZeroExitCodeValidation();
-    return this;
   }
 
   public DotNetNuGetLocalsBuilder Clear([TypeStemIdentifier("Shipped public API name")] NuGetCacheType cacheType)
@@ -293,7 +216,7 @@ public class DotNetNuGetLocalsBuilder
     };
   }
 
-  public CommandResult Build()
+  public override CommandResult Build()
   {
     List<string> arguments = new() { "nuget", "locals" };
 
@@ -308,31 +231,6 @@ public class DotNetNuGetLocalsBuilder
       arguments.Add("--list");
     }
 
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions);
-  }
-
-  public async Task<int> RunAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().RunAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> CaptureAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().CaptureAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> PassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().PassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<CommandOutput> TtyPassthroughAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().TtyPassthroughAsync(cancellationToken).ConfigureAwait(false);
-  }
-
-  public async Task<string> SelectAsync(CancellationToken cancellationToken = default)
-  {
-    return await Build().SelectAsync(cancellationToken).ConfigureAwait(false);
+    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
   }
 }
