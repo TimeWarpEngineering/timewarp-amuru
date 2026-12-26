@@ -11,6 +11,7 @@ Delete the unused Git methods and use one git runner
 
 - 2026-12-26. Checked task 173 decisions, T15, disposition and boundary findings against the claim. Task 166 added noTrack, which stays.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T06:48:44Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 1868b69c-efbe-4167-8164-3aa947ae1fef, max-turns 200, artifacts verdict.json — 2026-12-26T06:51:01Z
 
 ## Results
 
@@ -40,3 +41,19 @@ Removed seven unused Git helpers and their obsolete result types and analyzer ru
 ### Migration
 
 Read `GitWorktreeListResult.Entries` directly. Check `GitWorktreePathResult.Success` before reading `Path`. The new lookup uses one optional repository path to avoid introducing two overloads with optional parameters. Pass a token by name when omitting that path.
+
+### Review disposition
+
+- Round 1, effort 3, roster `general`, commit `0cf2a4cebf362a2de8618bf29a7bf50b7cfb9cb7`. Outcome: accepted-exceptions, 0 open.
+- Counts: 0 bugs, 0 suggestions, 2 nits (both wontfix).
+- M1 (wontfix): `ArgumentSlot.Shaped` keeps a `prefix` parameter that every remaining row passes as empty. It has no effect on behavior.
+- M2 (wontfix): the Design region of the `git.get-worktree-path.cs` test still says a missing branch returns null. The assertions are correct.
+- The restatement matches the task, so no misread is recorded.
+- The review read the diff and the recorded gates. It ran no build, test or audit.
+- Before merge: `PublicAPI.Unshipped.txt` conflicts with master at `3c1ea695`. Keep both sides (the two `Gh.Command` lines from master and this task's Git lines).
+- Follow-up in timewarp-ganda when it takes this version: `source/timewarp-zana/git/worktree-service.cs:197` reads `GitWorktreeListResult.Porcelain`, which is gone. `Entries` carries every field that code uses.
+- Files: `review/review-framework.md`, `review/round-1/`.
+
+## Review
+
+- Round 1: Done
