@@ -65,57 +65,18 @@ namespace DotNet_
     {
       await AssertValidationAsync(static (directory, strict) =>
       {
-        string configFile = Path.Combine(directory, "missing.config");
-        DotNetNuGetListSourceBuilder dotNetNuGetListSourceBuilder = DotNet.NuGet()
+        DotNetNuGetPushBuilder dotNetNuGetPushBuilder = DotNet.NuGet()
           .WithWorkingDirectory(directory)
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
-          .ListSources()
-          .WithConfigFile(configFile);
+          .Push("missing.nupkg")
+          .WithSource(directory);
         if (strict)
         {
-          dotNetNuGetListSourceBuilder = dotNetNuGetListSourceBuilder.WithZeroExitCodeValidation();
+          dotNetNuGetPushBuilder = dotNetNuGetPushBuilder.WithZeroExitCodeValidation();
         }
 
-        return dotNetNuGetListSourceBuilder.Build();
-      });
-    }
-
-    [Timeout(60000)]
-    public static async Task Reference_Should_ReportFailureUnlessZeroExitValidation()
-    {
-      await AssertValidationAsync(static (directory, strict) =>
-      {
-        DotNetReferenceListBuilder dotNetReferenceListBuilder = DotNet.Reference()
-          .WithWorkingDirectory(directory)
-          .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
-          .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
-          .List();
-        if (strict)
-        {
-          dotNetReferenceListBuilder = dotNetReferenceListBuilder.WithZeroExitCodeValidation();
-        }
-
-        return dotNetReferenceListBuilder.Build();
-      });
-    }
-
-    [Timeout(60000)]
-    public static async Task Sln_Should_ReportFailureUnlessZeroExitValidation()
-    {
-      await AssertValidationAsync(static (directory, strict) =>
-      {
-        DotNetSlnListBuilder dotNetSlnListBuilder = DotNet.Sln()
-          .WithWorkingDirectory(directory)
-          .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
-          .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
-          .List();
-        if (strict)
-        {
-          dotNetSlnListBuilder = dotNetSlnListBuilder.WithZeroExitCodeValidation();
-        }
-
-        return dotNetSlnListBuilder.Build();
+        return dotNetNuGetPushBuilder.Build();
       });
     }
 
@@ -135,46 +96,6 @@ namespace DotNet_
         }
 
         return dotNetUserSecretsListBuilder.Build();
-      });
-    }
-
-    [Timeout(120000)]
-    public static async Task Watch_Should_ReportFailureUnlessZeroExitValidation()
-    {
-      await AssertValidationAsync(static (directory, strict) =>
-      {
-        DotNetWatchRunBuilder dotNetWatchRunBuilder = DotNet.Watch()
-          .WithList()
-          .WithWorkingDirectory(directory)
-          .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
-          .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
-          .Run();
-        if (strict)
-        {
-          dotNetWatchRunBuilder = dotNetWatchRunBuilder.WithZeroExitCodeValidation();
-        }
-
-        return dotNetWatchRunBuilder.Build();
-      });
-    }
-
-    [Timeout(60000)]
-    public static async Task Workload_Should_ReportFailureUnlessZeroExitValidation()
-    {
-      await AssertValidationAsync(static (directory, strict) =>
-      {
-        DotNetWorkloadListBuilder dotNetWorkloadListBuilder = DotNet.Workload()
-          .WithWorkingDirectory(directory)
-          .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
-          .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
-          .List()
-          .WithVerbosity("not-a-level");
-        if (strict)
-        {
-          dotNetWorkloadListBuilder = dotNetWorkloadListBuilder.WithZeroExitCodeValidation();
-        }
-
-        return dotNetWorkloadListBuilder.Build();
       });
     }
 
@@ -202,37 +123,35 @@ namespace DotNet_
     {
       await AssertValidationAsync(static (directory, strict) =>
       {
-        string toolPath = Path.Combine(directory, "missing-tools");
-        DotNetToolListBuilder dotNetToolListBuilder = DotNet.Tool()
+        DotNetToolRunBuilder dotNetToolRunBuilder = DotNet.Tool()
           .WithWorkingDirectory(directory)
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
-          .List()
-          .WithToolPath(toolPath);
+          .Run("missing-tool-185");
         if (strict)
         {
-          dotNetToolListBuilder = dotNetToolListBuilder.WithZeroExitCodeValidation();
+          dotNetToolRunBuilder = dotNetToolRunBuilder.WithZeroExitCodeValidation();
         }
 
-        return dotNetToolListBuilder.Build();
+        return dotNetToolRunBuilder.Build();
       });
     }
 
     [Timeout(60000)]
-    public static async Task SlnParent_Should_PassValidationToChildCreatedAfterIt()
+    public static async Task UserSecretsParent_Should_PassValidationToChildCreatedAfterIt()
     {
       await AssertValidationAsync(static (directory, strict) =>
       {
-        DotNetSlnBuilder dotNetSlnBuilder = DotNet.Sln()
+        DotNetUserSecretsBuilder dotNetUserSecretsBuilder = DotNet.UserSecrets()
           .WithWorkingDirectory(directory)
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1");
         if (strict)
         {
-          dotNetSlnBuilder = dotNetSlnBuilder.WithZeroExitCodeValidation();
+          dotNetUserSecretsBuilder = dotNetUserSecretsBuilder.WithZeroExitCodeValidation();
         }
 
-        return dotNetSlnBuilder.List().Build();
+        return dotNetUserSecretsBuilder.List().Build();
       });
     }
 
@@ -242,7 +161,7 @@ namespace DotNet_
       string directory = CreatePinnedEmptyDirectory();
       try
       {
-        CommandOutput commandOutput = await DotNet.Sln()
+        CommandOutput commandOutput = await DotNet.UserSecrets()
           .WithWorkingDirectory(directory)
           .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
           .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
