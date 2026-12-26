@@ -31,4 +31,4 @@ Expect — Responses arrive during blocked writes, disposal records child exit a
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-session-machine.send-async.cs` passed 28 tests.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-session-machine.send-async.guard.cs` passed 14 tests.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-client.start-async.cs` passed 3 tests.
-- `ganda repo audit --fix` passed 44 checks with no failures and one warning about the live task 195 kitchen.
+- `ganda repo audit --fix` passed all 45 checks with zero failures and warnings on the final pass.
