@@ -6,21 +6,23 @@ namespace TimeWarp.Amuru;
 
 public static partial class Gh
 {
-  public static GhRunCommand Run() => new("run");
+  public static GhRunCommand Run() => GhRunCommand.SharedGhRunCommand;
 }
 
 public sealed class GhRunCommand
 {
-  private readonly string Verb;
+  internal static readonly GhRunCommand SharedGhRunCommand = new();
 
-  internal GhRunCommand(string verb)
+  private readonly string DownloadCommand = "run download";
+  private readonly string ListCommand = "run list";
+
+  private GhRunCommand()
   {
-    Verb = verb;
   }
 
-  public GhRunListBuilder List() => new($"{Verb} list");
+  public GhRunListBuilder List() => new(ListCommand);
 
-  public GhRunDownloadBuilder Download() => new($"{Verb} download", null);
+  public GhRunDownloadBuilder Download() => new(DownloadCommand, null);
 
-  public GhRunDownloadBuilder Download(string runId) => new($"{Verb} download", runId);
+  public GhRunDownloadBuilder Download(string runId) => new(DownloadCommand, runId);
 }

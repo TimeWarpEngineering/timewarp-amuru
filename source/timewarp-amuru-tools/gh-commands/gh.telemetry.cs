@@ -7,7 +7,7 @@
 // nothing is tagged; Activity.Current stays the caller's span, so TRACEPARENT still names it.
 // The span is current while the command runs, so CommandResult hands gh a TRACEPARENT naming it.
 // Tags follow dot-net.build-telemetry.cs: only fixed, known-safe values. The command words, the
-// --repo value, the api endpoint path (query cut off), the exit code, and the elapsed time.
+// repository owner/name, the api endpoint path (query cut off), the exit code, and the elapsed time.
 // Never argv, stdout, stderr, field values, bodies, tokens, or exception text. A failed run sets
 // Error status with the exit code; a thrown exception sets Error with the exception type name only.
 // - EndpointPath: A full URL keeps only its path, so user info, host, and query never reach a tag.
@@ -34,7 +34,8 @@ internal static class GhTelemetry
     }
 
     activity.SetTag(CommandTag, command);
-    if (!string.IsNullOrWhiteSpace(repository))
+    repository = RepositorySlug(repository);
+    if (repository is not null)
     {
       activity.SetTag(RepoTag, repository);
     }
@@ -72,6 +73,26 @@ internal static class GhTelemetry
 
     activity.SetTag(ElapsedTag, elapsed.TotalMilliseconds);
     activity.SetStatus(ActivityStatusCode.Error, exception.GetType().Name);
+  }
+
+  private static string? RepositorySlug(string? repository)
+  {
+    string? path = EndpointPath(repository);
+    if (path is null)
+    {
+      return null;
+    }
+
+    string[] segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+    if (segments.Length < 2 || !IsSlug(segments[^2]) || !IsSlug(segments[^1]))
+    {
+      return null;
+    }
+
+    return $"{segments[^2]}/{segments[^1]}";
+
+    static bool IsSlug(string segment) =>
+      segment.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_' or '.');
   }
 
   internal static string? EndpointPath(string? endpoint)

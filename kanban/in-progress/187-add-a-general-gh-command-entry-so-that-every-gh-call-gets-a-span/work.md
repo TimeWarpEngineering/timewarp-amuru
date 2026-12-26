@@ -1,0 +1,26 @@
+## Session
+
+2026-12-26 · Task 187 implementation
+
+## Goal (implementer restatement)
+
+- Add a general Gh.Command entry so that every gh call gets a span
+- **RR-ghfzf-12:** Add a general `Gh` entry so every gh call gets a span. Add `Gh.Command("run", "view")`, which returns a `GhCommandBuilder` with the same execution methods. The span takes its name from those fixed words, and everything else goes through `WithArgument` and stays untagged. This matches `DotNet.Builder()` and is much smaller than one class per command.
+- **RR-ghfzf-07:** A repository URL that contains a token is written to the span. Tag only the last two path segments, or refuse a URL in `WithRepo`. Refusing is simpler and also answers part of RR-ghfzf-01.
+- **RR-ghfzf-14:** Delete the gh leftovers the finding lists.
+- Before removing `gh.elapsed_ms`, check that no saved SigNoz query reads it. If that cannot be checked, keep it and say so.
+
+## Notes
+
+Read task 173 decisions, T14, disposition and boundary findings against the claimed source. Saved SigNoz queries were unavailable, so `gh.elapsed_ms` stays. CA1822 rejects constant-only instance methods. Shared immutable groups hold complete command names and return fresh builders. Like DotNet.Builder, Gh.Command has no fixed analyzer verb. The telemetry fixture checks direct children because the walk can supply one trace for multiple tests.
+
+## Results
+
+`Gh.Command("run", "view")` gives commands without typed builders the same execution spans as typed calls. Fixed words name the span. Arguments stay private, and repository URLs reach gh unchanged while only owner/repo reaches telemetry. The five typed groups reuse fixed command names.
+
+### How to validate
+
+- Smoke with `./bin/dev build` — passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.telemetry.cs` — 14 passed. Expect a single gh run view child span and no credential or argument values.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/typed-builder-table.cs` — 7 passed. Expect all typed verbs to match the analyzer table.
+- `ganda repo audit --fix` — 44 passed, 0 failed, one warning about the separate live task 198.

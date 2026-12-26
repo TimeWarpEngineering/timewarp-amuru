@@ -6,19 +6,21 @@ namespace TimeWarp.Amuru;
 
 public static partial class Gh
 {
-  public static GhAuthCommand Auth() => new("auth");
+  public static GhAuthCommand Auth() => GhAuthCommand.SharedGhAuthCommand;
 }
 
 public sealed class GhAuthCommand
 {
-  private readonly string Verb;
+  internal static readonly GhAuthCommand SharedGhAuthCommand = new();
 
-  internal GhAuthCommand(string verb)
+  private readonly string StatusCommand = "auth status";
+  private readonly string TokenCommand = "auth token";
+
+  private GhAuthCommand()
   {
-    Verb = verb;
   }
 
-  public GhAuthTokenBuilder Token() => new($"{Verb} token");
+  public GhAuthTokenBuilder Token() => new(TokenCommand);
 
-  public GhAuthStatusBuilder Status() => new($"{Verb} status");
+  public GhAuthStatusBuilder Status() => new(StatusCommand);
 }

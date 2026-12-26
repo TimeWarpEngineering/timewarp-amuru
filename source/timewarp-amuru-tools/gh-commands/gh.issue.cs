@@ -6,19 +6,21 @@ namespace TimeWarp.Amuru;
 
 public static partial class Gh
 {
-  public static GhIssueCommand Issue() => new("issue");
+  public static GhIssueCommand Issue() => GhIssueCommand.SharedGhIssueCommand;
 }
 
 public sealed class GhIssueCommand
 {
-  private readonly string Verb;
+  internal static readonly GhIssueCommand SharedGhIssueCommand = new();
 
-  internal GhIssueCommand(string verb)
+  private readonly string CreateCommand = "issue create";
+  private readonly string ListCommand = "issue list";
+
+  private GhIssueCommand()
   {
-    Verb = verb;
   }
 
-  public GhIssueListBuilder List() => new($"{Verb} list");
+  public GhIssueListBuilder List() => new(ListCommand);
 
-  public GhIssueCreateBuilder Create() => new($"{Verb} create");
+  public GhIssueCreateBuilder Create() => new(CreateCommand);
 }

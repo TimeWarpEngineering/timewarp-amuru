@@ -6,29 +6,33 @@ namespace TimeWarp.Amuru;
 
 public static partial class Gh
 {
-  public static GhPrCommand Pr() => new("pr");
+  public static GhPrCommand Pr() => GhPrCommand.SharedGhPrCommand;
 }
 
 public sealed class GhPrCommand
 {
-  private readonly string Verb;
+  internal static readonly GhPrCommand SharedGhPrCommand = new();
 
-  internal GhPrCommand(string verb)
+  private readonly string ChecksCommand = "pr checks";
+  private readonly string CreateCommand = "pr create";
+  private readonly string MergeCommand = "pr merge";
+  private readonly string ViewCommand = "pr view";
+
+  private GhPrCommand()
   {
-    Verb = verb;
   }
 
-  public GhPrViewBuilder View() => new($"{Verb} view", null);
+  public GhPrViewBuilder View() => new(ViewCommand, null);
 
-  public GhPrViewBuilder View(string selector) => new($"{Verb} view", selector);
+  public GhPrViewBuilder View(string selector) => new(ViewCommand, selector);
 
-  public GhPrChecksBuilder Checks() => new($"{Verb} checks", null);
+  public GhPrChecksBuilder Checks() => new(ChecksCommand, null);
 
-  public GhPrChecksBuilder Checks(string selector) => new($"{Verb} checks", selector);
+  public GhPrChecksBuilder Checks(string selector) => new(ChecksCommand, selector);
 
-  public GhPrCreateBuilder Create() => new($"{Verb} create");
+  public GhPrCreateBuilder Create() => new(CreateCommand);
 
-  public GhPrMergeBuilder Merge() => new($"{Verb} merge", null);
+  public GhPrMergeBuilder Merge() => new(MergeCommand, null);
 
-  public GhPrMergeBuilder Merge(string selector) => new($"{Verb} merge", selector);
+  public GhPrMergeBuilder Merge(string selector) => new(MergeCommand, selector);
 }
