@@ -56,8 +56,7 @@ namespace DocumentationExamples_
         string[] documents = [
           Path.Combine(root, "readme.md"),
           Path.Combine(root, "skills", "tw-amuru", "SKILL.md"),
-          .. Directory.GetFiles(Path.Combine(developer, "guides"), "*.md", SearchOption.AllDirectories),
-          .. Directory.GetFiles(Path.Combine(developer, "how-to-guides"), "*.md", SearchOption.AllDirectories)
+          .. Directory.GetFiles(developer, "*.md", SearchOption.AllDirectories)
         ];
         int count = 0;
         foreach (string document in documents)

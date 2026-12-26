@@ -98,6 +98,10 @@ Both paths are made absolute against the current directory when the builder meth
 Under `CommandMock`, a matched call records the stdin file's text (read through `CommandMock.GetConfiguredStandardInput`). The tee file is created when the setup matches, and the setup's stdout text is written after its delay. A mock cancelled during that delay leaves the file empty.
 
 ```csharp
+string promptPath = "prompt.txt";
+string transcriptPath = "transcript.txt";
+CancellationToken cancellationToken = CancellationToken.None;
+
 CommandOutput output = await Shell.Builder("agent")
   .WithArguments("--print")
   .WithStandardInputFile(promptPath)       // the prompt can be any size

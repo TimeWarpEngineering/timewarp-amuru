@@ -181,11 +181,11 @@ if (runs.Success)
 
 The core package checks `Shell.Builder` and `Shell.Run` calls. See the readme for matching details.
 
-- `AMURU0001` (error) — Use the matching `DotNet` or `Gh` builder for covered commands. For an unknown or missing dotnet verb, start with `DotNet.Builder()`.
-- `AMURU0002` (warning) — For a dotnet verb without a typed builder, use `DotNet.Builder().WithArguments(...)`.
+- `AMURU0001` (error) — Use the matching `DotNet` or `Gh` builder for covered commands. For a missing or non-constant dotnet verb or an unsupported subcommand such as `dotnet nuget verify`, use `DotNet.Builder()`.
+- `AMURU0002` (warning) — For a dotnet verb without a typed builder, use `DotNet.Builder().WithArguments(...)`. For a local tool such as `dotnet fixie`, use `DotNet.Tool().Run("fixie")`.
 - `AMURU0003` (info) — When the git arguments match a `Git` helper exactly, use that helper.
 
-<!-- why: task 203, RR-docs-02, show how to resolve the packaged analyzer diagnostics. -->
+<!-- why: task 203, RR-docs-02, show how to resolve the packaged analyzer diagnostics. Round 1 M1 corrected the local tool guidance. -->
 
 ## Git Commands
 

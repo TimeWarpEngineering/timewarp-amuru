@@ -10,10 +10,11 @@ The skill does not mention `Gh`, and nothing checks that the examples in the doc
 2026-12-26, Codex implementer, uncapped. Read task 173 decisions, T31 and RR-docs-02. Task 182 already fixed the npm examples and prerelease lookup.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T07:45:32Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 336a2757-9da7-4c7a-832c-f5ad4ac32568, max-turns 120, artifacts verdict.json — 2026-12-26T07:47:57Z
+- Fix pass 2 addressed M1 by distinguishing unsupported subcommands from local tools in the skill. M2 extended compilation to all Markdown under `documentation/developer` and supplied the paths and cancellation token in the tee example.
 
 ## Results
 
-The tw-amuru skill now shows a Gh call and explains AMURU0001 through AMURU0003. A new Jaribu test builds all 47 C# fences in the readme, developer guides and skill with the local assemblies, shell analyzer and SDK JSON generator. The examples now declare their inputs and use valid C# statements. The test replaces runfile package directives with local references and never executes the snippets.
+The tw-amuru skill now shows a Gh call and explains AMURU0001 through AMURU0003. A new Jaribu test builds all 56 C# fences in the readme, developer documentation and skill with the local assemblies, shell analyzer and SDK JSON generator. The examples now declare their inputs and use valid C# statements. The test replaces runfile package directives with local references and never executes the snippets.
 
 ### How to validate
 
@@ -23,8 +24,9 @@ The tw-amuru skill now shows a Gh call and explains AMURU0001 through AMURU0003.
 ### Gates
 
 - `./bin/dev build` passed with zero warnings and errors.
-- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/documentation-examples.cs` passed (1/1) after correcting naming, async file access and assembly lookup in the test.
-- `ganda repo audit --fix` passed all 45 checks with zero warnings.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/documentation-examples.cs` passed (1/1), including all nine reference examples.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed (20/20).
+- `ganda repo audit --fix` passed with 44 checks passed, zero failures and one informational warning about the live task 192 walk.
 
 ## Review
 
