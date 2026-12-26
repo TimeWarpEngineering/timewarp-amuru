@@ -9,16 +9,10 @@
 #endregion
 
 #region Design
-// Naming convention: SUT_Action_Given_Should_Result
-// Each case compiles a small source in process against the built TimeWarp.Amuru assembly and runs
-// ShellBuilderAnalyzer through CompilationWithAnalyzers. Pragma-suppressed diagnostics are dropped
-// by that API, so the pragma case expects none.
-// The editorconfig case parses a real .editorconfig with AnalyzerConfigSet and feeds its tree
-// options to the compilation, which is how the compiler applies severity overrides.
-// - GhRowShapes_Should_EachNameTheirBuilder: One call per GhRows shape. A new row needs a line here and a
-//   builder on Gh.
-// - GhSubVerbLaterInTheLine_Should_MatchOnlyTheSecondArgument: The gh sub-verb is the second argument;
-//   "list" later in the line is a value.
+// Each case compiles against the built Amuru assembly. CompilationWithAnalyzers drops suppressed diagnostics.
+// The editorconfig case applies tree options from AnalyzerConfigSet to reproduce compiler severity overrides.
+// - GhRowShapes_Should_EachNameTheirBuilder: Each GhRows shape needs a call here and a builder on Gh.
+// - GhSubVerbLaterInTheLine_Should_MatchOnlyTheSecondArgument: A later "list" is a value.
 // - PragmaDisable_Should_SuppressTheError: The directive is sample source compiled by AnalyzeAsync, not a
 //   suppression in this file. It is assembled from PragmaWarning so the repo's suppression audit does not
 //   count it.

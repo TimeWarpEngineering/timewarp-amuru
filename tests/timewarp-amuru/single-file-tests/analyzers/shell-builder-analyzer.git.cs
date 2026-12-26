@@ -8,11 +8,9 @@
 #endregion
 
 #region Design
-// - GitHelperShapes_Should_EachNameTheirHelper: One call per Git helper, in the shape that helper runs
-//   (git.*.cs in TimeWarp.Amuru.Tools), then constant forms of the SetUpstreamAsync and
-//   GetCommitsAheadAsync argv.
-// - GitOtherOperations_Should_NotReport: each line is a git call whose operation the named helper does
-//   not run.
+// - GitHelperShapes_Should_EachNameTheirHelper: Cover each helper's argv and constant forms of
+//   SetUpstreamAsync and GetCommitsAheadAsync.
+// - GitOtherOperations_Should_NotReport: Each operation falls outside the named helper.
 // - GitNearHelperShapes_Should_NotReport: argv shapes close to a helper's that the helper does not run.
 // - GitIncompleteArguments_Should_NotReport: Arguments the analyzer cannot see in full: a spread, an array
 //   variable, a builder kept for later, or a later WithArguments that extends the call.
