@@ -17,8 +17,8 @@ The skill does not mention `Gh`, and nothing checks that the examples in the doc
 
 ## Checklist
 
-- [ ] **RR-docs-02:** The `tw-amuru` skill teaches calls that the analyzer rejects, and omits `Gh`. Use a neutral command such as `npm` in those examples. Add a short `Gh` section and one line per analyzer rule. Add `--prerelease` to line 32.
-- [ ] Add a test that compiles the C# examples in the readme, the guides and the skill.
+- [x] **RR-docs-02:** The `tw-amuru` skill teaches calls that the analyzer rejects, and omits `Gh`. Use a neutral command such as `npm` in those examples. Add a short `Gh` section and one line per analyzer rule. Add `--prerelease` to line 32.
+- [x] Add a test that compiles the C# examples in the readme, the guides and the skill.
 
 ## Session
 

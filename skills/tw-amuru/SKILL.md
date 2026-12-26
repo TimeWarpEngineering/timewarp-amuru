@@ -20,7 +20,7 @@ In a runfile:
 #:package TimeWarp.Amuru.Tools@*-*
 ```
 
-`Shell`, `CommandOutput`, `CommandMock`, `ScriptContext`, and `CliConfiguration` are `TimeWarp.Amuru`. `DotNet`, `Git`, and `Fzf` are `TimeWarp.Amuru.Tools`. Both use the `TimeWarp.Amuru` namespace.
+`Shell`, `CommandOutput`, `CommandMock`, `ScriptContext`, and `CliConfiguration` are `TimeWarp.Amuru`. `DotNet`, `Gh`, `Git`, and `Fzf` are `TimeWarp.Amuru.Tools`. Both use the `TimeWarp.Amuru` namespace.
 
 Or via Central Package Management in `Directory.Packages.props`:
 
@@ -64,19 +64,19 @@ CommandOutput tty = await Shell.Builder("vim").WithArguments("file.txt").TtyPass
 ```csharp
 CommandOutput output = await Shell.Builder("git").WithArguments("log").CaptureAsync();
 
-output.ExitCode      // int - process exit code (CommandResult.NeverRanExitCode / -1 if it never ran)
-output.Success       // bool - true if ExitCode == 0
-output.TimedOut      // bool - true when the grace period elapsed and the child was killed (exit 124)
-output.RunTime       // TimeSpan - zero for mocks and commands that never ran
-output.Stdout        // string - captured stdout (lazy, thread-safe)
-output.Stderr        // string - captured stderr (lazy, thread-safe)
-output.Combined      // string - interleaved stdout+stderr (lazy, thread-safe)
-output.OutputLines   // IReadOnlyList<OutputLine> - timestamped lines
+_ = output.ExitCode;          // int - process exit code (CommandResult.NeverRanExitCode / -1 if it never ran)
+_ = output.Success;           // bool - true if ExitCode == 0
+_ = output.TimedOut;          // bool - true when the grace period elapsed and the child was killed (exit 124)
+_ = output.RunTime;           // TimeSpan - zero for mocks and commands that never ran
+_ = output.Stdout;            // string - captured stdout (lazy, thread-safe)
+_ = output.Stderr;            // string - captured stderr (lazy, thread-safe)
+_ = output.Combined;          // string - interleaved stdout+stderr (lazy, thread-safe)
+_ = output.OutputLines;       // IReadOnlyList<OutputLine> - timestamped lines
 
-output.GetLines()          // string[] - combined output lines
-output.GetStdoutLines()    // string[] - stdout lines only
-output.GetStderrLines()    // string[] - stderr lines only
-output.ToString()          // status, exit code and runtime
+_ = output.GetLines();        // string[] - combined output lines
+_ = output.GetStdoutLines();  // string[] - stdout lines only
+_ = output.GetStderrLines();  // string[] - stderr lines only
+_ = output.ToString();        // status, exit code and runtime
 ```
 
 <!-- why: Task 195 removed the unused CommandOutput formatting helpers. -->
@@ -84,6 +84,7 @@ output.ToString()          // status, exit code and runtime
 ### Builder Configuration
 
 ```csharp
+CancellationToken cancellationToken = CancellationToken.None;
 await Shell.Builder("myapp")
   .WithArguments("arg1", "arg2")            // Add arguments
   .WithWorkingDirectory("/path/to/dir")     // Set working directory
@@ -105,6 +106,8 @@ await foreach (string line in Shell.Builder("tail").WithArguments("-f", "log.txt
   Console.WriteLine(line);
 }
 
+ShellBuilder builder = Shell.Builder("npm").WithArguments("test");
+
 // Stream stderr lines
 await foreach (string line in builder.StreamStderrAsync()) { }
 
@@ -112,7 +115,7 @@ await foreach (string line in builder.StreamStderrAsync()) { }
 await foreach (OutputLine line in builder.StreamCombinedAsync()) { }
 
 // Stream to file
-await Shell.Builder("curl").WithArguments("-s", url).StreamToFileAsync("output.json");
+await Shell.Builder("curl").WithArguments("-s", "https://example.org").StreamToFileAsync("output.json");
 ```
 
 ### Pipelines
@@ -163,6 +166,26 @@ await DotNet.Publish("MyProject.csproj")
 CommandOutput sdks = await DotNet.WithListSdks().CaptureAsync();
 CommandOutput version = await DotNet.WithVersion().CaptureAsync();
 ```
+
+## Gh commands
+
+Use the GitHub CLI builders in `TimeWarp.Amuru.Tools`. Check `Success` before using captured output.
+
+```csharp
+CommandOutput runs = await Gh.Run().List().WithLimit(5).CaptureAsync();
+if (runs.Success)
+  Console.WriteLine(runs.Stdout);
+```
+
+## Shell analyzer
+
+The core package checks `Shell.Builder` and `Shell.Run` calls. See the readme for matching details.
+
+- `AMURU0001` (error) — Use the matching `DotNet` or `Gh` builder for covered commands. For an unknown or missing dotnet verb, start with `DotNet.Builder()`.
+- `AMURU0002` (warning) — For a dotnet verb without a typed builder, use `DotNet.Builder().WithArguments(...)`.
+- `AMURU0003` (info) — When the git arguments match a `Git` helper exactly, use that helper.
+
+<!-- why: task 203, RR-docs-02, show how to resolve the packaged analyzer diagnostics. -->
 
 ## Git Commands
 
@@ -248,6 +271,8 @@ using ScriptContext context = ScriptContext.FromEntryPoint(changeToScriptDirecto
 Mock command execution in tests without dependency injection.
 
 ```csharp
+using TimeWarp.Amuru.Testing;
+
 using IDisposable scope = CommandMock.Enable();
 
 // Setup mock responses
