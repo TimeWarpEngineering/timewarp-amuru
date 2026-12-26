@@ -11,6 +11,7 @@ Check the arguments of every DotNet builder against the pinned SDK.
 Read task 173 decisions, T22, disposition and RR-dotnet-12. Checked the remaining surface after task 193.
 
 The repository pin selected SDK 11.0.101. The initial extension of cli-smoke exceeded the 500-line limit, so the new cases live in a standalone runfile. The first runtime pass exposed the NuGet help banner, which says NuGet.CommandLine.XPlat push.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T08:45:20Z
 
 ## Spec corrections
 
