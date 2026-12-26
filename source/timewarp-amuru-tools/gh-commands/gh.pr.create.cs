@@ -11,15 +11,10 @@ namespace TimeWarp.Amuru;
 public sealed class GhPrCreateBuilder : GhRepoCommandBuilder<GhPrCreateBuilder>
 {
   private readonly List<string> Labels = [];
-  private readonly List<string> Reviewers = [];
-  private readonly List<string> Assignees = [];
   private string? Title;
   private string? Body;
-  private string? BodyFile;
   private string? Base;
   private string? Head;
-  private bool Draft;
-  private bool Fill;
 
   internal GhPrCreateBuilder(string command) : base(command)
   {
@@ -37,12 +32,6 @@ public sealed class GhPrCreateBuilder : GhRepoCommandBuilder<GhPrCreateBuilder>
     return this;
   }
 
-  public GhPrCreateBuilder WithBodyFile(string path)
-  {
-    BodyFile = path;
-    return this;
-  }
-
   public GhPrCreateBuilder WithBase(string branch)
   {
     Base = branch;
@@ -55,33 +44,9 @@ public sealed class GhPrCreateBuilder : GhRepoCommandBuilder<GhPrCreateBuilder>
     return this;
   }
 
-  public GhPrCreateBuilder WithDraft()
-  {
-    Draft = true;
-    return this;
-  }
-
-  public GhPrCreateBuilder WithFill()
-  {
-    Fill = true;
-    return this;
-  }
-
   public GhPrCreateBuilder WithLabel(string label)
   {
     Labels.Add(label);
-    return this;
-  }
-
-  public GhPrCreateBuilder WithReviewer(string reviewer)
-  {
-    Reviewers.Add(reviewer);
-    return this;
-  }
-
-  public GhPrCreateBuilder WithAssignee(string assignee)
-  {
-    Assignees.Add(assignee);
     return this;
   }
 
@@ -89,13 +54,8 @@ public sealed class GhPrCreateBuilder : GhRepoCommandBuilder<GhPrCreateBuilder>
   {
     AddOption(arguments, "--title", Title);
     AddOption(arguments, "--body", Body);
-    AddOption(arguments, "--body-file", BodyFile);
     AddOption(arguments, "--base", Base);
     AddOption(arguments, "--head", Head);
-    AddFlag(arguments, "--draft", Draft);
-    AddFlag(arguments, "--fill", Fill);
     AddOptions(arguments, "--label", Labels);
-    AddOptions(arguments, "--reviewer", Reviewers);
-    AddOptions(arguments, "--assignee", Assignees);
   }
 }

@@ -3,6 +3,7 @@
 #endregion
 
 #region Design
+// Every public member needs a caller in the org. Use Gh.Command and WithArgument for everything else.
 // gh emits no OpenTelemetry of its own. Every Gh builder execution opens a span on the
 // ActivitySource named ActivitySourceName, so an app that subscribes to that name sees each gh call
 // as a child of its own span. TRACEPARENT reaches gh from CommandResult (task 149) and points at

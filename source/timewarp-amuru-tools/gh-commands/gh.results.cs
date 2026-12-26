@@ -1,13 +1,10 @@
 #region Purpose
-// Typed results for the gh JSON shapes that are stable: run list, pr view, and auth status. Task 152.
+// Typed workflow runs returned by gh run list.
 #endregion
 
 #region Design
-// Data records mirror gh's --json field names (camelCase via GhJsonContext). Every field is
-// nullable or defaulted: gh omits or nulls fields that do not apply (conclusion while a run is in
-// progress, mergedAt on an open pull request). The result wrappers carry the CommandOutput so a
-// caller can read stderr when Success is false. GhAuthStatus never holds a token: it is read from
-// `gh auth status --json hosts`, which has no token field.
+// GhWorkflowRun mirrors the camelCase fields requested from gh. A run in progress may
+// have no conclusion. GhRunListResult keeps stderr available when the command fails.
 #endregion
 
 namespace TimeWarp.Amuru;
@@ -80,102 +77,6 @@ public sealed class GhRunListResult
   public bool Success { get; }
 
   public IReadOnlyList<GhWorkflowRun> Runs { get; }
-
-  [TypeStemIdentifier("Shipped public API name")]
-  public CommandOutput Output { get; }
-}
-
-public sealed record GhActor
-{
-  public string? Login { get; init; }
-
-  public string? Name { get; init; }
-}
-
-public sealed record GhPullRequest
-{
-  public static IReadOnlyList<string> JsonFields { get; } =
-  [
-    "author",
-    "baseRefName",
-    "createdAt",
-    "headRefName",
-    "headRefOid",
-    "isDraft",
-    "mergeStateStatus",
-    "mergeable",
-    "mergedAt",
-    "number",
-    "reviewDecision",
-    "state",
-    "title",
-    "url",
-  ];
-
-  public int Number { get; init; }
-
-  public string? Title { get; init; }
-
-  public string? State { get; init; }
-
-  [TypeStemIdentifier("Shipped public API name")]
-  public Uri? Url { get; init; }
-
-  public bool IsDraft { get; init; }
-
-  public string? HeadRefName { get; init; }
-
-  public string? HeadRefOid { get; init; }
-
-  public string? BaseRefName { get; init; }
-
-  public string? Mergeable { get; init; }
-
-  public string? MergeStateStatus { get; init; }
-
-  public string? ReviewDecision { get; init; }
-
-  [TypeStemIdentifier("Shipped public API name")]
-  public GhActor? Author { get; init; }
-
-  public DateTimeOffset CreatedAt { get; init; }
-
-  public DateTimeOffset? MergedAt { get; init; }
-}
-
-public sealed class GhPullRequestViewResult
-{
-  internal GhPullRequestViewResult(bool success, GhPullRequest? ghPullRequest, CommandOutput commandOutput)
-  {
-    Success = success;
-    PullRequest = ghPullRequest;
-    Output = commandOutput;
-  }
-
-  public bool Success { get; }
-
-  [TypeStemIdentifier("Shipped public API name")]
-  public GhPullRequest? PullRequest { get; }
-
-  [TypeStemIdentifier("Shipped public API name")]
-  public CommandOutput Output { get; }
-}
-
-public sealed class GhAuthStatus
-{
-  internal GhAuthStatus(bool signedIn, string? host, string? login, CommandOutput commandOutput)
-  {
-    SignedIn = signedIn;
-    Host = host;
-    Login = login;
-    Output = commandOutput;
-  }
-
-  public bool SignedIn { get; }
-
-  public string? Host { get; }
-
-  public string? Login { get; }
 
   [TypeStemIdentifier("Shipped public API name")]
   public CommandOutput Output { get; }

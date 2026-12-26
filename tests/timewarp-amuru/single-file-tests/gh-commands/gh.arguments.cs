@@ -88,30 +88,22 @@ namespace Gh_
     {
       Gh.Api("repos/{owner}/{repo}/dispatches")
         .WithMethod("POST")
-        .WithHostname("github.com")
         .WithRawField("event_type", "rebuild")
         .WithField("client_payload[count]", "3")
         .WithHeader("Accept: application/vnd.github+json")
         .WithInput("body.json")
         .WithPaginate()
-        .WithSlurp()
-        .WithSilent()
-        .WithInclude()
         .WithJq(".id")
         .ToArguments()
         .ShouldBe(
         [
           "api", "repos/{owner}/{repo}/dispatches",
           "--method", "POST",
-          "--hostname", "github.com",
           "-f", "event_type=rebuild",
           "-F", "client_payload[count]=3",
           "-H", "Accept: application/vnd.github+json",
           "--input", "body.json",
           "--paginate",
-          "--slurp",
-          "--silent",
-          "--include",
           "--jq", ".id",
         ]);
 
@@ -124,25 +116,23 @@ namespace Gh_
       await Task.CompletedTask;
     }
 
-    public static async Task AuthToken_Should_EmitHostnameAndUser()
+    public static async Task AuthToken_Should_EmitUser()
     {
       Gh.Auth().Token().ToArguments().ShouldBe(["auth", "token"]);
       Gh.Auth().Token()
-        .WithHostname("github.example.com")
         .WithUser("octocat")
         .ToArguments()
-        .ShouldBe(["auth", "token", "--hostname", "github.example.com", "--user", "octocat"]);
+        .ShouldBe(["auth", "token", "--user", "octocat"]);
 
       await Task.CompletedTask;
     }
 
-    public static async Task AuthStatus_Should_EmitHostnameAndActive()
+    public static async Task AuthStatus_Should_AppendExtraFlags()
     {
       Gh.Auth().Status()
-        .WithHostname("github.com")
-        .WithActive()
+        .WithArgument("--active")
         .ToArguments()
-        .ShouldBe(["auth", "status", "--hostname", "github.com", "--active"]);
+        .ShouldBe(["auth", "status", "--active"]);
 
       await Task.CompletedTask;
     }
@@ -153,8 +143,6 @@ namespace Gh_
         .WithState("open")
         .WithLabel("bug")
         .WithLabel("p1")
-        .WithAssignee("@me")
-        .WithAuthor("octocat")
         .WithSearch("sort:created-asc")
         .WithRepo("o/r")
         .WithJson("number", "title")
@@ -166,8 +154,6 @@ namespace Gh_
           "--state", "open",
           "--label", "bug",
           "--label", "p1",
-          "--assignee", "@me",
-          "--author", "octocat",
           "--search", "sort:created-asc",
           "--repo", "o/r",
           "--json", "number,title",
@@ -182,10 +168,7 @@ namespace Gh_
       Gh.Issue().Create()
         .WithTitle("Flaky test")
         .WithBody("Seen twice")
-        .WithBodyFile("body.md")
         .WithLabel("bug")
-        .WithAssignee("@me")
-        .WithMilestone("3.0")
         .WithRepo("o/r")
         .ToArguments()
         .ShouldBe(
@@ -193,10 +176,7 @@ namespace Gh_
           "issue", "create",
           "--title", "Flaky test",
           "--body", "Seen twice",
-          "--body-file", "body.md",
           "--label", "bug",
-          "--assignee", "@me",
-          "--milestone", "3.0",
           "--repo", "o/r",
         ]);
 
@@ -206,29 +186,13 @@ namespace Gh_
     public static async Task PrView_Should_EmitSelectorAndJson()
     {
       Gh.Pr().View("42")
-        .WithComments()
         .WithRepo("o/r")
         .WithJson("state", "mergeStateStatus")
         .WithJq(".state")
         .ToArguments()
-        .ShouldBe(["pr", "view", "42", "--comments", "--repo", "o/r", "--json", "state,mergeStateStatus", "--jq", ".state"]);
+        .ShouldBe(["pr", "view", "42", "--repo", "o/r", "--json", "state,mergeStateStatus", "--jq", ".state"]);
 
       Gh.Pr().View().ToArguments().ShouldBe(["pr", "view"]);
-      await Task.CompletedTask;
-    }
-
-    public static async Task PrChecks_Should_EmitWatchFlags()
-    {
-      Gh.Pr().Checks("42")
-        .WithRequired()
-        .WithWatch()
-        .WithFailFast()
-        .WithInterval(30)
-        .WithJson("name", "state")
-        .ToArguments()
-        .ShouldBe(["pr", "checks", "42", "--required", "--watch", "--fail-fast", "--interval", "30", "--json", "name,state"]);
-
-      Gh.Pr().Checks().ToArguments().ShouldBe(["pr", "checks"]);
       await Task.CompletedTask;
     }
 
@@ -237,14 +201,9 @@ namespace Gh_
       Gh.Pr().Create()
         .WithTitle("feat: gh builder")
         .WithBody("Body")
-        .WithBodyFile("pr.md")
         .WithBase("master")
         .WithHead("task/152")
-        .WithDraft()
-        .WithFill()
         .WithLabel("enhancement")
-        .WithReviewer("octocat")
-        .WithAssignee("@me")
         .WithRepo("o/r")
         .ToArguments()
         .ShouldBe(
@@ -252,31 +211,21 @@ namespace Gh_
           "pr", "create",
           "--title", "feat: gh builder",
           "--body", "Body",
-          "--body-file", "pr.md",
           "--base", "master",
           "--head", "task/152",
-          "--draft",
-          "--fill",
           "--label", "enhancement",
-          "--reviewer", "octocat",
-          "--assignee", "@me",
           "--repo", "o/r",
         ]);
 
       await Task.CompletedTask;
     }
 
-    public static async Task PrMerge_Should_KeepOnlyTheLastStrategy()
+    public static async Task PrMerge_Should_EmitMergeOptions()
     {
       Gh.Pr().Merge("42")
-        .WithSquash()
         .WithMergeCommit()
         .WithAuto()
-        .WithDeleteBranch()
-        .WithAdmin()
-        .WithSubject("Merge #42")
         .WithBody("Body")
-        .WithMatchHeadCommit("def456")
         .WithRepo("o/r")
         .ToArguments()
         .ShouldBe(
@@ -284,64 +233,32 @@ namespace Gh_
           "pr", "merge", "42",
           "--merge",
           "--auto",
-          "--delete-branch",
-          "--admin",
-          "--subject", "Merge #42",
           "--body", "Body",
-          "--match-head-commit", "def456",
           "--repo", "o/r",
         ]);
 
-      Gh.Pr().Merge().WithRebase().ToArguments().ShouldBe(["pr", "merge", "--rebase"]);
       await Task.CompletedTask;
     }
 
-    public static async Task ReleaseList_Should_EmitExcludesAndListFlags()
-    {
-      Gh.Release().List()
-        .WithExcludeDrafts()
-        .WithExcludePreReleases()
-        .WithRepo("o/r")
-        .WithJson("tagName", "isLatest")
-        .WithLimit(3)
-        .ToArguments()
-        .ShouldBe(["release", "list", "--exclude-drafts", "--exclude-pre-releases", "--repo", "o/r", "--json", "tagName,isLatest", "--limit", "3"]);
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task ReleaseCreate_Should_PutTagAndAssetsFirst()
+    public static async Task ReleaseCreate_Should_PutTagFirst()
     {
       Gh.Release().Create("v3.0.0")
-        .WithAsset("a.nupkg")
-        .WithAsset("b.nupkg#Tools")
         .WithTitle("3.0.0")
-        .WithNotes("Notes")
-        .WithNotesFile("notes.md")
         .WithGenerateNotes()
-        .WithTarget("master")
-        .WithDraft()
         .WithPrerelease()
         .WithVerifyTag()
-        .WithLatest(false)
         .WithRepo("o/r")
         .ToArguments()
         .ShouldBe(
         [
-          "release", "create", "v3.0.0", "a.nupkg", "b.nupkg#Tools",
+          "release", "create", "v3.0.0",
           "--title", "3.0.0",
-          "--notes", "Notes",
-          "--notes-file", "notes.md",
           "--generate-notes",
-          "--target", "master",
-          "--draft",
           "--prerelease",
           "--verify-tag",
-          "--latest=false",
           "--repo", "o/r",
         ]);
 
-      Gh.Release().Create("v1").WithLatest(true).ToArguments().ShouldBe(["release", "create", "v1", "--latest"]);
       await Task.CompletedTask;
     }
 

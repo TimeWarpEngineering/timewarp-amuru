@@ -1,5 +1,5 @@
 #region Purpose
-// Entry point for `gh release` builders: list and create. Task 152.
+// Entry point for `gh release` builder for create. Task 152.
 #endregion
 
 #region Design
@@ -20,8 +20,6 @@ public sealed class GhReleaseCommand
   internal GhReleaseCommand()
   {
   }
-
-  public GhReleaseListBuilder List() => new($"{Verb} list");
 
   public GhReleaseCreateBuilder Create(string tag) => new($"{Verb} create", tag);
 }

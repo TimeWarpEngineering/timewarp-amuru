@@ -14,9 +14,9 @@ The rule is now that every public member of the Tools package has a caller in th
 
 ## Checklist
 
-- [ ] **RR-ghfzf-10:** Delete `Pr().Checks`, `Release().List`, the typed results `ViewPullRequestAsync` and `GetStatusAsync` with their public types, and the options without a caller that the finding lists, with their tests and analyzer rows. `WithArgument` still reaches every flag.
-- [ ] **RR-x-01:** State the rule in the Design regions of the four entry files (`DotNet`, `Gh`, `Fzf`, `Git`): a public member has a caller in the org, and everything else goes through the general entry.
-- [ ] `ListRunsAsync`: keep it only if the shared release pipeline of timewarp-nuru calls it. Otherwise delete it and its types too.
+- [x] **RR-ghfzf-10:** Delete `Pr().Checks`, `Release().List`, the typed results `ViewPullRequestAsync` and `GetStatusAsync` with their public types, and the options without a caller that the finding lists, with their tests and analyzer rows. `WithArgument` still reaches every flag.
+- [x] **RR-x-01:** State the rule in the Design regions of the four entry files (`DotNet`, `Gh`, `Fzf`, `Git`): a public member has a caller in the org, and everything else goes through the general entry.
+- [x] `ListRunsAsync`: keep it only if the shared release pipeline of timewarp-nuru calls it. Otherwise delete it and its types too.
 
 ## Constraints
 

@@ -11,17 +11,10 @@ namespace TimeWarp.Amuru;
 
 public sealed class GhAuthTokenBuilder : GhCommandBuilder<GhAuthTokenBuilder>
 {
-  private string? Hostname;
   private string? User;
 
   internal GhAuthTokenBuilder(string command) : base(command)
   {
-  }
-
-  public GhAuthTokenBuilder WithHostname(string hostname)
-  {
-    Hostname = hostname;
-    return this;
   }
 
   public GhAuthTokenBuilder WithUser(string user)
@@ -32,7 +25,6 @@ public sealed class GhAuthTokenBuilder : GhCommandBuilder<GhAuthTokenBuilder>
 
   private protected override void AppendArguments(List<string> arguments)
   {
-    AddOption(arguments, "--hostname", Hostname);
     AddOption(arguments, "--user", User);
   }
 }
