@@ -93,9 +93,3 @@ The merge retained the clean service, fzf and JSON-RPC changes from tasks 177, 1
 Clean after four rounds, effort 3 then effort 1 three times, with one general reviewer. Round 3 covered the CI fix (72db6e7) and round 4 covered the merge of master (c59da1b2). Neither found anything new. Final counts: 0 open, 3 fixed (M1 bug, M2 nit, M3 suggestion), 0 wontfix. The rounds are in `review/round-1/` to `review/round-4/`, and the budget is in `review/review-framework.md`.
 
 Connecting stderr on upstream pipeline stages is a separate behavior change with no card yet.
-
-## Parked
-
-2026-12-26 at merge: PR #179 conflicts with master. Conflicting files: source/timewarp-amuru/core/command-result.cs Merge origin/master into the branch and resolve.
-
-No failing command output.
