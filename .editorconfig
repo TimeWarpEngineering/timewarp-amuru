@@ -310,8 +310,6 @@ dotnet_diagnostic.TW0007.filename = global-usings.cs
 # Splitting them is separate work, not part of a dependency refresh. task 146
 [source/timewarp-amuru/core/command-result.cs]
 dotnet_diagnostic.TWA0038.max_lines = 1096
-[tests/timewarp-amuru/single-file-tests/native/text/direct.replace-in-files.cs]
-dotnet_diagnostic.TWA0038.max_lines = 533
 [tools/dev-cli/endpoints/workflow-command.cs]
 dotnet_diagnostic.TWA0038.max_lines = 815
 
