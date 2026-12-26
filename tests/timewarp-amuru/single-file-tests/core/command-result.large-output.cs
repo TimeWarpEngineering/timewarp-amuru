@@ -12,7 +12,7 @@ using System.Globalization;
 // Capture of seq 1..2000000 and the stream of that same command share one test so the memory ratio uses one baseline.
 // Retained stream memory is sampled with GC.GetTotalMemory(true) so gen0 garbage from line strings is not the peak.
 // Unforced samples are printed with the ratio. The assertion is retained bytes under 25% of the capture delta.
-// RunAndCaptureAsync is the path whose OutputLines order is all stdout then all stderr, even when the child alternates writes.
+// Independent pipes can arrive in either order under load. Check each stream separately.
 // The capture baseline keeps output and lines alive past the second sample so the JIT cannot collect them early.
 // RunAsync sends seq to the terminal with stdout and stderr replaced by TextWriter.Null so the CI log stays small.
 // Linux commands are skipped on other operating systems. Jaribu has no runtime skip signal; the method returns.
@@ -160,7 +160,7 @@ namespace CommandResult_
     }
 
     [Timeout(60000)]
-    public static async Task InterleavedStreams_Should_OrderStdoutBeforeStderr()
+    public static async Task InterleavedStreams_Should_PreserveOrderWithinEachStream()
     {
       if (!RequireLinux())
       {
@@ -184,8 +184,33 @@ namespace CommandResult_
 
       IReadOnlyList<OutputLine> lines = commandOutput.OutputLines;
       lines.Count.ShouldBe(InterleavedCount * 2);
-      lines.Take(InterleavedCount).All(outputLine => !outputLine.IsError).ShouldBeTrue();
-      lines.Skip(InterleavedCount).All(outputLine => outputLine.IsError).ShouldBeTrue();
+      lines.Where(outputLine => !outputLine.IsError).Select(outputLine => outputLine.Text).SequenceEqual(stdout).ShouldBeTrue();
+      lines.Where(outputLine => outputLine.IsError).Select(outputLine => outputLine.Text).SequenceEqual(stderr).ShouldBeTrue();
+    }
+
+    public static async Task SpacedWrites_Should_MatchCaptureIncludingTrailingBlanks()
+    {
+      if (!RequireLinux())
+      {
+        return;
+      }
+
+      const string Script = """
+        import sys, time
+        print("first", file=sys.stderr, flush=True)
+        time.sleep(0.3)
+        print("second", flush=True)
+        print(flush=True)
+        """;
+      CommandOutput capturedCommandOutput = await Python(Script).CaptureAsync();
+      CommandOutput streamedCommandOutput = await WithSilentConsoleAsync(() => Python(Script).RunAndCaptureAsync());
+
+      streamedCommandOutput.Combined.ShouldBe("first\nsecond\n");
+      streamedCommandOutput.Stdout.ShouldBe("second\n");
+      streamedCommandOutput.OutputLines.Select(outputLine => (outputLine.Text, outputLine.IsError))
+        .ShouldBe(capturedCommandOutput.OutputLines.Select(outputLine => (outputLine.Text, outputLine.IsError)));
+      (streamedCommandOutput.OutputLines[1].Timestamp - streamedCommandOutput.OutputLines[0].Timestamp)
+        .ShouldBeGreaterThan(TimeSpan.FromMilliseconds(50));
     }
 
     [Timeout(60000)]

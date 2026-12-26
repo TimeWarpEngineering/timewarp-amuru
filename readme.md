@@ -244,9 +244,6 @@ foreach (OutputLine line in output.OutputLines)
 {
     Console.WriteLine($"{(line.IsError ? "ERR" : "OUT")}: {line.Text}");
 }
-
-// Pretty-print a result with status coloring
-output.WriteToConsole();
 ```
 
 ### Streaming Large Data
@@ -454,7 +451,7 @@ CliConfiguration.SetCommandPath("fzf", "/tmp/mock-bin/fzf");
 CliConfiguration.Reset();
 ```
 
-API: `SetCommandPath`, `ClearCommandPath`, `Reset`, `HasCustomPath`, `AllCommandPaths`. Overrides are process-global by design — use `CommandMock` for per-test isolation.
+`SetCommandPath` resolves relative paths when you register them. Use `ClearCommandPath` to remove one override or `Reset` to remove all of them. Overrides apply to the whole process. Use `CommandMock` for per-test isolation.
 
 ## .NET 11 File-Based App Support
 
@@ -478,9 +475,9 @@ See our [Architectural Decision Records](https://github.com/TimeWarpEngineering/
 
 ## Documentation
 
-- **[Documentation overview](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/documentation/overview.md)** - Entry point to conceptual, developer, and user docs
+- **[Documentation overview](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/documentation/overview.md)** - Developer guides, references, and samples
 - **[Native text commands](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/documentation/developer/reference/native-text-commands.md)** - `SelectString`, `ReplaceInFiles`, and `Tail`
-- **[Migration Guide](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/analysis/migration-guide.md)** - Guide for migrating from older versions
+- **[2.0.0 release notes](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/documentation/release-notes/2.0.0.md)** - Breaking changes and upgrade guide
 - **[command-extensions.cs](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/source/timewarp-amuru/core/command-extensions.cs)** - Collocated command construction design documentation
 - **[command-result.cs](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/source/timewarp-amuru/core/command-result.cs)** - Collocated command execution design documentation
 - **[Samples](https://github.com/TimeWarpEngineering/timewarp-amuru/tree/master/samples)** - Compiling example scripts referenced against the live source

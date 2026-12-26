@@ -7,8 +7,7 @@
 // - State is PROCESS-GLOBAL by design: a script sets overrides once at startup and they
 //   apply everywhere. This is intentionally different from CommandMock's AsyncLocal scoping;
 //   do not use SetCommandPath from parallel tests — use CommandMock for per-test isolation.
-// - SetCommandPath: For Unix systems, we could check execute permission but File.GetAttributes doesn't
-//   provide that. The actual execute check will happen when CliWrap tries to run it
+// - Resolve relative paths at registration so later directory changes cannot redirect a command.
 #endregion
 
 namespace TimeWarp.Amuru;
@@ -28,26 +27,9 @@ public static class CliConfiguration
       throw new FileNotFoundException($"The specified executable path does not exist: {path}", path);
     }
 
-    if (!OperatingSystem.IsWindows())
-    {
-      try
-      {
-        FileAttributes fileAttributes = File.GetAttributes(path);
-
-        if ((fileAttributes & FileAttributes.Directory) == FileAttributes.Directory)
-        {
-          throw new ArgumentException($"The specified path is a directory, not an executable file: {path}", nameof(path));
-        }
-      }
-      catch (UnauthorizedAccessException)
-      {
-        throw new UnauthorizedAccessException($"Cannot access the specified executable: {path}");
-      }
-    }
-
     lock (Lock)
     {
-      CommandPaths[command] = path;
+      CommandPaths[command] = Path.GetFullPath(path);
     }
   }
 
@@ -74,27 +56,6 @@ public static class CliConfiguration
     lock (Lock)
     {
       return CommandPaths.TryGetValue(command, out string? path) ? path : command;
-    }
-  }
-
-  public static bool HasCustomPath(string command)
-  {
-    ArgumentNullException.ThrowIfNull(command);
-
-    lock (Lock)
-    {
-      return CommandPaths.ContainsKey(command);
-    }
-  }
-
-  public static IReadOnlyDictionary<string, string> AllCommandPaths
-  {
-    get
-    {
-      lock (Lock)
-      {
-        return new Dictionary<string, string>(CommandPaths);
-      }
     }
   }
 }

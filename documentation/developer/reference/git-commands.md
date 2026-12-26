@@ -446,5 +446,5 @@ Console.WriteLine($"Is worktree: {Git.IsWorktree()}");
 
 ## See Also
 
-- [Shell Commands Reference](ShellCommands.md) - General shell command reference
-- [How to Use ScriptContext](../HowToGuides/HowToUseScriptContext.md) - Script context usage
+- [Command execution](command-execution.md) - Run and capture commands
+- [How to Use ScriptContext](../how-to-guides/how-to-use-script-context.md) - Script context usage

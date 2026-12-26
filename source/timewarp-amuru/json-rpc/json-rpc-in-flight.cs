@@ -3,10 +3,10 @@
 #endregion
 
 #region Design
-// The map lives on the context. Effects on the pump are its only writers, including Release.
+// The map lives on the context. Effects on the pump are its only writers.
 // The parsed response is stored, then Status is published, then Completion is set. A waiter that observes
 // the task can read the parsed response. The task is the public client's result path.
-// TimedOut completes the id and is not a session fault. The entry stays until the host sends Release.
+// TimedOut completes the id and is not a session fault.
 #endregion
 
 namespace TimeWarp.Amuru.JsonRpc;

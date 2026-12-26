@@ -55,6 +55,11 @@ public sealed class JsonRpcClientBuilder
   public async Task<JsonRpcClient> StartAsync(CancellationToken cancellationToken = default)
   {
     cancellationToken.ThrowIfCancellationRequested();
+    if (Testing.CommandMock.MockState?.MockBehavior == Testing.MockBehavior.Strict)
+    {
+      throw new InvalidOperationException("CommandMock strict mode: AsJsonRpcClient requires a real process.");
+    }
+
     if (Interlocked.Exchange(ref Started, 1) != 0)
     {
       throw new InvalidOperationException("the JSON-RPC client is already started");
@@ -70,10 +75,11 @@ public sealed class JsonRpcClientBuilder
     Dictionary<string, string?>? environment = CommandOptions.EnvironmentVariables is null
       ? null
       : new Dictionary<string, string?>(CommandOptions.EnvironmentVariables);
+    (string executable, string[] arguments) = CommandExtensions.ResolveCommand(Executable, Arguments);
     JsonRpcChildProcess jsonRpcChildProcess = new
     (
-      Executable,
-      Arguments,
+      executable,
+      arguments,
       CommandOptions.WorkingDirectory,
       environment,
       CommandOptions.TimeoutGracePeriod,

@@ -160,5 +160,5 @@ The pipeline API integrates seamlessly with:
 ## Links
 
 * Related to [ADR-0001](0001-use-static-api-entry-point.md) - Use Static API Entry Point
-* Related to [ADR-0002](0002-graceful-failure-philosophy.md) - Graceful Failure Philosophy
+* Related to [ADR-0002](0002-error-handling-philosophy.md) - Error Handling Philosophy
 * Related to [ADR-0003](0003-opt-in-caching-strategy.md) - Opt-in Caching Strategy

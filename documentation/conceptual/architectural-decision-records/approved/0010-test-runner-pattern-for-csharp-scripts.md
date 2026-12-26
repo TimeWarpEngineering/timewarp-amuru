@@ -1,8 +1,10 @@
 # Test Runner Pattern for C# Scripts
 
-* Status: approved
+* Status: superseded
 * Architect: Steven T. Cramer
 * Date: 2025-01-13
+
+> Tests use the TimeWarp.Jaribu framework. The helpers project is gone.
 
 Technical Story: Design a reusable test pattern for C# script-based integration tests
 

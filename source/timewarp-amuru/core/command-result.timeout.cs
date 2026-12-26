@@ -318,8 +318,6 @@ public partial class CommandResult
       && ((ForcefulDelaySourceCancellationTokenSource?.IsCancellationRequested ?? false)
         || (Grace == TimeSpan.Zero && GracefulSignaled));
 
-    public bool TimedOut => GraceElapsed;
-
     public bool ChildExitedBeforeDeadline => Volatile.Read(ref ChildExitedBeforeDeadlineFlag) == 1;
 
     public void NoteChildExit()

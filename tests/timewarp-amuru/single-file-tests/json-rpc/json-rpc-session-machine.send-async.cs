@@ -78,10 +78,9 @@ namespace JsonRpcSessionMachine_
       (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = Create();
 
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Idle, new Started(), "the child has not started");
-      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Idle, new Send("1", JsonRpcFrames.Write("m", id: "1")), "the child is not ready");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Idle, new Send("1", JsonRpcFrames.Write("m", id: "1"), new JsonRpcInFlight()), "the child is not ready");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Idle, new Response(new JsonRpcInbound.JsonRpcResponse.Result("1", "{}")), "the child is not ready");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Idle, new RequestTimeout("1"), "the child is not ready");
-      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Idle, new Release("1"), "the child is not running");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Idle, new ChildExited(), "the child is not running");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Idle, new Dispose(), "the child is not running");
     }
@@ -104,7 +103,7 @@ namespace JsonRpcSessionMachine_
     {
       (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await StartingAsync();
 
-      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Starting, new Send("1", JsonRpcFrames.Write("m", id: "1")), "the child is not ready");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Starting, new Send("1", JsonRpcFrames.Write("m", id: "1"), new JsonRpcInFlight()), "the child is not ready");
     }
 
     public static async Task Starting_SecondStart_Should_Refuse()
@@ -131,7 +130,6 @@ namespace JsonRpcSessionMachine_
 
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Starting, new Response(new JsonRpcInbound.JsonRpcResponse.Result("1", "{}")), "the child is not ready");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Starting, new RequestTimeout("1"), "the child is not ready");
-      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Starting, new Release("1"), "the child is not ready");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Starting, new Dispose(), "the child is not ready");
     }
 
@@ -141,7 +139,7 @@ namespace JsonRpcSessionMachine_
 
       using var parametersJsonDocument = JsonDocument.Parse("""{"cursor":"0"}""");
       string request = JsonRpcFrames.Write("tools/list", parametersJsonDocument.RootElement, FrameJsonContext.Default.JsonElement, "7");
-      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new Send("7", request));
+      MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new Send("7", request, new JsonRpcInFlight()));
 
       machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Ready);
@@ -160,8 +158,8 @@ namespace JsonRpcSessionMachine_
     {
       (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, _) = await ReadyAsync();
 
-      MachineStep firstMachineStep = await jsonRpcSessionMachine.SendAsync(new Send("a", JsonRpcFrames.Write("one", id: "a")));
-      MachineStep secondMachineStep = await jsonRpcSessionMachine.SendAsync(new Send("b", JsonRpcFrames.Write("two", id: "b")));
+      MachineStep firstMachineStep = await jsonRpcSessionMachine.SendAsync(new Send("a", JsonRpcFrames.Write("one", id: "a"), new JsonRpcInFlight()));
+      MachineStep secondMachineStep = await jsonRpcSessionMachine.SendAsync(new Send("b", JsonRpcFrames.Write("two", id: "b"), new JsonRpcInFlight()));
 
       firstMachineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       secondMachineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
@@ -172,14 +170,16 @@ namespace JsonRpcSessionMachine_
     public static async Task Ready_Response_Should_CompleteTheId()
     {
       (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, _) = await ReadyAsync();
-      await jsonRpcSessionMachine.SendAsync(new Send("7", JsonRpcFrames.Write("tools/list", id: "7")));
+      JsonRpcInFlight request7JsonRpcInFlight = new();
+      await jsonRpcSessionMachine.SendAsync(new Send("7", JsonRpcFrames.Write("tools/list", id: "7"), request7JsonRpcInFlight));
 
       MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new Response(new JsonRpcInbound.JsonRpcResponse.Result("7", "1")));
 
       machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Ready);
-      jsonRpcSessionContext.InFlight["7"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Completed);
-      jsonRpcSessionContext.InFlight["7"].JsonRpcResponse.ShouldBeOfType<JsonRpcInbound.JsonRpcResponse.Result>().ResultJson.ShouldBe("1");
+      request7JsonRpcInFlight.JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Completed);
+      request7JsonRpcInFlight.JsonRpcResponse.ShouldBeOfType<JsonRpcInbound.JsonRpcResponse.Result>().ResultJson.ShouldBe("1");
+      jsonRpcSessionContext.InFlight.ContainsKey("7").ShouldBeFalse();
     }
 
     public static async Task Ready_UnknownResponse_Should_Refuse()
@@ -192,18 +192,20 @@ namespace JsonRpcSessionMachine_
     public static async Task Ready_RequestTimeout_Should_CompleteTheIdAndStayReady()
     {
       (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, _) = await ReadyAsync();
-      await jsonRpcSessionMachine.SendAsync(new Send("7", JsonRpcFrames.Write("tools/list", id: "7")));
-      await jsonRpcSessionMachine.SendAsync(new Send("8", JsonRpcFrames.Write("tools/call", id: "8")));
+      JsonRpcInFlight request7JsonRpcInFlight = new();
+      await jsonRpcSessionMachine.SendAsync(new Send("7", JsonRpcFrames.Write("tools/list", id: "7"), request7JsonRpcInFlight));
+      await jsonRpcSessionMachine.SendAsync(new Send("8", JsonRpcFrames.Write("tools/call", id: "8"), new JsonRpcInFlight()));
 
       MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new RequestTimeout("7"));
 
       machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Ready);
-      jsonRpcSessionContext.InFlight["7"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.TimedOut);
+      request7JsonRpcInFlight.JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.TimedOut);
       jsonRpcSessionContext.InFlight["8"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Pending);
-      MachineStep againMachineStep = await jsonRpcSessionMachine.SendAsync(new Send("9", JsonRpcFrames.Write("ping", id: "9")));
+      MachineStep againMachineStep = await jsonRpcSessionMachine.SendAsync(new Send("9", JsonRpcFrames.Write("ping", id: "9"), new JsonRpcInFlight()));
       againMachineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Ready);
+      jsonRpcSessionContext.InFlight.ContainsKey("7").ShouldBeFalse();
     }
 
     public static async Task Ready_UnknownRequestTimeout_Should_Refuse()
@@ -216,17 +218,21 @@ namespace JsonRpcSessionMachine_
     public static async Task Ready_ChildExited_Should_FailEveryInFlightId()
     {
       (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, _) = await ReadyAsync();
-      await jsonRpcSessionMachine.SendAsync(new Send("a", JsonRpcFrames.Write("one", id: "a")));
-      await jsonRpcSessionMachine.SendAsync(new Send("b", JsonRpcFrames.Write("two", id: "b")));
+      JsonRpcInFlight requestAJsonRpcInFlight = new();
+      await jsonRpcSessionMachine.SendAsync(new Send("a", JsonRpcFrames.Write("one", id: "a"), requestAJsonRpcInFlight));
+      JsonRpcInFlight requestBJsonRpcInFlight = new();
+      await jsonRpcSessionMachine.SendAsync(new Send("b", JsonRpcFrames.Write("two", id: "b"), requestBJsonRpcInFlight));
 
       MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new ChildExited());
 
       machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       machineStep.MachineConfiguration.ActiveStates.ShouldBe(["Exited"]);
       jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Exited);
-      jsonRpcSessionContext.InFlight["a"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
-      jsonRpcSessionContext.InFlight["b"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
+      requestAJsonRpcInFlight.JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
+      requestBJsonRpcInFlight.JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
       jsonRpcSessionContext.FaultReason.ShouldBe("the child exited");
+      jsonRpcSessionContext.InFlight.ContainsKey("a").ShouldBeFalse();
+      jsonRpcSessionContext.InFlight.ContainsKey("b").ShouldBeFalse();
     }
 
     public static async Task Ready_Dispose_Should_EnterStoppingAndStopTheSeam()
@@ -255,28 +261,34 @@ namespace JsonRpcSessionMachine_
     public static async Task Ready_InboundFrame_Should_CompleteTheId()
     {
       (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = await ReadyAsync();
-      await jsonRpcSessionMachine.SendAsync(new Send("7", JsonRpcFrames.Write("tools/list", id: "7")));
+      JsonRpcInFlight request7JsonRpcInFlight = new();
+      await jsonRpcSessionMachine.SendAsync(new Send("7", JsonRpcFrames.Write("tools/list", id: "7"), request7JsonRpcInFlight));
       await UntilAsync(() => fakeJsonRpcProcessSeam.Frames().Length == 1);
 
       fakeJsonRpcProcessSeam.Enqueue("""{"jsonrpc":"2.0","id":"7","result":true}""");
 
-      await UntilAsync(() => jsonRpcSessionContext.InFlight["7"].JsonRpcInFlightStatus == JsonRpcInFlightStatus.Completed);
+      await UntilAsync(() => request7JsonRpcInFlight.JsonRpcInFlightStatus == JsonRpcInFlightStatus.Completed);
       jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Ready);
-      jsonRpcSessionContext.InFlight["7"].JsonRpcResponse.ShouldBeOfType<JsonRpcInbound.JsonRpcResponse.Result>().ResultJson.ShouldBe("true");
+      request7JsonRpcInFlight.JsonRpcResponse.ShouldBeOfType<JsonRpcInbound.JsonRpcResponse.Result>().ResultJson.ShouldBe("true");
+      jsonRpcSessionContext.InFlight.ContainsKey("7").ShouldBeFalse();
     }
 
     public static async Task Ready_EndOfStream_Should_FailInFlightIds()
     {
       (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = await ReadyAsync();
-      await jsonRpcSessionMachine.SendAsync(new Send("a", JsonRpcFrames.Write("one", id: "a")));
-      await jsonRpcSessionMachine.SendAsync(new Send("b", JsonRpcFrames.Write("two", id: "b")));
+      JsonRpcInFlight requestAJsonRpcInFlight = new();
+      await jsonRpcSessionMachine.SendAsync(new Send("a", JsonRpcFrames.Write("one", id: "a"), requestAJsonRpcInFlight));
+      JsonRpcInFlight requestBJsonRpcInFlight = new();
+      await jsonRpcSessionMachine.SendAsync(new Send("b", JsonRpcFrames.Write("two", id: "b"), requestBJsonRpcInFlight));
       await UntilAsync(() => fakeJsonRpcProcessSeam.Frames().Length == 2);
 
       fakeJsonRpcProcessSeam.EnqueueEof();
 
       await UntilAsync(() => jsonRpcSessionMachine.State == JsonRpcSessionState.Exited);
-      jsonRpcSessionContext.InFlight["a"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
-      jsonRpcSessionContext.InFlight["b"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
+      requestAJsonRpcInFlight.JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
+      requestBJsonRpcInFlight.JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
+      jsonRpcSessionContext.InFlight.ContainsKey("a").ShouldBeFalse();
+      jsonRpcSessionContext.InFlight.ContainsKey("b").ShouldBeFalse();
     }
 
     public static async Task Ready_Start_Should_RefuseBecauseAlreadyRunning()
@@ -290,7 +302,8 @@ namespace JsonRpcSessionMachine_
     public static async Task Stopping_ChildExitedFromReadyRequest_Should_FailTheId()
     {
       (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = await ReadyAsync();
-      await jsonRpcSessionMachine.SendAsync(new Send("7", JsonRpcFrames.Write("tools/list", id: "7")));
+      JsonRpcInFlight request7JsonRpcInFlight = new();
+      await jsonRpcSessionMachine.SendAsync(new Send("7", JsonRpcFrames.Write("tools/list", id: "7"), request7JsonRpcInFlight));
       fakeJsonRpcProcessSeam.HoldStop();
       MachineStep disposeMachineStep = await jsonRpcSessionMachine.SendAsync(new Dispose());
       disposeMachineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
@@ -300,14 +313,15 @@ namespace JsonRpcSessionMachine_
 
       machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Exited);
-      jsonRpcSessionContext.InFlight["7"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
+      request7JsonRpcInFlight.JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Failed);
+      jsonRpcSessionContext.InFlight.ContainsKey("7").ShouldBeFalse();
     }
 
     public static async Task Stopping_Send_Should_Refuse()
     {
       (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await StoppingAsync();
 
-      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Stopping, new Send("1", JsonRpcFrames.Write("m", id: "1")), "the child is stopping");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Stopping, new Send("1", JsonRpcFrames.Write("m", id: "1"), new JsonRpcInFlight()), "the child is stopping");
     }
 
     public static async Task Stopping_OtherSignals_Should_BeRefused()
@@ -318,7 +332,6 @@ namespace JsonRpcSessionMachine_
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Stopping, new Started(), "the child is stopping");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Stopping, new Response(new JsonRpcInbound.JsonRpcResponse.Result("1", "{}")), "the child is stopping");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Stopping, new RequestTimeout("1"), "the child is stopping");
-      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Stopping, new Release("1"), "the request is not finished");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Stopping, new Dispose(), "the child is stopping");
     }
 
@@ -326,7 +339,7 @@ namespace JsonRpcSessionMachine_
     {
       (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await ExitedAsync();
 
-      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new Send("1", JsonRpcFrames.Write("m", id: "1")), "the child has exited");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new Send("1", JsonRpcFrames.Write("m", id: "1"), new JsonRpcInFlight()), "the child has exited");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new Start(), "the child has exited");
     }
 
@@ -337,7 +350,6 @@ namespace JsonRpcSessionMachine_
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new Started(), "the child has exited");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new Response(new JsonRpcInbound.JsonRpcResponse.Result("1", "{}")), "the child has exited");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new RequestTimeout("1"), "the child has exited");
-      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new Release("1"), "the request is not finished");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new ChildExited(), "the child has exited");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Exited, new Dispose(), "the child has exited");
     }
@@ -346,7 +358,7 @@ namespace JsonRpcSessionMachine_
     {
       (JsonRpcSessionMachine jsonRpcSessionMachine, _, _) = await FaultedAsync();
 
-      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new Send("1", JsonRpcFrames.Write("m", id: "1")), "the session is faulted");
+      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new Send("1", JsonRpcFrames.Write("m", id: "1"), new JsonRpcInFlight()), "the session is faulted");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new Start(), "the session is faulted");
     }
 
@@ -357,7 +369,6 @@ namespace JsonRpcSessionMachine_
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new Started(), "the session is faulted");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new Response(new JsonRpcInbound.JsonRpcResponse.Result("1", "{}")), "the session is faulted");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new RequestTimeout("1"), "the session is faulted");
-      await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new Release("1"), "the request is not finished");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new ChildExited(), "the session is faulted");
       await AssertRefusedAsync(jsonRpcSessionMachine, JsonRpcSessionState.Faulted, new Dispose(), "the session is faulted");
     }
