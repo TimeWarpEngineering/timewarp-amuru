@@ -45,6 +45,7 @@
     <!-- Include global usings, local endpoint files in compilation.
          clean, check-version, release and self-install come from TimeWarp.Nuru.DevCli. -->
     <Compile Include="global-usings.cs" />
+    <Compile Include="$(SourceDirectory)timewarp-amuru-tools/repo/guarded-deletion.cs" />
     <Compile Include="endpoints/**/*.cs" />
   </ItemGroup>
 
