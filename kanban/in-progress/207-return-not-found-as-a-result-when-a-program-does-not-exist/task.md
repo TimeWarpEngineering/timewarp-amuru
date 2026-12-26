@@ -6,7 +6,7 @@ The repository review found the problems below. This task fixes them together.
 
 ## Checklist
 
-- [ ] **RR-x-07:** Each caller handles a missing program by hand, and two forgot.
+- [x] **RR-x-07:** Each caller handles a missing program by hand, and two forgot.
 
 ## What to do
 
