@@ -71,8 +71,11 @@ Read `GitWorktreeListResult.Entries` directly. Check `GitWorktreePathResult.Succ
 - The review read the diff and the recorded gates. It ran no build, test or audit.
 - Before merge: `PublicAPI.Unshipped.txt` conflicts with master at `3c1ea695`. Keep both sides (the two `Gh.Command` lines from master and this task's Git lines).
 - Follow-up in timewarp-ganda when it takes this version: `source/timewarp-zana/git/worktree-service.cs:197` reads `GitWorktreeListResult.Porcelain`, which is gone. `Entries` carries every field that code uses.
-- Files: `review/review-framework.md`, `review/round-1/`.
+- Round 2, roster `general`, commit `49dcefdaf01e6e99627c040b37fed5bf913a79af`. Scope: the merge of master at `d85c1210`. Outcome: accepted-exceptions, 0 open, no new findings. M1 and M2 stay wontfix.
+- The round 1 `PublicAPI.Unshipped.txt` conflict is resolved: both `Gh.Command` lines and every Git line are present, with no duplicates. The task's product diff against master is the same as in round 1.
+- Files: `review/review-framework.md`, `review/round-1/`, `review/round-2/`.
 
 ## Review
 
 - Round 1: Done
+- Round 2: Done
