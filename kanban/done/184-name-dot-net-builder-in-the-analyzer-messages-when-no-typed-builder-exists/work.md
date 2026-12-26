@@ -35,9 +35,3 @@ The analyzer now recommends `DotNet.Builder()` for unsupported dotnet subcommand
 ## Review
 
 - Round 1: Done
-
-## Parked
-
-2026-12-26 at merge: gh pr merge failed: GraphQL: Base branch was modified. Review and try the merge again. (mergePullRequest)
-
-No failing command output.
