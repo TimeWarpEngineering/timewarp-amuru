@@ -449,11 +449,7 @@ namespace ShellBuilderAnalyzer_
         cSharpCompilationOptions = cSharpCompilationOptions.WithSyntaxTreeOptionsProvider(new TreeOptions(analyzerConfigOptionsResult.TreeOptions));
       }
 
-      var cSharpCompilation = CSharpCompilation.Create(
-        "AnalyzerSample",
-        [syntaxTree],
-        References(),
-        cSharpCompilationOptions);
+      var cSharpCompilation = CSharpCompilation.Create("AnalyzerSample", [syntaxTree], References(), cSharpCompilationOptions);
 
       ImmutableArray<Diagnostic> compileErrors = [.. cSharpCompilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)];
       compileErrors.ShouldBeEmpty(string.Join(Environment.NewLine, compileErrors));
