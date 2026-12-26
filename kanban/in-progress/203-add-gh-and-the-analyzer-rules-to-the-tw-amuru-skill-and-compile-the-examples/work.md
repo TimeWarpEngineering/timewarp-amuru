@@ -1,0 +1,26 @@
+## Goal (implementer restatement)
+
+Add Gh and the analyzer rules to the tw-amuru skill and compile the examples
+The skill does not mention `Gh`, and nothing checks that the examples in the documents compile.
+- **RR-docs-02:** The `tw-amuru` skill teaches calls that the analyzer rejects, and omits `Gh`. Use a neutral command such as `npm` in those examples. Add a short `Gh` section and one line per analyzer rule. Add `--prerelease` to line 32.
+- Add a test that compiles the C# examples in the readme, the guides and the skill.
+
+## Session
+
+2026-12-26, Codex implementer, uncapped. Read task 173 decisions, T31 and RR-docs-02. Task 182 already fixed the npm examples and prerelease lookup.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T07:45:32Z
+
+## Results
+
+The tw-amuru skill now shows a Gh call and explains AMURU0001 through AMURU0003. A new Jaribu test builds all 47 C# fences in the readme, developer guides and skill with the local assemblies, shell analyzer and SDK JSON generator. The examples now declare their inputs and use valid C# statements. The test replaces runfile package directives with local references and never executes the snippets.
+
+### How to validate
+
+- Smoke — run the documentation test below. Expect the temporary SDK project to compile and the test to pass.
+- Negative smoke — temporarily substituted a raw dotnet build call in the skill. The test failed with AMURU0001 at SKILL.md line 45 as expected. Restored the npm call.
+
+### Gates
+
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/documentation-examples.cs` passed (1/1) after correcting naming, async file access and assembly lookup in the test.
+- `ganda repo audit --fix` passed all 45 checks with zero warnings.
