@@ -142,17 +142,11 @@
 // - SelectAsync: Cancellation must remain observable so callers can distinguish "user cancelled" from "user
 //   selected nothing"
 // - SelectAsync: Validation / command-execution failures propagate; only TtyPassthroughAsync is exempt.
-// - SelectAsync: Graceful degradation - return empty string on failure
+// - SelectAsync: Record NeverRanExitCode and return an empty string on unexpected failure.
 // - PipeCore: Command creation failures return null command (graceful degradation)
 // - StreamToFileAsync: CliWrap pumps stdout and stderr concurrently; two PipeTarget.ToStream targets
 //   sharing one FileStream race and corrupt the file (FileStream is not thread-safe). Serialize line writes
 //   under a lock instead; interleaving granularity is one line.
-#endregion
-
-#region Execution Modes
-#endregion
-
-#region Implementation Boundaries
 #endregion
 
 namespace TimeWarp.Amuru;
@@ -450,13 +444,13 @@ public partial class CommandResult
 
   private async Task<MockExecution> TryExecuteMockAsync(CancellationToken cancellationToken)
   {
+    cancellationToken.ThrowIfCancellationRequested();
     Testing.MockSetupData? mockSetupData = ResolveMockSetup();
     if (mockSetupData is null)
     {
       return default;
     }
 
-    cancellationToken.ThrowIfCancellationRequested();
     CreateMockTeeFile();
 
     bool timesOut = mockSetupData.TimesOut
@@ -501,14 +495,19 @@ public partial class CommandResult
   private CommandOutput CompleteMock(
     Testing.MockSetupData mockSetupData,
     bool timedOut,
-    bool throwOnStrictTimeout,
+    bool validateExitCode,
     bool includeText)
   {
     string stdout = includeText ? mockSetupData.Stdout ?? string.Empty : string.Empty;
     string stderr = includeText ? mockSetupData.Stderr ?? string.Empty : string.Empty;
     if (timedOut)
     {
-      return RememberTimeout(stdout, stderr, TimeSpan.Zero, throwOnStrictTimeout);
+      return RememberTimeout(stdout, stderr, TimeSpan.Zero, validateExitCode);
+    }
+
+    if (validateExitCode && InternalCommand is { } command)
+    {
+      ThrowIfStrictNonZero(command, mockSetupData.ExitCode);
     }
 
     return Remember(new CommandOutput(stdout, stderr, mockSetupData.ExitCode));
@@ -610,7 +609,7 @@ public partial class CommandResult
     if (mockExecution is { Handled: true, MockSetupData: { } mockSetupData })
     {
       await WriteMockToTerminalAsync(mockSetupData).ConfigureAwait(false);
-      return CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: false);
+      return CompleteMock(mockSetupData, mockExecution.TimedOut, validateExitCode: true, includeText: false);
     }
 
     Stream stdOutStream = TimeWarpTerminal.Default.OpenStandardOutput();
@@ -662,7 +661,7 @@ public partial class CommandResult
     MockExecution mockExecution = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
     if (mockExecution is { Handled: true, MockSetupData: { } mockSetupData })
     {
-      return CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: false, includeText: false);
+      return CompleteMock(mockSetupData, mockExecution.TimedOut, validateExitCode: false, includeText: false);
     }
 
     DateTimeOffset startTime = DateTimeOffset.Now;
@@ -736,7 +735,7 @@ public partial class CommandResult
     MockExecution mockExecution = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
     if (mockExecution is { Handled: true, MockSetupData: { } mockSetupData })
     {
-      CommandOutput commandOutput = CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: true);
+      CommandOutput commandOutput = CompleteMock(mockSetupData, mockExecution.TimedOut, validateExitCode: true, includeText: true);
       return commandOutput.Stdout.TrimEnd('\n', '\r');
     }
 
@@ -763,6 +762,7 @@ public partial class CommandResult
     }
     catch
     {
+      Remember(CommandOutput.Empty(NeverRanExitCode));
       return string.Empty;
     }
 
@@ -870,7 +870,7 @@ public partial class CommandResult
     if (mockExecution is { Handled: true, MockSetupData: { } mockSetupData })
     {
       await WriteMockToTerminalAsync(mockSetupData).ConfigureAwait(false);
-      return CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: false).ExitCode;
+      return CompleteMock(mockSetupData, mockExecution.TimedOut, validateExitCode: true, includeText: false).ExitCode;
     }
 
     Command consoleCommand = StartCommand()
@@ -892,7 +892,7 @@ public partial class CommandResult
     if (mockExecution is { Handled: true, MockSetupData: { } mockSetupData })
     {
       await WriteMockToTerminalAsync(mockSetupData).ConfigureAwait(false);
-      return CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: true);
+      return CompleteMock(mockSetupData, mockExecution.TimedOut, validateExitCode: true, includeText: true);
     }
 
     StringBuilder stdOutBuilderStringBuilder = new();
@@ -926,7 +926,7 @@ public partial class CommandResult
     MockExecution mockExecution = await TryExecuteMockAsync(cancellationToken).ConfigureAwait(false);
     if (mockExecution is { Handled: true, MockSetupData: { } mockSetupData })
     {
-      return CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: true);
+      return CompleteMock(mockSetupData, mockExecution.TimedOut, validateExitCode: true, includeText: true);
     }
 
     List<OutputLine> outputLines = [];
@@ -968,7 +968,7 @@ public partial class CommandResult
         yield return line;
       }
 
-      _ = CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: true);
+      _ = CompleteMock(mockSetupData, mockExecution.TimedOut, validateExitCode: true, includeText: true);
       yield break;
     }
 
@@ -997,7 +997,7 @@ public partial class CommandResult
         yield return line;
       }
 
-      _ = CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: true);
+      _ = CompleteMock(mockSetupData, mockExecution.TimedOut, validateExitCode: true, includeText: true);
       yield break;
     }
 
@@ -1031,7 +1031,7 @@ public partial class CommandResult
         yield return new OutputLine(line, true);
       }
 
-      _ = CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: true);
+      _ = CompleteMock(mockSetupData, mockExecution.TimedOut, validateExitCode: true, includeText: true);
       yield break;
     }
 
@@ -1063,7 +1063,7 @@ public partial class CommandResult
         filePath,
         (mockSetupData.Stdout ?? string.Empty) + (mockSetupData.Stderr ?? string.Empty),
         cancellationToken).ConfigureAwait(false);
-      _ = CompleteMock(mockSetupData, mockExecution.TimedOut, throwOnStrictTimeout: true, includeText: true);
+      _ = CompleteMock(mockSetupData, mockExecution.TimedOut, validateExitCode: true, includeText: true);
       return;
     }
 

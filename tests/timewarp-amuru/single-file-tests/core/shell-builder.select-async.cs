@@ -21,6 +21,16 @@ namespace ShellBuilder_
     [ModuleInitializer]
     internal static void Register() => RegisterTests<SelectAsync_Given_>();
 
+    public static async Task MissingExecutable_Should_RecordNeverRanAndReturnEmpty()
+    {
+      CommandResult commandResult = Shell.Builder("amuru-missing-selector-178").Build();
+
+      string selection = await commandResult.SelectAsync();
+
+      selection.ShouldBe(string.Empty);
+      commandResult.LastOutput.ShouldNotBeNull().ExitCode.ShouldBe(CommandResult.NeverRanExitCode);
+    }
+
     public static async Task PipelineWithMockFzf_Should_ReturnFirstLine()
     {
       string mockFzfPath = await CreateMockFzf();

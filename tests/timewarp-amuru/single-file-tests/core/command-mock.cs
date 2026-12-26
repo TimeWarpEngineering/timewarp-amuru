@@ -22,6 +22,23 @@ namespace CommandMock_
     [ModuleInitializer]
     internal static void Register() => RegisterTests<Enable_Given_>();
 
+    public static async Task StrictNonZeroExit_Should_ThrowExceptForTty()
+    {
+      using (CommandMock.Enable())
+      {
+        CommandMock.Setup("git", "status").ReturnsError("denied", 7);
+        CommandResult commandResult = Shell.Builder("git").WithArguments("status").WithZeroExitCodeValidation().Build();
+
+        CliWrap.Exceptions.CommandExecutionException commandExecutionException =
+          await Should.ThrowAsync<CliWrap.Exceptions.CommandExecutionException>(() => commandResult.CaptureAsync());
+
+        commandExecutionException.ExitCode.ShouldBe(7);
+        commandResult.LastOutput.ShouldBeNull();
+        CommandOutput commandOutput = await commandResult.TtyPassthroughAsync();
+        commandOutput.ExitCode.ShouldBe(7);
+      }
+    }
+
     public static async Task BasicSetup_Should_ReturnMockedOutput()
     {
       using (CommandMock.Enable())

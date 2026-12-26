@@ -29,6 +29,18 @@ namespace JsonRpcClient_
     [ModuleInitializer]
     internal static void Register() => RegisterTests<SendAsync_Given_>();
 
+    public static async Task CancelledStart_Should_LeaveBuilderAvailableForRetry()
+    {
+      JsonRpcClientBuilder jsonRpcClientBuilder = Shell.Builder("python3")
+        .WithArguments(FixturePath())
+        .AsJsonRpcClient()
+        .WithJsonSerializerContext(FixtureJsonContext.Default);
+
+      await Should.ThrowAsync<OperationCanceledException>(() => jsonRpcClientBuilder.StartAsync(new CancellationToken(canceled: true)));
+
+      await using JsonRpcClient jsonRpcClient = await jsonRpcClientBuilder.StartAsync();
+    }
+
     public static async Task Add_Should_ReturnTheSum()
     {
       await using JsonRpcClient jsonRpcClient = await StartAsync();

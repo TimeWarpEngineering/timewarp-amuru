@@ -33,22 +33,38 @@ namespace ShellBuilder_
       commandOutput.Stdout.Trim().ShouldBe("Hello World");
     }
 
-    public static async Task AlreadyCancelledToken_Should_ReturnEmptyOrThrow()
+    public static async Task AlreadyCancelledToken_Should_StopBeforeMockMatching()
     {
-      using var cancellationTokenSource = new CancellationTokenSource();
-      await cancellationTokenSource.CancelAsync();
-
-      try
+      using (CommandMock.Enable())
       {
-        CommandOutput commandOutput = await Shell.Builder("echo")
-          .WithArguments("test")
-          .CaptureAsync(cancellationTokenSource.Token);
+        CommandMock.Setup("echo", "test").Returns("test");
+        CommandResult commandResult = Shell.Builder("echo").WithArguments("test").Build();
+        CancellationToken cancellationToken = new(canceled: true);
 
-        commandOutput.Stdout.ShouldBeNullOrEmpty();
+        await Should.ThrowAsync<OperationCanceledException>(() => commandResult.CaptureAsync(cancellationToken));
+        await Should.ThrowAsync<OperationCanceledException>(() => commandResult.RunAsync(cancellationToken));
+        await Should.ThrowAsync<OperationCanceledException>(() => commandResult.RunAndCaptureAsync(cancellationToken));
+        await Should.ThrowAsync<OperationCanceledException>(() => commandResult.SelectAsync(cancellationToken));
+        await Should.ThrowAsync<OperationCanceledException>(() => commandResult.PassthroughAsync(cancellationToken));
+        await Should.ThrowAsync<OperationCanceledException>(() => commandResult.TtyPassthroughAsync(cancellationToken));
+        await Should.ThrowAsync<OperationCanceledException>(() => commandResult.StreamStdoutAsync(cancellationToken).ToListAsync().AsTask());
+        await Should.ThrowAsync<OperationCanceledException>(() => commandResult.StreamStderrAsync(cancellationToken).ToListAsync().AsTask());
+        await Should.ThrowAsync<OperationCanceledException>(() => commandResult.StreamCombinedAsync(cancellationToken).ToListAsync().AsTask());
+        await Should.ThrowAsync<OperationCanceledException>(() => commandResult.StreamToFileAsync(Path.GetRandomFileName(), cancellationToken));
+
+        CommandMock.CallCount("echo", "test").ShouldBe(0);
+        commandResult.LastOutput.ShouldBeNull();
       }
-      catch (OperationCanceledException)
-      {
-      }
+    }
+
+    public static async Task AlreadyCancelledToken_Should_PreemptMissingExecutable()
+    {
+      CommandResult commandResult = Shell.Builder("amuru-missing-command-178").Build();
+      CancellationToken cancellationToken = new(canceled: true);
+
+      await Should.ThrowAsync<OperationCanceledException>(() => commandResult.CaptureAsync(cancellationToken));
+      await Should.ThrowAsync<OperationCanceledException>(() => commandResult.StreamStdoutAsync(cancellationToken).ToListAsync().AsTask());
+      await Should.ThrowAsync<OperationCanceledException>(() => commandResult.TtyPassthroughAsync(cancellationToken));
     }
 
     public static async Task GetLinesWithTimeout_Should_Work()
