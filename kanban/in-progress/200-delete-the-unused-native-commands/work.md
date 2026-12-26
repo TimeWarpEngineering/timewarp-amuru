@@ -11,6 +11,7 @@ No repository of ours calls the native file commands, folder search, dry-run pre
 
 - 2026-12-26, Codex implementer, uncapped. Read task 173 decisions, T28, disposition and boundary findings.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T06:55:31Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session af370aff-bc61-4d19-a6b0-418c21e90d58, max-turns 200, artifacts verdict.json — 2026-12-26T06:57:50Z
 
 ## Results
 
@@ -23,3 +24,7 @@ Removed the unused Native file commands, Bash aliases, folder and glob traversal
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/direct.select-string.cs` passed 11/11 after removing stale global imports.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/direct.replace-in-files.cs` passed 20/20 after the same fix.
 - `ganda repo audit --fix` passed all 45 checks with zero warnings after removing the stale line-cap exception for the shortened replacement test.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
