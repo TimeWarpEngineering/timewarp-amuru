@@ -49,8 +49,8 @@ public sealed class CleanCommand : ICommand<Unit>
         );
       }
 
-      int feedRemoved = await RepoCleanService
-        .CleanLocalFeedAsync(cancellationToken)
+      int feedRemoved = await new LocalFeedCleaner(Terminal)
+        .CleanAsync(cancellationToken)
         .ConfigureAwait(false);
 
       if (feedRemoved > 0)

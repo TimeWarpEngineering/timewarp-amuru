@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <PackageReference Include="NuGet.Versioning" />
+    <PackageReference Include="TimeWarp.Terminal" />
   </ItemGroup>
 
   <!-- Surface guard for this packable project only. PrivateAssets keeps it out of the nupkg.

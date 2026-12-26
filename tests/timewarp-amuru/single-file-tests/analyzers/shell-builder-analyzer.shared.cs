@@ -49,11 +49,7 @@ public partial class Diagnostics_Given_
       cSharpCompilationOptions = cSharpCompilationOptions.WithSyntaxTreeOptionsProvider(new TreeOptions(analyzerConfigOptionsResult.TreeOptions));
     }
 
-    var cSharpCompilation = Microsoft.CodeAnalysis.CSharp.CSharpCompilation.Create(
-      "AnalyzerSample",
-      [syntaxTree],
-      References(),
-      cSharpCompilationOptions);
+    var cSharpCompilation = Microsoft.CodeAnalysis.CSharp.CSharpCompilation.Create("AnalyzerSample", [syntaxTree], References(), cSharpCompilationOptions);
 
     System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.Diagnostic> compileErrors = [.. cSharpCompilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error)];
     compileErrors.ShouldBeEmpty(string.Join(Environment.NewLine, compileErrors));
