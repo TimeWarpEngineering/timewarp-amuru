@@ -249,6 +249,30 @@ namespace JsonRpcClient_
       jsonRpcException.InnerException.ShouldBeOfType<JsonException>();
     }
 
+    public static async Task StartupBanner_Should_SurviveSubsequentRefusals()
+    {
+      await using JsonRpcClient jsonRpcClient = await Shell.Builder("python3")
+        .WithArguments("-c", "print('launcher banner', flush=True); input()")
+        .AsJsonRpcClient()
+        .WithJsonSerializerContext(FixtureJsonContext.Default)
+        .StartAsync();
+
+      JsonRpcException firstJsonRpcException = await Should.ThrowAsync<JsonRpcException>(
+        () => jsonRpcClient.SendAsync<OkResult>("ping"));
+      firstJsonRpcException.Message.ShouldContain("launcher banner");
+      firstJsonRpcException.InnerException.ShouldBeOfType<JsonException>();
+
+      JsonRpcException sendJsonRpcException = await Should.ThrowAsync<JsonRpcException>(
+        () => jsonRpcClient.SendAsync<OkResult>("ping"));
+      sendJsonRpcException.Message.ShouldContain("launcher banner");
+      sendJsonRpcException.InnerException.ShouldBeSameAs(firstJsonRpcException.InnerException);
+
+      JsonRpcException notifyJsonRpcException = await Should.ThrowAsync<JsonRpcException>(
+        () => jsonRpcClient.NotifyAsync("initialized"));
+      notifyJsonRpcException.Message.ShouldContain("launcher banner");
+      notifyJsonRpcException.InnerException.ShouldBeSameAs(firstJsonRpcException.InnerException);
+    }
+
     public static async Task SendAfterDispose_Should_ThrowObjectDisposedException()
     {
       JsonRpcClient jsonRpcClient = await StartAsync();

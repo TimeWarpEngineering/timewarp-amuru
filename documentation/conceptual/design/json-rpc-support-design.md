@@ -33,7 +33,7 @@ A request is a JSON-RPC 2.0 object with a string id, a method, and an optional p
 
 A response is either a result or an error object. `SendAsync` deserializes the result to `TResult`. An error object becomes `JsonRpcError` (code, message, and the raw JSON of data) and `SendAsync` throws `JsonRpcException`. A session refusal and a frame that cannot be read also throw `JsonRpcException`, with `Error` left null.
 
-A notification, a server request, and an error with a null id are ignored. They are not dispatched.
+The client ignores notifications and errors with a null id. The client answers a server request with error `-32601` (`Method not found`) and echoes the original id, preserving its JSON type. It never dispatches the method.
 
 ## Process
 

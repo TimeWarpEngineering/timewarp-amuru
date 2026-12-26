@@ -57,7 +57,7 @@ internal sealed partial class JsonRpcSessionMachine
         .On<Send>().When(static (jsonRpcSessionContext, send) => !jsonRpcSessionContext.Contains(send.Id)).Internal().Effect(static (jsonRpcSessionContext, send) => jsonRpcSessionContext.Accept(send)).Done()
         .Refuse<Send>("duplicate request id")
         .On<Notify>().Internal().Effect(static (jsonRpcSessionContext, notify) => jsonRpcSessionContext.WriteNotification(notify)).Done()
-        .On<Response>().When(static (jsonRpcSessionContext, response) => jsonRpcSessionContext.ContainsPending(response.JsonRpcInbound.Id)).Internal().Effect(static (jsonRpcSessionContext, response) => jsonRpcSessionContext.Complete(response)).Done()
+        .On<Response>().When(static (jsonRpcSessionContext, response) => jsonRpcSessionContext.ContainsPending(response.JsonRpcResponse.Id)).Internal().Effect(static (jsonRpcSessionContext, response) => jsonRpcSessionContext.Complete(response)).Done()
         .Refuse<Response>("unknown request id")
         .On<RequestTimeout>().When(static (jsonRpcSessionContext, requestTimeout) => jsonRpcSessionContext.ContainsPending(requestTimeout.Id)).Internal().Effect(static (jsonRpcSessionContext, requestTimeout) => jsonRpcSessionContext.TimeOut(requestTimeout)).Done()
         .Refuse<RequestTimeout>("unknown request id")

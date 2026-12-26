@@ -69,22 +69,17 @@ namespace JsonRpcSessionMachine_
     public static async Task InboundFrame_Should_ClassifyResponseNotificationAndRequest()
     {
       JsonRpcInbound responseJsonRpcInbound = JsonRpcFrames.ReadInbound("""{"jsonrpc":"2.0","id":"7","result":true}""");
-      responseJsonRpcInbound.JsonRpcInboundKind.ShouldBe(JsonRpcInboundKind.Result);
-      responseJsonRpcInbound.Id.ShouldBe("7");
-      JsonRpcFrames.ReadInbound("""{"jsonrpc":"2.0","id":3,"error":{"code":1}}""").JsonRpcInboundKind
-        .ShouldBe(JsonRpcInboundKind.Error);
-      JsonRpcFrames.ReadInbound("""{"jsonrpc":"2.0","method":"notifications/message"}""").JsonRpcInboundKind
-        .ShouldBe(JsonRpcInboundKind.Notification);
-      JsonRpcFrames.ReadInbound("""{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}""").JsonRpcInboundKind
-        .ShouldBe(JsonRpcInboundKind.Ignored);
-      JsonRpcFrames.ReadInbound("""{"jsonrpc":"2.0","id":"7","method":"sampling/createMessage"}""").JsonRpcInboundKind
-        .ShouldBe(JsonRpcInboundKind.ServerRequest);
-      JsonRpcFrames.ReadInbound("""{"id":"1","error":null}""").JsonRpcInboundKind.ShouldBe(JsonRpcInboundKind.Malformed);
-      JsonRpcInbound errorJsonRpcInbound = JsonRpcFrames.ReadInbound("""{"id":1,"error":{"code":-32000,"message":""}}""");
-      errorJsonRpcInbound.JsonRpcError?.Message.ShouldBe("");
-      errorJsonRpcInbound.JsonRpcError?.Code.ShouldBe(-32000);
-      JsonRpcFrames.ReadInbound("{}").JsonRpcInboundKind.ShouldBe(JsonRpcInboundKind.Malformed);
-      JsonRpcFrames.ReadInbound("not-json").JsonRpcInboundKind.ShouldBe(JsonRpcInboundKind.Malformed);
+      responseJsonRpcInbound.ShouldBeOfType<JsonRpcInbound.JsonRpcResponse.Result>().Id.ShouldBe("7");
+      JsonRpcFrames.ReadInbound("""{"jsonrpc":"2.0","id":3,"error":{"code":1}}""").ShouldBeOfType<JsonRpcInbound.JsonRpcResponse.Error>();
+      JsonRpcFrames.ReadInbound("""{"jsonrpc":"2.0","method":"notifications/message"}""").ShouldBeOfType<JsonRpcInbound.Notification>();
+      JsonRpcFrames.ReadInbound("""{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}""").ShouldBeOfType<JsonRpcInbound.Ignored>();
+      JsonRpcFrames.ReadInbound("""{"jsonrpc":"2.0","id":"7","method":"sampling/createMessage"}""").ShouldBeOfType<JsonRpcInbound.ServerRequest>();
+      JsonRpcFrames.ReadInbound("""{"id":"1","error":null}""").ShouldBeOfType<JsonRpcInbound.Malformed>();
+      JsonRpcError jsonRpcError = JsonRpcFrames.ReadInbound("""{"id":1,"error":{"code":-32000,"message":""}}""").ShouldBeOfType<JsonRpcInbound.JsonRpcResponse.Error>().JsonRpcError;
+      jsonRpcError.Message.ShouldBe("");
+      jsonRpcError.Code.ShouldBe(-32000);
+      JsonRpcFrames.ReadInbound("{}").ShouldBeOfType<JsonRpcInbound.Malformed>();
+      JsonRpcFrames.ReadInbound("not-json").ShouldBeOfType<JsonRpcInbound.Malformed>();
       await Task.CompletedTask;
     }
 
@@ -106,7 +101,7 @@ namespace JsonRpcSessionMachine_
     {
       (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, _) = await ReadyAsync();
       await jsonRpcSessionMachine.SendAsync(new Send("7", JsonRpcFrames.Write("tools/list", id: "7")));
-      MachineStep responseMachineStep = await jsonRpcSessionMachine.SendAsync(new Response(JsonRpcInbound.Result("7", "1")));
+      MachineStep responseMachineStep = await jsonRpcSessionMachine.SendAsync(new Response(new JsonRpcInbound.JsonRpcResponse.Result("7", "1")));
       responseMachineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       jsonRpcSessionContext.InFlight["7"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Completed);
 
@@ -127,13 +122,13 @@ namespace JsonRpcSessionMachine_
       await jsonRpcSessionMachine.SendAsync(new Send("7", JsonRpcFrames.Write("tools/list", id: "7")));
       await jsonRpcSessionMachine.SendAsync(new Send("8", JsonRpcFrames.Write("tools/call", id: "8")));
       string payload = """{"id":"7","result":1}""";
-      await jsonRpcSessionMachine.SendAsync(new Response(JsonRpcFrames.ReadInbound(payload)));
+      await jsonRpcSessionMachine.SendAsync(new Response(JsonRpcFrames.ReadInbound(payload).ShouldBeOfType<JsonRpcInbound.JsonRpcResponse.Result>()));
 
       MachineStep nextMachineStep = await jsonRpcSessionMachine.SendAsync(new Send("9", JsonRpcFrames.Write("ping", id: "9")));
 
       nextMachineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       jsonRpcSessionContext.InFlight["7"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Completed);
-      jsonRpcSessionContext.InFlight["7"].JsonRpcInbound?.ResultJson.ShouldBe("1");
+      jsonRpcSessionContext.InFlight["7"].JsonRpcResponse.ShouldBeOfType<JsonRpcInbound.JsonRpcResponse.Result>().ResultJson.ShouldBe("1");
       jsonRpcSessionContext.InFlight["8"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Pending);
       jsonRpcSessionContext.InFlight["9"].JsonRpcInFlightStatus.ShouldBe(JsonRpcInFlightStatus.Pending);
       jsonRpcSessionContext.InFlight.Count.ShouldBe(3);
@@ -149,7 +144,7 @@ namespace JsonRpcSessionMachine_
     {
       (JsonRpcSessionMachine jsonRpcSessionMachine, JsonRpcSessionContext jsonRpcSessionContext, FakeJsonRpcProcessSeam fakeJsonRpcProcessSeam) = await ReadyAsync();
       await jsonRpcSessionMachine.SendAsync(new Send("7", JsonRpcFrames.Write("tools/list", id: "7")));
-      await jsonRpcSessionMachine.SendAsync(new Response(JsonRpcInbound.Result("7", "1")));
+      await jsonRpcSessionMachine.SendAsync(new Response(new JsonRpcInbound.JsonRpcResponse.Result("7", "1")));
       fakeJsonRpcProcessSeam.HoldStop();
       MachineStep disposeMachineStep = await jsonRpcSessionMachine.SendAsync(new Dispose());
       disposeMachineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
@@ -205,7 +200,7 @@ namespace JsonRpcSessionMachine_
 
       await UntilAsync(() => jsonRpcSessionContext.InFlight["7"].JsonRpcInFlightStatus == JsonRpcInFlightStatus.Completed);
       jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Ready);
-      jsonRpcSessionContext.InFlight["7"].JsonRpcInbound?.ResultJson.ShouldBe("true");
+      jsonRpcSessionContext.InFlight["7"].JsonRpcResponse.ShouldBeOfType<JsonRpcInbound.JsonRpcResponse.Result>().ResultJson.ShouldBe("true");
     }
 
     public static async Task NullIdError_Should_LeaveThePendingId()
@@ -220,7 +215,7 @@ namespace JsonRpcSessionMachine_
 
       await UntilAsync(() => jsonRpcSessionContext.InFlight["7"].JsonRpcInFlightStatus == JsonRpcInFlightStatus.Completed);
       jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Ready);
-      jsonRpcSessionContext.InFlight["7"].JsonRpcInbound?.ResultJson.ShouldBe("true");
+      jsonRpcSessionContext.InFlight["7"].JsonRpcResponse.ShouldBeOfType<JsonRpcInbound.JsonRpcResponse.Result>().ResultJson.ShouldBe("true");
     }
 
     public static async Task ServerRequest_Should_NotCompleteTheClientId()
@@ -240,7 +235,7 @@ namespace JsonRpcSessionMachine_
 
       await UntilAsync(() => jsonRpcSessionContext.InFlight["7"].JsonRpcInFlightStatus == JsonRpcInFlightStatus.Completed);
       jsonRpcSessionMachine.State.ShouldBe(JsonRpcSessionState.Ready);
-      jsonRpcSessionContext.InFlight["7"].JsonRpcInbound?.ResultJson.ShouldBe("true");
+      jsonRpcSessionContext.InFlight["7"].JsonRpcResponse.ShouldBeOfType<JsonRpcInbound.JsonRpcResponse.Result>().ResultJson.ShouldBe("true");
     }
 
     public static async Task MalformedFrame_Should_FaultTheSession()

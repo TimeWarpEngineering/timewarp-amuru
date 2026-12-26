@@ -53,24 +53,22 @@ internal static class JsonRpcSessionActivities
           return;
         }
 
-        JsonRpcInbound jsonRpcInbound = JsonRpcFrames.ReadInbound(frame);
-        if (jsonRpcInbound.JsonRpcInboundKind == JsonRpcInboundKind.Malformed)
+        switch (JsonRpcFrames.ReadInbound(frame))
         {
-          string excerpt = frame.Length > 160 ? frame[..160] + "..." : frame;
-          throw new JsonException($"a JSON-RPC frame is not a response: {excerpt}");
-        }
-
-        if (jsonRpcInbound.JsonRpcInboundKind == JsonRpcInboundKind.ServerRequest)
-        {
-          string reply = JsonRpcFrames.MethodNotFound(jsonRpcInbound.Id);
-          await jsonRpcSessionContext.JsonRpcProcessSeam.WriteFrameAsync(reply, cancellationToken).ConfigureAwait(false);
-        }
-
-        if (jsonRpcInbound.JsonRpcInboundKind is JsonRpcInboundKind.Result or JsonRpcInboundKind.Error)
-        {
-          #pragma warning disable CA1849
-          jsonRpcSessionContext.JsonRpcSessionMachine.Send(new Response(jsonRpcInbound));
-          #pragma warning restore CA1849
+          case JsonRpcInbound.Malformed:
+            string excerpt = frame.Length > 160 ? frame[..160] + "..." : frame;
+            throw new JsonException($"a JSON-RPC frame is not a response: {excerpt}");
+          case JsonRpcInbound.ServerRequest serverRequest:
+            string reply = JsonRpcFrames.MethodNotFound(serverRequest.RawId);
+            await jsonRpcSessionContext.JsonRpcProcessSeam.WriteFrameAsync(reply, cancellationToken).ConfigureAwait(false);
+            break;
+          case JsonRpcInbound.JsonRpcResponse jsonRpcResponse:
+            #pragma warning disable CA1849
+            jsonRpcSessionContext.JsonRpcSessionMachine.Send(new Response(jsonRpcResponse));
+            #pragma warning restore CA1849
+            break;
+          case JsonRpcInbound.Notification or JsonRpcInbound.Ignored:
+            break;
         }
 
         pendingRead = jsonRpcSessionContext.JsonRpcProcessSeam.ReadFrameAsync(cancellationToken);

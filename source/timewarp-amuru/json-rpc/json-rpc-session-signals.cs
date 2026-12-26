@@ -20,7 +20,7 @@ internal sealed record Send(string Id, string Frame) : ISignal;
 
 internal sealed record Notify(string Frame) : ISignal;
 
-internal sealed record Response(JsonRpcInbound JsonRpcInbound) : ISignal;
+internal sealed record Response(JsonRpcInbound.JsonRpcResponse JsonRpcResponse) : ISignal;
 
 internal sealed record RequestTimeout(string Id) : ISignal;
 

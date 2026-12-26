@@ -84,7 +84,7 @@ internal sealed class JsonRpcSessionContext
 
   public void Complete(Response response)
   {
-    Requests[response.JsonRpcInbound.Id].Complete(response.JsonRpcInbound);
+    Requests[response.JsonRpcResponse.Id].Complete(response.JsonRpcResponse);
   }
 
   public void TimeOut(RequestTimeout requestTimeout)

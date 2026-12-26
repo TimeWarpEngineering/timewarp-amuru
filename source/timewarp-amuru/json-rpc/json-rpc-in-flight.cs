@@ -26,15 +26,15 @@ internal sealed class JsonRpcInFlight
 
   private int StatusValue;
 
-  public JsonRpcInbound? JsonRpcInbound { get; private set; }
+  public JsonRpcInbound.JsonRpcResponse? JsonRpcResponse { get; private set; }
 
   public Task<JsonRpcInFlightStatus> Completion => GateTaskCompletionSource.Task;
 
   public JsonRpcInFlightStatus JsonRpcInFlightStatus => (JsonRpcInFlightStatus)Volatile.Read(ref StatusValue);
 
-  public void Complete(JsonRpcInbound jsonRpcInbound)
+  public void Complete(JsonRpcInbound.JsonRpcResponse jsonRpcResponse)
   {
-    JsonRpcInbound = jsonRpcInbound;
+    JsonRpcResponse = jsonRpcResponse;
     Publish(JsonRpcInFlightStatus.Completed);
   }
 

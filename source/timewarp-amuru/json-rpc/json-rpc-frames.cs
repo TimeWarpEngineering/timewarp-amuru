@@ -3,44 +3,45 @@
 #endregion
 
 #region Design
-// Only the factories construct inbound variants. Result text and server ids outlive the document.
+// Result text and server ids outlive the document.
 // Server ids retain their JSON token so a number never becomes a string in the reply.
 // The frame writer controls indentation even when the caller prefers indented JSON.
 #endregion
 
 namespace TimeWarp.Amuru.JsonRpc;
 
-internal enum JsonRpcInboundKind
+internal abstract class JsonRpcInbound
 {
-  Result,
-  Error,
-  ServerRequest,
-  Notification,
-  Ignored,
-  Malformed,
-}
+  private JsonRpcInbound() { }
 
-internal sealed class JsonRpcInbound
-{
-  private JsonRpcInbound(JsonRpcInboundKind jsonRpcInboundKind, string id = "", string? resultJson = null, JsonRpcError? jsonRpcError = null)
+  public abstract class JsonRpcResponse : JsonRpcInbound
   {
-    JsonRpcInboundKind = jsonRpcInboundKind;
-    Id = id;
-    ResultJson = resultJson;
-    JsonRpcError = jsonRpcError;
+    private JsonRpcResponse(string id)
+    {
+      Id = id;
+    }
+
+    public string Id { get; }
+
+    public sealed class Result(string id, string resultJson) : JsonRpcResponse(id)
+    {
+      public string ResultJson { get; } = resultJson;
+    }
+
+    public sealed class Error(string id, JsonRpcError jsonRpcError) : JsonRpcResponse(id)
+    {
+      public JsonRpcError JsonRpcError { get; } = jsonRpcError;
+    }
   }
 
-  public JsonRpcInboundKind JsonRpcInboundKind { get; }
-  public string Id { get; }
-  public string? ResultJson { get; }
-  public JsonRpcError? JsonRpcError { get; }
+  public sealed class ServerRequest(string rawId) : JsonRpcInbound
+  {
+    public string RawId { get; } = rawId;
+  }
 
-  public static JsonRpcInbound Result(string id, string resultJson) => new(JsonRpcInboundKind.Result, id, resultJson);
-  public static JsonRpcInbound Error(string id, JsonRpcError jsonRpcError) => new(JsonRpcInboundKind.Error, id, jsonRpcError: jsonRpcError);
-  public static JsonRpcInbound ServerRequest(string rawId) => new(JsonRpcInboundKind.ServerRequest, rawId);
-  public static JsonRpcInbound NotificationJsonRpcInbound { get; } = new(JsonRpcInboundKind.Notification);
-  public static JsonRpcInbound IgnoredJsonRpcInbound { get; } = new(JsonRpcInboundKind.Ignored);
-  public static JsonRpcInbound MalformedJsonRpcInbound { get; } = new(JsonRpcInboundKind.Malformed);
+  public sealed class Notification : JsonRpcInbound;
+  public sealed class Ignored : JsonRpcInbound;
+  public sealed class Malformed : JsonRpcInbound;
 }
 
 internal static class JsonRpcFrames
@@ -84,7 +85,7 @@ internal static class JsonRpcFrames
     }
     catch (JsonException)
     {
-      return JsonRpcInbound.MalformedJsonRpcInbound;
+      return new JsonRpcInbound.Malformed();
     }
   }
 
@@ -92,7 +93,7 @@ internal static class JsonRpcFrames
   {
     if (root.ValueKind != JsonValueKind.Object)
     {
-      return JsonRpcInbound.MalformedJsonRpcInbound;
+      return new JsonRpcInbound.Malformed();
     }
 
     bool hasId = root.TryGetProperty("id", out JsonElement idElement);
@@ -100,24 +101,24 @@ internal static class JsonRpcFrames
     {
       if (method.ValueKind != JsonValueKind.String)
       {
-        return JsonRpcInbound.MalformedJsonRpcInbound;
+        return new JsonRpcInbound.Malformed();
       }
 
       if (!hasId)
       {
-        return JsonRpcInbound.NotificationJsonRpcInbound;
+        return new JsonRpcInbound.Notification();
       }
 
       return idElement.ValueKind is JsonValueKind.String or JsonValueKind.Number or JsonValueKind.Null
-        ? JsonRpcInbound.ServerRequest(idElement.GetRawText())
-        : JsonRpcInbound.MalformedJsonRpcInbound;
+        ? new JsonRpcInbound.ServerRequest(idElement.GetRawText())
+        : new JsonRpcInbound.Malformed();
     }
 
     bool hasResult = root.TryGetProperty("result", out JsonElement result);
     bool hasError = root.TryGetProperty("error", out JsonElement error) && error.ValueKind != JsonValueKind.Null;
     if (hasResult == hasError || (hasError && error.ValueKind != JsonValueKind.Object))
     {
-      return JsonRpcInbound.MalformedJsonRpcInbound;
+      return new JsonRpcInbound.Malformed();
     }
 
     string? id = idElement.ValueKind switch
@@ -128,12 +129,12 @@ internal static class JsonRpcFrames
     };
     if (string.IsNullOrEmpty(id))
     {
-      return JsonRpcInbound.IgnoredJsonRpcInbound;
+      return new JsonRpcInbound.Ignored();
     }
 
     return hasResult
-      ? JsonRpcInbound.Result(id, result.GetRawText())
-      : JsonRpcInbound.Error(id, ReadError(error));
+      ? new JsonRpcInbound.JsonRpcResponse.Result(id, result.GetRawText())
+      : new JsonRpcInbound.JsonRpcResponse.Error(id, ReadError(error));
   }
 
   private static JsonRpcError ReadError(JsonElement error)

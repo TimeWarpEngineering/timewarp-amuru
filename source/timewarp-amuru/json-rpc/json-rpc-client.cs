@@ -76,7 +76,7 @@ public sealed class JsonRpcClient : IAsyncDisposable
     string frame = WriteFrame(method, parameters, id);
     MachineStep sentMachineStep = await JsonRpcSessionMachine.SendAsync(new Send(id, frame))
       .ConfigureAwait(false);
-    ThrowIfRefused(sentMachineStep);
+    ThrowIfRefused(sentMachineStep, JsonRpcSessionContext);
     if (!JsonRpcSessionContext.InFlight.TryGetValue(id, out JsonRpcInFlight? entryJsonRpcInFlight))
     {
       throw new JsonRpcException("the request was not accepted");
@@ -115,7 +115,7 @@ public sealed class JsonRpcClient : IAsyncDisposable
     cancellationToken.ThrowIfCancellationRequested();
     string frame = WriteFrame(method, parameters);
     MachineStep sentMachineStep = await JsonRpcSessionMachine.SendAsync(new Notify(frame)).ConfigureAwait(false);
-    ThrowIfRefused(sentMachineStep);
+    ThrowIfRefused(sentMachineStep, JsonRpcSessionContext);
   }
 
   public async ValueTask DisposeAsync()
@@ -158,7 +158,7 @@ public sealed class JsonRpcClient : IAsyncDisposable
     try
     {
       MachineStep machineStep = await jsonRpcSessionMachine.SendAsync(new Start()).ConfigureAwait(false);
-      ThrowIfRefused(machineStep);
+      ThrowIfRefused(machineStep, jsonRpcSessionContext);
       await WaitForReadyOrSettledAsync(jsonRpcSessionContext, cancellationToken).ConfigureAwait(false);
       await WaitUntilStatePublishedAsync(jsonRpcSessionMachine).ConfigureAwait(false);
       if (jsonRpcSessionMachine.State != JsonRpcSessionState.Ready)
@@ -244,7 +244,7 @@ public sealed class JsonRpcClient : IAsyncDisposable
     switch (jsonRpcInFlightStatus)
     {
       case JsonRpcInFlightStatus.Completed:
-        return ReadCompleted<TResult>(entryJsonRpcInFlight.JsonRpcInbound);
+        return ReadCompleted<TResult>(entryJsonRpcInFlight.JsonRpcResponse);
       case JsonRpcInFlightStatus.TimedOut:
         throw new TimeoutException($"the JSON-RPC request '{method}' timed out.");
       case JsonRpcInFlightStatus.Failed:
@@ -254,21 +254,16 @@ public sealed class JsonRpcClient : IAsyncDisposable
     }
   }
 
-  private TResult? ReadCompleted<TResult>(JsonRpcInbound? jsonRpcInbound)
+  private TResult? ReadCompleted<TResult>(JsonRpcInbound.JsonRpcResponse? jsonRpcResponse)
   {
-    if (jsonRpcInbound is null)
-    {
-      throw new JsonRpcException("the JSON-RPC response is missing");
-    }
-
     try
     {
-      if (jsonRpcInbound.JsonRpcError is not null)
+      return jsonRpcResponse switch
       {
-        throw new JsonRpcException(jsonRpcInbound.JsonRpcError);
-      }
-
-      return DeserializeResult<TResult>(jsonRpcInbound.ResultJson ?? "null");
+        JsonRpcInbound.JsonRpcResponse.Result result => DeserializeResult<TResult>(result.ResultJson),
+        JsonRpcInbound.JsonRpcResponse.Error error => throw new JsonRpcException(error.JsonRpcError),
+        _ => throw new JsonRpcException("the JSON-RPC response is missing")
+      };
     }
     catch (Exception exception) when (exception is JsonException or InvalidOperationException or NotSupportedException)
     {
@@ -324,10 +319,15 @@ public sealed class JsonRpcClient : IAsyncDisposable
     return JsonSerializerOptions.GetTypeInfo(type);
   }
 
-  private static void ThrowIfRefused(MachineStep machineStep)
+  private static void ThrowIfRefused(MachineStep machineStep, JsonRpcSessionContext jsonRpcSessionContext)
   {
     if (machineStep.MachineStepOutcome == MachineStepOutcome.Refused)
     {
+      if (jsonRpcSessionContext.FaultException is not null)
+      {
+        throw jsonRpcSessionContext.Failure("the JSON-RPC session faulted");
+      }
+
       throw new JsonRpcException(machineStep.Reason ?? "the JSON-RPC session refused the signal");
     }
   }
