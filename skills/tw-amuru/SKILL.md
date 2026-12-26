@@ -11,11 +11,13 @@ description: Use TimeWarp.Amuru for process execution instead of System.Diagnost
 
 ## Package
 
+<!-- why: Task 182 (2026-12-26) targets the beta API and avoids AMURU0001 in execution examples. -->
+
 In a runfile:
 
 ```csharp
-#:package TimeWarp.Amuru
-#:package TimeWarp.Amuru.Tools
+#:package TimeWarp.Amuru@*-*
+#:package TimeWarp.Amuru.Tools@*-*
 ```
 
 `Shell`, `CommandOutput`, `CommandMock`, `ScriptContext`, and `CliConfiguration` are `TimeWarp.Amuru`. `DotNet`, `Git`, and `Fzf` are `TimeWarp.Amuru.Tools`. Both use the `TimeWarp.Amuru` namespace.
@@ -29,7 +31,7 @@ Or via Central Package Management in `Directory.Packages.props`:
 Find available versions:
 
 ```bash
-dotnet package search TimeWarp.Amuru --exact-match --take 5
+dotnet package search TimeWarp.Amuru --exact-match --prerelease --take 5
 ```
 
 ## Core API: Shell.Builder
@@ -40,13 +42,13 @@ All process execution starts with `Shell.Builder(executable)` and uses a fluent 
 
 ```csharp
 // RunAsync - streams output to console, returns exit code
-int exitCode = await Shell.Builder("dotnet").WithArguments("build").RunAsync();
+int exitCode = await Shell.Builder("npm").WithArguments("run", "build").RunAsync();
 
 // CaptureAsync - captures output silently, returns CommandOutput
 CommandOutput output = await Shell.Builder("git").WithArguments("status").CaptureAsync();
 
 // RunAndCaptureAsync - streams to console AND captures output
-CommandOutput output = await Shell.Builder("dotnet").WithArguments("test").RunAndCaptureAsync();
+CommandOutput logged = await Shell.Builder("npm").WithArguments("test").RunAndCaptureAsync();
 
 // PassthroughAsync - interactive stream piping (not a real TTY). Returns CommandOutput.
 // Stdout/Stderr are empty because the streams go to the terminal.
