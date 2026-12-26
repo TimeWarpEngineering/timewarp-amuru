@@ -53,8 +53,7 @@ public partial class CommandResult
     bool isPipeline,
     string? mockExecutable,
     string[]? mockArguments,
-    TimeSpan? timeout,
-    TimeSpan timeoutGracePeriod,
+    CommandTimeout? commandTimeout,
     CommandResultValidation commandResultValidation,
     string? standardInputFile,
     string? standardOutputTeeFile,
@@ -66,8 +65,7 @@ public partial class CommandResult
     IsPipeline = isPipeline;
     MockExecutable = mockExecutable;
     MockArguments = mockArguments;
-    Timeout = timeout;
-    TimeoutGracePeriod = timeoutGracePeriod;
+    SharedCommandTimeout = commandTimeout;
     CommandResultValidation = commandResultValidation;
     StandardInputFile = standardInputFile;
     StandardOutputTeeFile = standardOutputTeeFile;
@@ -80,8 +78,7 @@ public partial class CommandResult
       isPipeline: false,
       mockExecutable: null,
       mockArguments: null,
-      timeout: null,
-      timeoutGracePeriod: CommandOptions.DefaultTimeoutGracePeriod,
+      commandTimeout: null,
       commandResultValidation: CommandResultValidation.None,
       standardInputFile: null,
       standardOutputTeeFile: null)
@@ -102,8 +99,7 @@ public partial class CommandResult
       isPipeline: false,
       executable,
       arguments,
-      commandOptions.Timeout,
-      commandOptions.TimeoutGracePeriod,
+      commandOptions.CommandTimeout,
       commandOptions.CommandResultValidation ?? CommandResultValidation.None,
       standardInputFile,
       standardOutputTeeFile)

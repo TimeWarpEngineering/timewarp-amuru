@@ -40,6 +40,9 @@ public class CommandOptions
 
   public TimeSpan TimeoutGracePeriod { get; private set; } = DefaultTimeoutGracePeriod;
 
+  internal CommandTimeout? CommandTimeout =>
+    Timeout is TimeSpan limit ? new CommandTimeout(limit, TimeoutGracePeriod) : null;
+
   public CommandOptions()
   {
   }

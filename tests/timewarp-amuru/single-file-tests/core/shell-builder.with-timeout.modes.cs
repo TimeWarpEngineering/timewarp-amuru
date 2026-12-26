@@ -276,6 +276,28 @@ namespace ShellBuilder_
     }
 
     [Timeout(20000)]
+    public static async Task Pipe_StrictUpstream_Should_KeepTheLastStageExitDuringGrace()
+    {
+      if (!CanDeliverSigInt())
+      {
+        TimeWarp.Jaribu.TestHelpers.TestSkipped(TimeWarpTerminal.Default, "SIGINT is not delivered on this platform");
+        return;
+      }
+
+      CommandOptions stageCommandOptions = new CommandOptions()
+        .WithTimeout(TimeSpan.FromSeconds(1))
+        .WithTimeoutGracePeriod(TimeSpan.FromSeconds(3));
+      CommandOutput commandOutput = await Shell.Builder("echo")
+        .WithArguments("stage")
+        .WithZeroExitCodeValidation()
+        .Pipe("python3", stageCommandOptions, "-c", ExitSevenScript)
+        .CaptureAsync();
+
+      commandOutput.TimedOut.ShouldBeFalse();
+      commandOutput.ExitCode.ShouldBe(7);
+    }
+
+    [Timeout(20000)]
     public static async Task Pipe_LastStageExitsDuringGrace_Strict_Should_ThrowCommandExecutionException()
     {
       if (!CanDeliverSigInt())

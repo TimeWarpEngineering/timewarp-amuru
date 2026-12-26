@@ -11,10 +11,10 @@ Two code paths decide how a command ends, and they can disagree about a timeout 
 
 ## Checklist
 
-- [ ] **RR-core-11:** Benchmark `CaptureAsync` on `true` with the completion machine driving it and without. Record both numbers.
+- [x] **RR-core-11:** Benchmark `CaptureAsync` on `true` with the completion machine driving it and without. Record both numbers.
 - [ ] If the machine costs no measurable time per command, move it into `core/`, add the abandoned-stream signal and the drain deadline it lacks, let both runners feed it, and delete the flags and catch filters it replaces. That closes RR-core-05, RR-core-06 and RR-core-14.
-- [ ] If it does cost time, leave it in the tests and fix the three on their own. RR-core-05: read `command.Validation` in `ThrowIfStrictNonZero`. RR-core-06: decide in the catch with a local flag. RR-core-14: carry the limit and the grace period as one value.
-- [ ] Record the numbers and the choice in `work.md` and in the Design region.
+- [x] If it does cost time, leave it in the tests and fix the three on their own. RR-core-05: read `command.Validation` in `ThrowIfStrictNonZero`. RR-core-06: decide in the catch with a local flag. RR-core-14: carry the limit and the grace period as one value.
+- [x] Record the numbers and the choice in `work.md` and in the Design region.
 
 ## Constraints
 
