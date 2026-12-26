@@ -53,3 +53,9 @@ Smoke the two standalone files in sequence. Expect 19 general tests and 5 Git te
 - Round 1: Done
 - Round 2: Done
 - Round 3: Done
+
+## Parked
+
+2026-12-26 at ci: The task branch still conflicts with origin/master (daab05b0f) in tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs, and the ci-fix budget is spent. Merge origin/master into the branch, resolve, and run ganda task work again.
+
+No failing command output.
