@@ -177,6 +177,29 @@ namespace ShellBuilder_
     }
 
     [Timeout(20000)]
+    public static async Task TtyPassthrough_ZeroGrace_Should_ReportTimeoutEvenWhenSigIntEndsTheChild()
+    {
+      if (!CanDeliverSigInt())
+      {
+        TimeWarp.Jaribu.TestHelpers.TestSkipped(TimeWarpTerminal.Default, "SIGINT is not delivered on this platform");
+        return;
+      }
+
+      for (int attempt = 0; attempt < 5; attempt++)
+      {
+        CommandOutput commandOutput = await Shell.Builder("sleep")
+          .WithArguments("20")
+          .WithTimeout(TimeSpan.FromMilliseconds(50))
+          .WithTimeoutGracePeriod(TimeSpan.Zero)
+          .Build()
+          .TtyPassthroughAsync();
+
+        commandOutput.TimedOut.ShouldBeTrue();
+        commandOutput.ExitCode.ShouldBe(CommandResult.TimeoutExitCode);
+      }
+    }
+
+    [Timeout(20000)]
     public static async Task TtyPassthrough_UnhandledSigInt_Should_ReportExit130WithoutThrowing()
     {
       if (!CanDeliverSigInt())

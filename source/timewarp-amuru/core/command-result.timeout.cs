@@ -199,12 +199,13 @@ public partial class CommandResult
     "RCS1075",
     Justification = "Swallowing is the contract: the callback must never throw."
   )]
-  private static void TryKill(Process process)
+  private static void TryKill(Process process, Action? noteSignal = null)
   {
     try
     {
       if (!process.HasExited)
       {
+        noteSignal?.Invoke();
         process.Kill(entireProcessTree: true);
       }
     }
@@ -223,7 +224,7 @@ public partial class CommandResult
     "RCS1075",
     Justification = "Swallowing is the contract: the callback must never throw."
   )]
-  private static void TryInterrupt(Process process)
+  private static void TryInterrupt(Process process, Action noteSignal)
   {
     try
     {
@@ -234,6 +235,7 @@ public partial class CommandResult
 
       if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
       {
+        noteSignal();
         _ = NativeSignals.Kill(process.Id, NativeSignals.Interrupt);
       }
     }

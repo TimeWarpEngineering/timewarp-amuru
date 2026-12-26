@@ -44,7 +44,8 @@
 //   NeverRanExitCode (-1) via ExitCode/Success so a command that never ran is distinguishable from one that succeeded.
 // - CaptureAsync on true averaged 1,016 µs alone and 1,049 µs with the Ramani completion machine.
 //   Keep the machine in tests. On a recovered exit, use the final command's validation just as CliWrap does.
-//   For TTY, only a canceled wait can record a timeout. The timer can fire after a successful wait.
+//   With positive TTY grace, only a canceled wait records a timeout. The timer can fire after a successful wait.
+//   With zero grace, either signal can end the child before the wait observes cancellation.
 // - Timeout is per command, stored with the options snapshot. CliWrap 3.12.0 ExecuteAsync(forceful, graceful)
 //   sends SIGINT on the graceful token and kills on the forceful token. The graceful token fires at Timeout;
 //   the forceful token fires at Timeout plus TimeoutGracePeriod, or immediately when the caller cancels.
@@ -608,17 +609,21 @@ public partial class CommandResult
 #pragma warning restore RS0030
 
     using var timeoutSession = new TimeoutSession(SharedCommandTimeout, cancellationToken);
+    bool signaled = false;
+    void NoteSignal() => Volatile.Write(ref signaled, true);
+
     using CancellationTokenRegistration gracefulRegistrationCancellationTokenRegistration = timeoutSession.GracefulTokenCancellationToken.CanBeCanceled
-      ? timeoutSession.GracefulTokenCancellationToken.Register(() => TryInterrupt(process))
+      ? timeoutSession.GracefulTokenCancellationToken.Register(() => TryInterrupt(process, NoteSignal))
       : default;
     using CancellationTokenRegistration forcefulRegistrationCancellationTokenRegistration = timeoutSession.ForcefulTokenCancellationToken.CanBeCanceled
-      ? timeoutSession.ForcefulTokenCancellationToken.Register(() => TryKill(process))
+      ? timeoutSession.ForcefulTokenCancellationToken.Register(() => TryKill(process, timeoutSession.CallerCancelled ? null : NoteSignal))
       : default;
 
     bool timedOut = false;
     try
     {
       await process.WaitForExitAsync(timeoutSession.ForcefulTokenCancellationToken).ConfigureAwait(false);
+      timedOut = SharedCommandTimeout?.Grace == TimeSpan.Zero && Volatile.Read(ref signaled);
     }
     catch (OperationCanceledException operationCanceledException) when (timeoutSession.CallerCancelled)
     {
