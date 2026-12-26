@@ -9,6 +9,7 @@ Name DotNet.Builder() in the analyzer messages when no typed builder exists.
 ## Session
 
 2026-12-26. Checked task 173 decisions, T11, disposition and RR-build-07. The analyzer is unchanged since 5fd887f. The finding covers AMURU0001 for an unsupported subcommand and AMURU0002 for gaps, including direct DLL execution.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T05:21:41Z
 
 ## Results
 
