@@ -1,10 +1,10 @@
 #region Purpose
-// Per-file outcome of ReplaceInFiles: count, whether bytes changed, dry-run preview, backup path.
+// Per-file outcome of ReplaceInFiles: count, whether bytes changed, backup path.
 #endregion
 
 #region Design
 // Changed is false when the replacement leaves the file text identical, so callers can
-// skip work. Preview is empty unless DryRun is set and the text would change.
+// skip work.
 // BackupPath is null when no .bak file was written.
 #endregion
 
@@ -17,8 +17,6 @@ public sealed class ReplaceResult
   public required int ReplacementCount { get; init; }
 
   public required bool Changed { get; init; }
-
-  public required IReadOnlyList<string> Preview { get; init; }
 
   public required string? BackupPath { get; init; }
 }

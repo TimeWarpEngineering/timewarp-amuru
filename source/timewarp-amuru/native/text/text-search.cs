@@ -9,7 +9,6 @@
 // after-context is filled. Each file gets its own window. A file whose first
 // BinarySniffLength bytes contain NUL, without a UTF-16/32 BOM, is binary and is
 // skipped with no matches (unlike grep, no "Binary file matches" line is produced).
-// Reader and stream inputs are never sniffed.
 #endregion
 
 namespace TimeWarp.Amuru.Native.Text;
@@ -17,51 +16,6 @@ namespace TimeWarp.Amuru.Native.Text;
 internal static class TextSearch
 {
   private const int BinarySniffLength = 8000;
-
-  public static IEnumerable<TextMatch> ReadFile(Regex regex, string path, SelectStringOptions selectStringOptions)
-  {
-    ArgumentNullException.ThrowIfNull(regex);
-    ArgumentNullException.ThrowIfNull(selectStringOptions);
-    using FileStream fileStream = Open(path, asynchronous: false);
-    byte[] head = new byte[BinarySniffLength];
-    int read = fileStream.ReadAtLeast(head, BinarySniffLength, throwOnEndOfStream: false);
-    if (IsBinary(head.AsSpan(0, read)))
-    {
-      yield break;
-    }
-
-    fileStream.Position = 0;
-    using StreamReader streamReader = new(fileStream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
-    foreach (TextMatch textMatch in Read(regex, streamReader, path, selectStringOptions))
-    {
-      yield return textMatch;
-    }
-  }
-
-  public static IEnumerable<TextMatch> Read(Regex regex, TextReader textReader, string path, SelectStringOptions selectStringOptions)
-  {
-    ArgumentNullException.ThrowIfNull(regex);
-    ArgumentNullException.ThrowIfNull(textReader);
-    ArgumentNullException.ThrowIfNull(selectStringOptions);
-    MatchWindow matchWindow = new(regex, selectStringOptions);
-    while (textReader.ReadLine() is string line)
-    {
-      foreach (TextMatch textMatch in matchWindow.Push(path, line))
-      {
-        yield return textMatch;
-      }
-
-      if (matchWindow.IsDone)
-      {
-        yield break;
-      }
-    }
-
-    foreach (TextMatch textMatch in matchWindow.Finish(path))
-    {
-      yield return textMatch;
-    }
-  }
 
   public static async IAsyncEnumerable<TextMatch> ReadFileAsync(
     Regex regex,
@@ -71,7 +25,10 @@ internal static class TextSearch
   {
     ArgumentNullException.ThrowIfNull(regex);
     ArgumentNullException.ThrowIfNull(selectStringOptions);
-    FileStream fileStream = Open(path, asynchronous: true);
+    cancellationToken.ThrowIfCancellationRequested();
+    path = TextFiles.RequireExisting(path);
+    FileStream fileStream = new(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096,
+      FileOptions.SequentialScan | FileOptions.Asynchronous);
     await using (fileStream.ConfigureAwait(false))
     {
       byte[] head = new byte[BinarySniffLength];
@@ -97,7 +54,7 @@ internal static class TextSearch
     }
   }
 
-  public static async IAsyncEnumerable<TextMatch> ReadAsync(
+  private static async IAsyncEnumerable<TextMatch> ReadAsync(
     Regex regex,
     TextReader textReader,
     string path,
@@ -137,17 +94,6 @@ internal static class TextSearch
   private static bool IsBinary(ReadOnlySpan<byte> head)
   {
     return TextFileEncoding.Detect(head).IsBinary(head);
-  }
-
-  private static FileStream Open(string path, bool asynchronous)
-  {
-    FileOptions fileOptions = FileOptions.SequentialScan;
-    if (asynchronous)
-    {
-      fileOptions |= FileOptions.Asynchronous;
-    }
-
-    return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, fileOptions);
   }
 
   private sealed class MatchWindow

@@ -190,7 +190,7 @@ FzfSelection selection = await Fzf.Builder()
 - **Cross-Platform**: Works on Windows, Linux, and macOS (including `.cs` script execution on Windows via the dotnet host)
 - **Interactive Commands**: `PassthroughAsync()` for stream-based tools, `TtyPassthroughAsync()` for TUI apps (vim, nano), `SelectAsync()` for selection tools
 - **.NET 11 Script Support**: AppContext extensions and ScriptContext for file-based apps
-- **Native text**: `SelectString` (grep), `ReplaceInFiles` (in-place replace), and `Tail` under `TimeWarp.Amuru.Native.Text`, with `Grep` / `Sed` / `Tail` bash aliases. See [Native text commands](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/documentation/developer/reference/native-text-commands.md)
+- **Native text**: `Direct.SelectString` and `Direct.ReplaceInFiles` for a single file, and `Tail` under `TimeWarp.Amuru.Native.Text`. See [Native text commands](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/documentation/developer/reference/native-text-commands.md)
 
 ## Output Handling
 

@@ -10,7 +10,7 @@ No repository of ours calls the native file commands, folder search, dry-run pre
 
 ## Checklist
 
-- [ ] **RR-nativefs-10:** Delete the native file commands, the folder and glob search, the dry-run preview and the aliases, with their tests and public API lines. If `SelectString` and `ReplaceInFiles` take one file and drop `Include` and `Exclude`, then `file-system-walk.cs`, `glob-matcher.cs`, `find-criteria.cs`, `direct.find-item.cs` and most of `text-files.cs` go too.
+- [x] **RR-nativefs-10:** Delete the native file commands, the folder and glob search, the dry-run preview and the aliases, with their tests and public API lines. If `SelectString` and `ReplaceInFiles` take one file and drop `Include` and `Exclude`, then `file-system-walk.cs`, `glob-matcher.cs`, `find-criteria.cs`, `direct.find-item.cs` and most of `text-files.cs` go too.
 
 ## Constraints
 
