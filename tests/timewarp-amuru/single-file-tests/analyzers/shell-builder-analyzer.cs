@@ -12,7 +12,7 @@
 // Each case compiles against the built Amuru assembly. CompilationWithAnalyzers drops suppressed diagnostics.
 // The editorconfig case applies tree options from AnalyzerConfigSet to reproduce compiler severity overrides.
 // - GhRowShapes_Should_EachNameTheirBuilder: Each GhRows shape needs a call here and a builder on Gh.
-// - GhSubVerbLaterInTheLine_Should_MatchOnlyTheSecondArgument: A later "list" is a value.
+// - GhSubVerbLaterInTheLine_Should_MatchOnlyTheSecondArgument: Only argument two is the sub-verb.
 // - PragmaDisable_Should_SuppressTheError: The directive is sample source compiled by AnalyzeAsync, not a
 //   suppression in this file. It is assembled from PragmaWarning so the repo's suppression audit does not
 //   count it.

@@ -7,7 +7,7 @@
 #region Design
 // Naming convention: SUT_Action_Given_Should_Result
 // SUT: FzfBuilder (the builder class)
-// Action: FromInput (the input source methods: FromInput, FromFiles, FromCommand)
+// Action: FromInput (params and collection overloads)
 // Tests verify input sources are configured correctly
 // - WorkingDirectoryAndEnvironment_Should_NotAppearInCommand: Note: Working directory and environment
 //   variables don't appear in ToCommandString()
@@ -33,32 +33,6 @@ namespace FzfBuilder_
         .ToCommandString();
 
       command.ShouldBe("fzf ", $"Expected 'fzf ', got '{command}'");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Files_Should_ProduceBasicCommand()
-    {
-      string command = Fzf.Builder()
-        .FromFiles("*.cs")
-        .WithPreview("head -20 {}")
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("fzf \"--preview=head -20 {}\"", $"Expected 'fzf \"--preview=head -20 {{}}\"', got '{command}'");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Command_Should_ProduceBasicCommand()
-    {
-      string command = Fzf.Builder()
-        .FromCommand("echo hello world")
-        .WithPrompt("Select output: ")
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("fzf \"--prompt=Select output: \"", $"Expected 'fzf \"--prompt=Select output: \"', got '{command}'");
 
       await Task.CompletedTask;
     }
@@ -99,11 +73,11 @@ namespace FzfBuilder_
       {
         CliConfiguration.SetCommandPath("fzf", mockFzfPath);
 
-        string result = await Fzf.Builder()
+        FzfSelection fzfSelection = await Fzf.Builder()
           .FromInput("-n", "-e", "-E", "keep")
           .SelectAsync();
 
-        result.ShouldBe("-n\n-e\n-E\nkeep");
+        fzfSelection.Items.ShouldBe(["-n", "-e", "-E", "keep"]);
       }
       finally
       {
@@ -111,116 +85,6 @@ namespace FzfBuilder_
         if (File.Exists(mockFzfPath))
         {
           File.Delete(mockFzfPath);
-        }
-      }
-    }
-
-    public static async Task QuotedCommand_Should_KeepSpacesInOneArgument()
-    {
-      string mockFzfPath = await CreateStdinCatMock();
-
-      try
-      {
-        CliConfiguration.SetCommandPath("fzf", mockFzfPath);
-
-        string result = await Fzf.Builder()
-          .FromCommand("printf %s \"--format=%h %s\"")
-          .SelectAsync();
-
-        result.ShouldBe("--format=%h %s");
-      }
-      finally
-      {
-        CliConfiguration.Reset();
-        if (File.Exists(mockFzfPath))
-        {
-          File.Delete(mockFzfPath);
-        }
-      }
-    }
-
-    public static async Task Files_Should_ListMatchingNamesOnly()
-    {
-      string root = Path.Combine(Path.GetTempPath(), "fzf-from-files-" + Guid.NewGuid().ToString("N"));
-      Directory.CreateDirectory(Path.Combine(root, "nested"));
-      await File.WriteAllTextAsync(Path.Combine(root, "one.cs"), "1");
-      await File.WriteAllTextAsync(Path.Combine(root, "nested", "two.cs"), "2");
-      await File.WriteAllTextAsync(Path.Combine(root, "skip.txt"), "s");
-      string mockFzfPath = await CreateStdinCatMock();
-
-      try
-      {
-        CliConfiguration.SetCommandPath("fzf", mockFzfPath);
-
-        string result = await Fzf.Builder()
-          .WithWorkingDirectory(root)
-          .FromFiles("*.cs")
-          .SelectAsync();
-
-        result.ShouldContain("./one.cs");
-        result.ShouldContain("./nested/two.cs");
-        result.ShouldNotContain("skip.txt");
-      }
-      finally
-      {
-        CliConfiguration.Reset();
-        if (File.Exists(mockFzfPath))
-        {
-          File.Delete(mockFzfPath);
-        }
-
-        if (Directory.Exists(root))
-        {
-          Directory.Delete(root, recursive: true);
-        }
-      }
-    }
-
-    public static async Task DirectoryGlob_Should_Throw()
-    {
-      Should.Throw<ArgumentException>(() => Fzf.Builder().FromFiles("src/*.cs").Build());
-      await Task.CompletedTask;
-    }
-
-    public static async Task CommandOptions_Should_ReachTheFzfStage()
-    {
-      string root = Directory.CreateTempSubdirectory("fzf-from-command-").FullName;
-      string mockPath = Path.GetTempFileName();
-      File.Delete(mockPath);
-      mockPath += ".sh";
-      const string mockScript = "#!/bin/sh\nprintf '%s\\n' \"$PWD\"\nprintf '%s\\n' \"$FZF_STAGE_MARKER\"\n";
-      await File.WriteAllTextAsync(mockPath, mockScript);
-      if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
-      {
-        await Shell.Builder("chmod").WithArguments("+x", mockPath).RunAsync();
-      }
-
-      try
-      {
-        CliConfiguration.SetCommandPath("fzf", mockPath);
-
-        CommandOutput commandOutput = await Fzf.Builder()
-          .WithWorkingDirectory(root)
-          .WithEnvironmentVariable("FZF_STAGE_MARKER", "stage-ok")
-          .FromCommand("printf %s hi")
-          .CaptureAsync();
-
-        commandOutput.Success.ShouldBeTrue(commandOutput.Stderr);
-        string[] lines = commandOutput.GetLines();
-        lines.ShouldContain(root);
-        lines.ShouldContain("stage-ok");
-      }
-      finally
-      {
-        CliConfiguration.Reset();
-        if (File.Exists(mockPath))
-        {
-          File.Delete(mockPath);
-        }
-
-        if (Directory.Exists(root))
-        {
-          Directory.Delete(root, recursive: true);
         }
       }
     }

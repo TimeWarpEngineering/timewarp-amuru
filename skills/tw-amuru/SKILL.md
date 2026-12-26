@@ -197,19 +197,28 @@ CommandOutput log = await Shell.Builder("git").WithArguments("log", "--oneline",
 
 ## Fzf (Fuzzy Finder)
 
-Interactive selection with fzf.
+Interactive selection with fzf. Exit 1 means `NoMatch` and 130 means `Cancelled`.
+Use `WithArgument("--multi")` for multiple items or `WithArguments` for separate tokens.
+For flags that change the output format, parse the output of `Build().CaptureAsync()` directly.
+
+why: task 186, fzf selection result and reduced builder (2026-12-26)
 
 ```csharp
 // Select from items
-string selected = await Fzf.Builder()
+FzfSelection selection = await Fzf.Builder()
   .FromInput("option1", "option2", "option3")
   .WithHeader("Pick one")
   .SelectAsync();
 
+if (selection.FzfSelectionStatus == FzfSelectionStatus.Selected)
+  Console.WriteLine(selection.Items[0]);
+else if (selection.FzfSelectionStatus == FzfSelectionStatus.Failed)
+  Console.Error.WriteLine(selection.Error);
+
 // Select from command output
-string selected = await Fzf.Builder()
-  .FromCommand("find . -name '*.cs'")
-  .WithPreview("cat {}")
+string selected = await Shell.Builder("find").WithArguments(".", "-name", "*.cs")
+  .Build()
+  .SelectWithFzf(builder => builder.WithPreview("cat {}"))
   .SelectAsync();
 
 // Pipe any command through fzf
