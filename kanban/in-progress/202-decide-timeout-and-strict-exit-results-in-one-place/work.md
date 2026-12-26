@@ -11,6 +11,7 @@ Two code paths decide how a command ends, and they can disagree about a timeout 
 ## Session
 
 2026-12-26 — Read the decisions, T30 and RR-core-11 in task 173 and checked both runners against the review.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T07:56:05Z
 
 ## Benchmark and choice
 
