@@ -8,7 +8,7 @@
 // Naming convention: SUT_Action_Given_Should_Result
 // SUT: DotNet (the static class providing command builders)
 // Action: NuGet (the method being tested)
-// Tests verify command string generation for NuGet push, delete, verify, sources, and locals
+// Tests verify command string generation for NuGet push and locals
 // A stand-in dotnet checks the exact keys in the child so dropping them cannot satisfy the leak guards.
 // The push api key test starts its own Activity and checks no tag or event on it carries either key (task 151).
 #endregion
@@ -49,91 +49,6 @@ namespace DotNet_
       await Task.CompletedTask;
     }
 
-    public static async Task Delete_Should_BuildDeleteCommand()
-    {
-      string command = DotNet.NuGet()
-        .Delete("MyPackage", "1.0.0")
-        .WithSource("https://api.nuget.org/v3/index.json")
-        .WithApiKey("test-key")
-        .WithInteractive()
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet nuget delete MyPackage 1.0.0 --source https://api.nuget.org/v3/index.json --interactive");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task DeleteWithNonInteractive_Should_IncludeNonInteractiveOption()
-    {
-      string command = DotNet.NuGet()
-        .Delete("MyPackage", "1.0.0")
-        .WithSource("https://api.nuget.org/v3/index.json")
-        .WithNonInteractive()
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet nuget delete MyPackage 1.0.0 --source https://api.nuget.org/v3/index.json --non-interactive");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task DeleteWithInteractiveAndNonInteractive_Should_Throw()
-    {
-      DotNetNuGetDeleteBuilder dotNetNuGetDeleteBuilder = DotNet.NuGet()
-        .Delete("MyPackage", "1.0.0")
-        .WithInteractive()
-        .WithNonInteractive();
-
-      Should.Throw<InvalidOperationException>(() => dotNetNuGetDeleteBuilder.Build());
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task ListSources_Should_BuildListSourcesCommand()
-    {
-      string command = DotNet.NuGet()
-        .ListSources()
-        .WithFormat("Detailed")
-        .WithConfigFile("nuget.config")
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet nuget list source --format Detailed --configfile nuget.config");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task AddSource_Should_BuildAddSourceCommand()
-    {
-      string command = DotNet.NuGet()
-        .AddSource("https://my-private-feed.com/v3/index.json")
-        .WithName("MyPrivateFeed")
-        .WithUsername("testuser")
-        .WithPassword("testpass")
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet nuget add source https://my-private-feed.com/v3/index.json --name MyPrivateFeed --username testuser --password testpass");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task SourceManagement_Should_BuildCorrectCommands()
-    {
-      string enableCommand = DotNet.NuGet().EnableSource("MySource").Build().ToCommandString();
-      string disableCommand = DotNet.NuGet().DisableSource("MySource").Build().ToCommandString();
-      string removeCommand = DotNet.NuGet().RemoveSource("MySource").Build().ToCommandString();
-      string updateCommand = DotNet.NuGet().UpdateSource("MySource").WithSource("https://new-url.com").Build().ToCommandString();
-
-      enableCommand.ShouldBe("dotnet nuget enable source MySource");
-      disableCommand.ShouldBe("dotnet nuget disable source MySource");
-      removeCommand.ShouldBe("dotnet nuget remove source MySource");
-      updateCommand.ShouldBe("dotnet nuget update source MySource --source https://new-url.com");
-
-      await Task.CompletedTask;
-    }
-
     public static async Task Locals_Should_BuildLocalsCommands()
     {
       string clearCommand = DotNet.NuGet().Locals().Clear(NuGetCacheType.HttpCache).Build().ToCommandString();
@@ -145,87 +60,16 @@ namespace DotNet_
       await Task.CompletedTask;
     }
 
-    public static async Task Why_Should_BuildWhyCommand()
-    {
-      string command = DotNet.NuGet()
-        .Why("Microsoft.Extensions.Logging")
-        .WithProject("MyApp.csproj")
-        .WithFramework("net11.0")
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet nuget why MyApp.csproj Microsoft.Extensions.Logging --framework net11.0");
-
-      await Task.CompletedTask;
-    }
-
     public static async Task WorkingDirectoryAndEnvVars_Should_NotAppearInCommandString()
     {
       string command = DotNet.NuGet()
         .WithWorkingDirectory("/tmp")
         .WithEnvironmentVariable("NUGET_ENV", "test")
-        .ListSources()
+        .Locals().List(NuGetCacheType.All)
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet nuget list source");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task ListSourcesWithFormat_Should_IncludeFormatOption()
-    {
-      string command = DotNet.NuGet()
-        .ListSources()
-        .WithFormat("Short")
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet nuget list source --format Short");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task Verify_Should_BuildVerifyCommand()
-    {
-      string command = DotNet.NuGet()
-        .Verify("package.nupkg")
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet nuget verify package.nupkg");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task VerifyWithAllOptions_Should_KeepFingerprintOrder()
-    {
-      string command = DotNet.NuGet()
-        .Verify("packages/*.nupkg")
-        .WithVerbosity("detailed")
-        .WithConfigFile("nuget.config")
-        .WithCertificateFingerprint("BBBB")
-        .WithCertificateFingerprint("AAAA")
-        .WithAll()
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet nuget verify packages/*.nupkg --all --certificate-fingerprint BBBB --certificate-fingerprint AAAA --configfile nuget.config --verbosity detailed");
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task VerifyWithParentWorkingDirectory_Should_NotAppearInCommandString()
-    {
-      string command = DotNet.NuGet()
-        .WithWorkingDirectory("/tmp")
-        .WithEnvironmentVariable("NUGET_ENV", "test")
-        .Verify("package.nupkg")
-        .WithNoValidation()
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet nuget verify package.nupkg");
+      command.ShouldBe("dotnet nuget locals all --list");
 
       await Task.CompletedTask;
     }
@@ -236,14 +80,6 @@ namespace DotNet_
         .Push("package.nupkg")
         .WithApiKey(PushApiKey)
         .WithSymbolApiKey(SymbolApiKey)
-        .Build());
-    }
-
-    public static async Task Delete_Should_PassApiKeyToChild()
-    {
-      await CheckChildKeysAsync(() => DotNet.NuGet()
-        .Delete("MyPackage", "1.0.0")
-        .WithApiKey(PushApiKey)
         .Build());
     }
 

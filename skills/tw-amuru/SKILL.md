@@ -152,9 +152,11 @@ await DotNet.Publish("MyProject.csproj")
   .RunAsync();
 
 // Other subcommands: DotNet.Clean(), DotNet.Restore(), DotNet.Run(),
-// DotNet.Test(), DotNet.Watch(), DotNet.Pack(), DotNet.New(),
+// DotNet.Test(), DotNet.Pack(), DotNet.New(),
 // DotNet.Format(), DotNet.MsBuild()
 // why: task 154, those two builders are on the public surface
+// Use DotNet.Builder().WithArguments("watch") for unwrapped commands.
+// why: task 185 removed unused DotNet builders (2026-12-26)
 
 // Query dotnet info
 CommandOutput sdks = await DotNet.WithListSdks().CaptureAsync();

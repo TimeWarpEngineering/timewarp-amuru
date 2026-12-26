@@ -8,9 +8,8 @@
 // Each smoke runs in an empty directory that copies global.json, so roll-forward stays on the 11.0 feature band
 // and dotnet does not select a project from the repo. Assertions require the CLI to accept the emitted flag:
 // a missing project is MSB1003, not MSB1009 from a terminal-logger mode token.
-// Tool smokes stay out of the user tool store: list/restore/run/uninstall use the empty directory,
-// and install/update use a NuGet config whose sources are cleared to an empty local folder.
-// Search queries the public feed for a term with no hits and does not install anything.
+// Tool smokes stay out of the user tool store: restore/run/uninstall use the empty directory,
+// and install uses a NuGet config whose sources are cleared to an empty local folder.
 // Tool smokes force DOTNET_CLI_UI_LANGUAGE=en because they assert SDK message text.
 #endregion
 
@@ -157,113 +156,6 @@ namespace DotNet_
     }
 
     [Timeout(60000)]
-    public static async Task NuGetWhy_Should_AcceptPositionalProject()
-    {
-      string project = Path.Combine(
-        FindRepoRoot(),
-        "source",
-        "timewarp-amuru-tools",
-        "timewarp-amuru-tools.csproj");
-
-      CommandResult commandResult = DotNet.NuGet()
-        .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
-        .Why("TimeWarp.Amuru.NotADependency")
-        .WithProject(project)
-        .WithFramework("net11.0")
-        .Build();
-
-      string commandText = commandResult.ToCommandString();
-      commandText.ShouldNotContain("--project");
-      commandText.ShouldContain(project);
-      commandText.ShouldContain("--framework net11.0");
-
-      CommandOutput commandOutput = await commandResult.CaptureAsync();
-      commandOutput.Combined.ShouldContain("does not have a dependency");
-      commandOutput.Combined.ShouldNotContain("--project");
-    }
-
-    [Timeout(60000)]
-    public static async Task NuGetDelete_Should_FailFastWhenNonInteractive()
-    {
-      string directory = CreatePinnedEmptyDirectory();
-      try
-      {
-        CommandResult commandResult = DotNet.NuGet()
-          .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
-          .Delete("NotARealPackage", "0.0.1")
-          .WithSource(directory)
-          .WithNonInteractive()
-          .Build();
-
-        string commandText = commandResult.ToCommandString();
-        commandText.ShouldContain("--non-interactive");
-        commandText.ShouldNotContain("--configfile");
-
-        using CancellationTokenSource cancellationTokenSource = new(TimeSpan.FromSeconds(30));
-        CommandOutput commandOutput = await commandResult.CaptureAsync(cancellationTokenSource.Token);
-        commandOutput.Success.ShouldBeFalse();
-        commandOutput.Combined.ShouldContain("Not Found");
-      }
-      finally
-      {
-        Directory.Delete(directory, recursive: true);
-      }
-    }
-
-    [Timeout(60000)]
-    public static async Task Watch_Should_ReportMissingProject()
-    {
-      string directory = CreatePinnedEmptyDirectory();
-      try
-      {
-        CommandResult commandResult = DotNet.Watch()
-          .WithList()
-          .WithWorkingDirectory(directory)
-          .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
-          .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
-          .Run()
-          .Build();
-
-        commandResult.ToCommandString().ShouldBe("dotnet watch --list run");
-
-        CommandOutput commandOutput = await commandResult.CaptureAsync();
-        commandOutput.Combined.ShouldContain("Could not find a MSBuild project file");
-      }
-      finally
-      {
-        Directory.Delete(directory, recursive: true);
-      }
-    }
-
-    [Timeout(60000)]
-    public static async Task ToolList_Should_ListEmptyToolPath()
-    {
-      string directory = CreatePinnedEmptyDirectory();
-      try
-      {
-        CommandResult commandResult = DotNet.Tool()
-          .WithWorkingDirectory(directory)
-          .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
-          .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
-          .WithEnvironmentVariable("DOTNET_CLI_UI_LANGUAGE", "en")
-          .List()
-          .WithToolPath(directory)
-          .Build();
-
-        commandResult.ToCommandString().ShouldContain("--tool-path");
-
-        CommandOutput commandOutput = await commandResult.CaptureAsync();
-        commandOutput.Success.ShouldBeTrue();
-        commandOutput.Stdout.ShouldContain("Package Id");
-        commandOutput.Combined.ShouldNotContain("Unrecognized");
-      }
-      finally
-      {
-        Directory.Delete(directory, recursive: true);
-      }
-    }
-
-    [Timeout(60000)]
     public static async Task ToolRestore_Should_ReportMissingManifest()
     {
       string directory = CreatePinnedEmptyDirectory();
@@ -314,27 +206,6 @@ namespace DotNet_
       {
         Directory.Delete(directory, recursive: true);
       }
-    }
-
-    [Timeout(60000)]
-    public static async Task ToolSearch_Should_AcceptDetailSkipAndTake()
-    {
-      CommandResult commandResult = DotNet.Tool()
-        .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
-        .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
-        .WithEnvironmentVariable("DOTNET_CLI_UI_LANGUAGE", "en")
-        .Search("zzznone-amuru")
-        .WithDetail()
-        .WithSkip(0)
-        .WithTake(1)
-        .WithPrerelease()
-        .Build();
-
-      commandResult.ToCommandString().ShouldBe("dotnet tool search zzznone-amuru --detail --skip 0 --take 1 --prerelease");
-
-      CommandOutput commandOutput = await commandResult.CaptureAsync();
-      commandOutput.ExitCode.ShouldBe(0);
-      commandOutput.Combined.ShouldContain("Could not find any results.");
     }
 
     [Timeout(60000)]
@@ -397,43 +268,6 @@ namespace DotNet_
         commandOutput.Combined.ShouldNotContain("api.nuget.org");
         commandOutput.Combined.ShouldNotContain("Unrecognized");
         Directory.EnumerateFileSystemEntries(toolPath, "*", SearchOption.AllDirectories).Any(path => path.Contains("notarealpackage.amuru.test", StringComparison.OrdinalIgnoreCase) || Path.GetFileName(path) is not (".store" or ".locks") && !path.EndsWith(".lock", StringComparison.Ordinal)).ShouldBeFalse();
-      }
-      finally
-      {
-        Directory.Delete(directory, recursive: true);
-        Directory.Delete(sourceDirectory, recursive: true);
-      }
-    }
-
-    [Timeout(60000)]
-    public static async Task ToolUpdate_Should_RejectUnknownPackageWithoutUpdating()
-    {
-      string directory = CreatePinnedEmptyDirectory();
-      string sourceDirectory = Directory.CreateTempSubdirectory("amuru-tool-source-").FullName;
-      try
-      {
-        CommandResult commandResult = DotNet.Tool()
-          .WithWorkingDirectory(directory)
-          .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
-          .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
-          .WithEnvironmentVariable("DOTNET_CLI_UI_LANGUAGE", "en")
-          .Update("NotARealPackage.Amuru.Test")
-          .WithToolPath(directory)
-          .WithConfigFile(WriteClearedNuGetConfig(directory, sourceDirectory))
-          .WithIgnoreFailedSources()
-          .Build();
-
-        string commandText = commandResult.ToCommandString();
-        commandText.ShouldContain("tool update");
-        commandText.ShouldContain("--configfile");
-        commandText.ShouldContain("--ignore-failed-sources");
-
-        CommandOutput commandOutput = await commandResult.CaptureAsync();
-        commandOutput.Success.ShouldBeFalse();
-        commandOutput.Combined.ShouldContain("is not found in NuGet feeds");
-        commandOutput.Combined.ShouldContain(sourceDirectory);
-        commandOutput.Combined.ShouldNotContain("api.nuget.org");
-        commandOutput.Combined.ShouldNotContain("Unrecognized");
       }
       finally
       {

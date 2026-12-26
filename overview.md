@@ -163,10 +163,9 @@ var buildOutput = await DotNet.Build()
     .WithWarningsAsErrors()
     .ExecuteAsync();
 
-var packages = await DotNet.ListPackages()
-    .IncludeTransitive()
-    .Outdated()
-    .ToListAsync();
+var packages = await DotNet.Builder()
+    .WithArguments("list", "package", "--include-transitive", "--outdated")
+    .CaptureAsync();
 ```
 
 ### Interactive Tool Integration
