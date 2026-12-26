@@ -1,4 +1,5 @@
 ## Session
+- Resumed on 2026-12-26. Merged origin/master at be3c54a7 into the task branch and kept its GhSubVerbLaterInTheLine wording. The Git cases already matched master.
 - Fix pass 3 merged origin/master at 9cc4dd266 into the task branch and applied its single-line CSharpCompilation.Create call in the shared helper. Both standalone files stayed unchanged.
 
 - Implementation on 2026-12-26 in the task 205 claim.
@@ -9,6 +10,7 @@
 - Conflict: ci found origin/master (121717630) conflicting in tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs; implement merges that commit and resolves (try 1 of 2) — 2026-12-26T06:05:25Z
 - Implement oracle: implement-fix-3 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T06:14:49Z
 - Conflict: ci found origin/master (9cc4dd266) conflicting in tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs; implement merges that commit and resolves (try 2 of 2) — 2026-12-26T06:11:41Z
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T06:20:15Z
 
 ## Goal (implementer restatement)
 
@@ -20,9 +22,12 @@
 - Move only. Do not change what a test checks, raise the limit or add a baseline entry.
 - Other cards wait for this, so make no other edits.
 
+- Fetch and merge origin/master first. Keep the split of this card and carry over what master changed in the tests that moved.
+- Check that the same tests exist by name and number as on origin/master. Commit and push. Earlier review findings are fixed. Make no other edits.
+
 ## Results
 
-Moved the five Git helper tests into their own runfile. Both runfiles share one partial Diagnostics_Given_ class, one registration and the same Roslyn helpers. The files now have 274, 156 and 98 lines, below the 500-line limit. A source comparison confirmed all 24 test names and bodies are unchanged.
+Moved the five Git helper tests into their own runfile. Both runfiles share one partial Diagnostics_Given_ class, one registration and the same Roslyn helpers. The files now have 274, 156 and 98 lines, below the 500-line limit. All 24 test names and bodies match origin/master at be3c54a7.
 
 ### How to validate
 
@@ -32,7 +37,7 @@ Smoke the two standalone files in sequence. Expect 19 general tests and 5 Git te
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed 19/19.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.git.cs` passed 5/5.
 - `shell-builder-analyzer.shared.cs` has no standalone entry point. Both runs compiled it and CI includes it in the aggregate.
-- `ganda repo audit --fix` passed 45 checks with no failures or warnings on fix pass 3.
+- `ganda repo audit --fix` passed with 44 checks passing, zero failures and one advisory about task 195 in another live walk.
 
 ### Review disposition
 
