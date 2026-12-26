@@ -9,6 +9,7 @@ The skill does not mention `Gh`, and nothing checks that the examples in the doc
 
 2026-12-26, Codex implementer, uncapped. Read task 173 decisions, T31 and RR-docs-02. Task 182 already fixed the npm examples and prerelease lookup.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T07:45:32Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 336a2757-9da7-4c7a-832c-f5ad4ac32568, max-turns 120, artifacts verdict.json — 2026-12-26T07:47:57Z
 
 ## Results
 
@@ -24,3 +25,7 @@ The tw-amuru skill now shows a Gh call and explains AMURU0001 through AMURU0003.
 - `./bin/dev build` passed with zero warnings and errors.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/documentation-examples.cs` passed (1/1) after correcting naming, async file access and assembly lookup in the test.
 - `ganda repo audit --fix` passed all 45 checks with zero warnings.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
