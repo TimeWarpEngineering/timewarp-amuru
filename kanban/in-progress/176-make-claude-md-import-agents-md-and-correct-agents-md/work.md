@@ -14,18 +14,17 @@ Make CLAUDE.md import AGENTS.md and correct AGENTS.md
 
 Task 173 decisions, T2, disposition and boundary findings agree. All three files match snapshot 5fd887f. The SDK and analyzer versions differ, and the shipped API includes Gh and Tail.
 
+The first audit added a duplicate ProcessStartInfo rule and failed with RS0031. Per the resume note, the skill name correction moved to timewarp-ganda task 940. After syncing with origin/master, BannedSymbols.txt matches the audit-managed baseline.
+
 ## Results
 
-Claude now imports the tracked AGENTS.md with the correct case on Linux. The guide points to the dev CLI, runfile cache command and C# skill, and omits stale API history and the incorrect analyzer version claim. The ProcessStartInfo diagnostic points to tw-amuru.
+Claude now imports the tracked AGENTS.md with the correct case on Linux. The guide uses the dev CLI for builds and tests, points to the tw-csharp skill and the Ganda runfile cache command, and drops stale API history and the incorrect analyzer version claim.
 
 ### How to validate
 
-- Smoke — Read `CLAUDE.md`, remove the leading `@` and check the path with `git ls-files --error-unmatch`. Check both skill names locally and run `./bin/dev --capabilities`.
-- Expect — The import resolves to `AGENTS.md`, both skills exist, and the CLI lists build and test. All checks passed.
+- Smoke — Strip the leading `@` from `CLAUDE.md` and check the path with `git ls-files --error-unmatch`. Check the local tw-csharp skill and run `./bin/dev --capabilities`.
+- Expect — The path resolves to `AGENTS.md`, the skill exists, and the CLI lists build and test.
 - `./bin/dev build` passed with zero warnings and errors.
-- No production code or test files changed, so no targeted tests applied.
-- `ganda repo audit --fix` failed build verification. The verbose retry confirmed RS0031 in dev-cli self-install. Ganda's `ExpectedBannedSymbolsRules` requires the exact old `amuru` diagnostic, so the fixer appends a second ProcessStartInfo rule alongside the corrected one. Removed that duplicate to restore the buildable tree. Resume after Ganda accepts the corrected rule and migrates the old wording without duplication. Then rerun the audit, finish RR-docs-12, commit and push.
-
-## Blocked
-
-2026-12-26: Update Ganda’s ExpectedBannedSymbolsRules to accept the tw-amuru skill reference without duplicating the ProcessStartInfo rule, then rerun the audit and commit and push task 176. Uncommitted claim worktree changes: M AGENTS.md M BannedSymbols.txt M CLAUDE.md
+- No production code or tests changed, so no targeted test files applied.
+- Smoke checks passed for the tracked path, skill and CLI commands.
+- `ganda repo audit --fix` passed all 44 checks with zero warnings.
