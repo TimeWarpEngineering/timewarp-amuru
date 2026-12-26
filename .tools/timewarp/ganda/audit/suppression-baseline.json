@@ -22,9 +22,6 @@
       "CA2000": 1,
       "IDE0007": 1
     },
-    "source/timewarp-amuru-tools/repo/repo-check-version-service.cs": {
-      "IDE0007": 2
-    },
     "source/timewarp-amuru-tools/repo/repo-clean-service.cs": {
       "CA1031": 2
     },
@@ -69,9 +66,6 @@
       "CS2002": 1,
       "IDE0065": 1,
       "IDE0161": 1
-    },
-    "tests/timewarp-amuru/single-file-tests/repo-services/repo-check-version-service.cs": {
-      "IDE0007": 2
     },
     "tools/Directory.Build.props": {
       "IDE0007": 1,

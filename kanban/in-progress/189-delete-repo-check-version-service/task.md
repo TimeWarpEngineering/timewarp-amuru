@@ -11,7 +11,7 @@ Its only user, `ganda repo check-version`, now has its own copy of this code.
 
 ## Checklist
 
-- [ ] **RR-gitrepo-11:** Delete `RepoCheckVersionService`, its interface and its test file. Ganda has its own copy by then (TimeWarpEngineering/timewarp-ganda#938).
+- [x] **RR-gitrepo-11:** Delete `RepoCheckVersionService`, its interface and its test file. Ganda has its own copy by then (TimeWarpEngineering/timewarp-ganda#938).
 
 ## Constraints
 
