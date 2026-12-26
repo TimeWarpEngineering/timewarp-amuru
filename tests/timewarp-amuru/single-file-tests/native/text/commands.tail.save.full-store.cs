@@ -90,10 +90,10 @@ public class FullStore_Given_
     Text.TailOptions tailOptions = new()
     {
       Measure = Text.TailMeasure.LastLines(1),
-      StreamDirectory = store,
       SaveStream = true,
       Headers = Text.TailHeaders.Never
     };
+    SetStreamDirectory(tailOptions, store);
     using PipeStream pipeStream = new(Lines(20));
     Text.TailOutput tailOutput = Text.Commands.Tail(tailOptions, ["-", notes], pipeStream, CancellationToken.None);
     tailOutput.ExitCode.ShouldBe(0);
@@ -204,53 +204,5 @@ public class FullStore_Given_
   }
 
   private static string ThisFile([CallerFilePath] string path = "") => path;
-
-  private sealed class PipeStream : Stream
-  {
-    private readonly MemoryStream InnerMemoryStream;
-
-    public PipeStream(byte[] data)
-    {
-      InnerMemoryStream = new MemoryStream(data);
-    }
-
-    public override bool CanRead => true;
-
-    public override bool CanSeek => false;
-
-    public override bool CanWrite => false;
-
-    public override long Length => throw new NotSupportedException();
-
-    public override long Position
-    {
-      get => throw new NotSupportedException();
-      set => throw new NotSupportedException();
-    }
-
-    public override void Flush()
-    {
-    }
-
-    public override int Read(byte[] buffer, int offset, int count) => InnerMemoryStream.Read(buffer, offset, count);
-
-    public override int Read(Span<byte> buffer) => InnerMemoryStream.Read(buffer);
-
-    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-
-    public override void SetLength(long value) => throw new NotSupportedException();
-
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-    protected override void Dispose(bool disposing)
-    {
-      if (disposing)
-      {
-        InnerMemoryStream.Dispose();
-      }
-
-      base.Dispose(disposing);
-    }
-  }
 }
 }

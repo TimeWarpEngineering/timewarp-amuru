@@ -15,6 +15,7 @@
 // Follow polls regular files. When headers are on and the next bytes come from a
 // different file, that file's header is written first. A pipe is read until it closes.
 // -F is not implemented, so a replaced path is not reopened.
+// A failed output write during follow polling propagates IOException to the caller.
 // - ReadStandardInput: CopyStream swallows a failed flush on close so the delete below still runs.
 #endregion
 
@@ -40,11 +41,6 @@ internal static class TailEngine
     if (tailOptions.Measure.Count < 0)
     {
       throw new ArgumentOutOfRangeException(nameof(tailOptions), "The tail count cannot be negative.");
-    }
-
-    if (tailOptions.Help || tailOptions.Version)
-    {
-      return new TailRunResult(0, null);
     }
 
     IReadOnlyList<string> operands = paths.Count == 0 ? ["-"] : paths;
@@ -118,7 +114,7 @@ internal static class TailEngine
         }
       }
 
-      if (fileOperand && followed.Count == 0)
+      if (fileOperand && runState.Failed && followed.Count == 0)
       {
         WriteText(standardErrorStream, "tail: no files remaining\n");
         runState.Failed = true;
@@ -196,7 +192,7 @@ internal static class TailEngine
       }
 
       bool cut = seen > tailOptions.Measure.Count;
-      if (!cut && !tailCaptureStream.Capped)
+      if (!cut)
       {
         return;
       }
@@ -255,9 +251,9 @@ internal static class TailEngine
       fileStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
       opened = true;
       WriteHeader(standardOutputStream, path, runState);
-      long marker = fileStream.Length;
+      long marker = fileStream.CanSeek ? fileStream.Length : 0;
       TailSlice.Copy(fileStream, standardOutputStream, tailOptions.Measure, delimiter);
-      if (follow is null)
+      if (follow is null || !fileStream.CanSeek)
       {
         return null;
       }
@@ -295,27 +291,27 @@ internal static class TailEngine
     {
       foreach (FollowedFile followedFile in followed)
       {
+        long length;
         try
         {
-          long length = followedFile.FileStream.Length;
-          if (length < followedFile.Position)
-          {
-            WriteText(standardErrorStream, $"tail: {followedFile.Path}: file truncated\n");
-            followedFile.FileStream.Position = 0;
-            WriteFollowHeader(standardOutputStream, followedFile.Path, runState);
-            CopyAmount(followedFile.FileStream, standardOutputStream, length);
-            followedFile.Position = followedFile.FileStream.Position;
-          }
-          else if (length > followedFile.Position)
-          {
-            followedFile.FileStream.Position = followedFile.Position;
-            WriteFollowHeader(standardOutputStream, followedFile.Path, runState);
-            CopyAmount(followedFile.FileStream, standardOutputStream, length - followedFile.Position);
-            followedFile.Position = followedFile.FileStream.Position;
-          }
+          length = followedFile.FileStream.Length;
+          followedFile.FileStream.Position = length < followedFile.Position ? 0 : followedFile.Position;
         }
         catch (IOException)
         {
+          continue;
+        }
+
+        if (length < followedFile.Position)
+        {
+          WriteText(standardErrorStream, $"tail: {followedFile.Path}: file truncated\n");
+          followedFile.Position = 0;
+        }
+
+        if (length > followedFile.Position)
+        {
+          WriteFollowHeader(standardOutputStream, followedFile.Path, runState);
+          CopyAmount(followedFile, standardOutputStream, length - followedFile.Position);
         }
       }
 
@@ -326,19 +322,29 @@ internal static class TailEngine
     }
   }
 
-  private static void CopyAmount(Stream inputStream, Stream outputStream, long count)
+  private static void CopyAmount(FollowedFile followedFile, Stream outputStream, long count)
   {
     byte[] buffer = new byte[8192];
     while (count > 0)
     {
       int asked = (int)Math.Min(buffer.Length, count);
-      int read = inputStream.Read(buffer, 0, asked);
+      int read;
+      try
+      {
+        read = followedFile.FileStream.Read(buffer, 0, asked);
+      }
+      catch (IOException)
+      {
+        return;
+      }
+
       if (read == 0)
       {
         return;
       }
 
       outputStream.Write(buffer, 0, read);
+      followedFile.Position += read;
       count -= read;
     }
   }
@@ -403,16 +409,6 @@ internal static class TailEngine
     if (exception is UnauthorizedAccessException)
     {
       return $"tail: cannot open '{path}' for reading: Permission denied\n";
-    }
-
-    if (exception.Message.Contains("denied", StringComparison.OrdinalIgnoreCase))
-    {
-      return $"tail: cannot open '{path}' for reading: Permission denied\n";
-    }
-
-    if (exception.Message.Contains("directory", StringComparison.OrdinalIgnoreCase))
-    {
-      return $"tail: error reading '{path}': Is a directory\n";
     }
 
     return $"tail: error reading '{path}': {exception.Message}\n";

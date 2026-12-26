@@ -356,9 +356,9 @@ await Shell.Builder("tool")
 | `Gh.Pr().View()` / `.Checks()` / `.Create()` / `.Merge()` | `gh pr view` / `checks` / `create` / `merge` |
 | `Gh.Release().List()` / `.Create(tag)` | `gh release list` / `gh release create` |
 
-`WithRepo`, `WithJson`, `WithJq`, and `WithLimit` are on the builders whose `gh` command takes them. `WithArgument` appends a flag a builder does not model.
+`WithRepo`, `WithJson`, `WithJq`, and `WithLimit` are on the builders whose `gh` command takes them. For commands without a typed builder, pass only fixed command words, as in `Gh.Command("run", "view")`. Use `WithArgument` for each flag and value so they stay out of the span.
 
-The span is named `gh <verb> <sub-verb>` (`gh run list`, `gh api`) and carries `gh.command`, `gh.repo` (when `WithRepo` is set), `gh.api.endpoint` (the path only, no query string or host), `gh.exit_code`, and `gh.elapsed_ms`. A non-zero exit sets Error status. Arguments, field values, bodies, stdout (the `auth token` output), and exception text never reach the span. `Build()` returns the `CommandResult` without a span.
+The span is named `gh <verb> <sub-verb>` (`gh run list`, `gh api`) and carries `gh.command`, `gh.repo` (only the final `owner/repo` from `WithRepo`, omitted when the pair cannot be identified), `gh.api.endpoint` (the path only, no query string or host), `gh.exit_code`, and `gh.elapsed_ms`. A non-zero exit sets Error status. Arguments, field values, bodies, stdout (the `auth token` output), and exception text never reach the span. `Build()` returns the `CommandResult` without a span.
 
 ```csharp
 GhAuthStatus auth = await Gh.Auth().Status().GetStatusAsync();   // SignedIn, Host, Login

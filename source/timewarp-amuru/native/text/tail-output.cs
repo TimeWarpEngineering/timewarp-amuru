@@ -15,16 +15,12 @@ public sealed class TailOutput
     ReadOnlyMemory<byte> stdout,
     ReadOnlyMemory<byte> stderr,
     int exitCode,
-    string? savedPath,
-    bool helpRequested,
-    bool versionRequested)
+    string? savedPath)
   {
     Stdout = stdout;
     Stderr = stderr;
     ExitCode = exitCode;
     SavedPath = savedPath;
-    HelpRequested = helpRequested;
-    VersionRequested = versionRequested;
   }
 
   public ReadOnlyMemory<byte> Stdout { get; }
@@ -36,10 +32,6 @@ public sealed class TailOutput
   public bool Success => ExitCode == 0;
 
   public string? SavedPath { get; }
-
-  public bool HelpRequested { get; }
-
-  public bool VersionRequested { get; }
 
   public string StdoutText => Encoding.UTF8.GetString(Stdout.Span);
 

@@ -65,3 +65,14 @@ Clean after 2 rounds (effort 3, general reviewer). Round 2 reviewed 9c3c8a73 and
 - Final counts: 0 open, 4 fixed (M1 and M2 suggestions, M3 and M4 nits), 0 wontfix.
 - The full `./bin/dev test` run is not recorded here, so CI covers it.
 - Files: `review/review-framework.md`, `review/round-1/` and `review/round-2/`.
+
+### CI conflict fix (round 3)
+
+Merged origin/master (3c1ea695) into task 185. Smoke check the Tools unshipped API against both parents. Expect their exact union with no duplicates. All 722 lines matched, preserving the DotNet removals and both Gh.Command API additions.
+
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/typed-builder-table.cs` passed 8 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed 20 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.telemetry.cs` passed 14 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.cli-smoke.cs` passed 12 tests.
+- `ganda repo audit --fix` passed all 45 checks with zero warnings.

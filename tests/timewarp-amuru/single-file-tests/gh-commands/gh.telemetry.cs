@@ -8,7 +8,7 @@
 #region Design
 // Naming convention: SUT_Action_Given_Should_Result
 // One process-wide ActivityListener samples Gh.ActivitySourceName and keeps every stopped span.
-// Each test starts its own parent Activity and reads back only the spans in that trace, so tests
+// Each test starts its own parent Activity and reads back only its direct children, so tests
 // running in parallel do not see each other's spans.
 #endregion
 
@@ -48,6 +48,45 @@ namespace Gh_
       spanActivity.GetTagItem("gh.elapsed_ms").ShouldBeOfType<double>().ShouldBeGreaterThanOrEqualTo(0);
       spanActivity.GetTagItem("gh.api.endpoint").ShouldBeNull();
       spanActivity.Status.ShouldBe(ActivityStatusCode.Unset);
+    }
+
+    public static async Task Command_Should_TraceOnlyFixedWords()
+    {
+      using Activity parentActivity = StartParent();
+      using IDisposable mockDisposable = CommandMock.Enable();
+      CommandMock.Setup("gh", "run", "view", "42", "--repo", Token).Returns("");
+
+      await Gh.Command("run", "view").WithArgument("42").WithArguments("--repo", Token).CaptureAsync();
+
+      Activity spanActivity = SpansOf(parentActivity).ShouldHaveSingleItem();
+      spanActivity.DisplayName.ShouldBe("gh run view");
+      spanActivity.GetTagItem("gh.command").ShouldBe("run view");
+      spanActivity.GetTagItem("gh.repo").ShouldBeNull();
+      AssertNoTagContains(spanActivity, Token);
+    }
+
+    public static async Task Command_Should_RejectMissingWordsFlagsAndValues()
+    {
+      Should.Throw<ArgumentException>(() => Gh.Command());
+      Should.Throw<ArgumentException>(() => Gh.Command("run view"));
+      Should.Throw<ArgumentException>(() => Gh.Command("run", "--repo"));
+      Should.Throw<ArgumentException>(() => Gh.Command("run", "view", "42"));
+      Should.Throw<ArgumentException>(() => Gh.Command("run", Token));
+      await Task.CompletedTask;
+    }
+
+    public static async Task RepoWithFullUrl_Should_TagOnlyOwnerAndName()
+    {
+      using Activity parentActivity = StartParent();
+      using IDisposable mockDisposable = CommandMock.Enable();
+      string repository = $"https://user:{Token}@github.com/path/o/r/?key={Token}#{Token}";
+      CommandMock.Setup("gh", "run", "list", "--repo", repository).Returns("[]");
+
+      await Gh.Run().List().WithRepo(repository).CaptureAsync();
+
+      Activity spanActivity = SpansOf(parentActivity).ShouldHaveSingleItem();
+      spanActivity.GetTagItem("gh.repo").ShouldBe("o/r");
+      AssertNoTagContains(spanActivity, Token);
     }
 
     public static async Task NoRepo_Should_OmitTheRepoTag()
@@ -228,7 +267,7 @@ namespace Gh_
     }
 
     private static List<Activity> SpansOf(Activity parentActivity) =>
-      [.. StoppedConcurrentQueue.Where(spanActivity => spanActivity.TraceId == parentActivity.TraceId)];
+      [.. StoppedConcurrentQueue.Where(spanActivity => spanActivity.TraceId == parentActivity.TraceId && spanActivity.ParentSpanId == parentActivity.SpanId)];
 
     private static void AssertNoTagContains(Activity spanActivity, string text)
     {

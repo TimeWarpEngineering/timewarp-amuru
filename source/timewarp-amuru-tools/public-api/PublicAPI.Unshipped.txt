@@ -718,3 +718,5 @@ static TimeWarp.Amuru.Git.WorktreeAddNewBranchAsync(string! repositoryPath, stri
 *REMOVED*TimeWarp.Amuru.DotNetNuGetVerifyBuilder.WithNoValidation() -> TimeWarp.Amuru.DotNetNuGetVerifyBuilder!
 *REMOVED*TimeWarp.Amuru.DotNetNuGetVerifyBuilder.WithVerbosity(string! verbosity) -> TimeWarp.Amuru.DotNetNuGetVerifyBuilder!
 *REMOVED*TimeWarp.Amuru.DotNetNuGetVerifyBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetNuGetVerifyBuilder!
+TimeWarp.Amuru.GhCommandBuilder
+static TimeWarp.Amuru.Gh.Command(params string![]! words) -> TimeWarp.Amuru.GhCommandBuilder!

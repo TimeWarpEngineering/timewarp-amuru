@@ -9,6 +9,10 @@ that span.
 
 ## Builders
 
+For commands without a typed builder, use `Gh.Command("run", "view").WithArgument(runId).CaptureAsync()`.
+Only pass fixed lowercase command words to `Command`. They appear in the span name and
+`gh.command`. Pass flags and values through `WithArgument` or `WithArguments` to keep them private.
+
 | Entry | Command | Base |
 |-------|---------|------|
 | `Gh.Run().List()` | `gh run list` | list (`--repo`, `--json`, `--jq`, `--limit`) |
@@ -48,7 +52,7 @@ The typed methods replace any `--json` fields and `--jq` set earlier. A non-zero
 | Name | `gh <verb> <sub-verb>`, for example `gh run list`, `gh api` |
 | Kind | Client |
 | `gh.command` | `run list`, `api`, ... |
-| `gh.repo` | the `WithRepo` value, when set |
+| `gh.repo` | only the final `owner/repo` from `WithRepo`, when identifiable |
 | `gh.api.endpoint` | `gh api` only: the endpoint path. Query string, fragment, scheme, host, and user info are cut off |
 | `gh.exit_code` | the exit code |
 | `gh.elapsed_ms` | elapsed milliseconds |
@@ -59,5 +63,5 @@ output), stderr, and exception messages never reach the span.
 
 ## Analyzer
 
-`Shell.Builder("gh")` or `Shell.Run("gh", ...)` with a command these builders cover is AMURU0001
+`Shell.Builder("gh")` or `Shell.Run("gh", ...)` with a command the typed builders cover is AMURU0001
 (error), naming the builder. The table is `TypedBuilderTable.GhRows`.
