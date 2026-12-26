@@ -1,44 +1,69 @@
 #region Purpose
-// Newline-delimited JSON-RPC frames written with System.Text.Json.
+// Read and write newline-delimited JSON-RPC frames.
 #endregion
 
 #region Design
-// Utf8JsonWriter and JsonDocument stay inside the AOT-compatible surface.
-// The outbound frame includes the trailing newline. TryReadId accepts that form and a bare line.
-// WriteNotification omits id. ReadInbound posts a Response only for a result or error object
-// with no method and a string or number id.
-// An inbound method is a notification or a server request. A null id is an error that matches no client request.
-// Those are ignored. A frame that is not a JSON object with a method or a result or an error is malformed.
+// Only the factories construct inbound variants. Result text and server ids outlive the document.
+// Server ids retain their JSON token so a number never becomes a string in the reply.
+// The frame writer controls indentation even when the caller prefers indented JSON.
 #endregion
 
 namespace TimeWarp.Amuru.JsonRpc;
 
 internal enum JsonRpcInboundKind
 {
-  Response,
+  Result,
+  Error,
+  ServerRequest,
+  Notification,
   Ignored,
   Malformed,
 }
 
-internal readonly record struct JsonRpcInbound(JsonRpcInboundKind JsonRpcInboundKind, string Id);
+internal sealed class JsonRpcInbound
+{
+  private JsonRpcInbound(JsonRpcInboundKind jsonRpcInboundKind, string id = "", string? resultJson = null, JsonRpcError? jsonRpcError = null)
+  {
+    JsonRpcInboundKind = jsonRpcInboundKind;
+    Id = id;
+    ResultJson = resultJson;
+    JsonRpcError = jsonRpcError;
+  }
+
+  public JsonRpcInboundKind JsonRpcInboundKind { get; }
+  public string Id { get; }
+  public string? ResultJson { get; }
+  public JsonRpcError? JsonRpcError { get; }
+
+  public static JsonRpcInbound Result(string id, string resultJson) => new(JsonRpcInboundKind.Result, id, resultJson);
+  public static JsonRpcInbound Error(string id, JsonRpcError jsonRpcError) => new(JsonRpcInboundKind.Error, id, jsonRpcError: jsonRpcError);
+  public static JsonRpcInbound ServerRequest(string rawId) => new(JsonRpcInboundKind.ServerRequest, rawId);
+  public static JsonRpcInbound NotificationJsonRpcInbound { get; } = new(JsonRpcInboundKind.Notification);
+  public static JsonRpcInbound IgnoredJsonRpcInbound { get; } = new(JsonRpcInboundKind.Ignored);
+  public static JsonRpcInbound MalformedJsonRpcInbound { get; } = new(JsonRpcInboundKind.Malformed);
+}
 
 internal static class JsonRpcFrames
 {
-  public static string WriteRequest(string id, string method, string? paramsJson)
+  public static string Write(string method, object? value = null, JsonTypeInfo? jsonTypeInfo = null, string? id = null)
   {
-    ArgumentException.ThrowIfNullOrEmpty(id);
     ArgumentException.ThrowIfNullOrEmpty(method);
     using MemoryStream memoryStream = new();
     using (Utf8JsonWriter utf8JsonWriter = new(memoryStream))
     {
       utf8JsonWriter.WriteStartObject();
       utf8JsonWriter.WriteString("jsonrpc", "2.0");
-      utf8JsonWriter.WriteString("id", id);
-      utf8JsonWriter.WriteString("method", method);
-      if (paramsJson is not null)
+      if (id is not null)
       {
+        utf8JsonWriter.WriteString("id", id);
+      }
+
+      utf8JsonWriter.WriteString("method", method);
+      if (value is not null)
+      {
+        ArgumentNullException.ThrowIfNull(jsonTypeInfo);
         utf8JsonWriter.WritePropertyName("params");
-        utf8JsonWriter.WriteRawValue(paramsJson);
+        JsonSerializer.Serialize(utf8JsonWriter, value, jsonTypeInfo);
       }
 
       utf8JsonWriter.WriteEndObject();
@@ -47,119 +72,83 @@ internal static class JsonRpcFrames
     return Encoding.UTF8.GetString(memoryStream.ToArray()) + "\n";
   }
 
-  public static string WriteNotification(string method, string? paramsJson)
+  public static string MethodNotFound(string rawId) =>
+    $$$"""{"jsonrpc":"2.0","id":{{{rawId}}},"error":{"code":-32601,"message":"Method not found"}}""" + "\n";
+
+  public static JsonRpcInbound ReadInbound(string frame)
   {
-    ArgumentException.ThrowIfNullOrEmpty(method);
-    using MemoryStream memoryStream = new();
-    using (Utf8JsonWriter utf8JsonWriter = new(memoryStream))
+    try
     {
-      utf8JsonWriter.WriteStartObject();
-      utf8JsonWriter.WriteString("jsonrpc", "2.0");
-      utf8JsonWriter.WriteString("method", method);
-      if (paramsJson is not null)
-      {
-        utf8JsonWriter.WritePropertyName("params");
-        utf8JsonWriter.WriteRawValue(paramsJson);
-      }
-
-      utf8JsonWriter.WriteEndObject();
+      using var jsonDocument = JsonDocument.Parse(frame);
+      return Classify(jsonDocument.RootElement);
     }
-
-    return Encoding.UTF8.GetString(memoryStream.ToArray()) + "\n";
+    catch (JsonException)
+    {
+      return JsonRpcInbound.MalformedJsonRpcInbound;
+    }
   }
-
-  public static bool TryReadId(string frame, out string id)
-  {
-    (bool parsed, string value) = Visit
-    (
-      frame,
-      static root =>
-      {
-        bool read = TryReadId(root, out string found);
-        return (read, found);
-      },
-      (false, "")
-    );
-    id = value;
-    return parsed;
-  }
-
-  public static JsonRpcInbound ReadInbound(string frame) =>
-    Visit
-    (
-      frame,
-      static root => Classify(root),
-      new JsonRpcInbound(JsonRpcInboundKind.Malformed, "")
-    );
 
   private static JsonRpcInbound Classify(JsonElement root)
   {
     if (root.ValueKind != JsonValueKind.Object)
     {
-      return new JsonRpcInbound(JsonRpcInboundKind.Malformed, "");
+      return JsonRpcInbound.MalformedJsonRpcInbound;
     }
 
-    bool hasMethod = root.TryGetProperty("method", out JsonElement method)
-      && method.ValueKind == JsonValueKind.String
-      && !string.IsNullOrEmpty(method.GetString());
-    bool hasBody = root.TryGetProperty("result", out _) || root.TryGetProperty("error", out _);
-    if (hasMethod)
+    bool hasId = root.TryGetProperty("id", out JsonElement idElement);
+    if (root.TryGetProperty("method", out JsonElement method))
     {
-      return new JsonRpcInbound(JsonRpcInboundKind.Ignored, "");
+      if (method.ValueKind != JsonValueKind.String)
+      {
+        return JsonRpcInbound.MalformedJsonRpcInbound;
+      }
+
+      if (!hasId)
+      {
+        return JsonRpcInbound.NotificationJsonRpcInbound;
+      }
+
+      return idElement.ValueKind is JsonValueKind.String or JsonValueKind.Number or JsonValueKind.Null
+        ? JsonRpcInbound.ServerRequest(idElement.GetRawText())
+        : JsonRpcInbound.MalformedJsonRpcInbound;
     }
 
-    if (!hasBody)
+    bool hasResult = root.TryGetProperty("result", out JsonElement result);
+    bool hasError = root.TryGetProperty("error", out JsonElement error) && error.ValueKind != JsonValueKind.Null;
+    if (hasResult == hasError || (hasError && error.ValueKind != JsonValueKind.Object))
     {
-      return new JsonRpcInbound(JsonRpcInboundKind.Malformed, "");
+      return JsonRpcInbound.MalformedJsonRpcInbound;
     }
 
-    if (!TryReadId(root, out string id))
-    {
-      return new JsonRpcInbound(JsonRpcInboundKind.Ignored, "");
-    }
-
-    return new JsonRpcInbound(JsonRpcInboundKind.Response, id);
-  }
-
-  private static T Visit<T>(string frame, Func<JsonElement, T> read, T failure)
-  {
-    if (string.IsNullOrWhiteSpace(frame))
-    {
-      return failure;
-    }
-
-    try
-    {
-      using var jsonDocument = JsonDocument.Parse(frame.TrimEnd('\r', '\n'));
-      return read(jsonDocument.RootElement);
-    }
-    catch (JsonException)
-    {
-      return failure;
-    }
-  }
-
-  private static bool TryReadId(JsonElement root, out string id)
-  {
-    id = "";
-    if (root.ValueKind != JsonValueKind.Object
-      || !root.TryGetProperty("id", out JsonElement idElement))
-    {
-      return false;
-    }
-
-    string? read = idElement.ValueKind switch
+    string? id = idElement.ValueKind switch
     {
       JsonValueKind.String => idElement.GetString(),
       JsonValueKind.Number => idElement.GetRawText(),
       _ => null
     };
-    if (string.IsNullOrEmpty(read))
+    if (string.IsNullOrEmpty(id))
     {
-      return false;
+      return JsonRpcInbound.IgnoredJsonRpcInbound;
     }
 
-    id = read;
-    return true;
+    return hasResult
+      ? JsonRpcInbound.Result(id, result.GetRawText())
+      : JsonRpcInbound.Error(id, ReadError(error));
+  }
+
+  private static JsonRpcError ReadError(JsonElement error)
+  {
+    int code = error.TryGetProperty("code", out JsonElement codeElement) && codeElement.ValueKind == JsonValueKind.Number && codeElement.TryGetInt32(out int parsed)
+      ? parsed
+      : 0;
+    string message = error.TryGetProperty("message", out JsonElement messageElement)
+      && messageElement.ValueKind == JsonValueKind.String
+      ? messageElement.GetString() ?? "JSON-RPC error"
+      : "JSON-RPC error";
+    string? dataJson = error.TryGetProperty("data", out JsonElement dataElement)
+      && dataElement.ValueKind is not JsonValueKind.Undefined and not JsonValueKind.Null
+      ? dataElement.GetRawText()
+      : null;
+    return new JsonRpcError(code, message, dataJson);
   }
 }

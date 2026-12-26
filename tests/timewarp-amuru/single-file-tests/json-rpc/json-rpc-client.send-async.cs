@@ -193,7 +193,8 @@ namespace JsonRpcClient_
         .AsJsonRpcClient()
         .WithJsonSerializerContext(FixtureJsonContext.Default);
 
-      await Should.ThrowAsync<JsonRpcException>(async () => await jsonRpcClientBuilder.StartAsync());
+      JsonRpcException jsonRpcException = await Should.ThrowAsync<JsonRpcException>(async () => await jsonRpcClientBuilder.StartAsync());
+      jsonRpcException.InnerException.ShouldBeOfType<System.ComponentModel.Win32Exception>();
     }
 
     public static async Task StartWithoutSerializer_Should_ThrowInvalidOperationException()
@@ -207,6 +208,7 @@ namespace JsonRpcClient_
     {
       JsonSerializerOptions jsonSerializerOptions = new()
       {
+        WriteIndented = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         PropertyNameCaseInsensitive = true,
         TypeInfoResolver = FixtureJsonContext.Default
@@ -243,6 +245,8 @@ namespace JsonRpcClient_
       );
 
       jsonRpcException.Message.ShouldContain("not a response");
+      jsonRpcException.Message.ShouldContain("this is not json");
+      jsonRpcException.InnerException.ShouldBeOfType<JsonException>();
     }
 
     public static async Task SendAfterDispose_Should_ThrowObjectDisposedException()

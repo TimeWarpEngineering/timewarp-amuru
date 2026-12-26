@@ -8,12 +8,8 @@
 #endregion
 
 #region Design
-// Naming convention: SUT_Action_Given_Should_Result
-// Each case compiles a small source in process against the built TimeWarp.Amuru assembly and runs
-// ShellBuilderAnalyzer through CompilationWithAnalyzers. Pragma-suppressed diagnostics are dropped
-// by that API, so the pragma case expects none.
-// The editorconfig case parses a real .editorconfig with AnalyzerConfigSet and feeds its tree
-// options to the compilation, which is how the compiler applies severity overrides.
+// Each case compiles against TimeWarp.Amuru and runs ShellBuilderAnalyzer via CompilationWithAnalyzers.
+// That API omits pragma-suppressed diagnostics. AnalyzerConfigSet supplies real .editorconfig overrides.
 // - GhRowShapes_Should_EachNameTheirBuilder: One call per GhRows shape. A new row needs a line here and a
 //   builder on Gh.
 // - GhSubVerbLaterInTheLine_Should_MatchOnlyTheSecondArgument: The gh sub-verb is the second argument;

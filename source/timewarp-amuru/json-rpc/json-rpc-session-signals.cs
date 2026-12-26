@@ -16,18 +16,16 @@ internal sealed record Start : ISignal;
 
 internal sealed record Started : ISignal;
 
-internal sealed record Send(string Id, string Method, string? ParamsJson) : ISignal;
+internal sealed record Send(string Id, string Frame) : ISignal;
 
-internal sealed record Notify(string Method, string? ParamsJson) : ISignal;
+internal sealed record Notify(string Frame) : ISignal;
 
-internal sealed record Response(string Id, string Frame) : ISignal;
+internal sealed record Response(JsonRpcInbound JsonRpcInbound) : ISignal;
 
 internal sealed record RequestTimeout(string Id) : ISignal;
 
 internal sealed record Release(string Id) : ISignal;
 
 internal sealed record ChildExited : ISignal;
-
-internal sealed record ReadFault : ISignal;
 
 internal sealed record Dispose : ISignal;
