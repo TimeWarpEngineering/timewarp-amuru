@@ -6,7 +6,7 @@
 
 ## Checklist
 
-- [ ] **RR-docs-01:** `CLAUDE.md` imports a file that does not exist, so Claude never loads `AGENTS.md`. Change the line to `@AGENTS.md`, as `timewarp-architecture` and `timewarp-software` have it.
+- [x] **RR-docs-01:** `CLAUDE.md` imports a file that does not exist, so Claude never loads `AGENTS.md`. Change the line to `@AGENTS.md`, as `timewarp-architecture` and `timewarp-software` have it.
 - [ ] **RR-docs-12:** Correct the outdated statements in `AGENTS.md` and `BannedSymbols.txt` that the finding lists. Delete the version history and the sentence it marks.
 
 ## Session
