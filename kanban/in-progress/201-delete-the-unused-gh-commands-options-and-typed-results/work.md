@@ -21,7 +21,7 @@ Delete the unused gh commands, options and typed results
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3
-
+- Round 2: Done
 ## Notes
 
 - Fix pass 2 (2026-12-26) addressed M1 through M3. Rechecked org master and main C# checkouts. Heroicons calls WithBody on PR creation, Ganda calls WithLabel and WithBody on issues, and Nuru calls WithPattern on a route builder. None uses the nine removed options. Corrected the release create Purpose line.
@@ -33,6 +33,12 @@ Delete the unused gh commands, options and typed results
 ## Results
 
 Removed the unused gh pr checks and release list builders, their analyzer rows, the typed PR and authentication results, and unused options including nine more found in review. Use Gh.Command for those commands, WithArgument for extra flags and CaptureAsync for raw output. Nuru still uses the typed workflow run list. ListRunsAsync now preserves the caller’s JSON fields and jq expression for reuse. The four Tools entry points now document the requirement for an org caller.
+
+### Review disposition
+
+- Outcome: `clean` after 2 rounds. Roster: general. Effort 3 in round 1, effort 2 in round 2.
+- Final counts: bug 0, suggestion 2 fixed (M1, M2), nit 1 fixed (M3). 0 open, 0 wontfix.
+- Files: `review/review-framework.md` and `review/round-2/merged.md`.
 
 ### How to validate
 
