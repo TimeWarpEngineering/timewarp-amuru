@@ -9,6 +9,7 @@ Give NuGetPackageService one cache per instance and static version functions
 ## Session
 
 2026-12-26 — Codex implementer, task 190, uncapped. Task 189 merged in #198. Checked task 173 decisions, T18, disposition and gitrepo findings against the current source.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T09:00:38Z
 
 ## Caller migration
 
