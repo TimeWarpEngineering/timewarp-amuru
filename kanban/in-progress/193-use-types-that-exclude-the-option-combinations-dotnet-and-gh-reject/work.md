@@ -11,6 +11,7 @@ Use types that exclude the option combinations dotnet and gh reject
 - 2026-12-26 implementer, task 193. Reviewed T21 against the changes from 192 and 201.
 
 Task 201 removed slurp, checks, match-head-commit and notes. The remaining API endpoint supports jq directly. JSON field selection on list and view commands now owns its jq filter. Global() and Local() are factories alongside Path(directory). Setting a new location or run target replaces the previous choice in place.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T08:16:31Z
 
 ## Results
 
