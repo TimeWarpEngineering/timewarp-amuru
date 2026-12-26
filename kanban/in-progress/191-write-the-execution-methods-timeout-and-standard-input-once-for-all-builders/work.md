@@ -2,6 +2,8 @@
 
 2026-12-26 · Implementer · Task 191
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T07:19:21Z
+- Review oracle: round 1, effort 3, roster general, reviewed 3397c132. Four findings open (M1 bug, M2 to M4 suggestions). Disposition waits for the fix pass.
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 623e4b3c-a1ca-416c-8afe-ac954218e7df, max-turns 200, artifacts verdict.json — 2026-12-26T07:23:11Z
 
 ## Goal (implementer restatement)
 
@@ -11,6 +13,10 @@ Write the execution methods, timeout and standard input once for all builders
 - Count the forwarding methods before and after.
 - The tests run on released `TimeWarp.Jaribu` and `TimeWarp.Nuru` packages, compiled against an earlier Amuru. Jaribu calls `CaptureAsync` on `DotNet.Builder()` and Nuru calls it on `Shell.Builder()`. With extension members alone, those packages would not find the methods at run time.
 - The review recommends a shared base class, as `GhCommandBuilder` has. The other way is extension members with the instance methods kept on `ShellBuilder` and `DotNetBuilder`.
+
+## Review
+
+- Round 1: Blocked — open M1, M2, M3, M4
 
 ## Notes
 
