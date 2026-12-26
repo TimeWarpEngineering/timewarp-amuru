@@ -10,8 +10,8 @@
   <PropertyGroup Label="MSBuild/NuGet Configuration">
     <!-- Enable Central Package Management -->
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <!-- Enable package generation on build -->
-    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <!-- Keep Debug project references from overwriting the Release packages uploaded by CI. -->
+    <GeneratePackageOnBuild Condition="'$(Configuration)' == 'Release'">true</GeneratePackageOnBuild>
     <!-- Output packages to our local feed directory -->
     <PackageOutputPath>$(LocalNuGetFeed)</PackageOutputPath>
     <!-- Suppress .NET preview SDK message -->

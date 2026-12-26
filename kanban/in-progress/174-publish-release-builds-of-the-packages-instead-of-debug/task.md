@@ -27,10 +27,10 @@ timewarp-nuru had the same defect and fixed it in its task 503. See the comment 
 
 ## Checklist
 
-- [ ] Pack only in Release, and delete the two csproj lines
-- [ ] Run `dev test` in Release
-- [ ] Run the build and then the tests, and confirm that both packages and the packed analyzer hold Release DLLs
-- [ ] Confirm that a Debug build writes no package
+- [x] Pack only in Release, and delete the two csproj lines
+- [x] Run `dev test` in Release
+- [x] Run the build and then the tests, and confirm that both packages and the packed analyzer hold Release DLLs
+- [x] Confirm that a Debug build writes no package
 
 ## Notes
 
