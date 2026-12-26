@@ -16,6 +16,7 @@ A blocked write can stop the read loop or leave the child process running after 
 
 Before production edits, `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-client.send-async.cs` reproduced all three findings. RR-jsonrpc-02 left ExitStatus null, RR-jsonrpc-03 timed out on wait-for-write, and RR-jsonrpc-04 exceeded four seconds waiting on inherited stderr. The closed-stdout fixture now ignores SIGTERM so it exercises escalation after grace.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T06:25:28Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session e005b7cc-1b62-4260-9fa6-78b1c40181a5, max-turns 120, artifacts verdict.json — 2026-12-26T06:28:41Z
 
 ## Results
 
@@ -33,3 +34,7 @@ Expect — Responses arrive during blocked writes, disposal records child exit a
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-session-machine.send-async.guard.cs` passed 14 tests.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/json-rpc/json-rpc-client.start-async.cs` passed 3 tests.
 - `ganda repo audit --fix` passed all 45 checks with zero failures and warnings on the final pass.
+
+## Review
+
+- Round 1: Blocked — open M1, M2, M3
