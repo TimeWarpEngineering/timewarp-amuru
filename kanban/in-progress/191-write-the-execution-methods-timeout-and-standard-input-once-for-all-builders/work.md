@@ -96,3 +96,19 @@ All command builders now share execution, streaming, validation, timeouts, grace
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/direct.replace-in-files.cs` passed 23/23. Expect temporary directories to be cleaned up even on failure.
 - The first audit found that task 200 had removed the 533-line exception on origin/master. Shared temporary-directory cleanup brings this branch’s test to 491 lines and removes the same exception. The rebuild passed with zero warnings and errors.
 - Smoke — `ganda repo audit --fix` passed all 45 checks with zero warnings. Expect exit 0.
+
+### Merge verification
+
+Merged origin/master at 6eb6e80d into task 191. Both unshipped API files contain the union of the two branches' entries. The literal replacement test keeps the new dollar-sign assertions and shared directory cleanup.
+
+Smoke — Build both packages, then run the following files sequentially. Expect the API analyzers to accept both manifests, builder execution and Gh spans to work, and replacement text to retain literal dollar signs.
+
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-builder.cs` passed 4/4.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.telemetry.cs` passed 16/16.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.arguments.cs` passed 16/16.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.typed-results.cs` passed 2/2.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/direct.replace-in-files.cs` passed 22/22.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/native/text/direct.select-string.cs` passed 12/12.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed 20/20.
+- `ganda repo audit --fix` passed all 45 checks with zero warnings.

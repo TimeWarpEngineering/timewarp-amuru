@@ -4,7 +4,8 @@
 #endregion
 
 #region Design
-// Three layers keep the common flags where gh accepts them:
+// Typed capture replaces the JSON list on a shallow copy. All other shared lists are read only during capture.
+// Four layers keep the common flags where gh accepts them:
 //   GhCommandBuilder      options, WithArgument, execution with a span
 //   GhRepoCommandBuilder  adds --repo (every repo-scoped verb)
 //   GhJsonCommandBuilder  adds --json and --jq (verbs with JSON output)
@@ -217,7 +218,7 @@ public abstract class GhRepoCommandBuilder<TBuilder> : GhCommandBuilder<TBuilder
 public abstract class GhJsonCommandBuilder<TBuilder> : GhRepoCommandBuilder<TBuilder>
   where TBuilder : GhJsonCommandBuilder<TBuilder>
 {
-  private readonly List<string> JsonFields = [];
+  private List<string> JsonFields = [];
   private string? JqExpression;
 
   private protected GhJsonCommandBuilder(string command) : base(command)
@@ -244,11 +245,12 @@ public abstract class GhJsonCommandBuilder<TBuilder> : GhRepoCommandBuilder<TBui
     return (TBuilder)this;
   }
 
-  private protected void UseJsonFields(IEnumerable<string> fields)
+  private protected Task<CommandOutput> CaptureWithJsonAsync(IReadOnlyList<string> fields, CancellationToken cancellationToken)
   {
-    JsonFields.Clear();
-    JsonFields.AddRange(fields);
-    JqExpression = null;
+    var typedGhJsonCommandBuilder = (GhJsonCommandBuilder<TBuilder>)MemberwiseClone();
+    typedGhJsonCommandBuilder.JsonFields = [.. fields];
+    typedGhJsonCommandBuilder.JqExpression = null;
+    return typedGhJsonCommandBuilder.CaptureAsync(cancellationToken);
   }
 
   private protected override void AppendSharedArguments(List<string> arguments)

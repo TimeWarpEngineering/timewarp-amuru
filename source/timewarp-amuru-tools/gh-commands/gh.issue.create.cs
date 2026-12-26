@@ -11,11 +11,8 @@ namespace TimeWarp.Amuru;
 public sealed class GhIssueCreateBuilder : GhRepoCommandBuilder<GhIssueCreateBuilder>
 {
   private readonly List<string> Labels = [];
-  private readonly List<string> Assignees = [];
   private string? Title;
   private string? Body;
-  private string? BodyFile;
-  private string? Milestone;
 
   internal GhIssueCreateBuilder(string command) : base(command)
   {
@@ -33,27 +30,9 @@ public sealed class GhIssueCreateBuilder : GhRepoCommandBuilder<GhIssueCreateBui
     return this;
   }
 
-  public GhIssueCreateBuilder WithBodyFile(string path)
-  {
-    BodyFile = path;
-    return this;
-  }
-
   public GhIssueCreateBuilder WithLabel(string label)
   {
     Labels.Add(label);
-    return this;
-  }
-
-  public GhIssueCreateBuilder WithAssignee(string assignee)
-  {
-    Assignees.Add(assignee);
-    return this;
-  }
-
-  public GhIssueCreateBuilder WithMilestone(string milestone)
-  {
-    Milestone = milestone;
     return this;
   }
 
@@ -61,9 +40,6 @@ public sealed class GhIssueCreateBuilder : GhRepoCommandBuilder<GhIssueCreateBui
   {
     AddOption(arguments, "--title", Title);
     AddOption(arguments, "--body", Body);
-    AddOption(arguments, "--body-file", BodyFile);
     AddOptions(arguments, "--label", Labels);
-    AddOptions(arguments, "--assignee", Assignees);
-    AddOption(arguments, "--milestone", Milestone);
   }
 }

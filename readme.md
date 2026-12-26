@@ -189,7 +189,7 @@ FzfSelection selection = await Fzf.Builder()
 - **Cross-Platform**: Works on Windows, Linux, and macOS (including `.cs` script execution on Windows via the dotnet host)
 - **Interactive Commands**: `PassthroughAsync()` for stream-based tools, `TtyPassthroughAsync()` for TUI apps (vim, nano), `SelectAsync()` for selection tools
 - **.NET 11 Script Support**: AppContext extensions and ScriptContext for file-based apps
-- **Native text**: `SelectString` (grep), `ReplaceInFiles` (in-place replace), and `Tail` under `TimeWarp.Amuru.Native.Text`, with `Grep` / `Sed` / `Tail` bash aliases. See [Native text commands](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/documentation/developer/reference/native-text-commands.md)
+- **Native text**: `Direct.SelectString` and `Direct.ReplaceInFiles` for a single file, and `Tail` under `TimeWarp.Amuru.Native.Text`. See [Native text commands](https://github.com/TimeWarpEngineering/timewarp-amuru/blob/master/documentation/developer/reference/native-text-commands.md)
 
 ## Output Handling
 
@@ -352,20 +352,20 @@ await Shell.Builder("tool")
 | `Gh.Api(endpoint)` | `gh api` |
 | `Gh.Auth().Token()` / `.Status()` | `gh auth token` / `gh auth status` |
 | `Gh.Issue().List()` / `.Create()` | `gh issue list` / `gh issue create` |
-| `Gh.Pr().View()` / `.Checks()` / `.Create()` / `.Merge()` | `gh pr view` / `checks` / `create` / `merge` |
-| `Gh.Release().List()` / `.Create(tag)` | `gh release list` / `gh release create` |
+| `Gh.Pr().View()` / `.Create()` / `.Merge()` | `gh pr view` / `create` / `merge` |
+| `Gh.Release().Create(tag)` | `gh release create` |
 
 `WithRepo`, `WithJson`, `WithJq`, and `WithLimit` are on the builders whose `gh` command takes them. For commands without a typed builder, pass only fixed command words, as in `Gh.Command("run", "view")`. Use `WithArgument` for each flag and value so they stay out of the span.
 
 The span is named `gh <verb> <sub-verb>` (`gh run list`, `gh api`) and carries `gh.command`, `gh.repo` (only the final `owner/repo` from `WithRepo`, omitted when the pair cannot be identified), `gh.api.endpoint` (the path only, no query string or host), `gh.exit_code`, and `gh.elapsed_ms`. A non-zero exit sets Error status. Arguments, field values, bodies, stdout (the `auth token` output), and exception text never reach the span. `Build()` returns the `CommandResult` without a span.
 
 ```csharp
-GhAuthStatus auth = await Gh.Auth().Status().GetStatusAsync();   // SignedIn, Host, Login
-GhPullRequestViewResult pr = await Gh.Pr().View("42").ViewPullRequestAsync();
+CommandOutput auth = await Gh.Auth().Status().CaptureAsync();
+CommandOutput pr = await Gh.Pr().View("42").WithJson("state").CaptureAsync();
 CommandOutput artifacts = await Gh.Api("repos/{owner}/{repo}/actions/runs/123/artifacts").CaptureAsync();
 ```
 
-`ListRunsAsync`, `ViewPullRequestAsync`, and `GetStatusAsync` return typed results; every other call returns the raw `CommandOutput`.
+`Gh.Run().List().ListRunsAsync()` returns a typed `GhRunListResult`. Use `CaptureAsync()` for raw output.
 
 ## Analyzers
 

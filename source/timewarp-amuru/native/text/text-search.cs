@@ -3,13 +3,14 @@
 #endregion
 
 #region Design
+// Scan through the first LF before splitting. Only a file with no LF can use CR
+// as its separator. Reopen the decoder after rewinding so it consumes the BOM again.
 // Only the context window and in-flight matches are buffered, so a file is never
 // loaded as one string. MaxMatches counts matching lines, like grep -m: every hit on a
 // counted line is still yielded, and the read stops once the last counted line's
 // after-context is filled. Each file gets its own window. A file whose first
 // BinarySniffLength bytes contain NUL, without a UTF-16/32 BOM, is binary and is
 // skipped with no matches (unlike grep, no "Binary file matches" line is produced).
-// Reader and stream inputs are never sniffed.
 #endregion
 
 namespace TimeWarp.Amuru.Native.Text;
@@ -17,51 +18,6 @@ namespace TimeWarp.Amuru.Native.Text;
 internal static class TextSearch
 {
   private const int BinarySniffLength = 8000;
-
-  public static IEnumerable<TextMatch> ReadFile(Regex regex, string path, SelectStringOptions selectStringOptions)
-  {
-    ArgumentNullException.ThrowIfNull(regex);
-    ArgumentNullException.ThrowIfNull(selectStringOptions);
-    using FileStream fileStream = Open(path, asynchronous: false);
-    byte[] head = new byte[BinarySniffLength];
-    int read = fileStream.ReadAtLeast(head, BinarySniffLength, throwOnEndOfStream: false);
-    if (IsBinary(head.AsSpan(0, read)))
-    {
-      yield break;
-    }
-
-    fileStream.Position = 0;
-    using StreamReader streamReader = new(fileStream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
-    foreach (TextMatch textMatch in Read(regex, streamReader, path, selectStringOptions))
-    {
-      yield return textMatch;
-    }
-  }
-
-  public static IEnumerable<TextMatch> Read(Regex regex, TextReader textReader, string path, SelectStringOptions selectStringOptions)
-  {
-    ArgumentNullException.ThrowIfNull(regex);
-    ArgumentNullException.ThrowIfNull(textReader);
-    ArgumentNullException.ThrowIfNull(selectStringOptions);
-    MatchWindow matchWindow = new(regex, selectStringOptions);
-    while (textReader.ReadLine() is string line)
-    {
-      foreach (TextMatch textMatch in matchWindow.Push(path, line))
-      {
-        yield return textMatch;
-      }
-
-      if (matchWindow.IsDone)
-      {
-        yield break;
-      }
-    }
-
-    foreach (TextMatch textMatch in matchWindow.Finish(path))
-    {
-      yield return textMatch;
-    }
-  }
 
   public static async IAsyncEnumerable<TextMatch> ReadFileAsync(
     Regex regex,
@@ -71,7 +27,10 @@ internal static class TextSearch
   {
     ArgumentNullException.ThrowIfNull(regex);
     ArgumentNullException.ThrowIfNull(selectStringOptions);
-    FileStream fileStream = Open(path, asynchronous: true);
+    cancellationToken.ThrowIfCancellationRequested();
+    path = TextFiles.RequireExisting(path);
+    FileStream fileStream = new(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096,
+      FileOptions.SequentialScan | FileOptions.Asynchronous);
     await using (fileStream.ConfigureAwait(false))
     {
       byte[] head = new byte[BinarySniffLength];
@@ -83,13 +42,16 @@ internal static class TextSearch
       }
 
       fileStream.Position = 0;
+      char[] buffer = new char[4096];
+      char separator = await FindSeparatorAsync(fileStream, buffer, cancellationToken).ConfigureAwait(false);
+      fileStream.Position = 0;
       using StreamReader streamReader = new(
         fileStream,
         Encoding.UTF8,
         detectEncodingFromByteOrderMarks: true,
         bufferSize: 1024,
         leaveOpen: true);
-      await foreach (TextMatch textMatch in ReadAsync(regex, streamReader, path, selectStringOptions, cancellationToken)
+      await foreach (TextMatch textMatch in ReadAsync(regex, streamReader, buffer, separator, path, selectStringOptions, cancellationToken)
         .ConfigureAwait(false))
       {
         yield return textMatch;
@@ -97,26 +59,74 @@ internal static class TextSearch
     }
   }
 
-  public static async IAsyncEnumerable<TextMatch> ReadAsync(
+  private static async Task<char> FindSeparatorAsync(FileStream fileStream, char[] buffer, CancellationToken cancellationToken)
+  {
+    using StreamReader streamReader = new(fileStream, leaveOpen: true);
+    bool hasCarriageReturn = false;
+    int read;
+    while ((read = await streamReader.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false)) > 0)
+    {
+      if (buffer.AsSpan(0, read).Contains('\n'))
+      {
+        return '\n';
+      }
+
+      hasCarriageReturn |= buffer.AsSpan(0, read).Contains('\r');
+    }
+
+    return hasCarriageReturn ? NewlineStyle.CrNewlineStyle.Sequence[0] : '\n';
+  }
+
+  private static async IAsyncEnumerable<string> ReadLinesAsync(
+    StreamReader streamReader,
+    char[] buffer,
+    char separator,
+    [EnumeratorCancellation] CancellationToken cancellationToken)
+  {
+    StringBuilder lineStringBuilder = new();
+    int read;
+    while ((read = await streamReader.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false)) > 0)
+    {
+      int start = 0;
+      int end;
+      while ((end = Array.IndexOf(buffer, separator, start, read - start)) >= 0)
+      {
+        lineStringBuilder.Append(buffer, start, end - start);
+        if (separator == '\n' && lineStringBuilder.Length > 0 && lineStringBuilder[^1] == '\r')
+        {
+          lineStringBuilder.Length--;
+        }
+
+        yield return lineStringBuilder.ToString();
+        lineStringBuilder.Clear();
+        start = end + 1;
+      }
+
+      lineStringBuilder.Append(buffer, start, read - start);
+    }
+
+    if (lineStringBuilder.Length > 0)
+    {
+      yield return lineStringBuilder.ToString();
+    }
+  }
+
+  private static async IAsyncEnumerable<TextMatch> ReadAsync(
     Regex regex,
-    TextReader textReader,
+    StreamReader streamReader,
+    char[] buffer,
+    char separator,
     string path,
     SelectStringOptions selectStringOptions,
     [EnumeratorCancellation] CancellationToken cancellationToken = default)
   {
     ArgumentNullException.ThrowIfNull(regex);
-    ArgumentNullException.ThrowIfNull(textReader);
+    ArgumentNullException.ThrowIfNull(streamReader);
     ArgumentNullException.ThrowIfNull(selectStringOptions);
     MatchWindow matchWindow = new(regex, selectStringOptions);
-    while (true)
+    await foreach (string line in ReadLinesAsync(streamReader, buffer, separator, cancellationToken).ConfigureAwait(false))
     {
       cancellationToken.ThrowIfCancellationRequested();
-      string? line = await textReader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
-      if (line is null)
-      {
-        break;
-      }
-
       foreach (TextMatch textMatch in matchWindow.Push(path, line))
       {
         yield return textMatch;
@@ -137,17 +147,6 @@ internal static class TextSearch
   private static bool IsBinary(ReadOnlySpan<byte> head)
   {
     return TextFileEncoding.Detect(head).IsBinary(head);
-  }
-
-  private static FileStream Open(string path, bool asynchronous)
-  {
-    FileOptions fileOptions = FileOptions.SequentialScan;
-    if (asynchronous)
-    {
-      fileOptions |= FileOptions.Asynchronous;
-    }
-
-    return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, fileOptions);
   }
 
   private sealed class MatchWindow

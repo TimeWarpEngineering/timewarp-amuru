@@ -85,12 +85,10 @@ public static class TypedBuilderTable
     new("auth", "token", "Gh.Auth().Token()", "Auth"),
     new("issue", "create", "Gh.Issue().Create()", "Issue"),
     new("issue", "list", "Gh.Issue().List()", "Issue"),
-    new("pr", "checks", "Gh.Pr().Checks()", "Pr"),
     new("pr", "create", "Gh.Pr().Create()", "Pr"),
     new("pr", "merge", "Gh.Pr().Merge()", "Pr"),
     new("pr", "view", "Gh.Pr().View()", "Pr"),
     new("release", "create", "Gh.Release().Create()", "Release"),
-    new("release", "list", "Gh.Release().List()", "Release"),
     new("run", "download", "Gh.Run().Download()", "Run"),
     new("run", "list", "Gh.Run().List()", "Run"),
   ];

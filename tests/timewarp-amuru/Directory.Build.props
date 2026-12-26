@@ -59,8 +59,6 @@
     <Using Include="System.Runtime.CompilerServices" />
     <Using Include="Shouldly" />
     <Using Include="TimeWarp.Amuru" />
-    <Using Include="TimeWarp.Amuru.Native.FileSystem" />
-    <Using Include="TimeWarp.Amuru.Native.Aliases.Bash" Static="true" />
     <Using Include="TimeWarp.Jaribu" />
     <Using Include="TimeWarp.Jaribu.TestRunner" Static="true" />
     <Using Include="TimeWarp.Terminal" />

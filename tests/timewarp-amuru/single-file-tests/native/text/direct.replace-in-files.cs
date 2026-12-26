@@ -1,7 +1,7 @@
 #!/usr/bin/env -S dotnet --
 
 #region Purpose
-// Direct.ReplaceInFiles: groups, limits, options, dry run, backup, encoding, newlines,
+// Direct.ReplaceInFiles: groups, limits, options, backup, encoding, newlines,
 // binary and invalid text, symlinks, and atomic write.
 #endregion
 
@@ -42,14 +42,14 @@ public class ReplaceInFiles_Given_
     });
   }
 
-  public static async Task Literal_Should_NotTreatThePatternAsRegex()
+  public static async Task Literal_Should_KeepPatternAndReplacementLiteral()
   {
     await InDirectoryAsync(async directory =>
     {
       string path = await WriteAsync(directory, "notes.txt", "a.b axb\n");
       Text.ReplaceInFilesOptions replaceInFilesOptions = new() { SimpleMatch = true };
-      await Collect(Text.Direct.ReplaceInFiles("a.b", "hit", path, replaceInFilesOptions));
-      (await File.ReadAllTextAsync(path)).ShouldBe("hit axb\n");
+      await Collect(Text.Direct.ReplaceInFiles("a.b", "$0.50 $$ $&", path, replaceInFilesOptions));
+      (await File.ReadAllTextAsync(path)).ShouldBe("$0.50 $$ $& axb\n");
     });
   }
 
@@ -64,27 +64,6 @@ public class ReplaceInFiles_Given_
 
       results[0].ReplacementCount.ShouldBe(2);
       (await File.ReadAllTextAsync(path)).ShouldBe("bba");
-    }
-    finally
-    {
-      Directory.Delete(directory, recursive: true);
-    }
-  }
-
-  public static async Task MaxReplacements_Should_ApplyToEachFile()
-  {
-    string directory = NewDirectory();
-    try
-    {
-      string first = await WriteAsync(directory, "a.txt", "aaa");
-      string second = await WriteAsync(directory, "b.txt", "aaa");
-      Text.ReplaceInFilesOptions replaceInFilesOptions = new() { MaxReplacements = 1 };
-      List<Text.ReplaceResult> results = await Collect(Text.Direct.ReplaceInFiles("a", "b", directory, replaceInFilesOptions));
-
-      results.Count.ShouldBe(2);
-      results.ShouldAllBe(replaceResult => replaceResult.ReplacementCount == 1);
-      (await File.ReadAllTextAsync(first)).ShouldBe("baa");
-      (await File.ReadAllTextAsync(second)).ShouldBe("baa");
     }
     finally
     {
@@ -133,35 +112,6 @@ public class ReplaceInFiles_Given_
       Text.ReplaceInFilesOptions replaceInFilesOptions = new() { Multiline = true };
       await Collect(Text.Direct.ReplaceInFiles("^bar", "baz", path, replaceInFilesOptions));
       (await File.ReadAllTextAsync(path)).ShouldBe("foo\nbaz\n");
-    }
-    finally
-    {
-      Directory.Delete(directory, recursive: true);
-    }
-  }
-
-  public static async Task DryRun_Should_LeaveBytesAndReportPreview()
-  {
-    string directory = NewDirectory();
-    try
-    {
-      string path = await WriteAsync(directory, "notes.txt", "alpha\n");
-      byte[] before = await File.ReadAllBytesAsync(path);
-      DateTime stamp = Stamp(path);
-      Text.ReplaceInFilesOptions replaceInFilesOptions = new() { DryRun = true, Backup = true };
-      List<Text.ReplaceResult> results = await Collect(
-        Text.Direct.ReplaceInFiles("alpha", "beta", path, replaceInFilesOptions));
-
-      results.Count.ShouldBe(1);
-      results[0].Changed.ShouldBeTrue();
-      results[0].BackupPath.ShouldBeNull();
-      string preview = string.Join("\n", results[0].Preview);
-      preview.ShouldContain("---");
-      preview.ShouldContain("-alpha");
-      preview.ShouldContain("+beta");
-      (await File.ReadAllBytesAsync(path)).ShouldBe(before);
-      File.GetLastWriteTimeUtc(path).ShouldBe(stamp);
-      File.Exists(path + ".bak").ShouldBeFalse();
     }
     finally
     {
@@ -228,7 +178,6 @@ public class ReplaceInFiles_Given_
 
       results[0].Changed.ShouldBeFalse();
       results[0].ReplacementCount.ShouldBe(0);
-      results[0].Preview.ShouldBeEmpty();
       (await File.ReadAllBytesAsync(path)).ShouldBe(before);
       File.GetLastWriteTimeUtc(path).ShouldBe(stamp);
     }
@@ -279,26 +228,6 @@ public class ReplaceInFiles_Given_
     }
   }
 
-  public static async Task SeveralPaths_Should_VisitEveryFile()
-  {
-    string directory = NewDirectory();
-    try
-    {
-      string first = await WriteAsync(directory, "a.txt", "alpha\n");
-      string second = await WriteAsync(directory, "b.txt", "other\n");
-      string[] paths = [first, second];
-      List<Text.ReplaceResult> results = await Collect(Text.Direct.ReplaceInFiles("alpha", "beta", paths));
-
-      results.Count.ShouldBe(2);
-      results.Single(replaceResult => replaceResult.Path == first).Changed.ShouldBeTrue();
-      results.Single(replaceResult => replaceResult.Path == second).Changed.ShouldBeFalse();
-    }
-    finally
-    {
-      Directory.Delete(directory, recursive: true);
-    }
-  }
-
   public static async Task NoChange_Should_NotWriteABackup()
   {
     await InDirectoryAsync(async directory =>
@@ -336,6 +265,44 @@ public class ReplaceInFiles_Given_
 
       (await File.ReadAllBytesAsync(path)).ShouldBe(Bytes("x\r\ny\r\nb\r\n", bom: false));
     });
+  }
+
+  public static async Task CrlfReplacement_Should_UseTheFileNewlineOnce()
+  {
+    string directory = NewDirectory();
+    try
+    {
+      string path = await WriteAsync(directory, "notes.txt", "a\r\nb\r\n");
+      await Collect(Text.Direct.ReplaceInFiles("(a)", "$1\r\ny", path));
+      (await File.ReadAllTextAsync(path)).ShouldBe("a\r\ny\r\nb\r\n");
+    }
+    finally
+    {
+      Directory.Delete(directory, recursive: true);
+    }
+  }
+
+  public static async Task PrivateFile_Should_KeepItsUnixMode()
+  {
+    if (OperatingSystem.IsWindows())
+    {
+      return;
+    }
+
+    string directory = NewDirectory();
+    try
+    {
+      string path = await WriteAsync(directory, "private.txt", "old");
+      const UnixFileMode privateUnixFileMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+      File.SetUnixFileMode(path, privateUnixFileMode);
+      await Collect(Text.Direct.ReplaceInFiles("old", "new", path));
+      File.GetUnixFileMode(path).ShouldBe(privateUnixFileMode);
+      (await File.ReadAllTextAsync(path)).ShouldBe("new");
+    }
+    finally
+    {
+      Directory.Delete(directory, recursive: true);
+    }
   }
 
   public static async Task LoneCarriageReturn_Should_StayLiteral()
@@ -411,15 +378,15 @@ public class ReplaceInFiles_Given_
     });
   }
 
-  public static async Task BlankPath_Should_ThrowBeforeAnyWrite()
+  public static async Task Directory_Should_ThrowWithoutVisitingChildren()
   {
     string directory = NewDirectory();
     try
     {
-      string path = await WriteAsync(directory, "notes.txt", "foo\n");
-      Should.Throw<ArgumentException>(() => Text.Direct.ReplaceInFiles("foo", "bar", [path, " "]));
-
-      (await File.ReadAllTextAsync(path)).ShouldBe("foo\n");
+      string path = await WriteAsync(directory, "notes.txt", "foo");
+      await Should.ThrowAsync<FileNotFoundException>(
+        async () => await Collect(Text.Direct.ReplaceInFiles("foo", "bar", directory)));
+      (await File.ReadAllTextAsync(path)).ShouldBe("foo");
     }
     finally
     {

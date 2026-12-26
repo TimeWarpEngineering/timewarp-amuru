@@ -23,10 +23,8 @@ Only pass fixed lowercase command words to `Command`. They appear in the span na
 | `Gh.Issue().List()` | `gh issue list` | list |
 | `Gh.Issue().Create()` | `gh issue create` | repo |
 | `Gh.Pr().View()` / `View(selector)` | `gh pr view` | json (`--repo`, `--json`, `--jq`) |
-| `Gh.Pr().Checks()` / `Checks(selector)` | `gh pr checks` | json |
 | `Gh.Pr().Create()` | `gh pr create` | repo |
 | `Gh.Pr().Merge()` / `Merge(selector)` | `gh pr merge` | repo |
-| `Gh.Release().List()` | `gh release list` | list |
 | `Gh.Release().Create(tag)` | `gh release create` | repo |
 
 Every gh builder inherits process settings, validation and execution from `CommandBuilder<TBuilder>`.
@@ -42,11 +40,9 @@ Stopping a stream early records elapsed time without an exit code. `Build()` ope
 | Method | Runs | Returns |
 |--------|------|---------|
 | `GhRunListBuilder.ListRunsAsync()` | `gh run list --json <GhWorkflowRun.JsonFields>` | `GhRunListResult` (`Success`, `Runs`, `Output`) |
-| `GhPrViewBuilder.ViewPullRequestAsync()` | `gh pr view --json <GhPullRequest.JsonFields>` | `GhPullRequestViewResult` (`Success`, `PullRequest`, `Output`) |
-| `GhAuthStatusBuilder.GetStatusAsync()` | `gh auth status --json hosts` | `GhAuthStatus` (`SignedIn`, `Host`, `Login`, `Output`) |
 
-The typed methods replace any `--json` fields and `--jq` set earlier. A non-zero exit returns
-`Success` false (or `SignedIn` false); it does not throw unless strict validation is set.
+`ListRunsAsync` replaces any `--json` fields and `--jq` set earlier. A non-zero exit returns
+`Success` false; it does not throw unless strict validation is set.
 
 ## Span
 

@@ -10,26 +10,8 @@
 
 namespace TimeWarp.Amuru;
 
-internal sealed class GhAuthStatusDocument
-{
-  public Dictionary<string, List<GhAuthAccount>>? Hosts { get; init; }
-}
-
-internal sealed class GhAuthAccount
-{
-  public string? State { get; init; }
-
-  public bool Active { get; init; }
-
-  public string? Host { get; init; }
-
-  public string? Login { get; init; }
-}
-
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(List<GhWorkflowRun>))]
-[JsonSerializable(typeof(GhPullRequest))]
-[JsonSerializable(typeof(GhAuthStatusDocument))]
 internal sealed partial class GhJsonContext : JsonSerializerContext;
 
 internal static class GhJson

@@ -19,15 +19,10 @@ public sealed class GhApiBuilder : GhCommandBuilder<GhApiBuilder>
 {
   private readonly string Endpoint;
   private readonly List<string> Fields = [];
-  private readonly List<string> Headers = [];
   private string? Method;
   private string? Input;
   private string? JqExpression;
-  private string? Hostname;
   private bool Paginate;
-  private bool Slurp;
-  private bool Silent;
-  private bool Include;
 
   internal GhApiBuilder(string endpoint) : base("api")
   {
@@ -50,19 +45,6 @@ public sealed class GhApiBuilder : GhCommandBuilder<GhApiBuilder>
     return this;
   }
 
-  public GhApiBuilder WithField(string key, string value)
-  {
-    Fields.Add("-F");
-    Fields.Add($"{key}={value}");
-    return this;
-  }
-
-  public GhApiBuilder WithHeader(string header)
-  {
-    Headers.Add(header);
-    return this;
-  }
-
   public GhApiBuilder WithInput(string path)
   {
     Input = path;
@@ -75,33 +57,9 @@ public sealed class GhApiBuilder : GhCommandBuilder<GhApiBuilder>
     return this;
   }
 
-  public GhApiBuilder WithHostname(string hostname)
-  {
-    Hostname = hostname;
-    return this;
-  }
-
   public GhApiBuilder WithPaginate()
   {
     Paginate = true;
-    return this;
-  }
-
-  public GhApiBuilder WithSlurp()
-  {
-    Slurp = true;
-    return this;
-  }
-
-  public GhApiBuilder WithSilent()
-  {
-    Silent = true;
-    return this;
-  }
-
-  public GhApiBuilder WithInclude()
-  {
-    Include = true;
     return this;
   }
 
@@ -109,14 +67,9 @@ public sealed class GhApiBuilder : GhCommandBuilder<GhApiBuilder>
   {
     arguments.Add(Endpoint);
     AddOption(arguments, "--method", Method);
-    AddOption(arguments, "--hostname", Hostname);
     arguments.AddRange(Fields);
-    AddOptions(arguments, "-H", Headers);
     AddOption(arguments, "--input", Input);
     AddFlag(arguments, "--paginate", Paginate);
-    AddFlag(arguments, "--slurp", Slurp);
-    AddFlag(arguments, "--silent", Silent);
-    AddFlag(arguments, "--include", Include);
     AddOption(arguments, "--jq", JqExpression);
   }
 }

@@ -3,8 +3,8 @@
 #endregion
 
 #region Design
-// ListRunsAsync replaces any --json fields and --jq with GhWorkflowRun.JsonFields, so the output
-// always deserializes. A non-zero exit returns Success false and no runs; it does not throw unless
+// ListRunsAsync uses GhWorkflowRun.JsonFields without jq for this capture only. Later calls keep
+// the caller's JSON fields and jq. A non-zero exit returns Success false and no runs unless
 // strict validation was set.
 #endregion
 
@@ -17,7 +17,6 @@ public sealed class GhRunListBuilder : GhListCommandBuilder<GhRunListBuilder>
   private string? Status;
   private string? Event;
   private string? Commit;
-  private string? User;
 
   internal GhRunListBuilder(string command) : base(command)
   {
@@ -53,16 +52,9 @@ public sealed class GhRunListBuilder : GhListCommandBuilder<GhRunListBuilder>
     return this;
   }
 
-  public GhRunListBuilder WithUser(string user)
-  {
-    User = user;
-    return this;
-  }
-
   public async Task<GhRunListResult> ListRunsAsync(CancellationToken cancellationToken = default)
   {
-    UseJsonFields(GhWorkflowRun.JsonFields);
-    CommandOutput commandOutput = await CaptureAsync(cancellationToken).ConfigureAwait(false);
+    CommandOutput commandOutput = await CaptureWithJsonAsync(GhWorkflowRun.JsonFields, cancellationToken).ConfigureAwait(false);
     if (!commandOutput.Success)
     {
       return new GhRunListResult(false, [], commandOutput);
@@ -79,6 +71,5 @@ public sealed class GhRunListBuilder : GhListCommandBuilder<GhRunListBuilder>
     AddOption(arguments, "--status", Status);
     AddOption(arguments, "--event", Event);
     AddOption(arguments, "--commit", Commit);
-    AddOption(arguments, "--user", User);
   }
 }

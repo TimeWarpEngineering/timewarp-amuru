@@ -3,6 +3,7 @@
 #endregion
 
 #region Design
+// Every public member needs a caller in the org. Use Shell.Builder("git") for everything else.
 // GitBuilder is the only place a repository path becomes a working directory.
 // A null or blank path leaves the process working directory unchanged, so callers
 // that omit a path keep operating on process CWD.

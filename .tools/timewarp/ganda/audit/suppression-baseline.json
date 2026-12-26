@@ -47,32 +47,8 @@
     "source/timewarp-amuru/json-rpc/json-rpc-session-activities.cs": {
       "CA1849": 2
     },
-    "source/timewarp-amuru/native/file-system/commands/commands.get-content.cs": {
-      "CA1031": 1
-    },
-    "source/timewarp-amuru/native/file-system/commands/commands.remove-item.cs": {
-      "CA1031": 1
-    },
-    "source/timewarp-amuru/native/file-system/commands/commands.set-location.cs": {
-      "CA1031": 1
-    },
-    "source/timewarp-amuru/native/file-system/commands/commands.shared.cs": {
-      "CA1031": 2
-    },
-    "source/timewarp-amuru/native/file-system/direct/direct.get-location.cs": {
-      "CA1024": 1
-    },
-    "source/timewarp-amuru/native/file-system/direct/direct.test-path.cs": {
-      "CA1031": 2
-    },
     "source/timewarp-amuru/native/path-resolver.cs": {
       "CA1031": 1
-    },
-    "source/timewarp-amuru/native/text/commands.replace-in-files.cs": {
-      "CA1031": 3
-    },
-    "source/timewarp-amuru/native/text/commands.select-string.cs": {
-      "CA1031": 5
     },
     "source/timewarp-amuru/script-context.cs": {
       "CA1031": 2

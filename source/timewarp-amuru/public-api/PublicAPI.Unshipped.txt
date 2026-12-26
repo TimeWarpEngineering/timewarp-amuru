@@ -42,6 +42,163 @@ TimeWarp.Amuru.Native.Text.TailParsing.UsageError.Text.get -> string!
 TimeWarp.Amuru.Native.Text.TailParsing.UsageError.UsageError(string! text) -> void
 TimeWarp.Amuru.Native.Text.TailParsing.Version
 TimeWarp.Amuru.Native.Text.TailParsing.Version.Version() -> void
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Cat(string! path) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.CatDirect(string! path) -> System.Collections.Generic.IAsyncEnumerable<string!>!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Cd(string! path) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.CdDirect(string! path) -> void
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Cp(string! source, string! destination, bool recursive = false, bool overwrite = false, bool preserveAttributes = true) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.CpDirect(string! source, string! destination, bool recursive = false, bool overwrite = false, bool preserveAttributes = true) -> void
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Find(string! path, TimeWarp.Amuru.Native.FileSystem.FindCriteria? criteria = null) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.FindDirect(string! path, TimeWarp.Amuru.Native.FileSystem.FindCriteria? criteria = null) -> System.Collections.Generic.IAsyncEnumerable<System.IO.FileSystemInfo!>!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Grep(string! pattern, string! path, TimeWarp.Amuru.Native.Text.SelectStringOptions? options = null) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.GrepDirect(string! pattern, string! path, TimeWarp.Amuru.Native.Text.SelectStringOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<TimeWarp.Amuru.Native.Text.TextMatch!>!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Ls(string! path = ".") -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.LsDirect(string! path = ".") -> System.Collections.Generic.IAsyncEnumerable<System.IO.FileSystemInfo!>!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Mkdir(string! path) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.MkdirDirect(string! path) -> System.IO.FileSystemInfo!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Mv(string! source, string! destination, bool overwrite = false) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.MvDirect(string! source, string! destination, bool overwrite = false) -> void
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Pwd() -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.PwdDirect() -> string!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Rm(string! path, bool recursive = false, bool force = false) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.RmDirect(string! path, bool recursive = false, bool force = false) -> void
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Sed(string! pattern, string! replacement, string! path, TimeWarp.Amuru.Native.Text.ReplaceInFilesOptions? options = null) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.SedDirect(string! pattern, string! replacement, string! path, TimeWarp.Amuru.Native.Text.ReplaceInFilesOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<TimeWarp.Amuru.Native.Text.ReplaceResult!>!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Stat(string! path) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.StatDirect(string! path) -> TimeWarp.Amuru.Native.FileSystem.ItemProperty!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Test(string! path) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Test(string! path, TimeWarp.Amuru.Native.FileSystem.ItemType itemType) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.TestDirect(string! path) -> bool
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Touch(string! path) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.TouchDirect(string! path) -> System.IO.FileSystemInfo!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.Cat(string! path) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.Cd(string! path) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.CopyItem(string! source, string! destination, bool recursive = false, bool overwrite = false, bool preserveAttributes = true) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.Cp(string! source, string! destination, bool recursive = false, bool overwrite = false, bool preserveAttributes = true) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.Dir(string! path = ".", bool recursive = false, string? pattern = null, string? exclude = null, bool includeHidden = true) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.Find(string! path, TimeWarp.Amuru.Native.FileSystem.FindCriteria? criteria = null) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.FindItem(string! path, TimeWarp.Amuru.Native.FileSystem.FindCriteria? criteria = null) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.GetChildItem(string! path = ".", bool recursive = false, string? pattern = null, string? exclude = null, bool includeHidden = true) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.GetContent(string! path) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.GetItemProperty(string! path) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.GetLocation() -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.Ls(string! path = ".", bool recursive = false, string? pattern = null, string? exclude = null, bool includeHidden = true) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.Mkdir(string! path) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.MoveItem(string! source, string! destination, bool overwrite = false) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.Mv(string! source, string! destination, bool overwrite = false) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.NewItem(string! path, TimeWarp.Amuru.Native.FileSystem.ItemType itemType) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.Pwd() -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.RemoveItem(string! path, bool recursive = false, bool force = false) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.Rm(string! path, bool recursive = false, bool force = false) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.SetLocation(string! path) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.Stat(string! path) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.Test(string! path) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.Test(string! path, TimeWarp.Amuru.Native.FileSystem.ItemType itemType) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.TestPath(string! path) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.TestPath(string! path, TimeWarp.Amuru.Native.FileSystem.ItemType itemType) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Commands.Touch(string! path) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.Cat(string! path) -> System.Collections.Generic.IAsyncEnumerable<string!>!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.Cd(string! path) -> void
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.CopyItem(string! source, string! destination, bool recursive = false, bool overwrite = false, bool preserveAttributes = true) -> void
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.Cp(string! source, string! destination, bool recursive = false, bool overwrite = false, bool preserveAttributes = true) -> void
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.Dir(string! path = ".") -> System.Collections.Generic.IAsyncEnumerable<System.IO.FileSystemInfo!>!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.Find(string! path, TimeWarp.Amuru.Native.FileSystem.FindCriteria? criteria = null) -> System.Collections.Generic.IAsyncEnumerable<System.IO.FileSystemInfo!>!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.FindItem(string! path, TimeWarp.Amuru.Native.FileSystem.FindCriteria? criteria = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<System.IO.FileSystemInfo!>!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.GetChildItem(string! path = ".", System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<System.IO.FileSystemInfo!>!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.GetChildItem(string! path, bool recursive, string? pattern = null, string? exclude = null, bool includeHidden = true, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<System.IO.FileSystemInfo!>!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.GetContent(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<string!>!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.GetItemProperty(string! path) -> TimeWarp.Amuru.Native.FileSystem.ItemProperty!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.GetLocation() -> string!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.Ls(string! path = ".") -> System.Collections.Generic.IAsyncEnumerable<System.IO.FileSystemInfo!>!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.Mkdir(string! path) -> System.IO.FileSystemInfo!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.MoveItem(string! source, string! destination, bool overwrite = false) -> void
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.Mv(string! source, string! destination, bool overwrite = false) -> void
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.NewItem(string! path, TimeWarp.Amuru.Native.FileSystem.ItemType itemType) -> System.IO.FileSystemInfo!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.Pwd() -> string!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.RemoveItem(string! path, bool recursive = false, bool force = false) -> void
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.Rm(string! path, bool recursive = false, bool force = false) -> void
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.SetLocation(string! path) -> void
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.Stat(string! path) -> TimeWarp.Amuru.Native.FileSystem.ItemProperty!
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.Test(string! path) -> bool
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.Test(string! path, TimeWarp.Amuru.Native.FileSystem.ItemType itemType) -> bool
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.TestPath(string! path) -> bool
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.TestPath(string! path, TimeWarp.Amuru.Native.FileSystem.ItemType itemType) -> bool
+*REMOVED*static TimeWarp.Amuru.Native.FileSystem.Direct.Touch(string! path) -> System.IO.FileSystemInfo!
+*REMOVED*static TimeWarp.Amuru.Native.Text.Commands.ReplaceInFiles(string! pattern, string! replacement, string! path, TimeWarp.Amuru.Native.Text.ReplaceInFilesOptions? options = null) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Text.Commands.ReplaceInFiles(string! pattern, string! replacement, string! root, string! globPattern, TimeWarp.Amuru.Native.Text.ReplaceInFilesOptions? options = null) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Text.Commands.ReplaceInFiles(string! pattern, string! replacement, System.Collections.Generic.IEnumerable<string!>! paths, TimeWarp.Amuru.Native.Text.ReplaceInFilesOptions? options = null) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Text.Commands.SelectString(string! pattern, string! path, TimeWarp.Amuru.Native.Text.SelectStringOptions? options = null) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Text.Commands.SelectString(string! pattern, string! root, string! globPattern, TimeWarp.Amuru.Native.Text.SelectStringOptions? options = null) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Text.Commands.SelectString(string! pattern, System.Collections.Generic.IEnumerable<string!>! paths, TimeWarp.Amuru.Native.Text.SelectStringOptions? options = null) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Text.Commands.SelectString(string! pattern, System.IO.Stream! stream, string? path = null, TimeWarp.Amuru.Native.Text.SelectStringOptions? options = null) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Text.Commands.SelectString(string! pattern, System.IO.TextReader! reader, string? path = null, TimeWarp.Amuru.Native.Text.SelectStringOptions? options = null) -> TimeWarp.Amuru.CommandOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Text.Direct.ReplaceInFiles(string! pattern, string! replacement, string! root, string! globPattern, TimeWarp.Amuru.Native.Text.ReplaceInFilesOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<TimeWarp.Amuru.Native.Text.ReplaceResult!>!
+*REMOVED*static TimeWarp.Amuru.Native.Text.Direct.ReplaceInFiles(string! pattern, string! replacement, System.Collections.Generic.IEnumerable<string!>! paths, TimeWarp.Amuru.Native.Text.ReplaceInFilesOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<TimeWarp.Amuru.Native.Text.ReplaceResult!>!
+*REMOVED*static TimeWarp.Amuru.Native.Text.Direct.SelectString(string! pattern, string! root, string! globPattern, TimeWarp.Amuru.Native.Text.SelectStringOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<TimeWarp.Amuru.Native.Text.TextMatch!>!
+*REMOVED*static TimeWarp.Amuru.Native.Text.Direct.SelectString(string! pattern, System.Collections.Generic.IEnumerable<string!>! paths, TimeWarp.Amuru.Native.Text.SelectStringOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<TimeWarp.Amuru.Native.Text.TextMatch!>!
+*REMOVED*static TimeWarp.Amuru.Native.Text.Direct.SelectString(string! pattern, System.IO.Stream! stream, string? path = null, TimeWarp.Amuru.Native.Text.SelectStringOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<TimeWarp.Amuru.Native.Text.TextMatch!>!
+*REMOVED*static TimeWarp.Amuru.Native.Text.Direct.SelectString(string! pattern, System.IO.TextReader! reader, string? path = null, TimeWarp.Amuru.Native.Text.SelectStringOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<TimeWarp.Amuru.Native.Text.TextMatch!>!
+*REMOVED*TimeWarp.Amuru.Native.Aliases.Bash
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.Commands
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.Direct
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.FindCriteria
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.FindCriteria.Attributes.get -> System.IO.FileAttributes?
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.FindCriteria.Attributes.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.FindCriteria.FindCriteria() -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.FindCriteria.MaxSize.get -> long?
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.FindCriteria.MaxSize.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.FindCriteria.MinSize.get -> long?
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.FindCriteria.MinSize.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.FindCriteria.ModifiedAfter.get -> System.DateTimeOffset?
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.FindCriteria.ModifiedAfter.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.FindCriteria.ModifiedBefore.get -> System.DateTimeOffset?
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.FindCriteria.ModifiedBefore.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.FindCriteria.Name.get -> string?
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.FindCriteria.Name.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.Attributes.get -> System.IO.FileAttributes
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.Attributes.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.CreationTime.get -> System.DateTimeOffset
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.CreationTime.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.Exists.get -> bool
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.Exists.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.FullName.get -> string!
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.FullName.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.IsDirectory.get -> bool
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.IsDirectory.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.IsFile.get -> bool
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.IsFile.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.IsReparsePoint.get -> bool
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.IsReparsePoint.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.ItemProperty() -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.LastAccessTime.get -> System.DateTimeOffset
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.LastAccessTime.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.LastWriteTime.get -> System.DateTimeOffset
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.LastWriteTime.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.Length.get -> long
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.Length.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.LinkTarget.get -> string?
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.LinkTarget.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.Name.get -> string!
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemProperty.Name.init -> void
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemType
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemType.Directory = 1 -> TimeWarp.Amuru.Native.FileSystem.ItemType
+*REMOVED*TimeWarp.Amuru.Native.FileSystem.ItemType.File = 0 -> TimeWarp.Amuru.Native.FileSystem.ItemType
+*REMOVED*TimeWarp.Amuru.Native.Text.ReplaceInFilesOptions.DryRun.get -> bool
+*REMOVED*TimeWarp.Amuru.Native.Text.ReplaceInFilesOptions.DryRun.init -> void
+*REMOVED*TimeWarp.Amuru.Native.Text.ReplaceInFilesOptions.Exclude.get -> string?
+*REMOVED*TimeWarp.Amuru.Native.Text.ReplaceInFilesOptions.Exclude.init -> void
+*REMOVED*TimeWarp.Amuru.Native.Text.ReplaceInFilesOptions.Include.get -> string?
+*REMOVED*TimeWarp.Amuru.Native.Text.ReplaceInFilesOptions.Include.init -> void
+*REMOVED*TimeWarp.Amuru.Native.Text.ReplaceResult.Preview.get -> System.Collections.Generic.IReadOnlyList<string!>!
+*REMOVED*TimeWarp.Amuru.Native.Text.ReplaceResult.Preview.init -> void
+*REMOVED*TimeWarp.Amuru.Native.Text.SelectStringOptions.Exclude.get -> string?
+*REMOVED*TimeWarp.Amuru.Native.Text.SelectStringOptions.Exclude.init -> void
+*REMOVED*TimeWarp.Amuru.Native.Text.SelectStringOptions.Include.get -> string?
+*REMOVED*TimeWarp.Amuru.Native.Text.SelectStringOptions.Include.init -> void
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Tail(params string![]! arguments) -> TimeWarp.Amuru.Native.Text.TailOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.Tail(TimeWarp.Amuru.Native.Text.TailOptions! options, params string![]! paths) -> TimeWarp.Amuru.Native.Text.TailOutput!
+*REMOVED*static TimeWarp.Amuru.Native.Aliases.Bash.TailDirect(TimeWarp.Amuru.Native.Text.TailOptions! options, System.Collections.Generic.IReadOnlyList<string!>! paths, System.IO.Stream! standardInput, System.IO.Stream! standardOutput, System.IO.Stream! standardError, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> TimeWarp.Amuru.Native.Text.TailRunResult
 *REMOVED*TimeWarp.Amuru.ShellBuilder.CaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
 *REMOVED*TimeWarp.Amuru.ShellBuilder.PassthroughAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
 *REMOVED*TimeWarp.Amuru.ShellBuilder.RunAndCaptureAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.CommandOutput!>!
