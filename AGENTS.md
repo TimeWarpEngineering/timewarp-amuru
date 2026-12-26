@@ -3,12 +3,12 @@
 This file provides guidance to agents when working with code in this repository.
 
 ## Build/Test Commands
-- **Build**: `dotnet build timewarp-amuru.slnx` (builds both packages: `TimeWarp.Amuru` core and `TimeWarp.Amuru.Tools`), or `./tools/dev-cli/dev.cs build`
-- **Full test suite**: `cd tests/timewarp-amuru/multi-file-runners && dotnet run run-tests.cs` (aggregate multi-mode run of all single-file tests), or `./tools/dev-cli/dev.cs test`
+- **Build**: `./bin/dev build` builds both packages (`TimeWarp.Amuru` and `TimeWarp.Amuru.Tools`)
+- **Full test suite**: `./bin/dev test` runs the aggregate multi-mode suite
 - **Release**: `dev release --dry-run` then `dev release` from a clean, synced master (tag + GitHub Release); the release event promotes the CI-built `Packages-*` artifact, never rebuilds — see `documentation/developer/guides/releasing.md`
 - **One version, lockstep**: All packages ship together at the single `<Version>` in `source/Directory.Build.props`. Never add a `<Version>` to a csproj. A project that must not ship sets `IsPackable=false` with a stated reason
 - **Single test file**: any file under `tests/timewarp-amuru/single-file-tests/` is a runnable .NET 11 file-based app — `dotnet run <file>.cs`
-- **SDK pin**: `global.json` pins SDK 11.0.100 (.NET 11 GA, `allowPrerelease: false`, `rollForward: latestFeature`). `Microsoft.CodeAnalysis.NetAnalyzers` is pinned to that same build. A different SDK band fails style analysis (IDE0055)
+- **SDK pin**: See `global.json` for the SDK version and roll-forward policy. A different SDK band can fail style analysis (IDE0055)
 - **Local development**: Use `#:package TimeWarp.Amuru@*-*` and `#:property RestoreNoCache true` in scripts for fresh package downloads
 
 ## Package Layout
@@ -20,7 +20,7 @@ This file provides guidance to agents when working with code in this repository.
 
 `Microsoft.CodeAnalysis.PublicApiAnalyzers` (CPM, currently 5.6.0) is referenced only by the packable projects `source/timewarp-amuru/timewarp-amuru.csproj` and `source/timewarp-amuru-tools/timewarp-amuru-tools.csproj`, with `PrivateAssets=all`. Tests, samples, and `tools/dev-cli` do not reference it. RS0016 (public API missing from the files) and RS0017 (file entry missing from source) are warnings; root `TreatWarningsAsErrors` turns them into build errors, including in CI.
 
-Each packable project has `public-api/PublicAPI.Shipped.txt` (surface already in a release) and `public-api/PublicAPI.Unshipped.txt` (changes not yet released). Roslyn requires those basenames. The `public-api` folder is in `kebab-path-names.prune` so the audit allows them, and each csproj lists them as `AdditionalFiles`. Both files start with `#nullable enable`. Unshipped is only that header when nothing is pending. The baseline in Shipped is the `3.0.0-beta.2` symbol surface. That adds the JSON-RPC client to the `2.0.0` surface. `3.0.0-beta.1` changed the target framework only. `3.0.0-beta.5` adds `ShellBuilder.WithStandardInputFile` and `ShellBuilder.WithStandardOutputTee`. Unshipped stays header-only until the next addition. Later additions stay in Unshipped until the next version bump.
+Each packable project has `public-api/PublicAPI.Shipped.txt` (surface already in a release) and `public-api/PublicAPI.Unshipped.txt` (changes not yet released). Roslyn requires those basenames. The `public-api` folder is in `kebab-path-names.prune` so the audit allows them, and each csproj lists them as `AdditionalFiles`. Both files start with `#nullable enable`. Unshipped is only that header when nothing is pending.
 
 - **Add a public member:** add its line to that project's `PublicAPI.Unshipped.txt`. In the IDE, the RS0016 code fix "Add all items to public API" (or the single-symbol fix) writes the line. From the CLI: `dotnet format analyzers <project>.csproj --diagnostics RS0016 --severity warn`.
 - **Remove a public member:** delete it from source and add the same line to `PublicAPI.Unshipped.txt` with a `*REMOVED*` prefix. Leave the original line in `PublicAPI.Shipped.txt`. A `*REMOVED*` line whose symbol is still in source is RS0050. `PublicAPI.Shipped.txt` cannot contain `*REMOVED*` (RS0024).
@@ -33,8 +33,10 @@ Each packable project has `public-api/PublicAPI.Shipped.txt` (surface already in
 - **Tool-wrapper construction**: builders create commands via the public `Shell.Run(executable, args, options, stdin)` — never via core internals (no InternalsVisibleTo)
 - **C# script execution**: `.cs` files get `--` prefix inserted before arguments to prevent dotnet interception; on Windows they route through the `dotnet` host
 - **Tests that change CurrentDirectory must restore it** (try/finally) — later tests in the aggregate run depend on running inside the repo
-- **Runfile caches can serve STALE ProjectReference builds**: after editing library source, `dotnet run <test>.cs` may run against an old copy of the referenced project. If test behavior contradicts the source you just changed, clear the cache: `rm -rf ~/.local/share/dotnet/runfile/<test-name>-*`
+- **Runfile caches can serve STALE ProjectReference builds**: after editing library source, `dotnet run <test>.cs` may run against an old copy of the referenced project. If test behavior contradicts the source you just changed, run `ganda runfile cache --clear`
 - **Analyzer overrides**: Different analyzer settings in `tests/`, `samples/` directories; `source/.editorconfig` adds CA2007 for the library projects
 
 ## Code Style Rules
-See `.ai/04-csharp-coding-standards.md` and `.editorconfig` for project-specific formatting requirements.
+See the `tw-csharp` skill and `.editorconfig` for project-specific formatting requirements.
+
+why: task 176, repository review findings RR-docs-01 and RR-docs-12 (2026-12-26)

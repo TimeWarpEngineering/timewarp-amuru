@@ -1,3 +1,6 @@
 #nullable enable
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithForce() -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithNoDependencies() -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithNoLogo() -> TimeWarp.Amuru.DotNetRunBuilder!
 *REMOVED*static TimeWarp.Amuru.Git.WorktreeAddNewBranchAsync(string! repositoryPath, string! worktreePath, string! newBranchName, string? startPoint = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitWorktreeAddResult!>!
 static TimeWarp.Amuru.Git.WorktreeAddNewBranchAsync(string! repositoryPath, string! worktreePath, string! newBranchName, string? startPoint = null, bool noTrack = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitWorktreeAddResult!>!

@@ -10,9 +10,9 @@ Our repositories use 8 of the fzf builder's 74 methods. A missing fzf, a cancell
 
 ## Checklist
 
-- [ ] **RR-ghfzf-11:** Add `WithArgument` and `WithArguments` first. Then delete `FromCommand`, `FromFiles`, `FromStdin` and the option methods without a caller. Keep `SelectWithFzf`, `WithPreview` and `WithHeader`. Move the builder into one file.
-- [ ] **RR-ghfzf-09:** Return a selection result from fzf, not a string. Give `FzfBuilder.SelectAsync` its own result: the selected items, or nothing matched, or cancelled, or failed with the error text. This does not need the core change in RR-core-04, but the missing-program case does need the start error to get through.
-- [ ] **RR-ghfzf-14:** Correct the Design note at `fzf.cs:16-17`, which states a limit the code disproves, and delete the fzf leftovers the finding lists.
+- [x] **RR-ghfzf-11:** Add `WithArgument` and `WithArguments` first. Then delete `FromCommand`, `FromFiles`, `FromStdin` and the option methods without a caller. Keep `SelectWithFzf`, `WithPreview` and `WithHeader`. Move the builder into one file.
+- [x] **RR-ghfzf-09:** Return a selection result from fzf, not a string. Give `FzfBuilder.SelectAsync` its own result: the selected items, or nothing matched, or cancelled, or failed with the error text. This does not need the core change in RR-core-04, but the missing-program case does need the start error to get through.
+- [x] **RR-ghfzf-14:** Correct the Design note at `fzf.cs:16-17`, which states a limit the code disproves, and delete the fzf leftovers the finding lists.
 
 ## Constraints
 

@@ -6,6 +6,8 @@
 // Safety rules for a destructive operation:
 // - Enumeration never follows directory symlinks/reparse points, so a link inside the
 //   repo can never cause deletion (or traversal) outside the repo.
+// - CleanAsync skips node_modules, .git and nested repositories (including worktrees
+//   with a .git file). Keep an output directory if recursive deletion would remove one.
 // - A directory containing git-TRACKED files is skipped with a warning: "bin"/"obj" are
 //   build-output conventions, but nothing stops a repo from tracking sources under those
 //   names (e.g. tools/bin/*.sh), and tracked content must never be deleted by a cleaner.
@@ -127,6 +129,25 @@ public sealed class RepoCleanService : IRepoCleanService
       || string.Equals(name, "timewarp.amuru.tools", StringComparison.Ordinal);
   }
 
+  private static bool IsProtectedDirectory(string path)
+  {
+    string name = Path.GetFileName(path);
+    return string.Equals(name, ".git", StringComparison.OrdinalIgnoreCase)
+      || string.Equals(name, "node_modules", StringComparison.OrdinalIgnoreCase)
+      || Path.Exists(Path.Combine(path, ".git"));
+  }
+
+  private static bool ContainsProtectedDirectory(string path)
+  {
+    EnumerationOptions enumerationOptions = new()
+    {
+      RecurseSubdirectories = true,
+      AttributesToSkip = FileAttributes.ReparsePoint,
+      IgnoreInaccessible = false
+    };
+    return Directory.EnumerateDirectories(path, "*", enumerationOptions).Any(IsProtectedDirectory);
+  }
+
   [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Design",
     "CA1031",
@@ -147,14 +168,18 @@ public sealed class RepoCleanService : IRepoCleanService
         foreach (string dir in Directory.GetDirectories(current))
         {
           FileAttributes fileAttributes = File.GetAttributes(dir);
-          if ((fileAttributes & FileAttributes.ReparsePoint) != 0)
+          if ((fileAttributes & FileAttributes.ReparsePoint) != 0 || IsProtectedDirectory(dir))
           {
             continue;
           }
 
           if (string.Equals(Path.GetFileName(dir), directoryName, StringComparison.Ordinal))
           {
-            results.Add(dir);
+            if (!ContainsProtectedDirectory(dir))
+            {
+              results.Add(dir);
+            }
+
             continue;
           }
 
@@ -218,7 +243,7 @@ public sealed class RepoCleanService : IRepoCleanService
   private async Task<int> CleanRootBinDirectoryAsync(string repoRoot, CancellationToken cancellationToken)
   {
     string rootBinPath = Path.Combine(repoRoot, "bin");
-    if (!Directory.Exists(rootBinPath))
+    if (!Directory.Exists(rootBinPath) || IsReparsePoint(rootBinPath) || IsProtectedDirectory(rootBinPath))
     {
       return 0;
     }
@@ -246,6 +271,11 @@ public sealed class RepoCleanService : IRepoCleanService
       foreach (string dir in Directory.GetDirectories(rootBinPath))
       {
         cancellationToken.ThrowIfCancellationRequested();
+        if (!IsReparsePoint(dir) && (IsProtectedDirectory(dir) || ContainsProtectedDirectory(dir)))
+        {
+          continue;
+        }
+
         if (await TryDeletePathAsync(repoRoot, dir, isDirectory: true, cancellationToken).ConfigureAwait(false))
         {
           count++;

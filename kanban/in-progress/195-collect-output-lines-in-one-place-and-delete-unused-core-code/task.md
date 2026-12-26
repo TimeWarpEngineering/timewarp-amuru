@@ -10,11 +10,11 @@
 
 ## Checklist
 
-- [ ] **RR-core-13:** `RunAndCaptureAsync` should collect lines the way `CaptureAsync` does. Share one line collector between both methods and add the terminal write to it. Delete the two string builders and `FinishCli`'s string overload where it is no longer used.
-- [ ] **RR-core-15:** Delete the code and public members the finding lists. Nothing uses them, and a breaking change is allowed while the package is in beta.
-- [ ] **RR-docs-09:** Delete `cliwrap-exit-code-tests/` and record the real cause. Delete the folder (9 files, 615 lines). Add one line to the Design of `command-result.cs`: every mode connects stdout and stderr, because CliWrap makes a child fail when its output is not connected. The Design does not say this today, so a later cleanup could remove a pipe that looks unused.
-- [ ] **RR-core-08:** A failed directory restore skips the script's `onExit`. Give the restore and the `onExit` call separate `try` blocks.
-- [ ] **RR-core-10:** A relative path override breaks when the current directory changes. Store `Path.GetFullPath(path)`.
+- [x] **RR-core-13:** `RunAndCaptureAsync` should collect lines the way `CaptureAsync` does. Share one line collector between both methods and add the terminal write to it. Delete the two string builders and `FinishCli`'s string overload where it is no longer used.
+- [x] **RR-core-15:** Delete the code and public members the finding lists. Nothing uses them, and a breaking change is allowed while the package is in beta.
+- [x] **RR-docs-09:** Delete `cliwrap-exit-code-tests/` and record the real cause. Delete the folder (9 files, 615 lines). Add one line to the Design of `command-result.cs`: every mode connects stdout and stderr, because CliWrap makes a child fail when its output is not connected. The Design does not say this today, so a later cleanup could remove a pipe that looks unused.
+- [x] **RR-core-08:** A failed directory restore skips the script's `onExit`. Give the restore and the `onExit` call separate `try` blocks.
+- [x] **RR-core-10:** A relative path override breaks when the current directory changes. Store `Path.GetFullPath(path)`.
 
 ## Session
 

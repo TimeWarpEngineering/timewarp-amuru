@@ -35,12 +35,6 @@ public partial class DotNetRunBuilder
     return this;
   }
 
-  public DotNetRunBuilder WithForce()
-  {
-    Force = true;
-    return this;
-  }
-
   public DotNetRunBuilder WithInteractive()
   {
     Interactive = true;
