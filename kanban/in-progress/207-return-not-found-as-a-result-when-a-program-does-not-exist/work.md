@@ -20,7 +20,7 @@
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3, M4
-
+- Round 2: Done
 ## Notes
 
 The existing capture and pipeline tests expected an exception even with validation disabled. The README described the same behavior. The Nuru caller cleanup belongs to T66, with RR-hosts-03 and RR-package-05 handled independently.
@@ -43,3 +43,10 @@ Amuru now reports a missing executable through `CommandOutput.NotFound` under de
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.cancellation.cs` passed 8/8.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/fzf-command/fzf-builder.select-async.cs` passed 4/4.
 - `ganda repo audit --fix` passed 47 checks with zero failures and two warnings (`pull-request-id-token` and `written-paths`).
+
+### Review disposition
+
+- Two rounds, one `general` reviewer (effort 1, then 2).
+- Final counts: 1 bug and 3 suggestions, all fixed. None open, none wontfix.
+- Disposition: clean. M1 to M4 were fixed in ea8c1f18, and round 2 raised no new findings.
+- Records: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`.
