@@ -6,7 +6,7 @@ When no typed builder exists for a `dotnet` verb, the analyzer suggests a call t
 
 ## Checklist
 
-- [ ] **RR-build-07:** Name `DotNet.Builder()` in the analyzer messages when no typed builder exists. In both messages, say "use `DotNet.Builder()` until a typed builder exists". Treat a first argument that ends in `.dll` as the known gap `exec`.
+- [x] **RR-build-07:** Name `DotNet.Builder()` in the analyzer messages when no typed builder exists. In both messages, say "use `DotNet.Builder()` until a typed builder exists". Treat a first argument that ends in `.dll` as the known gap `exec`.
 
 ## Session
 
