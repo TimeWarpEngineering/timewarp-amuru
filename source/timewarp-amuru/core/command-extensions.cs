@@ -23,9 +23,10 @@
 //   capturing output - interactive passthrough or TTY behavior - streaming output
 // - Run: Preserve the caller's logical command identity for mock matching before path override and before
 //   the ".cs on Windows" rewrite of executable/arguments.
-// - Run: Insert -- at the beginning of arguments to prevent dotnet from intercepting them
-// - Run: Direct execution of a .cs file relies on the Unix shebang + exec bit; Windows has neither, so
-//   route through the dotnet host there (dotnet <script.cs> -- <args>).
+// - ResolveCommand: Run and JsonRpcClientBuilder.StartAsync share path overrides and script handling.
+// - ResolveCommand: Insert -- at the beginning of arguments to prevent dotnet from intercepting them
+// - ResolveCommand: Direct execution of a .cs file relies on the Unix shebang and execute bit.
+//   Windows has neither, so route through the dotnet host there (dotnet <script.cs> -- <args>).
 #endregion
 
 #region Responsibilities
