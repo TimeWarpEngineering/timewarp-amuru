@@ -80,6 +80,56 @@ namespace Repo_Services
       }
     }
 
+    public static async Task CleanAsync_ShouldPreservePackagesGitRefsAndNestedRepositories()
+    {
+      string originalDir = Directory.GetCurrentDirectory();
+      string root = await GitRepositoryFixture.CreateRepositoryAsync("clean");
+      try
+      {
+        await GitRepositoryFixture.CommitFileAsync(root, ".gitignore", "node_modules/", "Ignore dependencies");
+        await GitRepositoryFixture.GitAsync(root, "branch", "bin/x");
+        string packageBin = Path.Combine(root, "node_modules", "x", "bin");
+        Directory.CreateDirectory(packageBin);
+        string tool = Path.Combine(packageBin, "tool");
+        await File.WriteAllTextAsync(tool, "keep");
+
+        string nested = Path.Combine(root, "nested");
+        await GitRepositoryFixture.GitAsync(root, "init", nested);
+        await GitRepositoryFixture.GitAsync(nested, "config", "user.name", "Amuru Tests");
+        await GitRepositoryFixture.GitAsync(nested, "config", "user.email", "amuru-tests@example.com");
+        await GitRepositoryFixture.CommitFileAsync(nested, "bin/tracked", "keep", "Track tool");
+        string worktree = Path.Combine(root, "bin", "linked");
+        await GitRepositoryFixture.GitAsync(root, "worktree", "add", "--detach", worktree);
+        string linkedObj = Path.Combine(worktree, "obj");
+        Directory.CreateDirectory(linkedObj);
+
+        string embedded = Path.Combine(root, "other", "obj", "vendor", "node_modules");
+        Directory.CreateDirectory(embedded);
+        string bin = Path.Combine(root, "project", "bin");
+        string obj = Path.Combine(root, "project", "obj");
+        Directory.CreateDirectory(bin);
+        Directory.CreateDirectory(obj);
+        Directory.SetCurrentDirectory(root);
+        using TestTerminal testTerminal = new();
+        CleanResult cleanResult = await new RepoCleanService(testTerminal).CleanAsync();
+
+        File.Exists(tool).ShouldBeTrue();
+        await GitRepositoryFixture.GitAsync(root, "show-ref", "--verify", "refs/heads/bin/x");
+        File.Exists(Path.Combine(nested, "bin", "tracked")).ShouldBeTrue();
+        Directory.Exists(linkedObj).ShouldBeTrue();
+        Directory.Exists(embedded).ShouldBeTrue();
+        Directory.Exists(bin).ShouldBeFalse();
+        Directory.Exists(obj).ShouldBeFalse();
+        cleanResult.BinDirectoriesDeleted.ShouldBe(1);
+        cleanResult.ObjDirectoriesDeleted.ShouldBe(1);
+      }
+      finally
+      {
+        Directory.SetCurrentDirectory(originalDir);
+        GitRepositoryFixture.Delete(root);
+      }
+    }
+
     public static async Task CleanAsync_RootBin_ShouldSkipTrackedFilesReparsePointsAndPreservedNames()
     {
       string tempRoot = Path.Combine(AppContext.BaseDirectory, "temp-fixtures", Guid.NewGuid().ToString("N"));

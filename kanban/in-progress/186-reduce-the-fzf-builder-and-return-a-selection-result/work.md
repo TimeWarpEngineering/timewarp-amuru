@@ -43,3 +43,20 @@ FzfBuilder.SelectAsync now distinguishes selected items, no match, cancellation 
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/fzf-command/fzf-builder.with-preview.cs` passed 1 test.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/fzf-command/fzf-extensions.select-with-fzf.cs` passed 3 tests.
 - `ganda repo audit --fix` passed after shortening the README example. 44 passed, zero failures and one unrelated warning for the live task 176 walk.
+
+### Verify fix
+
+Merged origin/master at 6d58d74 into the task branch. Kept both the fzf API changes and the replacement Git.WorktreeAddNewBranchAsync signature with optional noTrack. Smoke the files below and expect both default and explicit noTrack behavior to pass alongside the selection cases.
+
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/fzf-command/fzf-builder.from-input.cs` passed (4/4).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/fzf-command/fzf-builder.select-async.cs` passed (4/4).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/fzf-command/fzf-builder.validation.cs` passed (1/1).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/fzf-command/fzf-builder.with-field.cs` passed (1/1).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/fzf-command/fzf-builder.with-layout.cs` passed (1/1).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/fzf-command/fzf-builder.with-preview.cs` passed (1/1).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/fzf-command/fzf-extensions.select-with-fzf.cs` passed (3/3).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/fzf-command/fzf.builder.cs` passed (1/1).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/git-commands/git.worktree-add-new-branch.cs` passed (5/5).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed (24/24) after shortening the upstream Design note to meet the 500-line audit limit.
+- `ganda repo audit --fix` passed after the line-cap fix, with 44 checks passed, zero failures and one unrelated kanban warning.
