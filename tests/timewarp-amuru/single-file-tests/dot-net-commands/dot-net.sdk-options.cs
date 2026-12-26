@@ -1,4 +1,5 @@
 #!/usr/bin/env -S dotnet --
+#:include dot-net.sdk.shared.cs
 
 #region Purpose
 // Executes dotnet builders against the SDK pinned by the repo global.json.
@@ -17,6 +18,8 @@ return await RunAllTests();
 
 namespace DotNet_
 {
+  using static SdkTestDirectory;
+
   [TestTag("DotNetCommands")]
   [TestTag("DotNetSdkOptions")]
   public class SdkOptions_Given_
@@ -76,6 +79,8 @@ namespace DotNet_
           .WithTarget("Build").WithProperty("Probe", "true").WithGetProperty("Probe").WithGetItem("Compile")
           .WithGetTargetResult("Build").WithVerbosity(Verbosity.Minimal).WithRestore().WithNoLogo()
           .WithNodeReuse(false).WithBinaryLog("probe.binlog").Build());
+        await ExpectSuccessAsync(DotNet.MsBuild(Project).WithWorkingDirectory(directory)
+          .WithBinaryLog().WithNodeReuse(true).Build());
       }
       finally
       {
@@ -240,8 +245,6 @@ namespace DotNet_
           {
             words.ShouldContain(flag);
           }
-
-          words.ShouldNotContain(Unknown);
         }
 
         CommandOutput rejectedCommandOutput = await ProbeAsync(directory, commands[^1], Unknown);
@@ -278,46 +281,6 @@ namespace DotNet_
       {
         Directory.Delete(directory, recursive: true);
       }
-    }
-
-    private static string CreatePinnedEmptyDirectory()
-    {
-      string directory = Directory.CreateTempSubdirectory("amuru-cli-smoke-").FullName;
-      File.Copy(Path.Combine(FindRepoRoot(), "global.json"), Path.Combine(directory, "global.json"));
-      return directory;
-    }
-
-    private static string WriteClearedNuGetConfig(string directory, string sourceDirectory)
-    {
-      string configPath = Path.Combine(directory, "nuget.config");
-      File.WriteAllText(
-        configPath,
-        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
-        + "<configuration>\n"
-        + "  <packageSources>\n"
-        + "    <clear />\n"
-        + "    <add key=\"local\" value=\"" + System.Security.SecurityElement.Escape(sourceDirectory) + "\" />\n"
-        + "  </packageSources>\n"
-        + "</configuration>\n");
-      return configPath;
-    }
-
-    private static string FindRepoRoot()
-    {
-      DirectoryInfo? directoryInfo = new(Directory.GetCurrentDirectory());
-      while (directoryInfo is not null)
-      {
-        if (File.Exists(Path.Combine(directoryInfo.FullName, "global.json"))
-          && File.Exists(Path.Combine(directoryInfo.FullName, "timewarp-amuru.slnx")))
-        {
-          return directoryInfo.FullName;
-        }
-
-        directoryInfo = directoryInfo.Parent;
-      }
-
-      throw new InvalidOperationException(
-        "The repo root (global.json and timewarp-amuru.slnx) was not found above the working directory.");
     }
   }
 }

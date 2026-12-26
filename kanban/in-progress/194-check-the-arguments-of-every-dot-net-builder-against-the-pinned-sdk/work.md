@@ -14,6 +14,8 @@ The repository pin selected SDK 11.0.101. The initial extension of cli-smoke exc
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T08:45:20Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session c1d12b14-a607-4e8b-851e-5f8ca5d8a58f, max-turns 120, artifacts verdict.json — 2026-12-26T08:47:57Z
 
+Fix pass 2 addresses M1 through M4. Share the pinned SDK setup, remove the redundant help assertion and tool lookup, and exercise both MSBuild logging and node reuse forms.
+
 ## Spec corrections
 
 - "For commands dotnet parses itself, set every option plus one that does not exist, and expect only the invented one to be refused." Use this for parsers that enumerate errors. NuGet locals repeats diagnostics, so compare distinct errors. User secrets stops at the first invalid argument, so append the invented option last.
@@ -22,14 +24,18 @@ The repository pin selected SDK 11.0.101. The initial extension of cli-smoke exc
 
 ## Results
 
-Added pinned-SDK coverage for the remaining DotNet builders. Empty MSBuild targets let the SDK validate build, clean, restore, pack, publish, test, msbuild and project run options without building a real solution. The other cases check parser diagnostics, application arguments, host flags and command-specific help.
+Added pinned-SDK coverage for the remaining DotNet builders. Empty MSBuild targets let the SDK validate build, clean, restore, pack, publish, test, msbuild and project run options without building a real solution. The other cases check parser diagnostics, application arguments, host flags and command-specific help. Three test files now share the SDK pin and local NuGet setup. MSBuild accepts both binary log forms and both explicit node reuse values. The tool lookup test keeps the forwarded argument, and dev-certs still rejects the invented option.
 
 ### How to validate
 
 Smoke by running the commands below from the checkout. Expect exit zero for each empty-target invocation and only the invented option in distinct parser rejections. The file app must see exactly one forwarded argument and the requested environment variable.
 
 - `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.cli-smoke.cs` passed all 11 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.validation.cs` passed all 8 tests.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.sdk-options.cs` passed all six tests.
+- `dot-net.sdk.shared.cs` has no standalone guard. Each of the three runfiles compiles it through `#:include`.
+- `dotnet run --file tests/timewarp-amuru/multi-file-runners/task-194.cs` passed 25 of 25 in aggregate mode. To repeat, use a temporary entry point beside run-tests.cs with `#:property AssemblyName=run-tests` and a Purpose region. Call `ClearRegisteredTests()`, register only `DotNet_.CliSmoke_Given_`, `DotNet_.Validation_Given_` and `DotNet_.SdkOptions_Given_` with `RegisterTests<T>()`, then return `await RunAllTests()`. The temporary file was removed. CI runs the full suite.
 - `ganda repo audit --fix` passed all 45 checks with zero warnings.
 
 ## Review

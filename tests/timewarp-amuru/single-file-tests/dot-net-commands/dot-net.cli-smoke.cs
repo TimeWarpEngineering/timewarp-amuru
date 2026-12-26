@@ -1,4 +1,5 @@
 #!/usr/bin/env -S dotnet --
+#:include dot-net.sdk.shared.cs
 
 #region Purpose
 // Executes dotnet builders against the SDK pinned by the repo global.json.
@@ -8,7 +9,7 @@
 // Each smoke runs in an empty directory that copies global.json, so roll-forward stays on the 11.0 feature band
 // and dotnet does not select a project from the repo. Assertions require the CLI to accept the emitted flag:
 // a missing project is MSB1003, not MSB1009 from a terminal-logger mode token.
-// Tool smokes stay out of the user tool store: restore/run/uninstall use the empty directory,
+// Tool smokes stay out of the user tool store: restore/uninstall use the empty directory,
 // and install uses a NuGet config whose sources are cleared to an empty local folder.
 // Tool smokes force DOTNET_CLI_UI_LANGUAGE=en because they assert SDK message text.
 #endregion
@@ -19,6 +20,8 @@ return await RunAllTests();
 
 namespace DotNet_
 {
+  using static SdkTestDirectory;
+
   [TestTag("DotNetCommands")]
   [TestTag("DotNetCliSmoke")]
   public class CliSmoke_Given_
@@ -183,32 +186,6 @@ namespace DotNet_
     }
 
     [Timeout(60000)]
-    public static async Task ToolRun_Should_ReportMissingCommand()
-    {
-      string directory = CreatePinnedEmptyDirectory();
-      try
-      {
-        CommandResult commandResult = DotNet.Tool()
-          .WithWorkingDirectory(directory)
-          .WithEnvironmentVariable("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
-          .WithEnvironmentVariable("DOTNET_NOLOGO", "1")
-          .WithEnvironmentVariable("DOTNET_CLI_UI_LANGUAGE", "en")
-          .Run("not-a-real-tool")
-          .Build();
-
-        commandResult.ToCommandString().ShouldBe("dotnet tool run not-a-real-tool");
-
-        CommandOutput commandOutput = await commandResult.CaptureAsync();
-        commandOutput.Success.ShouldBeFalse();
-        commandOutput.Combined.ShouldContain("Cannot find a tool in the manifest file that has a command named 'not-a-real-tool'");
-      }
-      finally
-      {
-        Directory.Delete(directory, recursive: true);
-      }
-    }
-
-    [Timeout(60000)]
     public static async Task ToolUninstall_Should_ReportMissingPackage()
     {
       string directory = CreatePinnedEmptyDirectory();
@@ -299,46 +276,6 @@ namespace DotNet_
       {
         Directory.Delete(directory, recursive: true);
       }
-    }
-
-    private static string CreatePinnedEmptyDirectory()
-    {
-      string directory = Directory.CreateTempSubdirectory("amuru-cli-smoke-").FullName;
-      File.Copy(Path.Combine(FindRepoRoot(), "global.json"), Path.Combine(directory, "global.json"));
-      return directory;
-    }
-
-    private static string WriteClearedNuGetConfig(string directory, string sourceDirectory)
-    {
-      string configPath = Path.Combine(directory, "nuget.config");
-      File.WriteAllText(
-        configPath,
-        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
-        + "<configuration>\n"
-        + "  <packageSources>\n"
-        + "    <clear />\n"
-        + "    <add key=\"local\" value=\"" + System.Security.SecurityElement.Escape(sourceDirectory) + "\" />\n"
-        + "  </packageSources>\n"
-        + "</configuration>\n");
-      return configPath;
-    }
-
-    private static string FindRepoRoot()
-    {
-      DirectoryInfo? directoryInfo = new(Directory.GetCurrentDirectory());
-      while (directoryInfo is not null)
-      {
-        if (File.Exists(Path.Combine(directoryInfo.FullName, "global.json"))
-          && File.Exists(Path.Combine(directoryInfo.FullName, "timewarp-amuru.slnx")))
-        {
-          return directoryInfo.FullName;
-        }
-
-        directoryInfo = directoryInfo.Parent;
-      }
-
-      throw new InvalidOperationException(
-        "The repo root (global.json and timewarp-amuru.slnx) was not found above the working directory.");
     }
   }
 }

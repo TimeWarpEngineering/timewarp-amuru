@@ -1,4 +1,5 @@
 #!/usr/bin/env -S dotnet --
+#:include dot-net.sdk.shared.cs
 
 #region Purpose
 // Proves each newly covered dotnet builder reports a failing command by default and throws under WithZeroExitCodeValidation.
@@ -15,6 +16,8 @@ return await RunAllTests();
 
 namespace DotNet_
 {
+  using static SdkTestDirectory;
+
   [TestTag("DotNetCommands")]
   public class Validation_Given_
   {
@@ -197,31 +200,6 @@ namespace DotNet_
       {
         Directory.Delete(directory, recursive: true);
       }
-    }
-
-    private static string CreatePinnedEmptyDirectory()
-    {
-      string directory = Directory.CreateTempSubdirectory("amuru-validation-").FullName;
-      File.Copy(Path.Combine(FindRepoRoot(), "global.json"), Path.Combine(directory, "global.json"));
-      return directory;
-    }
-
-    private static string FindRepoRoot()
-    {
-      DirectoryInfo? directoryInfo = new(Directory.GetCurrentDirectory());
-      while (directoryInfo is not null)
-      {
-        if (File.Exists(Path.Combine(directoryInfo.FullName, "global.json"))
-          && File.Exists(Path.Combine(directoryInfo.FullName, "timewarp-amuru.slnx")))
-        {
-          return directoryInfo.FullName;
-        }
-
-        directoryInfo = directoryInfo.Parent;
-      }
-
-      throw new InvalidOperationException(
-        "The repo root (global.json and timewarp-amuru.slnx) was not found above the working directory.");
     }
   }
 }
