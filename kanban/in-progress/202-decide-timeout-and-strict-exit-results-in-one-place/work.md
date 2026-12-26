@@ -12,6 +12,7 @@ Two code paths decide how a command ends, and they can disagree about a timeout 
 
 2026-12-26 — Read the decisions, T30 and RR-core-11 in task 173 and checked both runners against the review.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T07:56:05Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session f8ce4a40-05ce-4c1b-b326-9ef77cbe0644, max-turns 80, artifacts verdict.json — 2026-12-26T07:59:26Z
 
 ## Benchmark and choice
 
@@ -23,6 +24,8 @@ The first 20 pairs of 300 calls showed wide variation between batches. To reduce
 
 A pipeline now uses the final command's validation when recovering an exit during grace. TTY runs record a timeout only when the grace deadline cancels the wait, so a later timer tick cannot overwrite a successful wait. The timeout limit and grace travel together from the options snapshot through pipeline selection and execution. The shortest limit wins and equal limits use the shorter grace.
 
+Review round 1 (effort 1, general) left two suggestions open: M2 corrects the pipeline validation sentence in the command execution reference, and M3 records the sibling timeout test files. It recorded one nit as wontfix: M1, a TTY run with zero grace can report 130 instead of 124. No org repo uses that setup. The final disposition waits for the next round.
+
 ### How to validate
 
 - Smoke — run the timeout modes file below on a host that delivers SIGINT.
@@ -30,3 +33,7 @@ A pipeline now uses the final command's validation when recovering an exit durin
 - `./bin/dev build` passed with zero warnings and errors after resolving a name collision and type-stem diagnostics.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.with-timeout.modes.cs` passed all 15 tests.
 - `ganda repo audit --fix` passed all 45 checks with zero warnings.
+
+## Review
+
+- Round 1: Blocked — open M2, M3
