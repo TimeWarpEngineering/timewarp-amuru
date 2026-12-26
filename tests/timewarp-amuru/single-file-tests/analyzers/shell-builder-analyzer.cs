@@ -87,12 +87,12 @@ namespace ShellBuilderAnalyzer_
       diagnostic.GetMessage(CultureInfo.InvariantCulture).ShouldContain("Use DotNet.WithVersion()");
     }
 
-    public static async Task MsBuildAndNuGetVerify_Should_ReportTypedBuilders()
+    public static async Task MsBuildAndNuGetPush_Should_ReportTypedBuilders()
     {
       ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
         """
         Shell.Builder("dotnet").WithArguments("msbuild", "app.csproj", "-getProperty:Version").Build();
-        Shell.Builder("dotnet").WithArguments("nuget", "verify", "a.nupkg").Build();
+        Shell.Builder("dotnet").WithArguments("nuget", "push", "a.nupkg").Build();
         Shell.Builder("dotnet").WithArguments("format", "app.slnx", "--verify-no-changes").Build();
         """);
 
@@ -101,6 +101,29 @@ namespace ShellBuilderAnalyzer_
       diagnostics[0].GetMessage(CultureInfo.InvariantCulture).ShouldContain("DotNet.MsBuild()");
       diagnostics[1].GetMessage(CultureInfo.InvariantCulture).ShouldContain("DotNet.NuGet()");
       diagnostics[2].GetMessage(CultureInfo.InvariantCulture).ShouldContain("DotNet.Format()");
+    }
+
+    public static async Task RemovedBuilders_Should_RecommendGenericBuilder()
+    {
+      ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+        """
+        Shell.Builder("dotnet").WithArguments("workload", "list").Build();
+        Shell.Builder("dotnet").WithArguments("watch").Build();
+        Shell.Builder("dotnet").WithArguments("sln", "list").Build();
+        Shell.Builder("dotnet").WithArguments("solution", "list").Build();
+        Shell.Builder("dotnet").WithArguments("reference", "add").Build();
+        Shell.Builder("dotnet").WithArguments("list", "package").Build();
+        Shell.Builder("dotnet").WithArguments("remove", "package").Build();
+        """);
+
+      diagnostics.Length.ShouldBe(7);
+      diagnostics.ShouldAllBe(diagnostic => diagnostic.Id == "AMURU0002");
+      foreach (Diagnostic diagnostic in diagnostics)
+      {
+        string message = diagnostic.GetMessage(CultureInfo.InvariantCulture);
+        message.ShouldContain("DotNet.Builder()");
+        message.ShouldNotContain("DotNet.Tool()");
+      }
     }
 
     public static async Task ExecAndDll_Should_ReportTheSameGap()
@@ -121,7 +144,7 @@ namespace ShellBuilderAnalyzer_
     {
       ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
         """
-        Shell.Builder("dotnet").WithArguments("package", "update").Build();
+        Shell.Builder("dotnet").WithArguments("nuget", "verify").Build();
         Shell.Builder("dotnet").WithArguments("fixie").Build();
         """);
       diagnostics.Length.ShouldBe(2);

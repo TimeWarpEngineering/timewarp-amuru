@@ -22,7 +22,7 @@ string[] lines = output.GetLines();
 bool succeeded = output.Success;
 ```
 
-`RunAndCaptureAsync` is on the build, msbuild, clean, and pack builders, and on `DotNet.WithVersion()` / `WithListSdks()` / `WithInfo()` (`DotNetBuilder`). Test, Run, Publish, Restore, ListPackages, AddPackage, and RemovePackage expose `RunAsync` and `CaptureAsync` only.
+`RunAndCaptureAsync` is on the build, msbuild, clean, and pack builders, and on `DotNet.WithVersion()` / `WithListSdks()` / `WithInfo()` (`DotNetBuilder`). Test, Run, Publish, Restore, and AddPackage expose `RunAsync` and `CaptureAsync` only.
 
 ## Commands
 
@@ -193,26 +193,7 @@ await DotNet.Pack("MyLibrary.csproj")
 
 `WithArtifactsPath` adds `--artifacts-path`.
 
-### `DotNet.ListPackages()`
-
-Outdated and vulnerable listings are `Outdated()` and `Vulnerable()`, not `WithOutdated()` / `WithVulnerable()`. `ToListAsync()` returns stdout lines.
-
-```csharp
-string[] packages = await DotNet.ListPackages().ToListAsync();
-
-string[] outdated = await DotNet.ListPackages()
-  .WithProject("MyApp.csproj")
-  .Outdated()
-  .IncludeTransitive()
-  .ToListAsync();
-
-CommandOutput vulnerable = await DotNet.ListPackages()
-  .Vulnerable()
-  .WithFormat("json")
-  .CaptureAsync();
-```
-
-### `DotNet.AddPackage()` / `DotNet.RemovePackage()`
+### `DotNet.AddPackage()`
 
 ```csharp
 await DotNet.AddPackage("Newtonsoft.Json").RunAsync();
@@ -225,17 +206,11 @@ await DotNet.AddPackage("Microsoft.Extensions.Logging")
   .WithSource("https://api.nuget.org/v3/index.json")
   .WithNoRestore()
   .RunAsync();
-
-await DotNet.RemovePackage("Newtonsoft.Json").RunAsync();
-
-await DotNet.RemovePackage("Microsoft.Extensions.Logging")
-  .WithProject("MyApp.csproj")
-  .RunAsync();
 ```
 
 ### `DotNet.NuGet()`
 
-Sub-builders: `Push`, `Delete`, `Verify`, `Locals`, `Why`, `ListSources`, `AddSource`, `RemoveSource`, `UpdateSource`, `EnableSource`, and `DisableSource`. Push and delete pass API keys through the child environment (`NUGET_API_KEY` and, for push, `NUGET_SYMBOL_API_KEY`).
+Use `Push` and `Locals` for NuGet operations. Push passes API keys through the child environment (`NUGET_API_KEY` and `NUGET_SYMBOL_API_KEY`).
 
 ```csharp
 await DotNet.NuGet()
@@ -245,12 +220,6 @@ await DotNet.NuGet()
   .WithSkipDuplicate()
   .RunAsync();
 
-CommandOutput verified = await DotNet.NuGet()
-  .Verify("artifacts/packages/MyLibrary.1.0.0.nupkg")
-  .WithAll()
-  .WithCertificateFingerprint("3F9001EA83C560D712C24CF213C3D312CB3BFF51EE89435D3430BD06B5D0EECE")
-  .CaptureAsync();
-
 await DotNet.NuGet().Locals().Clear(NuGetCacheType.All).RunAsync();
 ```
 
@@ -258,9 +227,9 @@ await DotNet.NuGet().Locals().Clear(NuGetCacheType.All).RunAsync();
 
 `WithWorkingDirectory`, `WithEnvironmentVariable`, `WithNoValidation`, and `WithZeroExitCodeValidation` exist on every builder in this reference.
 
-`WithProperty` exists on Build, Clean, Restore, Run, Test, Publish, and Pack. It does not exist on ListPackages, AddPackage, RemovePackage, or Watch.
+`WithProperty` exists on Build, Clean, Restore, Run, Test, Publish, and Pack.
 
-`WithTerminalLogger` emits one argument, `--tl:<mode>`, on build, restore, run, test, publish, and pack. `dotnet pack` has no framework switch. `dotnet test` data collection is `WithCollect(dataCollector)`. `dotnet dev-certs https` export is `WithExport().WithExportPath(path)` and emits `--export-path`. `dotnet nuget why` takes the project as a positional argument. `dotnet nuget delete` uses `WithNonInteractive()` and has no config-file option. `dotnet run` rejects `WithProject` together with `WithFile`.
+`WithTerminalLogger` emits one argument, `--tl:<mode>`, on build, restore, run, test, publish, and pack. `dotnet pack` has no framework switch. `dotnet test` data collection is `WithCollect(dataCollector)`. `dotnet dev-certs https` export is `WithExport().WithExportPath(path)` and emits `--export-path`. `dotnet run` rejects `WithProject` together with `WithFile`.
 
 ```csharp
 await DotNet.Build()
@@ -273,9 +242,9 @@ await DotNet.Build()
 
 `WithNoValidation()` is the default made explicit. `WithZeroExitCodeValidation()` opts into throwing when the exit code is not zero.
 
-A sub-builder (`DotNet.Sln().List()`, `DotNet.DevCerts().Https()`, `DotNet.Tool().Install(...)`, and similar) copies the parent's options when it is created. Set validation on the parent before creating the sub-builder, or on the sub-builder itself.
+A sub-builder (`DotNet.DevCerts().Https()`, `DotNet.Tool().Install(...)`, and similar) copies the parent's options when it is created. Set validation on the parent before creating the sub-builder, or on the sub-builder itself.
 
-`DotNet.ListPackages()` takes a NuGet config file with `WithConfigFile`. `DotNet.Watch()` takes a target framework with `WithFramework`.
+For commands without a typed builder, use `DotNet.Builder().WithArguments("watch")`.
 
 Query helpers on `DotNet`:
 
@@ -307,8 +276,8 @@ A command that never ran reports `CommandResult.NeverRanExitCode` (`-1`).
 Builders do not pipe directly. `Build()` returns a `CommandResult`, which does.
 
 ```csharp
-CommandOutput filtered = await DotNet.ListPackages()
-  .Outdated()
+CommandOutput filtered = await DotNet.Builder()
+  .WithArguments("list", "package", "--outdated")
   .Build()
   .Pipe("grep", "Microsoft")
   .CaptureAsync();
@@ -332,8 +301,5 @@ Option meanings match the `dotnet` CLI:
 - [dotnet restore](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-restore)
 - [dotnet publish](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-publish)
 - [dotnet pack](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-pack)
-- [dotnet list package](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-list-package)
 - [dotnet add package](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-add-package)
-- [dotnet remove package](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-remove-package)
 - [dotnet nuget push](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-nuget-push)
-- [dotnet nuget verify](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-nuget-verify)

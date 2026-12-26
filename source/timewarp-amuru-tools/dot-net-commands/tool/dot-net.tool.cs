@@ -3,7 +3,7 @@
 #endregion
 
 #region Design
-// This builder does not assemble arguments. Install, uninstall, update, list, run, search, and restore
+// This builder does not assemble arguments. Install, uninstall, run, and restore
 // each return a dedicated builder that copies CommandOptions.
 #endregion
 
@@ -55,24 +55,9 @@ public class DotNetToolBuilder
     return new DotNetToolUninstallBuilder(packageId, CommandOptions);
   }
 
-  public DotNetToolUpdateBuilder Update(string packageId)
-  {
-    return new DotNetToolUpdateBuilder(packageId, CommandOptions);
-  }
-
-  public DotNetToolListBuilder List()
-  {
-    return new DotNetToolListBuilder(CommandOptions);
-  }
-
   public DotNetToolRunBuilder Run(string commandName)
   {
     return new DotNetToolRunBuilder(commandName, CommandOptions);
-  }
-
-  public DotNetToolSearchBuilder Search(string searchTerm)
-  {
-    return new DotNetToolSearchBuilder(searchTerm, CommandOptions);
   }
 
   public DotNetToolRestoreBuilder Restore()

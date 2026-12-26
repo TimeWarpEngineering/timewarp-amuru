@@ -6,6 +6,8 @@
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T06:42:47Z
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T06:47:31Z
 - Conflict: verify found origin/master (dde0c4dc0) conflicting in overview.md; implement merges that commit and resolves (try 1 of 2) — 2026-12-26T06:42:51Z
+- Implement oracle: implement-fix-3 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T06:52:26Z
+- Conflict: ci found origin/master (a38636eba) conflicting in source/timewarp-amuru-tools/public-api/PublicAPI.Unshipped.txt; implement merges that commit and resolves (try 2 of 2) — 2026-12-26T06:49:24Z
 
 ## Goal (implementer restatement)
 
@@ -21,6 +23,7 @@
 
 - Round 1: Blocked — open M1, M2, M3, M4
 - Round 2: Done
+- Round 3: Done
 ## Notes
 
 Task 173's decision 2 answers the T12 question about partial builders. Before removal, a search across 37 org master/main checkouts and linked worktrees found no external C# callers of the removed APIs. The separate timewarp-software copy of the Amuru skill still has old examples.
@@ -60,8 +63,19 @@ Merged origin/master at dde0c4dc0 into task 185. Task 183 retired the root overv
 
 ### Review disposition
 
-Clean after 2 rounds (effort 3, general reviewer). Round 2 reviewed 9c3c8a73 and raised no new findings.
+Clean after 3 rounds (effort 3, general reviewer). Round 2 reviewed 9c3c8a73. Round 3 reviewed the origin/master merge (7209c426) at ab777992. Neither raised new findings.
 
 - Final counts: 0 open, 4 fixed (M1 and M2 suggestions, M3 and M4 nits), 0 wontfix.
 - The full `./bin/dev test` run is not recorded here, so CI covers it.
-- Files: `review/review-framework.md`, `review/round-1/` and `review/round-2/`.
+- Files: `review/review-framework.md`, `review/round-1/`, `review/round-2/` and `review/round-3/`.
+
+### CI conflict fix (round 3)
+
+Merged origin/master (3c1ea695) into task 185. Smoke check the Tools unshipped API against both parents. Expect their exact union with no duplicates. All 722 lines matched, preserving the DotNet removals and both Gh.Command API additions.
+
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/typed-builder-table.cs` passed 8 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed 20 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.telemetry.cs` passed 14 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.cli-smoke.cs` passed 12 tests.
+- `ganda repo audit --fix` passed all 45 checks with zero warnings.

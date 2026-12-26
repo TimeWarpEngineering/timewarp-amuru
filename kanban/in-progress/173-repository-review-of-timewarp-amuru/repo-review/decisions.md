@@ -44,7 +44,7 @@ Steven's answers and decisions on this review, from 2026-12-25. A recommendation
 | T13 | Filed as task 186 | 2026-12-26 |
 | T14 | Filed as task 187 | 2026-12-26 |
 | T15 | Filed as task 188 | 2026-12-26 |
-| T16 | Filed as TimeWarpEngineering/timewarp-ganda#938 | 2026-12-26 |
+| T16 | Filed as TimeWarpEngineering/timewarp-ganda#938. Changed on 2026-12-26: the service moves into ganda, because the check in `TimeWarp.Nuru.DevCli` has no git tag check | 2026-12-26 |
 | T17 | Filed as task 189 | 2026-12-26 |
 | T18 | Filed as task 190 | 2026-12-26 |
 | T19 | Filed as task 191 | 2026-12-26 |
