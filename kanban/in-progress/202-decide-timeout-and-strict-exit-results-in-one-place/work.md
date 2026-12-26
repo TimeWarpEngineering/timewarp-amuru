@@ -29,6 +29,8 @@ A pipeline now uses the final command's validation when recovering an exit durin
 
 Round 1 fixes covered M2 in the pipeline reference and M3 in the test record below. I also addressed M1 because the repeated TTY test reproduced the race. Sixty iterations exceeded the 20-second test budget. Five exposed a missed timeout when tracking only SIGINT. Both timeout callbacks now record a running child before signaling it.
 
+Review disposition: clean after two rounds (effort 1, general). M1 (nit), M2 and M3 (suggestions) are fixed. No findings are open or wontfix. The rounds are in `review/round-1/` and `review/round-2/`.
+
 ### How to validate
 
 - Smoke — on Linux or macOS with Python 3 and sleep, run the following commands in order.
@@ -44,3 +46,4 @@ Round 1 fixes covered M2 in the pipeline reference and M3 in the test record bel
 ## Review
 
 - Round 1: Blocked — open M2, M3
+- Round 2: Done
