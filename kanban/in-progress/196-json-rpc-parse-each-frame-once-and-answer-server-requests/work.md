@@ -16,6 +16,7 @@ JSON-RPC: parse each frame once and answer server requests
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 26f573a4-b93c-4881-bd14-366b796047a0, max-turns 120, artifacts verdict.json — 2026-12-26T06:00:36Z
 
 - 2026-12-26. Addressed M1–M3. The first test run loaded stale assemblies. Moved aside the three runfile caches for this checkout and reran serially. The initial glob also tried json-rpc-session-machine.fake-seam.cs, a shared helper without a standalone entry point. It compiled through the machine tests.
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T06:04:31Z
 
 ## Spec corrections
 
