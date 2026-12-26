@@ -18,6 +18,7 @@
 
 - Round 1: Blocked — open M1, M2
 - Round 2: Done
+- Round 3: Done
 ## Notes
 
 Read task 173 decisions, T14, disposition and boundary findings against the claimed source. Saved SigNoz queries were unavailable, so `gh.elapsed_ms` stays. CA1822 rejects constant-only instance methods. The round 1 fix replaces shared instances and per-command fields with one Verb field per group (M1). The root README now shows the general entry and explains when gh.repo is omitted (M2). Like DotNet.Builder, Gh.Command has no fixed analyzer verb. The telemetry fixture checks direct children because the walk can supply one trace for multiple tests.
@@ -43,3 +44,4 @@ Read task 173 decisions, T14, disposition and boundary findings against the clai
 
 - Round 1 (effort 2, roster `general`, reviewed 495f93ad): 0 bugs, 2 suggestions open (M1, M2), 0 fixed, 0 wontfix. Sent to a fix pass. Findings are in `review/round-1/`.
 - Round 2 (effort 2, roster `general`, reviewed cab59388): 0 open, 2 suggestions fixed (M1, M2), 0 wontfix, no new findings. Disposition: `clean`. Findings are in `review/round-2/`, the budget is in `review/review-framework.md`.
+- Round 3 (roster `general`, reviewed 12f6cc5f): the delta is the merge of master, which had no conflicts and left this task's patch outside the kanban folder unchanged. 0 open, 2 suggestions fixed (M1, M2), 0 wontfix, no new findings. Disposition: `clean`. Findings are in `review/round-3/`.
