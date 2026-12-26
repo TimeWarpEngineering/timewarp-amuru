@@ -1,6 +1,7 @@
 ## Session
 2026-12-26 · Task 195 · Codex implementer · uncapped
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T05:54:46Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 8cb111d6-6159-4924-9196-d153678300c6, max-turns 200, artifacts verdict.json — 2026-12-26T05:57:55Z
 
 ## Goal (implementer restatement)
 
@@ -11,6 +12,10 @@ Collect output lines in one place and delete unused core code
 - **RR-docs-09:** Delete `cliwrap-exit-code-tests/` and record the real cause. Delete the folder (9 files, 615 lines). Add one line to the Design of `command-result.cs`: every mode connects stdout and stderr, because CliWrap makes a child fail when its output is not connected. The Design does not say this today, so a later cleanup could remove a pipe that looks unused.
 - **RR-core-08:** A failed directory restore skips the script's `onExit`. Give the restore and the `onExit` call separate `try` blocks.
 - **RR-core-10:** A relative path override breaks when the current directory changes. Store `Path.GetFullPath(path)`.
+
+## Review
+
+- Round 1: Blocked — open M1, M2, M3
 
 ## Notes
 
