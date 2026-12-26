@@ -34,8 +34,7 @@ internal static class DotNetBuildTelemetry
   internal static void Tag
   (
     string command,
-    string? configuration,
-    IReadOnlyDictionary<string, string> properties,
+    DotNetArguments dotNetArguments,
     string? project,
     string? workingDirectory
   )
@@ -46,10 +45,10 @@ internal static class DotNetBuildTelemetry
       return;
     }
 
-    string? resolvedConfiguration = ResolveConfiguration(configuration, properties);
+    string? resolvedConfiguration = ResolveConfiguration(dotNetArguments);
     bool publishAot =
       string.Equals(command, "publish", StringComparison.Ordinal)
-      && IsAotPublish(properties, project, workingDirectory);
+      && IsAotPublish(dotNetArguments, project, workingDirectory);
 
     const string EventName = "dotnet.build";
     bool multiple = activity.Events.Any(activityEvent => activityEvent.Name == EventName);
@@ -66,20 +65,21 @@ internal static class DotNetBuildTelemetry
     activity.SetTag(PublishAotTag, multiple ? null : publishAot);
   }
 
-  private static string? ResolveConfiguration(string? configuration, IReadOnlyDictionary<string, string> properties)
+  private static string? ResolveConfiguration(DotNetArguments dotNetArguments)
   {
+    string? configuration = dotNetArguments.Get("--configuration");
     if (!string.IsNullOrWhiteSpace(configuration))
     {
       return configuration;
     }
 
-    string? propertyValue = FindProperty(properties, ConfigurationProperty);
+    string? propertyValue = dotNetArguments.Property(ConfigurationProperty);
     return string.IsNullOrWhiteSpace(propertyValue) ? null : propertyValue;
   }
 
-  private static bool IsAotPublish(IReadOnlyDictionary<string, string> properties, string? project, string? workingDirectory)
+  private static bool IsAotPublish(DotNetArguments dotNetArguments, string? project, string? workingDirectory)
   {
-    string? propertyValue = FindProperty(properties, PublishAotProperty);
+    string? propertyValue = dotNetArguments.Property(PublishAotProperty);
     if (propertyValue is not null)
     {
       return bool.TryParse(propertyValue.Trim(), out bool explicitValue) && explicitValue;
@@ -103,19 +103,6 @@ internal static class DotNetBuildTelemetry
     }
 
     return false;
-  }
-
-  private static string? FindProperty(IReadOnlyDictionary<string, string> properties, string name)
-  {
-    foreach (KeyValuePair<string, string> propertyKeyValuePair in properties)
-    {
-      if (string.Equals(propertyKeyValuePair.Key, name, StringComparison.OrdinalIgnoreCase))
-      {
-        return propertyKeyValuePair.Value;
-      }
-    }
-
-    return null;
   }
 
   private static string ResolvePath(string project, string? workingDirectory)

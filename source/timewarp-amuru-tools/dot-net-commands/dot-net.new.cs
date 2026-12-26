@@ -24,15 +24,8 @@ public static partial class DotNet
 
 public class DotNetNewBuilder : CommandBuilder<DotNetNewBuilder>
 {
+  private readonly DotNetArguments DotNetArguments = new();
   private readonly string? TemplateName;
-  private string? Output;
-  private string? Name;
-  private string? Project;
-  private string? Verbosity;
-  private bool DryRun;
-  private bool Force;
-  private bool NoUpdateCheck;
-  private bool Diagnostics;
   private List<string> TemplateArgs = new();
 
   public DotNetNewBuilder(string? templateName = null)
@@ -40,53 +33,21 @@ public class DotNetNewBuilder : CommandBuilder<DotNetNewBuilder>
     TemplateName = templateName;
   }
 
-  public DotNetNewBuilder WithOutput(string output)
-  {
-    Output = output;
-    return this;
-  }
+  public DotNetNewBuilder WithOutput(string output) => DotNetArguments.Set(this, "--output", output);
 
-  public DotNetNewBuilder WithName(string name)
-  {
-    Name = name;
-    return this;
-  }
+  public DotNetNewBuilder WithName(string name) => DotNetArguments.Set(this, "--name", name);
 
-  public DotNetNewBuilder WithProject(string project)
-  {
-    Project = project;
-    return this;
-  }
+  public DotNetNewBuilder WithProject(string project) => DotNetArguments.Set(this, "--project", project);
 
-  public DotNetNewBuilder WithVerbosity(string verbosity)
-  {
-    Verbosity = verbosity;
-    return this;
-  }
+  public DotNetNewBuilder WithVerbosity(string verbosity) => DotNetArguments.Set(this, "--verbosity", verbosity);
 
-  public DotNetNewBuilder WithDryRun()
-  {
-    DryRun = true;
-    return this;
-  }
+  public DotNetNewBuilder WithDryRun() => DotNetArguments.Flag(this, "--dry-run");
 
-  public DotNetNewBuilder WithForce()
-  {
-    Force = true;
-    return this;
-  }
+  public DotNetNewBuilder WithForce() => DotNetArguments.Flag(this, "--force");
 
-  public DotNetNewBuilder WithNoUpdateCheck()
-  {
-    NoUpdateCheck = true;
-    return this;
-  }
+  public DotNetNewBuilder WithNoUpdateCheck() => DotNetArguments.Flag(this, "--no-update-check");
 
-  public DotNetNewBuilder WithDiagnostics()
-  {
-    Diagnostics = true;
-    return this;
-  }
+  public DotNetNewBuilder WithDiagnostics() => DotNetArguments.Flag(this, "--diagnostics");
 
   public DotNetNewBuilder WithTemplateArg(string templateArg)
   {
@@ -125,52 +86,7 @@ public class DotNetNewBuilder : CommandBuilder<DotNetNewBuilder>
     }
 
     arguments.AddRange(TemplateArgs);
-
-    if (!string.IsNullOrWhiteSpace(Output))
-    {
-      arguments.Add("--output");
-      arguments.Add(Output);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Name))
-    {
-      arguments.Add("--name");
-      arguments.Add(Name);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Project))
-    {
-      arguments.Add("--project");
-      arguments.Add(Project);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Verbosity))
-    {
-      arguments.Add("--verbosity");
-      arguments.Add(Verbosity);
-    }
-
-    if (DryRun)
-    {
-      arguments.Add("--dry-run");
-    }
-
-    if (Force)
-    {
-      arguments.Add("--force");
-    }
-
-    if (NoUpdateCheck)
-    {
-      arguments.Add("--no-update-check");
-    }
-
-    if (Diagnostics)
-    {
-      arguments.Add("--diagnostics");
-    }
-
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
+    return Shell.Run("dotnet", DotNetArguments.Build(arguments), CommandOptions, StandardInput);
   }
 }
 

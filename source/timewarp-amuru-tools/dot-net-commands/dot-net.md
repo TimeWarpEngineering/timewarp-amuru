@@ -234,9 +234,13 @@ Every executable dotnet builder inherits these methods from `CommandBuilder<TBui
 
 NuGet Push also has `WithTimeout(int)` for the CLI's `--timeout` flag in seconds. Use `WithTimeout(TimeSpan)` to limit the lifetime of the process.
 
-`WithProperty` exists on Build, Clean, Restore, Run, Test, Publish, and Pack.
+Builders emit positional arguments first, then typed options in call order. Setting a flag twice emits it once. Setting a value or a named property again replaces it in place. Repeatable options such as sources keep every value.
 
-`WithTerminalLogger` emits one argument, `--tl:<mode>`, on build, restore, run, test, publish, and pack. `dotnet pack` has no framework switch. `dotnet test` data collection is `WithCollect(dataCollector)`. `dotnet dev-certs https` export is `WithExport().WithExportPath(path)` and emits `--export-path`. `dotnet run` rejects `WithProject` together with `WithFile`.
+`WithProperty("DefineConstants", "A;B")` emits `--property:DefineConstants=A%3BB` or, for MSBuild, `-p:DefineConstants=A%3BB`. The same escaping applies to `WithProperties`. An existing `%3B` stays unchanged.
+
+Each `WithArguments` call appends tokens, including empty strings. A null array throws `ArgumentNullException`. Run and Tool Run put one `--` before the forwarded arguments. Test and the raw builder pass them through without a separator.
+
+`WithTerminalLogger` emits one argument, `--tl:<mode>`, where available. `dotnet pack` has no framework switch. `dotnet test` data collection is `WithCollect(dataCollector)`. `dotnet dev-certs https` export is `WithExport().WithExportPath(path)` and emits `--export-path`. `dotnet run` rejects `WithProject` together with `WithFile`.
 
 ```csharp
 await DotNet.Build()

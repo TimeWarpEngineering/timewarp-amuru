@@ -25,6 +25,25 @@ namespace DotNet_
     [ModuleInitializer]
     internal static void Register() => RegisterTests<Build_Given_>();
 
+    public static async Task RepeatedOptions_Should_ReplaceInPlaceAndEscapeSemicolonsOnce()
+    {
+      string command = DotNet.Build()
+        .WithConfiguration("Debug")
+        .WithNoLogo()
+        .WithProperty("DefineConstants", "OLD")
+        .WithConfiguration("Release")
+        .WithProject("app.csproj")
+        .WithNoLogo()
+        .WithProperties(new Dictionary<string, string> { ["DefineConstants"] = "A;B%3BC" })
+        .Build()
+        .ToCommandString();
+
+      command.ShouldBe("dotnet build app.csproj --configuration Release --nologo --property:DefineConstants=A%3BB%3BC");
+      DotNet.MsBuild().WithProperty("Foo", "A;B=1").Build().ToCommandString().ShouldBe("dotnet msbuild -p:Foo=A%3BB=1");
+
+      await Task.CompletedTask;
+    }
+
     public static async Task NoOptions_Should_BuildBasicCommand()
     {
       string command = DotNet.Build()
@@ -59,7 +78,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet build test.csproj --configuration Debug --framework net11.0 --output bin/Debug --no-restore");
+      command.ShouldBe("dotnet build test.csproj --configuration Debug --framework net11.0 --no-restore --output bin/Debug");
 
       await Task.CompletedTask;
     }
@@ -79,7 +98,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet build test.csproj --configuration Release --arch x64 --os linux --verbosity minimal --no-restore --no-dependencies --no-incremental --property:Platform=AnyCPU");
+      command.ShouldBe("dotnet build test.csproj --configuration Release --arch x64 --os linux --no-restore --no-dependencies --no-incremental --verbosity minimal --property:Platform=AnyCPU");
 
       await Task.CompletedTask;
     }
@@ -165,7 +184,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet build entry.cs --artifacts-path artifacts/owned --verbosity minimal --nologo");
+      command.ShouldBe("dotnet build entry.cs --artifacts-path artifacts/owned --nologo --verbosity minimal");
 
       await Task.CompletedTask;
     }

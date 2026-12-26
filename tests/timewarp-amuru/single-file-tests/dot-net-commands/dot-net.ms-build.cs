@@ -98,7 +98,7 @@ namespace DotNet_
       await Task.CompletedTask;
     }
 
-    public static async Task AllOptions_Should_BuildCompleteCommandInFixedOrder()
+    public static async Task AllOptions_Should_BuildCompleteCommandInCallOrder()
     {
       string command = DotNet.MsBuild()
         .WithNoLogo()
@@ -111,7 +111,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet msbuild app.csproj -t:Publish -p:Configuration=Release -verbosity:minimal -restore -nologo -bl:artifacts/build.binlog");
+      command.ShouldBe("dotnet msbuild app.csproj -nologo -bl:artifacts/build.binlog -restore -verbosity:minimal -p:Configuration=Release -t:Publish");
 
       await Task.CompletedTask;
     }
@@ -125,7 +125,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet msbuild app.csproj -getProperty:IsPackable,PackageId -nologo -nodeReuse:false");
+      command.ShouldBe("dotnet msbuild app.csproj -nologo -nodeReuse:false -getProperty:IsPackable,PackageId");
 
       await Task.CompletedTask;
     }

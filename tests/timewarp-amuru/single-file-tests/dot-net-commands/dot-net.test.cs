@@ -60,7 +60,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet test test.csproj --configuration Debug --framework net11.0 --filter Category=Unit --logger console --no-restore");
+      command.ShouldBe("dotnet test test.csproj --configuration Debug --framework net11.0 --no-restore --filter Category=Unit --logger console");
 
       await Task.CompletedTask;
     }
@@ -85,7 +85,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet test test.csproj --configuration Release --arch x64 --os linux --verbosity minimal --filter TestCategory=Integration --results-directory TestResults --logger trx --logger html --no-restore --no-build --blame --collect \"XPlat Code Coverage\" --property:Platform=AnyCPU");
+      command.ShouldBe("dotnet test test.csproj --configuration Release --arch x64 --os linux --no-restore --no-build --verbosity minimal --filter TestCategory=Integration --logger trx --logger html --blame --collect \"XPlat Code Coverage\" --results-directory TestResults --property:Platform=AnyCPU");
 
       await Task.CompletedTask;
     }
@@ -111,7 +111,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet test test.csproj --settings test.runsettings --nologo");
+      command.ShouldBe("dotnet test test.csproj --nologo --settings test.runsettings");
 
       await Task.CompletedTask;
     }
@@ -163,25 +163,26 @@ namespace DotNet_
       await Task.CompletedTask;
     }
 
-    public static async Task WithArgumentsNull_Should_LeaveTheCommandUnchanged()
+    public static async Task WithArgumentsNull_Should_Throw()
     {
-      string command = DotNet.Test()
-        .WithArguments(null)
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe("dotnet test");
+      Should.Throw<ArgumentNullException>(() => DotNet.Test().WithArguments(null!));
+      Should.Throw<ArgumentNullException>(() => DotNet.Run().WithArguments(null!));
+      Should.Throw<ArgumentNullException>(() => DotNet.Builder().WithArguments(null!));
+      Should.Throw<ArgumentNullException>(() => DotNet.Tool().Run("tool").WithArguments(null!));
 
       await Task.CompletedTask;
     }
 
-    public static async Task WithArgumentsBlank_Should_Throw()
+    public static async Task WithArguments_Should_PreserveEmptyTokensAcrossCalls()
     {
-      DotNetTestBuilder dotNetTestBuilder = DotNet.Test();
-
-      Should.Throw<ArgumentException>(() => dotNetTestBuilder.WithArguments(""));
-      Should.Throw<ArgumentException>(() => dotNetTestBuilder.WithArguments(" "));
-      Should.Throw<ArgumentException>(() => dotNetTestBuilder.WithArguments("--coverage", ""));
+      DotNet.Test().WithArguments("a").WithArguments("", " ").Build().ToCommandString()
+        .ShouldBe("dotnet test a \"\" \" \"");
+      DotNet.Run().WithArguments("a").WithNoBuild().WithArguments("").Build().ToCommandString()
+        .ShouldBe("dotnet run --no-build -- a \"\"");
+      DotNet.Builder().WithArguments("a").WithArguments("").Build().ToCommandString()
+        .ShouldBe("dotnet a \"\"");
+      DotNet.Tool().Run("tool").WithArguments("a").WithArguments("").Build().ToCommandString()
+        .ShouldBe("dotnet tool run tool -- a \"\"");
 
       await Task.CompletedTask;
     }

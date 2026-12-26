@@ -83,7 +83,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet add test.csproj package Newtonsoft.Json --version 13.0.3 --package-directory ./packages --source https://api.nuget.org/v3/index.json --prerelease");
+      command.ShouldBe("dotnet add test.csproj package Newtonsoft.Json --version 13.0.3 --prerelease --source https://api.nuget.org/v3/index.json --package-directory ./packages");
 
       await Task.CompletedTask;
     }
@@ -114,7 +114,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet add test.csproj package TestPackage --framework net11.0 --source https://api.nuget.org/v3/index.json --source https://my-private-feed.com/v3/index.json --no-restore");
+      command.ShouldBe("dotnet add test.csproj package TestPackage --source https://api.nuget.org/v3/index.json --source https://my-private-feed.com/v3/index.json --framework net11.0 --no-restore");
 
       await Task.CompletedTask;
     }

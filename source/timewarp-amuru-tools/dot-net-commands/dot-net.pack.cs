@@ -24,25 +24,8 @@ public static partial class DotNet
 
 public class DotNetPackBuilder : CommandBuilder<DotNetPackBuilder>
 {
+  private readonly DotNetArguments DotNetArguments = new();
   private string? Project;
-  private string? Configuration;
-  private string? Runtime;
-  private string? OutputPath;
-  private string? ArtifactsPath;
-  private string? Verbosity;
-  private string? TerminalLogger;
-  private string? VersionSuffix;
-  private bool NoRestore;
-  private bool NoBuild;
-  private bool NoDependencies;
-  private bool NoLogo;
-  private bool IncludesSymbols;
-  private bool IncludesSource;
-  private bool Force;
-  private bool Interactive;
-  private bool Serviceable;
-  private readonly List<string> Sources = [];
-  private readonly Dictionary<string, string> Properties = [];
 
   public DotNetPackBuilder WithProject(string project)
   {
@@ -50,114 +33,45 @@ public class DotNetPackBuilder : CommandBuilder<DotNetPackBuilder>
     return this;
   }
 
-  public DotNetPackBuilder WithConfiguration(string configuration)
-  {
-    Configuration = configuration;
-    return this;
-  }
+  public DotNetPackBuilder WithConfiguration(string configuration) => DotNetArguments.Set(this, "--configuration", configuration);
 
-  public DotNetPackBuilder WithRuntime(string runtime)
-  {
-    Runtime = runtime;
-    return this;
-  }
+  public DotNetPackBuilder WithRuntime(string runtime) => DotNetArguments.Set(this, "--runtime", runtime);
 
-  public DotNetPackBuilder WithOutput(string outputPath)
-  {
-    OutputPath = outputPath;
-    return this;
-  }
+  public DotNetPackBuilder WithOutput(string outputPath) => DotNetArguments.Set(this, "--output", outputPath);
 
   public DotNetPackBuilder WithArtifactsPath(string artifactsPath)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(artifactsPath);
-    ArtifactsPath = artifactsPath;
-    return this;
+    return DotNetArguments.Set(this, "--artifacts-path", artifactsPath);
   }
 
-  public DotNetPackBuilder WithVerbosity(string verbosity)
-  {
-    Verbosity = verbosity;
-    return this;
-  }
+  public DotNetPackBuilder WithVerbosity(string verbosity) => DotNetArguments.Set(this, "--verbosity", verbosity);
 
-  public DotNetPackBuilder WithTerminalLogger(string mode)
-  {
-    TerminalLogger = mode;
-    return this;
-  }
+  public DotNetPackBuilder WithTerminalLogger(string mode) => DotNetArguments.Set(this, "--tl:", mode);
 
-  public DotNetPackBuilder WithVersionSuffix(string suffix)
-  {
-    VersionSuffix = suffix;
-    return this;
-  }
+  public DotNetPackBuilder WithVersionSuffix(string suffix) => DotNetArguments.Set(this, "--version-suffix", suffix);
 
-  public DotNetPackBuilder WithNoRestore()
-  {
-    NoRestore = true;
-    return this;
-  }
+  public DotNetPackBuilder WithNoRestore() => DotNetArguments.Flag(this, "--no-restore");
 
-  public DotNetPackBuilder WithNoBuild()
-  {
-    NoBuild = true;
-    return this;
-  }
+  public DotNetPackBuilder WithNoBuild() => DotNetArguments.Flag(this, "--no-build");
 
-  public DotNetPackBuilder WithNoDependencies()
-  {
-    NoDependencies = true;
-    return this;
-  }
+  public DotNetPackBuilder WithNoDependencies() => DotNetArguments.Flag(this, "--no-dependencies");
 
-  public DotNetPackBuilder WithNoLogo()
-  {
-    NoLogo = true;
-    return this;
-  }
+  public DotNetPackBuilder WithNoLogo() => DotNetArguments.Flag(this, "--nologo");
 
-  public DotNetPackBuilder IncludeSymbols()
-  {
-    IncludesSymbols = true;
-    return this;
-  }
+  public DotNetPackBuilder IncludeSymbols() => DotNetArguments.Flag(this, "--include-symbols");
 
-  public DotNetPackBuilder IncludeSource()
-  {
-    IncludesSource = true;
-    return this;
-  }
+  public DotNetPackBuilder IncludeSource() => DotNetArguments.Flag(this, "--include-source");
 
-  public DotNetPackBuilder WithForce()
-  {
-    Force = true;
-    return this;
-  }
+  public DotNetPackBuilder WithForce() => DotNetArguments.Flag(this, "--force");
 
-  public DotNetPackBuilder WithInteractive()
-  {
-    Interactive = true;
-    return this;
-  }
+  public DotNetPackBuilder WithInteractive() => DotNetArguments.Flag(this, "--interactive");
 
-  public DotNetPackBuilder WithServiceable()
-  {
-    Serviceable = true;
-    return this;
-  }
+  public DotNetPackBuilder WithServiceable() => DotNetArguments.Flag(this, "--serviceable");
 
-  public DotNetPackBuilder WithSource(string source)
-  {
-    Sources.Add(source);
-    return this;
-  }
+  public DotNetPackBuilder WithSource(string source) => DotNetArguments.Add(this, "--source", source);
 
-  public DotNetPackBuilder WithProperty(string name, string value)
-  {
-    Properties[name] = value;
-    return this;
-  }
+  public DotNetPackBuilder WithProperty(string name, string value) => DotNetArguments.SetProperty(this, name, value);
 
   public override CommandResult Build()
   {
@@ -168,104 +82,7 @@ public class DotNetPackBuilder : CommandBuilder<DotNetPackBuilder>
       arguments.Add(Project);
     }
 
-    if (!string.IsNullOrWhiteSpace(Configuration))
-    {
-      arguments.Add("--configuration");
-      arguments.Add(Configuration);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Runtime))
-    {
-      arguments.Add("--runtime");
-      arguments.Add(Runtime);
-    }
-
-    if (!string.IsNullOrWhiteSpace(OutputPath))
-    {
-      arguments.Add("--output");
-      arguments.Add(OutputPath);
-    }
-
-    if (!string.IsNullOrWhiteSpace(ArtifactsPath))
-    {
-      arguments.Add("--artifacts-path");
-      arguments.Add(ArtifactsPath);
-    }
-
-    if (!string.IsNullOrWhiteSpace(Verbosity))
-    {
-      arguments.Add("--verbosity");
-      arguments.Add(Verbosity);
-    }
-
-    if (!string.IsNullOrWhiteSpace(TerminalLogger))
-    {
-      arguments.Add($"--tl:{TerminalLogger}");
-    }
-
-    if (!string.IsNullOrWhiteSpace(VersionSuffix))
-    {
-      arguments.Add("--version-suffix");
-      arguments.Add(VersionSuffix);
-    }
-
-    foreach (string source in Sources)
-    {
-      arguments.Add("--source");
-      arguments.Add(source);
-    }
-
-    if (NoRestore)
-    {
-      arguments.Add("--no-restore");
-    }
-
-    if (NoBuild)
-    {
-      arguments.Add("--no-build");
-    }
-
-    if (NoDependencies)
-    {
-      arguments.Add("--no-dependencies");
-    }
-
-    if (NoLogo)
-    {
-      arguments.Add("--nologo");
-    }
-
-    if (IncludesSymbols)
-    {
-      arguments.Add("--include-symbols");
-    }
-
-    if (IncludesSource)
-    {
-      arguments.Add("--include-source");
-    }
-
-    if (Force)
-    {
-      arguments.Add("--force");
-    }
-
-    if (Interactive)
-    {
-      arguments.Add("--interactive");
-    }
-
-    if (Serviceable)
-    {
-      arguments.Add("--serviceable");
-    }
-
-    foreach (KeyValuePair<string, string> propertyKeyValuePair in Properties)
-    {
-      arguments.Add($"--property:{propertyKeyValuePair.Key}={propertyKeyValuePair.Value}");
-    }
-
-    DotNetBuildTelemetry.Tag("pack", Configuration, Properties, Project, CommandOptions.WorkingDirectory);
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
+    DotNetBuildTelemetry.Tag("pack", DotNetArguments, Project, CommandOptions.WorkingDirectory);
+    return Shell.Run("dotnet", DotNetArguments.Build(arguments), CommandOptions, StandardInput);
   }
 }

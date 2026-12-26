@@ -11,11 +11,8 @@ namespace TimeWarp.Amuru;
 
 public class DotNetToolUninstallBuilder : CommandBuilder<DotNetToolUninstallBuilder>
 {
+  private readonly DotNetArguments DotNetArguments = new();
   private readonly string PackageId;
-  private bool IsGlobal;
-  private bool IsLocal;
-  private string? ToolPath;
-  private string? ToolManifest;
 
   public DotNetToolUninstallBuilder(string packageId, [TypeStemIdentifier("Shipped public API name")] CommandOptions options)
   {
@@ -23,58 +20,16 @@ public class DotNetToolUninstallBuilder : CommandBuilder<DotNetToolUninstallBuil
     CommandOptions = options;
   }
 
-  public DotNetToolUninstallBuilder Global()
-  {
-    IsGlobal = true;
-    IsLocal = false;
-    return this;
-  }
+  public DotNetToolUninstallBuilder Global() => DotNetArguments.Flag(this, "--global", "scope");
 
-  public DotNetToolUninstallBuilder Local()
-  {
-    IsLocal = true;
-    IsGlobal = false;
-    return this;
-  }
+  public DotNetToolUninstallBuilder Local() => DotNetArguments.Flag(this, "--local", "scope");
 
-  public DotNetToolUninstallBuilder WithToolPath(string toolPath)
-  {
-    ToolPath = toolPath;
-    return this;
-  }
+  public DotNetToolUninstallBuilder WithToolPath(string toolPath) => DotNetArguments.Set(this, "--tool-path", toolPath);
 
-  public DotNetToolUninstallBuilder WithToolManifest(string toolManifest)
-  {
-    ToolManifest = toolManifest;
-    return this;
-  }
+  public DotNetToolUninstallBuilder WithToolManifest(string toolManifest) => DotNetArguments.Set(this, "--tool-manifest", toolManifest);
 
   public override CommandResult Build()
   {
-    List<string> arguments = new() { "tool", "uninstall", PackageId };
-
-    if (IsGlobal)
-    {
-      arguments.Add("--global");
-    }
-
-    if (IsLocal)
-    {
-      arguments.Add("--local");
-    }
-
-    if (!string.IsNullOrWhiteSpace(ToolPath))
-    {
-      arguments.Add("--tool-path");
-      arguments.Add(ToolPath);
-    }
-
-    if (!string.IsNullOrWhiteSpace(ToolManifest))
-    {
-      arguments.Add("--tool-manifest");
-      arguments.Add(ToolManifest);
-    }
-
-    return Shell.Run("dotnet", arguments.ToArray(), CommandOptions, StandardInput);
+    return Shell.Run("dotnet", DotNetArguments.Build(["tool", "uninstall", PackageId]), CommandOptions, StandardInput);
   }
 }

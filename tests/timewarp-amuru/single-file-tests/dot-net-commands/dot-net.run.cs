@@ -63,7 +63,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet run --project test.csproj --configuration Release --verbosity minimal --no-restore --no-build -- arg1 arg2");
+      command.ShouldBe("dotnet run --project test.csproj --configuration Release --no-restore --no-build --verbosity minimal -- arg1 arg2");
 
       await Task.CompletedTask;
     }
@@ -98,7 +98,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet run --project test.csproj --arch x64 --os linux --launch-profile Development --tl:auto --no-launch-profile --interactive --property:Configuration=Debug --property:Platform=AnyCPU -e ASPNETCORE_ENVIRONMENT=Development");
+      command.ShouldBe("dotnet run --project test.csproj --arch x64 --os linux --launch-profile Development --interactive --tl:auto --property:Configuration=Debug --property:Platform=AnyCPU -e ASPNETCORE_ENVIRONMENT=Development --no-launch-profile");
 
       await Task.CompletedTask;
     }
