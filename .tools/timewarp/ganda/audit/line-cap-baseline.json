@@ -2,7 +2,6 @@
   "files": {
     "readme.md": 509,
     "source/timewarp-amuru/core/command-result.cs": 1096,
-    "tests/timewarp-amuru/single-file-tests/native/text/direct.replace-in-files.cs": 533,
     "tools/dev-cli/endpoints/workflow-command.cs": 815
   }
 }

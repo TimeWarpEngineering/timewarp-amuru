@@ -1,7 +1,7 @@
 #!/usr/bin/env -S dotnet --
 
 #region Purpose
-// Direct.SelectString: streaming TextMatch, context, limits, filters, and exceptions.
+// Direct.SelectString: streaming TextMatch, context, limits, and exceptions.
 #endregion
 
 #region Design
@@ -127,26 +127,6 @@ public class SelectString_Given_
     }
   }
 
-  public static async Task MaxMatches_Should_StopPerFile()
-  {
-    string directory = NewDirectory();
-    try
-    {
-      string first = await WriteAsync(directory, "a.txt", "x\nx\n");
-      string second = await WriteAsync(directory, "b.txt", "x\nx\n");
-      Text.SelectStringOptions selectStringOptions = new() { MaxMatches = 1 };
-      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("x", directory, selectStringOptions));
-
-      matches.Count.ShouldBe(2);
-      matches.Select(textMatch => textMatch.Path).OrderBy(path => path, StringComparer.Ordinal).ShouldBe([first, second]);
-      matches.ShouldAllBe(textMatch => textMatch.LineNumber == 1);
-    }
-    finally
-    {
-      Directory.Delete(directory, recursive: true);
-    }
-  }
-
   public static async Task MaxMatches_Should_CountLinesNotHits()
   {
     string directory = NewDirectory();
@@ -164,84 +144,14 @@ public class SelectString_Given_
     }
   }
 
-  public static async Task Include_Should_SearchOnlyMatchingNames()
-  {
-    string directory = NewDirectory();
-    try
-    {
-      string kept = await WriteAsync(directory, "keep.cs", "needle\n");
-      await WriteAsync(directory, "skip.txt", "needle\n");
-      Text.SelectStringOptions selectStringOptions = new() { Include = "*.cs" };
-      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("needle", directory, selectStringOptions));
-
-      matches.Count.ShouldBe(1);
-      matches[0].Path.ShouldBe(kept);
-    }
-    finally
-    {
-      Directory.Delete(directory, recursive: true);
-    }
-  }
-
   public static async Task BinaryFile_Should_BeSkipped()
   {
     string directory = NewDirectory();
     try
     {
-      string text = await WriteAsync(directory, "text.txt", "needle\n");
-      await File.WriteAllBytesAsync(Path.Combine(directory, "data.bin"), [.. "needle"u8, 0x00, .. "needle\n"u8]);
-      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("needle", directory));
-
-      matches.Count.ShouldBe(1);
-      matches[0].Path.ShouldBe(text);
-    }
-    finally
-    {
-      Directory.Delete(directory, recursive: true);
-    }
-  }
-
-  public static async Task Stream_Should_DecodeUtf8AndUseThePathLabel()
-  {
-    using MemoryStream memoryStream = new("alpha\nbéta\n"u8.ToArray());
-    List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("b.ta", memoryStream, "memory"));
-
-    matches.Count.ShouldBe(1);
-    matches[0].Path.ShouldBe("memory");
-    matches[0].LineNumber.ShouldBe(2);
-    matches[0].Line.ShouldBe("béta");
-  }
-
-  public static async Task Glob_Should_SkipOtherExtensions()
-  {
-    string directory = NewDirectory();
-    try
-    {
-      string text = await WriteAsync(directory, "hit.txt", "needle\n");
-      await WriteAsync(directory, "hit.log", "needle\n");
-      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("needle", directory, "*.txt"));
-
-      matches.Count.ShouldBe(1);
-      matches[0].Path.ShouldBe(text);
-    }
-    finally
-    {
-      Directory.Delete(directory, recursive: true);
-    }
-  }
-
-  public static async Task Exclude_Should_SkipTheNamedFile()
-  {
-    string directory = NewDirectory();
-    try
-    {
-      string kept = await WriteAsync(directory, "keep.txt", "needle\n");
-      await WriteAsync(directory, "skip.txt", "needle\n");
-      Text.SelectStringOptions selectStringOptions = new() { Exclude = "skip.txt" };
-      List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("needle", directory, selectStringOptions));
-
-      matches.Count.ShouldBe(1);
-      matches[0].Path.ShouldBe(kept);
+      string path = Path.Combine(directory, "data.bin");
+      await File.WriteAllBytesAsync(path, [.. "needle"u8, 0x00, .. "needle"u8]);
+      (await Collect(Text.Direct.SelectString("needle", path))).ShouldBeEmpty();
     }
     finally
     {
@@ -266,16 +176,6 @@ public class SelectString_Given_
     {
       Directory.Delete(directory, recursive: true);
     }
-  }
-
-  public static async Task Reader_Should_UseDashWhenPathIsOmitted()
-  {
-    using StringReader stringReader = new("beta\n");
-    List<Text.TextMatch> matches = await Collect(Text.Direct.SelectString("beta", stringReader));
-
-    matches.Count.ShouldBe(1);
-    matches[0].Path.ShouldBe("-");
-    matches[0].LineNumber.ShouldBe(1);
   }
 
   public static async Task InvalidPattern_Should_ThrowBeforeEnumeration()
@@ -304,11 +204,20 @@ public class SelectString_Given_
     });
   }
 
-  public static async Task MissingRoot_Should_ThrowDirectoryNotFound()
+  public static async Task Directory_Should_ThrowWithoutVisitingChildren()
   {
-    string missing = Path.Combine(Path.GetTempPath(), "amuru-text-missing-" + Guid.NewGuid().ToString("N"));
-    Should.Throw<DirectoryNotFoundException>(() => Text.Direct.SelectString("a", missing, "*.txt"));
-    await Task.CompletedTask;
+    string directory = NewDirectory();
+    try
+    {
+      string path = await WriteAsync(directory, "notes.txt", "foo");
+      await Should.ThrowAsync<FileNotFoundException>(
+        async () => await Collect(Text.Direct.SelectString("foo", directory)));
+      (await File.ReadAllTextAsync(path)).ShouldBe("foo");
+    }
+    finally
+    {
+      Directory.Delete(directory, recursive: true);
+    }
   }
 
   private static async Task<List<Text.TextMatch>> Collect(IAsyncEnumerable<Text.TextMatch> matchesAsyncEnumerable)

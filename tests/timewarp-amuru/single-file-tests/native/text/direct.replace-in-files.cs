@@ -1,7 +1,7 @@
 #!/usr/bin/env -S dotnet --
 
 #region Purpose
-// Direct.ReplaceInFiles: groups, limits, options, dry run, backup, encoding, newlines,
+// Direct.ReplaceInFiles: groups, limits, options, backup, encoding, newlines,
 // binary and invalid text, symlinks, and atomic write.
 #endregion
 
@@ -81,27 +81,6 @@ public class ReplaceInFiles_Given_
     }
   }
 
-  public static async Task MaxReplacements_Should_ApplyToEachFile()
-  {
-    string directory = NewDirectory();
-    try
-    {
-      string first = await WriteAsync(directory, "a.txt", "aaa");
-      string second = await WriteAsync(directory, "b.txt", "aaa");
-      Text.ReplaceInFilesOptions replaceInFilesOptions = new() { MaxReplacements = 1 };
-      List<Text.ReplaceResult> results = await Collect(Text.Direct.ReplaceInFiles("a", "b", directory, replaceInFilesOptions));
-
-      results.Count.ShouldBe(2);
-      results.ShouldAllBe(replaceResult => replaceResult.ReplacementCount == 1);
-      (await File.ReadAllTextAsync(first)).ShouldBe("baa");
-      (await File.ReadAllTextAsync(second)).ShouldBe("baa");
-    }
-    finally
-    {
-      Directory.Delete(directory, recursive: true);
-    }
-  }
-
   public static async Task CaseInsensitive_Should_MatchEitherCase()
   {
     string directory = NewDirectory();
@@ -143,35 +122,6 @@ public class ReplaceInFiles_Given_
       Text.ReplaceInFilesOptions replaceInFilesOptions = new() { Multiline = true };
       await Collect(Text.Direct.ReplaceInFiles("^bar", "baz", path, replaceInFilesOptions));
       (await File.ReadAllTextAsync(path)).ShouldBe("foo\nbaz\n");
-    }
-    finally
-    {
-      Directory.Delete(directory, recursive: true);
-    }
-  }
-
-  public static async Task DryRun_Should_LeaveBytesAndReportPreview()
-  {
-    string directory = NewDirectory();
-    try
-    {
-      string path = await WriteAsync(directory, "notes.txt", "alpha\n");
-      byte[] before = await File.ReadAllBytesAsync(path);
-      DateTime stamp = Stamp(path);
-      Text.ReplaceInFilesOptions replaceInFilesOptions = new() { DryRun = true, Backup = true };
-      List<Text.ReplaceResult> results = await Collect(
-        Text.Direct.ReplaceInFiles("alpha", "beta", path, replaceInFilesOptions));
-
-      results.Count.ShouldBe(1);
-      results[0].Changed.ShouldBeTrue();
-      results[0].BackupPath.ShouldBeNull();
-      string preview = string.Join("\n", results[0].Preview);
-      preview.ShouldContain("---");
-      preview.ShouldContain("-alpha");
-      preview.ShouldContain("+beta");
-      (await File.ReadAllBytesAsync(path)).ShouldBe(before);
-      File.GetLastWriteTimeUtc(path).ShouldBe(stamp);
-      File.Exists(path + ".bak").ShouldBeFalse();
     }
     finally
     {
@@ -248,7 +198,6 @@ public class ReplaceInFiles_Given_
 
       results[0].Changed.ShouldBeFalse();
       results[0].ReplacementCount.ShouldBe(0);
-      results[0].Preview.ShouldBeEmpty();
       (await File.ReadAllBytesAsync(path)).ShouldBe(before);
       File.GetLastWriteTimeUtc(path).ShouldBe(stamp);
     }
@@ -292,26 +241,6 @@ public class ReplaceInFiles_Given_
 
       updated.ShouldBe(utf8Encoding.GetBytes("hi café\n"));
       updated[0].ShouldNotBe((byte)0xEF);
-    }
-    finally
-    {
-      Directory.Delete(directory, recursive: true);
-    }
-  }
-
-  public static async Task SeveralPaths_Should_VisitEveryFile()
-  {
-    string directory = NewDirectory();
-    try
-    {
-      string first = await WriteAsync(directory, "a.txt", "alpha\n");
-      string second = await WriteAsync(directory, "b.txt", "other\n");
-      string[] paths = [first, second];
-      List<Text.ReplaceResult> results = await Collect(Text.Direct.ReplaceInFiles("alpha", "beta", paths));
-
-      results.Count.ShouldBe(2);
-      results.Single(replaceResult => replaceResult.Path == first).Changed.ShouldBeTrue();
-      results.Single(replaceResult => replaceResult.Path == second).Changed.ShouldBeFalse();
     }
     finally
     {
@@ -466,15 +395,15 @@ public class ReplaceInFiles_Given_
     }
   }
 
-  public static async Task BlankPath_Should_ThrowBeforeAnyWrite()
+  public static async Task Directory_Should_ThrowWithoutVisitingChildren()
   {
     string directory = NewDirectory();
     try
     {
-      string path = await WriteAsync(directory, "notes.txt", "foo\n");
-      Should.Throw<ArgumentException>(() => Text.Direct.ReplaceInFiles("foo", "bar", [path, " "]));
-
-      (await File.ReadAllTextAsync(path)).ShouldBe("foo\n");
+      string path = await WriteAsync(directory, "notes.txt", "foo");
+      await Should.ThrowAsync<FileNotFoundException>(
+        async () => await Collect(Text.Direct.ReplaceInFiles("foo", "bar", directory)));
+      (await File.ReadAllTextAsync(path)).ShouldBe("foo");
     }
     finally
     {

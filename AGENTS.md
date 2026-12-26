@@ -12,7 +12,7 @@ This file provides guidance to agents when working with code in this repository.
 - **Local development**: Use `#:package TimeWarp.Amuru@*-*` and `#:property RestoreNoCache true` in scripts for fresh package downloads
 
 ## Package Layout
-- `source/timewarp-amuru/` — **TimeWarp.Amuru** (core): Shell/ShellBuilder/CommandResult/CommandOutput, CommandMock testing, native file-system and text ops (`SelectString`, `ReplaceInFiles`), ScriptContext. CA2007 (ConfigureAwait) and AOT analyzers enforced. CS1591 is silenced in the root `Directory.Build.props`: shipped projects carry no `///` XML docs, because TWA0053 reports a comment outside a Purpose, Design, or Open Questions region. Put a member's why in the file's `#region Design` as a `- Member: text` bullet, not an XML doc comment
+- `source/timewarp-amuru/` — **TimeWarp.Amuru** (core): Shell/ShellBuilder/CommandResult/CommandOutput, CommandMock testing, `PathResolver`, `Tail`, single-file `Direct.SelectString` and `Direct.ReplaceInFiles`, ScriptContext. CA2007 (ConfigureAwait) and AOT analyzers enforced. CS1591 is silenced in the root `Directory.Build.props`: shipped projects carry no `///` XML docs, because TWA0053 reports a comment outside a Purpose, Design, or Open Questions region. Put a member's why in the file's `#region Design` as a `- Member: text` bullet, not an XML doc comment
 - `source/timewarp-amuru-analyzers/` — Roslyn analyzer (netstandard2.0, not its own package) packed into **TimeWarp.Amuru** under `analyzers/dotnet/cs`: AMURU0001 (error, dotnet verb or gh command with a typed builder), AMURU0002 (warning, dotnet verb with no builder), AMURU0003 (info, git call with a `Git.*` helper). `TypedBuilderTable` is the one verb-to-builder table; `tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` fails when it drifts from the public `DotNet`/`Gh`/`Git` surface. Tests and `tools/dev-cli` run the analyzer through an `Analyzer` ProjectReference. A new `DotNet` or `Gh` builder needs a table row
 - `source/timewarp-amuru-tools/` — **TimeWarp.Amuru.Tools**: DotNet/Gh/Git/Fzf fluent builders + repo/nu-get services. `Gh` builders open a span per execution on `Gh.ActivitySourceName`; tags are fixed safe values only (no argv, stdout, or tokens). Ships at the same `<Version>` as core (inherited from `source/Directory.Build.props`); no per-csproj version
 
@@ -39,4 +39,4 @@ Each packable project has `public-api/PublicAPI.Shipped.txt` (surface already in
 ## Code Style Rules
 See the `tw-csharp` skill and `.editorconfig` for project-specific formatting requirements.
 
-why: task 176, repository review findings RR-docs-01 and RR-docs-12 (2026-12-26)
+why: task 200 removed unused Native commands (2026-12-26). Task 176, repository review findings RR-docs-01 and RR-docs-12 (2026-12-26)
