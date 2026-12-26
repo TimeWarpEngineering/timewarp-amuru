@@ -31,10 +31,10 @@ namespace Git_
         await GitRepositoryFixture.GitAsync(repository, "branch", "feature");
         await GitRepositoryFixture.GitAsync(repository, "worktree", "add", worktree, "feature");
 
-        string? path = await Git.GetWorktreePathAsync("feature", repository);
+        GitWorktreePathResult gitWorktreePathResult = await Git.GetWorktreePathAsync("feature", repository);
 
-        path.ShouldNotBeNull();
-        Path.GetFullPath(path!).ShouldBe(Path.GetFullPath(worktree));
+        gitWorktreePathResult.Success.ShouldBeTrue();
+        Path.GetFullPath(gitWorktreePathResult.Path!).ShouldBe(Path.GetFullPath(worktree));
       }
       finally
       {
@@ -50,13 +50,28 @@ namespace Git_
       {
         await GitRepositoryFixture.CommitFileAsync(repository, "a.txt", "a", "A");
 
-        string? path = await Git.GetWorktreePathAsync("does-not-exist", repository);
+        GitWorktreePathResult gitWorktreePathResult = await Git.GetWorktreePathAsync("does-not-exist", repository);
 
-        path.ShouldBeNull();
+        gitWorktreePathResult.Success.ShouldBeTrue();
+        gitWorktreePathResult.Path.ShouldBeNull();
       }
       finally
       {
         GitRepositoryFixture.Delete(repository);
+      }
+    }
+
+    public static async Task FailedList_Should_StopBranchUpdateAndPreserveError()
+    {
+      using (CommandMock.Enable())
+      {
+        CommandMock.Setup("git", "worktree", "list", "--porcelain")
+          .ReturnsError("fatal: cannot list worktrees", 128);
+
+        GitBranchUpdateResult gitBranchUpdateResult = await Git.UpdateBranchAsync("feature");
+
+        gitBranchUpdateResult.Success.ShouldBeFalse();
+        gitBranchUpdateResult.ErrorMessage.ShouldBe("fatal: cannot list worktrees");
       }
     }
   }

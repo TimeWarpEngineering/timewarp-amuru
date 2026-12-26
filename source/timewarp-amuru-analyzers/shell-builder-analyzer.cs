@@ -11,9 +11,7 @@ namespace TimeWarp.Amuru.Analyzers;
 //
 // The arguments come from every WithArguments call on the same fluent chain, in order
 // (ShellBuilder.WithArguments appends), or from the arguments array (Shell.Run). Each element is a
-// ShellArgument: a constant, or a non-constant with its known literal start and end (plus its
-// variable name when it is a plain reference, and the final hole's name for `{head}/{name}`, which
-// SetUpstreamAsync's row compares). A spread or
+// ShellArgument: a constant, or a non-constant with its known literal start and end. A spread or
 // an array that is not written out ends the read. The list is complete only when nothing can add
 // to it later: every array was written out and, for Shell.Builder, the chain ends in a call that
 // does not return ShellBuilder (Build(), CaptureAsync(), ...). A builder stored in a variable and
@@ -33,10 +31,6 @@ namespace TimeWarp.Amuru.Analyzers;
 // - ReadChain: A chain that still yields a ShellBuilder can be given more arguments later.
 // - AppendArguments: Appends the elements of a written-out array. Returns false when the array is not
 //   written out or holds a spread, which leaves the argument list incomplete.
-// - ReferenceName: The name of a plain local, parameter, field or property reference, otherwise null. Two
-//   arguments with the same name read the same value.
-// - SlashTail: For an interpolation {head}/{name} with a non-empty head and no alignment or format on the
-//   final hole: the final hole's reference name. Otherwise null.
 // - KnownPrefix: The literal text a string expression starts with: the first part of an interpolated
 //   string, or the left operand of a concatenation. Empty when not known.
 // - KnownSuffix: The literal text a string expression ends with. Empty when not known.
@@ -311,38 +305,7 @@ public sealed class ShellBuilderAnalyzer : DiagnosticAnalyzer
     string? text = ConstantString(elementOperation);
     return text is not null
       ? ShellArgument.Constant(text)
-      : ShellArgument.Computed(KnownPrefix(elementOperation), KnownSuffix(elementOperation), ReferenceName(elementOperation), SlashTail(elementOperation));
-  }
-
-  private static string? ReferenceName(IOperation? operation) =>
-    Unwrap(operation) switch
-    {
-      ILocalReferenceOperation localReferenceOperation => localReferenceOperation.Syntax.ToString(),
-      IParameterReferenceOperation parameterReferenceOperation => parameterReferenceOperation.Syntax.ToString(),
-      IFieldReferenceOperation fieldReferenceOperation => fieldReferenceOperation.Syntax.ToString(),
-      IPropertyReferenceOperation { Arguments.Length: 0 } propertyReferenceOperation => propertyReferenceOperation.Syntax.ToString(),
-      _ => null,
-    };
-
-  private static string? SlashTail(IOperation? operation)
-  {
-    if (Unwrap(operation) is not IInterpolatedStringOperation interpolatedStringOperation || interpolatedStringOperation.Parts.Length < 2)
-    {
-      return null;
-    }
-
-    int count = interpolatedStringOperation.Parts.Length;
-    if (interpolatedStringOperation.Parts[count - 1] is not IInterpolationOperation { Alignment: null, FormatString: null } lastInterpolationOperation ||
-      interpolatedStringOperation.Parts[count - 2] is not IInterpolatedStringTextOperation separatorInterpolatedStringTextOperation)
-    {
-      return null;
-    }
-
-    string? text = ConstantString(separatorInterpolatedStringTextOperation.Text);
-    bool headPresent = count > 2 || text?.Length > 1;
-    return text is not null && text.EndsWith("/", StringComparison.Ordinal) && headPresent
-      ? ReferenceName(lastInterpolationOperation.Expression)
-      : null;
+      : ShellArgument.Computed(KnownPrefix(elementOperation), KnownSuffix(elementOperation));
   }
 
   private static string KnownPrefix(IOperation? operation)

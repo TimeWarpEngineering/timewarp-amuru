@@ -5,7 +5,6 @@
 #region Design
 // The command is `git worktree add <path> <branch>` with no `-b`. Creating the branch is
 // WorktreeAddNewBranchAsync. Success carries the requested path.
-// Failure carries trimmed stderr, or a fixed message when stderr is blank.
 #endregion
 
 namespace TimeWarp.Amuru;
@@ -16,10 +15,7 @@ public static partial class Git
 {
   public static async Task<GitWorktreeAddResult> WorktreeAddAsync(string repositoryPath, string worktreePath, string branchName, CancellationToken cancellationToken = default)
   {
-    CommandOutput commandOutput = await Shell.Builder("git")
-      .WithArguments("worktree", "add", worktreePath, branchName)
-      .WithWorkingDirectory(repositoryPath)
-      .WithNoValidation()
+    CommandOutput commandOutput = await GitBuilder(repositoryPath, "worktree", "add", worktreePath, branchName)
       .CaptureAsync(cancellationToken).ConfigureAwait(false);
 
     if (commandOutput.Success)
@@ -27,10 +23,6 @@ public static partial class Git
       return new GitWorktreeAddResult(true, worktreePath, null);
     }
 
-    string errorMessage = !string.IsNullOrWhiteSpace(commandOutput.Stderr)
-      ? commandOutput.Stderr.Trim()
-      : "Failed to add worktree";
-
-    return new GitWorktreeAddResult(false, null, errorMessage);
+    return new GitWorktreeAddResult(false, null, ErrorTextOr(commandOutput, "Failed to add worktree"));
   }
 }

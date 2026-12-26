@@ -720,3 +720,100 @@ static TimeWarp.Amuru.Git.WorktreeAddNewBranchAsync(string! repositoryPath, stri
 *REMOVED*TimeWarp.Amuru.DotNetNuGetVerifyBuilder.WithZeroExitCodeValidation() -> TimeWarp.Amuru.DotNetNuGetVerifyBuilder!
 TimeWarp.Amuru.GhCommandBuilder
 static TimeWarp.Amuru.Gh.Command(params string![]! words) -> TimeWarp.Amuru.GhCommandBuilder!
+*REMOVED*override TimeWarp.Amuru.GitBranchExistsResult.Equals(object? obj) -> bool
+*REMOVED*override TimeWarp.Amuru.GitBranchExistsResult.GetHashCode() -> int
+*REMOVED*override TimeWarp.Amuru.GitBranchExistsResult.ToString() -> string!
+override TimeWarp.Amuru.GitWorktreePathResult.Equals(object? obj) -> bool
+override TimeWarp.Amuru.GitWorktreePathResult.GetHashCode() -> int
+override TimeWarp.Amuru.GitWorktreePathResult.ToString() -> string!
+*REMOVED*override TimeWarp.Amuru.GitSetUpstreamResult.Equals(object? obj) -> bool
+*REMOVED*override TimeWarp.Amuru.GitSetUpstreamResult.GetHashCode() -> int
+*REMOVED*override TimeWarp.Amuru.GitSetUpstreamResult.ToString() -> string!
+*REMOVED*override TimeWarp.Amuru.GitWorktreeUpdateResult.Equals(object? obj) -> bool
+*REMOVED*override TimeWarp.Amuru.GitWorktreeUpdateResult.GetHashCode() -> int
+*REMOVED*override TimeWarp.Amuru.GitWorktreeUpdateResult.ToString() -> string!
+*REMOVED*static TimeWarp.Amuru.Git.BranchExistsAsync(string! repoPath, string! branchName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitBranchExistsResult!>!
+*REMOVED*static TimeWarp.Amuru.Git.GetDefaultWorktreePathAsync(string? repositoryPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+*REMOVED*static TimeWarp.Amuru.Git.GetDefaultWorktreePathAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+*REMOVED*static TimeWarp.Amuru.Git.GetWorktreePathAsync(string! branchName, string? repositoryPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+static TimeWarp.Amuru.Git.GetWorktreePathAsync(string! branchName, string? repositoryPath = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitWorktreePathResult!>!
+*REMOVED*static TimeWarp.Amuru.Git.GetWorktreePathAsync(string! branchName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+*REMOVED*static TimeWarp.Amuru.Git.IsWorktree(string? path = null) -> bool
+*REMOVED*static TimeWarp.Amuru.Git.ParseWorktreeList(string! porcelainOutput) -> System.Collections.Generic.IReadOnlyList<TimeWarp.Amuru.WorktreeEntry!>!
+*REMOVED*static TimeWarp.Amuru.Git.SetUpstreamAsync(string! worktreePath, string! branchName, string! remote = "origin", bool fetchFirst = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitSetUpstreamResult!>!
+*REMOVED*static TimeWarp.Amuru.Git.UpdateDefaultWorktreeAsync(string? repositoryPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitWorktreeUpdateResult!>!
+*REMOVED*static TimeWarp.Amuru.Git.UpdateDefaultWorktreeAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitWorktreeUpdateResult!>!
+*REMOVED*static TimeWarp.Amuru.Git.UpdateWorktreeAsync(string! branchName, string? repositoryPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitWorktreeUpdateResult!>!
+*REMOVED*static TimeWarp.Amuru.Git.UpdateWorktreeAsync(string! branchName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitWorktreeUpdateResult!>!
+*REMOVED*static TimeWarp.Amuru.Git.WorktreeListPorcelainAsync(string! repositoryPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitWorktreeListResult!>!
+static TimeWarp.Amuru.Git.WorktreeListPorcelainAsync(string? repositoryPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitWorktreeListResult!>!
+*REMOVED*static TimeWarp.Amuru.GitBranchExistsResult.operator !=(TimeWarp.Amuru.GitBranchExistsResult? left, TimeWarp.Amuru.GitBranchExistsResult? right) -> bool
+*REMOVED*static TimeWarp.Amuru.GitBranchExistsResult.operator ==(TimeWarp.Amuru.GitBranchExistsResult? left, TimeWarp.Amuru.GitBranchExistsResult? right) -> bool
+static TimeWarp.Amuru.GitWorktreePathResult.operator !=(TimeWarp.Amuru.GitWorktreePathResult? left, TimeWarp.Amuru.GitWorktreePathResult? right) -> bool
+static TimeWarp.Amuru.GitWorktreePathResult.operator ==(TimeWarp.Amuru.GitWorktreePathResult? left, TimeWarp.Amuru.GitWorktreePathResult? right) -> bool
+*REMOVED*static TimeWarp.Amuru.GitSetUpstreamResult.operator !=(TimeWarp.Amuru.GitSetUpstreamResult? left, TimeWarp.Amuru.GitSetUpstreamResult? right) -> bool
+*REMOVED*static TimeWarp.Amuru.GitSetUpstreamResult.operator ==(TimeWarp.Amuru.GitSetUpstreamResult? left, TimeWarp.Amuru.GitSetUpstreamResult? right) -> bool
+*REMOVED*static TimeWarp.Amuru.GitWorktreeUpdateResult.operator !=(TimeWarp.Amuru.GitWorktreeUpdateResult? left, TimeWarp.Amuru.GitWorktreeUpdateResult? right) -> bool
+*REMOVED*static TimeWarp.Amuru.GitWorktreeUpdateResult.operator ==(TimeWarp.Amuru.GitWorktreeUpdateResult? left, TimeWarp.Amuru.GitWorktreeUpdateResult? right) -> bool
+*REMOVED*TimeWarp.Amuru.GitBranchExistsResult
+*REMOVED*TimeWarp.Amuru.GitBranchExistsResult.Deconstruct(out bool Success, out bool Exists, out string? ErrorMessage) -> void
+*REMOVED*TimeWarp.Amuru.GitBranchExistsResult.ErrorMessage.get -> string?
+*REMOVED*TimeWarp.Amuru.GitBranchExistsResult.ErrorMessage.init -> void
+*REMOVED*TimeWarp.Amuru.GitBranchExistsResult.Exists.get -> bool
+*REMOVED*TimeWarp.Amuru.GitBranchExistsResult.Exists.init -> void
+*REMOVED*TimeWarp.Amuru.GitBranchExistsResult.GitBranchExistsResult(bool Success, bool Exists, string? ErrorMessage) -> void
+*REMOVED*TimeWarp.Amuru.GitBranchExistsResult.GitBranchExistsResult(TimeWarp.Amuru.GitBranchExistsResult! original) -> void
+*REMOVED*TimeWarp.Amuru.GitBranchExistsResult.Success.get -> bool
+*REMOVED*TimeWarp.Amuru.GitBranchExistsResult.Success.init -> void
+TimeWarp.Amuru.GitWorktreePathResult
+TimeWarp.Amuru.GitWorktreePathResult.Deconstruct(out bool Success, out string? Path, out string? ErrorMessage) -> void
+TimeWarp.Amuru.GitWorktreePathResult.ErrorMessage.get -> string?
+TimeWarp.Amuru.GitWorktreePathResult.ErrorMessage.init -> void
+TimeWarp.Amuru.GitWorktreePathResult.GitWorktreePathResult(bool Success, string? Path, string? ErrorMessage) -> void
+TimeWarp.Amuru.GitWorktreePathResult.GitWorktreePathResult(TimeWarp.Amuru.GitWorktreePathResult! original) -> void
+TimeWarp.Amuru.GitWorktreePathResult.Path.get -> string?
+TimeWarp.Amuru.GitWorktreePathResult.Path.init -> void
+TimeWarp.Amuru.GitWorktreePathResult.Success.get -> bool
+TimeWarp.Amuru.GitWorktreePathResult.Success.init -> void
+*REMOVED*TimeWarp.Amuru.GitSetUpstreamResult
+*REMOVED*TimeWarp.Amuru.GitSetUpstreamResult.Deconstruct(out bool Success, out string? ErrorMessage) -> void
+*REMOVED*TimeWarp.Amuru.GitSetUpstreamResult.ErrorMessage.get -> string?
+*REMOVED*TimeWarp.Amuru.GitSetUpstreamResult.ErrorMessage.init -> void
+*REMOVED*TimeWarp.Amuru.GitSetUpstreamResult.GitSetUpstreamResult(bool Success, string? ErrorMessage) -> void
+*REMOVED*TimeWarp.Amuru.GitSetUpstreamResult.GitSetUpstreamResult(TimeWarp.Amuru.GitSetUpstreamResult! original) -> void
+*REMOVED*TimeWarp.Amuru.GitSetUpstreamResult.Success.get -> bool
+*REMOVED*TimeWarp.Amuru.GitSetUpstreamResult.Success.init -> void
+*REMOVED*TimeWarp.Amuru.GitWorktreeListResult.Deconstruct(out bool Success, out string? Porcelain, out string? ErrorMessage) -> void
+TimeWarp.Amuru.GitWorktreeListResult.Deconstruct(out bool Success, out System.Collections.Generic.IReadOnlyList<TimeWarp.Amuru.WorktreeEntry!>! Entries, out string? ErrorMessage) -> void
+*REMOVED*TimeWarp.Amuru.GitWorktreeListResult.GitWorktreeListResult(bool Success, string? Porcelain, string? ErrorMessage) -> void
+TimeWarp.Amuru.GitWorktreeListResult.GitWorktreeListResult(bool Success, System.Collections.Generic.IReadOnlyList<TimeWarp.Amuru.WorktreeEntry!>! Entries, string? ErrorMessage) -> void
+*REMOVED*TimeWarp.Amuru.GitWorktreeListResult.Porcelain.get -> string?
+TimeWarp.Amuru.GitWorktreeListResult.Entries.get -> System.Collections.Generic.IReadOnlyList<TimeWarp.Amuru.WorktreeEntry!>!
+*REMOVED*TimeWarp.Amuru.GitWorktreeListResult.Porcelain.init -> void
+TimeWarp.Amuru.GitWorktreeListResult.Entries.init -> void
+*REMOVED*TimeWarp.Amuru.GitWorktreeUpdateResult
+*REMOVED*TimeWarp.Amuru.GitWorktreeUpdateResult.BranchPath.get -> string?
+*REMOVED*TimeWarp.Amuru.GitWorktreeUpdateResult.BranchPath.init -> void
+*REMOVED*TimeWarp.Amuru.GitWorktreeUpdateResult.Deconstruct(out bool Success, out string? BranchPath, out string? ErrorMessage) -> void
+*REMOVED*TimeWarp.Amuru.GitWorktreeUpdateResult.ErrorMessage.get -> string?
+*REMOVED*TimeWarp.Amuru.GitWorktreeUpdateResult.ErrorMessage.init -> void
+*REMOVED*TimeWarp.Amuru.GitWorktreeUpdateResult.GitWorktreeUpdateResult(bool Success, string? BranchPath, string? ErrorMessage) -> void
+*REMOVED*TimeWarp.Amuru.GitWorktreeUpdateResult.GitWorktreeUpdateResult(TimeWarp.Amuru.GitWorktreeUpdateResult! original) -> void
+*REMOVED*TimeWarp.Amuru.GitWorktreeUpdateResult.Success.get -> bool
+*REMOVED*TimeWarp.Amuru.GitWorktreeUpdateResult.Success.init -> void
+*REMOVED*virtual TimeWarp.Amuru.GitBranchExistsResult.<Clone>$() -> TimeWarp.Amuru.GitBranchExistsResult!
+*REMOVED*virtual TimeWarp.Amuru.GitBranchExistsResult.EqualityContract.get -> System.Type!
+*REMOVED*virtual TimeWarp.Amuru.GitBranchExistsResult.Equals(TimeWarp.Amuru.GitBranchExistsResult? other) -> bool
+*REMOVED*virtual TimeWarp.Amuru.GitBranchExistsResult.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual TimeWarp.Amuru.GitWorktreePathResult.<Clone>$() -> TimeWarp.Amuru.GitWorktreePathResult!
+virtual TimeWarp.Amuru.GitWorktreePathResult.EqualityContract.get -> System.Type!
+virtual TimeWarp.Amuru.GitWorktreePathResult.Equals(TimeWarp.Amuru.GitWorktreePathResult? other) -> bool
+virtual TimeWarp.Amuru.GitWorktreePathResult.PrintMembers(System.Text.StringBuilder! builder) -> bool
+*REMOVED*virtual TimeWarp.Amuru.GitSetUpstreamResult.<Clone>$() -> TimeWarp.Amuru.GitSetUpstreamResult!
+*REMOVED*virtual TimeWarp.Amuru.GitSetUpstreamResult.EqualityContract.get -> System.Type!
+*REMOVED*virtual TimeWarp.Amuru.GitSetUpstreamResult.Equals(TimeWarp.Amuru.GitSetUpstreamResult? other) -> bool
+*REMOVED*virtual TimeWarp.Amuru.GitSetUpstreamResult.PrintMembers(System.Text.StringBuilder! builder) -> bool
+*REMOVED*virtual TimeWarp.Amuru.GitWorktreeUpdateResult.<Clone>$() -> TimeWarp.Amuru.GitWorktreeUpdateResult!
+*REMOVED*virtual TimeWarp.Amuru.GitWorktreeUpdateResult.EqualityContract.get -> System.Type!
+*REMOVED*virtual TimeWarp.Amuru.GitWorktreeUpdateResult.Equals(TimeWarp.Amuru.GitWorktreeUpdateResult? other) -> bool
+*REMOVED*virtual TimeWarp.Amuru.GitWorktreeUpdateResult.PrintMembers(System.Text.StringBuilder! builder) -> bool
