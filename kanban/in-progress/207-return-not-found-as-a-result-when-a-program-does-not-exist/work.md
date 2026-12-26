@@ -2,6 +2,7 @@
 
 2026-12-27 · Task 207 · Implementer
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T23:27:42Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 3603b61b-7257-45b7-8efe-ac0618a13ac9, max-turns 80, artifacts verdict.json — 2026-12-26T23:29:55Z
 
 ## Goal (implementer restatement)
 
@@ -12,6 +13,10 @@
 - T12 and T24 fix the two callers that forgot and do not wait for this.
 - Check that each place still looks as described before changing it. The review read snapshot 1bd08a7dd.
 - Change only what this card names. Stop before a release.
+
+## Review
+
+- Round 1: Blocked — open M1, M2, M3, M4
 
 ## Notes
 
