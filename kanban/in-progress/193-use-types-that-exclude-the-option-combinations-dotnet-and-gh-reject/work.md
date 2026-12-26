@@ -15,6 +15,7 @@ Task 201 removed slurp, checks, match-head-commit and notes. The remaining API e
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 2cca7d5f-0d4c-4ea6-aa80-e60822653dec, max-turns 120, artifacts verdict.json — 2026-12-26T08:18:32Z
 
 - 2026-12-26 fix pass for M1 and M2. Moved manifest selection to Local and corrected the README examples for WithJson and View. Cleared stale project references with `ganda runfile cache --clear` after the first test compile reported CS1501.
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T08:23:31Z
 
 ## Results
 
