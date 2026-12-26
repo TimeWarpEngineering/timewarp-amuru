@@ -10,9 +10,9 @@ A `gh` verb without its own builder cannot go through `Gh`, so it gets no span. 
 
 ## Checklist
 
-- [ ] **RR-ghfzf-12:** Add a general `Gh` entry so every gh call gets a span. Add `Gh.Command("run", "view")`, which returns a `GhCommandBuilder` with the same execution methods. The span takes its name from those fixed words, and everything else goes through `WithArgument` and stays untagged. This matches `DotNet.Builder()` and is much smaller than one class per command.
-- [ ] **RR-ghfzf-07:** A repository URL that contains a token is written to the span. Tag only the last two path segments, or refuse a URL in `WithRepo`. Refusing is simpler and also answers part of RR-ghfzf-01.
-- [ ] **RR-ghfzf-14:** Delete the gh leftovers the finding lists.
+- [x] **RR-ghfzf-12:** Add a general `Gh` entry so every gh call gets a span. Add `Gh.Command("run", "view")`, which returns a `GhCommandBuilder` with the same execution methods. The span takes its name from those fixed words, and everything else goes through `WithArgument` and stays untagged. This matches `DotNet.Builder()` and is much smaller than one class per command.
+- [x] **RR-ghfzf-07:** A repository URL that contains a token is written to the span. Tag only the last two path segments, or refuse a URL in `WithRepo`. Refusing is simpler and also answers part of RR-ghfzf-01.
+- [x] **RR-ghfzf-14:** Delete the gh leftovers the finding lists.
 
 ## Constraints
 
