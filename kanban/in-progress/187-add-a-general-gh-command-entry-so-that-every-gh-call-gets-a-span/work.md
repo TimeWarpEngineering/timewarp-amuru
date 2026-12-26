@@ -2,6 +2,7 @@
 
 2026-12-26 · Task 187 implementation
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T06:33:45Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 22d6f06c-19d0-46a4-a370-baf8e1c9a2d5, max-turns 120, artifacts verdict.json — 2026-12-26T06:35:44Z
 
 ## Goal (implementer restatement)
 
@@ -10,6 +11,10 @@
 - **RR-ghfzf-07:** A repository URL that contains a token is written to the span. Tag only the last two path segments, or refuse a URL in `WithRepo`. Refusing is simpler and also answers part of RR-ghfzf-01.
 - **RR-ghfzf-14:** Delete the gh leftovers the finding lists.
 - Before removing `gh.elapsed_ms`, check that no saved SigNoz query reads it. If that cannot be checked, keep it and say so.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
 
 ## Notes
 
@@ -25,3 +30,7 @@ Read task 173 decisions, T14, disposition and boundary findings against the clai
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.telemetry.cs` — 14 passed. Expect a single gh run view child span and no credential or argument values.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/typed-builder-table.cs` — 7 passed. Expect all typed verbs to match the analyzer table.
 - `ganda repo audit --fix` — 44 passed, 0 failed, one warning about the separate live task 198.
+
+### Review
+
+- Round 1 (effort 2, roster `general`, reviewed 495f93ad): 0 bugs, 2 suggestions open (M1, M2), 0 fixed, 0 wontfix. Disposition pending a fix pass. Findings are in `review/round-1/`.
