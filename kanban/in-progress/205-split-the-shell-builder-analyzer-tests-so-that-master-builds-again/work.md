@@ -1,4 +1,5 @@
 ## Session
+- Fix pass 3 merged origin/master at 9cc4dd266 into the task branch and applied its single-line CSharpCompilation.Create call in the shared helper. Both standalone files stayed unchanged.
 
 - Implementation on 2026-12-26 in the task 205 claim.
 - Fix pass 2 resolved the conflict with master at 8ac4309 by keeping its shorter Design comments beside the corresponding tests. Both standalone runs and the build passed again.
@@ -6,6 +7,8 @@
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session e1eee56a-e596-4a96-9ead-2798b816d356, max-turns 120, artifacts verdict.json — 2026-12-26T06:04:22Z
 - Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T06:07:22Z
 - Conflict: ci found origin/master (121717630) conflicting in tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs; implement merges that commit and resolves (try 1 of 2) — 2026-12-26T06:05:25Z
+- Implement oracle: implement-fix-3 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T06:14:49Z
+- Conflict: ci found origin/master (9cc4dd266) conflicting in tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs; implement merges that commit and resolves (try 2 of 2) — 2026-12-26T06:11:41Z
 
 ## Goal (implementer restatement)
 
@@ -19,7 +22,7 @@
 
 ## Results
 
-Moved the five Git helper tests into their own runfile. Both runfiles share one partial Diagnostics_Given_ class, one registration and the same Roslyn helpers. The files now have 274, 156 and 102 lines, below the 500-line limit. A source comparison confirmed all 24 test names and bodies are unchanged.
+Moved the five Git helper tests into their own runfile. Both runfiles share one partial Diagnostics_Given_ class, one registration and the same Roslyn helpers. The files now have 274, 156 and 98 lines, below the 500-line limit. A source comparison confirmed all 24 test names and bodies are unchanged.
 
 ### How to validate
 
@@ -29,7 +32,7 @@ Smoke the two standalone files in sequence. Expect 19 general tests and 5 Git te
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed 19/19.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.git.cs` passed 5/5.
 - `shell-builder-analyzer.shared.cs` has no standalone entry point. Both runs compiled it and CI includes it in the aggregate.
-- `ganda repo audit --fix` passed 44 checks with zero failures and one warning about active tasks 186 and 195 on the fix pass.
+- `ganda repo audit --fix` passed 45 checks with no failures or warnings on fix pass 3.
 
 ### Review disposition
 
