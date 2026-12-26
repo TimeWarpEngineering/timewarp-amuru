@@ -28,11 +28,10 @@ public class Parse_Given_
 
   public static async Task NoArguments_Should_DefaultToLastTenLines()
   {
-    Text.TailParseResult parsedTailParseResult = Text.TailParser.Parse([]);
-    parsedTailParseResult.Success.ShouldBeTrue();
-    parsedTailParseResult.Options.Measure.ShouldBe(Text.TailMeasure.LastLines(10));
-    parsedTailParseResult.Operands.Count.ShouldBe(0);
-    parsedTailParseResult.Options.SaveStream.ShouldBeTrue();
+    Text.TailParsing.Run run = Text.TailParser.Parse([]).ShouldBeOfType<Text.TailParsing.Run>();
+    run.TailOptions.Measure.ShouldBe(Text.TailMeasure.LastLines(10));
+    run.Operands.Count.ShouldBe(0);
+    run.TailOptions.SaveStream.ShouldBeTrue();
     await Task.CompletedTask;
   }
 
@@ -194,11 +193,10 @@ public class Parse_Given_
 
   public static async Task ZeroTerminated_Should_UseNul()
   {
-    Text.TailParseResult parsedTailParseResult = Text.TailParser.Parse(["-z"]);
-    parsedTailParseResult.Success.ShouldBeTrue();
-    parsedTailParseResult.Options.ZeroTerminated.ShouldBeTrue();
-    parsedTailParseResult = Text.TailParser.Parse(["--zero-terminated"]);
-    parsedTailParseResult.Options.ZeroTerminated.ShouldBeTrue();
+    Text.TailParsing.Run run = Text.TailParser.Parse(["-z"]).ShouldBeOfType<Text.TailParsing.Run>();
+    run.TailOptions.ZeroTerminated.ShouldBeTrue();
+    run = Text.TailParser.Parse(["--zero-terminated"]).ShouldBeOfType<Text.TailParsing.Run>();
+    run.TailOptions.ZeroTerminated.ShouldBeTrue();
     await Task.CompletedTask;
   }
 
@@ -212,19 +210,17 @@ public class Parse_Given_
 
   public static async Task BundledFollowAndLines_Should_ApplyBoth()
   {
-    Text.TailParseResult parsedTailParseResult = Text.TailParser.Parse(["-fn", "20"]);
-    parsedTailParseResult.Success.ShouldBeTrue();
-    parsedTailParseResult.Options.Follow.ShouldBeTrue();
-    parsedTailParseResult.Options.Measure.ShouldBe(Text.TailMeasure.LastLines(20));
+    Text.TailParsing.Run run = Text.TailParser.Parse(["-fn", "20"]).ShouldBeOfType<Text.TailParsing.Run>();
+    run.TailOptions.Follow.ShouldBeTrue();
+    run.TailOptions.Measure.ShouldBe(Text.TailMeasure.LastLines(20));
     await Task.CompletedTask;
   }
 
   public static async Task BundledQuietAndLines_Should_ApplyBoth()
   {
-    Text.TailParseResult parsedTailParseResult = Text.TailParser.Parse(["-qn", "5"]);
-    parsedTailParseResult.Success.ShouldBeTrue();
-    parsedTailParseResult.Options.Headers.ShouldBe(Text.TailHeaders.Never);
-    parsedTailParseResult.Options.Measure.ShouldBe(Text.TailMeasure.LastLines(5));
+    Text.TailParsing.Run run = Text.TailParser.Parse(["-qn", "5"]).ShouldBeOfType<Text.TailParsing.Run>();
+    run.TailOptions.Headers.ShouldBe(Text.TailHeaders.Never);
+    run.TailOptions.Measure.ShouldBe(Text.TailMeasure.LastLines(5));
     await Task.CompletedTask;
   }
 
@@ -285,20 +281,13 @@ public class Parse_Given_
 
   public static async Task Help_Should_StopTheParse()
   {
-    Text.TailParseResult parsedTailParseResult = Text.TailParser.Parse(["--help", "-x"]);
-    parsedTailParseResult.Success.ShouldBeTrue();
-    parsedTailParseResult.Options.Help.ShouldBeTrue();
-    parsedTailParseResult.Options.Version.ShouldBeFalse();
-    parsedTailParseResult.Operands.Count.ShouldBe(0);
+    Text.TailParser.Parse(["--help", "-x"]).ShouldBeOfType<Text.TailParsing.Help>();
     await Task.CompletedTask;
   }
 
   public static async Task Version_Should_StopTheParse()
   {
-    Text.TailParseResult parsedTailParseResult = Text.TailParser.Parse(["--version", "-x"]);
-    parsedTailParseResult.Success.ShouldBeTrue();
-    parsedTailParseResult.Options.Version.ShouldBeTrue();
-    parsedTailParseResult.Options.Help.ShouldBeFalse();
+    Text.TailParser.Parse(["--version", "-x"]).ShouldBeOfType<Text.TailParsing.Version>();
     await Task.CompletedTask;
   }
 
@@ -316,9 +305,7 @@ public class Parse_Given_
 
   public static async Task HelpAfterAnError_Should_StayAnError()
   {
-    Text.TailParseResult parsedTailParseResult = Text.TailParser.Parse(["-x", "--help"]);
-    parsedTailParseResult.Success.ShouldBeFalse();
-    parsedTailParseResult.Options.Help.ShouldBeFalse();
+    Text.TailParser.Parse(["-x", "--help"]).ShouldBeOfType<Text.TailParsing.UsageError>();
     await Task.CompletedTask;
   }
 
@@ -385,43 +372,37 @@ public class Parse_Given_
 
   private static void AssertLines(string[] arguments, long count, bool fromStart, params string[] operands)
   {
-    Text.TailParseResult parsedTailParseResult = Text.TailParser.Parse(arguments);
-    parsedTailParseResult.Success.ShouldBeTrue(parsedTailParseResult.Error);
-    parsedTailParseResult.Options.Measure.ShouldBe(new Text.TailMeasure(Text.TailUnit.Lines, count, fromStart));
-    parsedTailParseResult.Operands.ShouldBe(operands);
+    Text.TailParsing.Run run = Text.TailParser.Parse(arguments).ShouldBeOfType<Text.TailParsing.Run>();
+    run.TailOptions.Measure.ShouldBe(new Text.TailMeasure(Text.TailUnit.Lines, count, fromStart));
+    run.Operands.ShouldBe(operands);
   }
 
   private static void AssertBytes(string[] arguments, long count, bool fromStart, params string[] operands)
   {
-    Text.TailParseResult parsedTailParseResult = Text.TailParser.Parse(arguments);
-    parsedTailParseResult.Success.ShouldBeTrue(parsedTailParseResult.Error);
-    parsedTailParseResult.Options.Measure.ShouldBe(new Text.TailMeasure(Text.TailUnit.Bytes, count, fromStart));
-    parsedTailParseResult.Operands.ShouldBe(operands);
+    Text.TailParsing.Run run = Text.TailParser.Parse(arguments).ShouldBeOfType<Text.TailParsing.Run>();
+    run.TailOptions.Measure.ShouldBe(new Text.TailMeasure(Text.TailUnit.Bytes, count, fromStart));
+    run.Operands.ShouldBe(operands);
   }
 
   private static void AssertHeaders(string[] arguments, Text.TailHeaders tailHeaders)
   {
-    Text.TailParseResult parsedTailParseResult = Text.TailParser.Parse(arguments);
-    parsedTailParseResult.Success.ShouldBeTrue(parsedTailParseResult.Error);
-    parsedTailParseResult.Options.Headers.ShouldBe(tailHeaders);
+    Text.TailParsing.Run run = Text.TailParser.Parse(arguments).ShouldBeOfType<Text.TailParsing.Run>();
+    run.TailOptions.Headers.ShouldBe(tailHeaders);
   }
 
   private static void AssertFollow(string[] arguments)
   {
-    Text.TailParseResult parsedTailParseResult = Text.TailParser.Parse(arguments);
-    parsedTailParseResult.Success.ShouldBeTrue(parsedTailParseResult.Error);
-    parsedTailParseResult.Options.Follow.ShouldBeTrue();
+    Text.TailParsing.Run run = Text.TailParser.Parse(arguments).ShouldBeOfType<Text.TailParsing.Run>();
+    run.TailOptions.Follow.ShouldBeTrue();
   }
 
   private static void AssertRejected(string[] arguments, string fragment, bool namesForms = false)
   {
-    Text.TailParseResult parsedTailParseResult = Text.TailParser.Parse(arguments);
-    parsedTailParseResult.Success.ShouldBeFalse();
-    parsedTailParseResult.Error.ShouldNotBeNull();
-    parsedTailParseResult.Error.ShouldContain(fragment);
+    Text.TailParsing.UsageError usageError = Text.TailParser.Parse(arguments).ShouldBeOfType<Text.TailParsing.UsageError>();
+    usageError.Text.ShouldContain(fragment);
     if (namesForms)
     {
-      parsedTailParseResult.Error.ShouldContain(Supported);
+      usageError.Text.ShouldContain(Supported);
     }
   }
 }

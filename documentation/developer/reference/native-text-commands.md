@@ -32,7 +32,7 @@ The write is atomic: a temp file in the same directory, then a move over the ori
 
 ## Tail
 
-`Tail` is a byte-for-byte `tail`. It does not call the system binary. The same slice is produced on Linux, macOS, and Windows. `TailParser.Parse` turns an argument vector into a `TailOptions` value and the file operands. An in-process caller builds `TailOptions` directly and skips the parser. `Commands.Tail` and `Direct.Tail` do not open the process standard input. Pass the stream when an operand reads stdin.
+`Tail` is a byte-for-byte `tail`. It does not call the system binary. The same slice is produced on Linux, macOS, and Windows. `TailParser.Parse` returns a closed `TailParseResult`. Match the cases in `TimeWarp.Amuru.Native.Text.TailParsing`. Only `Run` carries `TailOptions` and `Operands`. A `UsageError` carries the diagnostic in `Text`. An in-process caller builds `TailOptions` directly and skips the parser. `Commands.Tail` and `Direct.Tail` do not open the process standard input. Pass the stream when an operand reads stdin.
 
 `TailOptions.Measure` is a `TailMeasure`: a unit (lines or bytes), a count, and whether the count starts at the beginning. The default is the last 10 lines. `Headers` is `Auto` (a header only when there is more than one operand), `Never` (`-q`), or `Always` (`-v`). `ZeroTerminated` uses NUL as the line delimiter (`-z`). `Follow` polls files (`-f`). `SaveStream` defaults to on.
 
@@ -51,13 +51,13 @@ The parser accepts:
 - file operands before or after options. `-` is stdin. `--` ends options
 - a repeated option keeps the last value
 
-`--help` and `--version` set `TailOptions.Help` and `TailOptions.Version` and stop the parse. Tail does not print help or a version string.
+`--help` and `--version` return `Help` and `Version` respectively and stop the parse. Tail does not print help or a version string.
 
 An unknown option is an error that lists the supported forms. `-F`, `--follow=name`, `--pid`, and `-s` / `--sleep-interval` are errors that name the missing behavior. Nothing falls through to another `tail`.
 
 ### Slice
 
-The slice is bytes. A final line with no newline counts as a line. Binary input is copied unchanged. A seekable stream is sliced from its current position through its end. For a last-N request, Tail seeks from the end of that range and does not read the range whole. A from-start request reads forward from the current position and does not buffer the skipped prefix.
+The slice is bytes. A final line with no newline counts as a line. Binary input is copied unchanged. A seekable stream is sliced from its current position through its end. For a last-N request over more than 8192 reported bytes, Tail seeks from the end of that range and does not read the range whole. A from-start request reads forward from the current position and does not buffer the skipped prefix.
 
 Several operands print headers of the form `==> name <==`. A blank line separates a header from the previous operand. Stdin is named `standard input`. `-q` suppresses headers. `-v` prints them even for one operand. With no flag, headers appear only when there is more than one operand.
 
@@ -67,7 +67,7 @@ A missing file writes `tail: cannot open '<path>' for reading: No such file or d
 
 ### Saved stdin
 
-When stdin cannot be seeked (a pipe), the request is the last N lines, `SaveStream` is on, and follow is off, Tail copies the pipe into `<temp>/tw-agent-streams/<user>/` while it builds the slice. The file name carries a UTC stamp, the process id, and a random suffix. On Unix, when this process creates the shared parent `<temp>/tw-agent-streams`, that directory is mode `01777` so each user can create a folder under it. The per-user folder is mode `0700` and the file is mode `0600`. Creating the folder, setting those modes, writing the cleanup stamp, and writing the copy are best effort. When one of them fails, Tail still prints the slice, deletes a partial copy, and writes no note. Closing the copy is part of that path: a flush during close does not become an error and does not skip later operands.
+When stdin cannot be seeked (a pipe), the request is the last N lines, `SaveStream` is on, and follow is off, Tail copies the pipe into `<temp>/tw-agent-streams/<user>/` while it builds the slice. The file name carries a UTC stamp, the process id, and a random suffix. On Unix, when this process creates the shared parent `<temp>/tw-agent-streams`, that directory is mode `01777` so each user can create a folder under it. Tail creates the per-user folder with mode `0700` and leaves existing folder permissions unchanged. The saved file has mode `0600`. Creating the folder, setting those modes, writing the cleanup stamp, and writing the copy are best effort. When one of them fails, Tail still prints the slice, deletes a partial copy, and writes no note. Closing the copy is part of that path: a flush during close does not become an error and does not skip later operands.
 
 If lines were dropped, stderr gains one line:
 
@@ -75,8 +75,8 @@ If lines were dropped, stderr gains one line:
 tail: showed last N of M lines; full output: <path>
 ```
 
-stdout stays the slice alone, so a capture of stdout does not include the note. If nothing was dropped, the file is deleted and stderr is unchanged. The copy stops at `SaveLimit` (64 MiB unless the caller sets another positive limit) and the note then ends with `(stopped at 64 MiB)`. Files in that folder last written more than 24 hours ago are deleted, and that check runs at most once an hour. `StreamDirectory` overrides the folder.
+stdout stays the slice alone, so a capture of stdout does not include the note. If nothing was dropped, the file is deleted and stderr is unchanged. The copy stops at `SaveLimit` (64 MiB unless the caller sets another positive limit) and the note then ends with `(stopped at 64 MiB)`. Only files matching the full saved-stream name in that folder last written more than 24 hours ago are deleted, and that check runs at most once an hour.
 
 ### Follow
 
-`-f` prints the initial slice, then polls each regular file until the cancellation token fires. Bytes appended after the slice are written. When headers are on and those bytes come from a different file than the previous output, Tail writes that file's header first. When a file shrinks, stderr gets `tail: <path>: file truncated` and the new contents are written from the start. The poll interval is `FollowInterval` (one second unless the caller changes it). The command line cannot set it. A pipe is read until it closes and is not polled. Follow of a file requires a cancellation token. Rotation (`-F`), `--pid`, and `-s` are rejected by the parser.
+`-f` prints the initial slice, then polls each regular file until the cancellation token fires or an output write fails. A failed write during polling propagates `IOException` to the caller of `Direct.Tail`. Bytes appended after the slice are written. When headers are on and those bytes come from a different file than the previous output, Tail writes that file's header first. When a file shrinks, stderr gets `tail: <path>: file truncated` and the new contents are written from the start. The poll interval is `FollowInterval` (one second unless the caller changes it). The command line cannot set it. A pipe is read until it closes and is not polled. Follow of a file requires a cancellation token. Rotation (`-F`), `--pid`, and `-s` are rejected by the parser.

@@ -2,20 +2,23 @@
 // Entry point for `gh release` builders: list and create. Task 152.
 #endregion
 
+#region Design
+// - Verb is an instance field because CA1822 flags builder methods that use only constants.
+#endregion
+
 namespace TimeWarp.Amuru;
 
 public static partial class Gh
 {
-  public static GhReleaseCommand Release() => new("release");
+  public static GhReleaseCommand Release() => new();
 }
 
 public sealed class GhReleaseCommand
 {
-  private readonly string Verb;
+  private readonly string Verb = "release";
 
-  internal GhReleaseCommand(string verb)
+  internal GhReleaseCommand()
   {
-    Verb = verb;
   }
 
   public GhReleaseListBuilder List() => new($"{Verb} list");

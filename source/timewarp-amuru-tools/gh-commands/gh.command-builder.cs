@@ -19,6 +19,17 @@
 
 namespace TimeWarp.Amuru;
 
+public sealed class GhCommandBuilder : GhCommandBuilder<GhCommandBuilder>
+{
+  internal GhCommandBuilder(string command) : base(command)
+  {
+  }
+
+  private protected override void AppendArguments(List<string> arguments)
+  {
+  }
+}
+
 public abstract class GhCommandBuilder<TBuilder> : ICommandBuilder<TBuilder>
   where TBuilder : GhCommandBuilder<TBuilder>
 {

@@ -12,7 +12,7 @@
 // The cases reflect over DotNet, Gh, and Git. A new DotNet or Gh builder with no table row fails
 // here, and so does a row whose method was removed.
 // - EntryPoints: DotNet.Builder() is the raw entry point for arguments no typed builder covers. It has no
-//   verb.
+//   verb. Gh.Command likewise has no fixed verb to match in GhRows.
 // - EveryGhSubVerb_Should_BeAMethodOnItsGroup: Each GhRows sub-verb is a method on the group the row's
 //   builder returns, so the replacement text names a real chain: Gh.Run().List() needs GhRunCommand.List.
 #endregion
@@ -75,7 +75,7 @@ namespace TypedBuilderTable_
     {
       HashSet<string> rowMethods = [.. TypedBuilderTable.GhRows.SelectMany(typedBuilderRow => typedBuilderRow.Methods)];
 
-      string[] missing = [.. PublicStaticMethodNames(typeof(Gh)).Where(name => !rowMethods.Contains(name))];
+      string[] missing = [.. PublicStaticMethodNames(typeof(Gh)).Where(name => name != nameof(Gh.Command) && !rowMethods.Contains(name))];
 
       missing.ShouldBeEmpty($"Gh builders with no row in TypedBuilderTable.GhRows: {string.Join(", ", missing)}");
       await Task.CompletedTask;

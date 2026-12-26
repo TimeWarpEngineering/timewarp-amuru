@@ -2,20 +2,23 @@
 // Entry point for `gh pr` builders: view, checks, create, and merge. Task 152.
 #endregion
 
+#region Design
+// - Verb is an instance field because CA1822 flags builder methods that use only constants.
+#endregion
+
 namespace TimeWarp.Amuru;
 
 public static partial class Gh
 {
-  public static GhPrCommand Pr() => new("pr");
+  public static GhPrCommand Pr() => new();
 }
 
 public sealed class GhPrCommand
 {
-  private readonly string Verb;
+  private readonly string Verb = "pr";
 
-  internal GhPrCommand(string verb)
+  internal GhPrCommand()
   {
-    Verb = verb;
   }
 
   public GhPrViewBuilder View() => new($"{Verb} view", null);

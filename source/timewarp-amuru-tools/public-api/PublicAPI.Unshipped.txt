@@ -183,3 +183,5 @@ virtual TimeWarp.Amuru.GitWorktreePathResult.PrintMembers(System.Text.StringBuil
 *REMOVED*virtual TimeWarp.Amuru.GitWorktreeUpdateResult.EqualityContract.get -> System.Type!
 *REMOVED*virtual TimeWarp.Amuru.GitWorktreeUpdateResult.Equals(TimeWarp.Amuru.GitWorktreeUpdateResult? other) -> bool
 *REMOVED*virtual TimeWarp.Amuru.GitWorktreeUpdateResult.PrintMembers(System.Text.StringBuilder! builder) -> bool
+TimeWarp.Amuru.GhCommandBuilder
+static TimeWarp.Amuru.Gh.Command(params string![]! words) -> TimeWarp.Amuru.GhCommandBuilder!

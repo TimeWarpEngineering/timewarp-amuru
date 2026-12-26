@@ -5,7 +5,7 @@
 #region Design
 // The result keeps the stdout bytes unchanged, including a trailing newline and
 // non-UTF-8 input. CommandOutput cannot do that, so Tail does not return one.
-// Help and version are flags on the result. This method does not print either.
+// TailParser distinguishes help and version. This method does not print either.
 #endregion
 
 namespace TimeWarp.Amuru.Native.Text;
@@ -24,13 +24,12 @@ public static partial class Commands
     CancellationToken cancellationToken)
   {
     ArgumentNullException.ThrowIfNull(arguments);
-    TailParseResult parsedTailParseResult = TailParser.Parse(arguments);
-    if (parsedTailParseResult.Error is not null)
+    return TailParser.Parse(arguments) switch
     {
-      return new TailOutput(ReadOnlyMemory<byte>.Empty, Encoding.UTF8.GetBytes(parsedTailParseResult.Error), 1, null, false, false);
-    }
-
-    return Capture(parsedTailParseResult.Options, parsedTailParseResult.Operands, standardInput, cancellationToken);
+      TailParsing.Run run => Capture(run.TailOptions, run.Operands, standardInput, cancellationToken),
+      TailParsing.UsageError usageError => new TailOutput(ReadOnlyMemory<byte>.Empty, Encoding.UTF8.GetBytes(usageError.Text), 1, null),
+      TailParsing.Help or TailParsing.Version => new TailOutput(ReadOnlyMemory<byte>.Empty, ReadOnlyMemory<byte>.Empty, 0, null)
+    };
   }
 
   public static TailOutput Tail([TypeStemIdentifier("Shipped public API name")] TailOptions options, IReadOnlyList<string> paths)
@@ -57,17 +56,6 @@ public static partial class Commands
     Stream? standardInputStream,
     CancellationToken cancellationToken)
   {
-    if (tailOptions.Help || tailOptions.Version)
-    {
-      return new TailOutput(
-        ReadOnlyMemory<byte>.Empty,
-        ReadOnlyMemory<byte>.Empty,
-        0,
-        null,
-        tailOptions.Help,
-        tailOptions.Version);
-    }
-
     bool needsInput = paths.Count == 0 || ContainsStandardInput(paths);
     if (needsInput && standardInputStream is null)
     {
@@ -82,12 +70,12 @@ public static partial class Commands
     try
     {
       TailRunResult tailRunResult = TailEngine.Run(tailOptions, paths, inputStream, stdoutMemoryStream, stderrMemoryStream, cancellationToken);
-      return new TailOutput(stdoutMemoryStream.ToArray(), stderrMemoryStream.ToArray(), tailRunResult.ExitCode, tailRunResult.SavedPath, false, false);
+      return new TailOutput(stdoutMemoryStream.ToArray(), stderrMemoryStream.ToArray(), tailRunResult.ExitCode, tailRunResult.SavedPath);
     }
     catch (Exception exception) when (exception is ArgumentException or IOException or UnauthorizedAccessException)
     {
       byte[] message = Encoding.UTF8.GetBytes($"tail: {exception.Message}\n");
-      return new TailOutput(stdoutMemoryStream.ToArray(), message, 1, null, false, false);
+      return new TailOutput(stdoutMemoryStream.ToArray(), message, 1, null);
     }
   }
 

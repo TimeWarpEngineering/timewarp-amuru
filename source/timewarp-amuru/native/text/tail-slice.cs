@@ -8,6 +8,8 @@
 // A seekable stream is sliced over [Position, Length). A last-N request seeks from
 // the end of that range so a large file is not loaded whole. A pipe is read once
 // from the start and only the kept window is stored.
+// Keep the block containing the delimiter before the first requested line. A line
+// can start in the middle of that block and continue across any number of blocks.
 // A pipe window that does not fit in memory spills to a 0600 file removed when the read ends.
 // A saturated count (long.MaxValue) is the whole stream: a suffix such as 999Y overflows
 // to that, and tail then prints every byte.
@@ -19,7 +21,7 @@ internal static class TailSlice
 {
   private const int BlockSize = 8192;
   private const long ByteWindowLimit = 8L * 1024 * 1024;
-  private const long LineWindowLimit = 1_000_000;
+  private static bool UseSeek(Stream inputStream) => inputStream.CanSeek && inputStream.Length > BlockSize;
 
   public static long Copy(Stream inputStream, Stream outputStream, TailMeasure tailMeasure, byte delimiter)
   {
@@ -56,7 +58,7 @@ internal static class TailSlice
   private static void CopyFromByte(Stream inputStream, Stream outputStream, long count)
   {
     long skip = count == 0 ? 0 : count - 1;
-    if (inputStream.CanSeek)
+    if (UseSeek(inputStream))
     {
       long start = inputStream.Position;
       long length = inputStream.Length;
@@ -132,7 +134,7 @@ internal static class TailSlice
   {
     if (count == 0)
     {
-      if (!inputStream.CanSeek)
+      if (!UseSeek(inputStream))
       {
         Drain(inputStream);
       }
@@ -146,7 +148,7 @@ internal static class TailSlice
       return;
     }
 
-    if (inputStream.CanSeek)
+    if (UseSeek(inputStream))
     {
       long start = inputStream.Position;
       long length = inputStream.Length;
@@ -162,7 +164,12 @@ internal static class TailSlice
 
     if (count > ByteWindowLimit)
     {
-      Spill(inputStream, stream => CopyLastBytes(stream, outputStream, count));
+      Spill(stream =>
+      {
+        inputStream.CopyTo(stream);
+        stream.Position = Math.Max(0, stream.Length - count);
+        stream.CopyTo(outputStream);
+      });
       return;
     }
 
@@ -179,20 +186,12 @@ internal static class TailSlice
         break;
       }
 
-      for (int index = 0; index < read; index++)
-      {
-        ring[next] = buffer[index];
-        next++;
-        if (next == window)
-        {
-          next = 0;
-        }
-
-        if (filled < window)
-        {
-          filled++;
-        }
-      }
+      ReadOnlySpan<byte> incoming = buffer.AsSpan(Math.Max(0, read - window), Math.Min(read, window));
+      int first = Math.Min(incoming.Length, window - next);
+      incoming[..first].CopyTo(ring.AsSpan(next));
+      incoming[first..].CopyTo(ring);
+      next = (next + incoming.Length) % window;
+      filled = Math.Min(filled + incoming.Length, window);
     }
 
     if (filled < window)
@@ -215,22 +214,15 @@ internal static class TailSlice
       return CopyAllCounting(inputStream, outputStream, delimiter);
     }
 
-    if (inputStream.CanSeek)
+    if (UseSeek(inputStream))
     {
       CopyLastLinesSeekable(inputStream, outputStream, count, delimiter);
       return 0;
     }
 
-    if (count > LineWindowLimit)
+    if (count == 0)
     {
-      long seen = 0;
-      Spill(inputStream, stream =>
-      {
-        seen = CountLines(stream, delimiter);
-        stream.Position = 0;
-        CopyLastLinesSeekable(stream, outputStream, count, delimiter);
-      });
-      return seen;
+      return CopyAllCounting(inputStream, Stream.Null, delimiter);
     }
 
     return CopyLastLinesForward(inputStream, outputStream, count, delimiter);
@@ -289,136 +281,88 @@ internal static class TailSlice
 
   private static long CopyLastLinesForward(Stream inputStream, Stream outputStream, long count, byte delimiter)
   {
-    Queue<byte[]> kept = new();
-    using MemoryStream currentMemoryStream = new();
+    Queue<(byte[] Buffer, int Size, int Delimiters)> kept = new();
     byte[] buffer = new byte[BlockSize];
-    long seen = 0;
+    long total = 0;
+    int retained = 0;
+    bool partial = false;
     while (true)
     {
-      int read = inputStream.Read(buffer, 0, buffer.Length);
+      int read = inputStream.ReadAtLeast(buffer, BlockSize, throwOnEndOfStream: false);
       if (read == 0)
       {
         break;
       }
 
-      for (int index = 0; index < read; index++)
+      int delimiters = buffer.AsSpan(0, read).Count(delimiter);
+      partial = buffer[read - 1] != delimiter;
+      total += delimiters;
+      retained += delimiters;
+      kept.Enqueue((buffer, read, delimiters));
+      byte[]? reusable = null;
+      while (kept.TryPeek(out (byte[] Buffer, int Size, int Delimiters) oldest)
+        && retained - oldest.Delimiters + (partial ? 1 : 0) > count)
       {
-        currentMemoryStream.WriteByte(buffer[index]);
-        if (buffer[index] != delimiter)
+        reusable = kept.Dequeue().Buffer;
+        retained -= oldest.Delimiters;
+      }
+
+      if (read < BlockSize)
+      {
+        break;
+      }
+
+      if (kept.Count * BlockSize > ByteWindowLimit)
+      {
+        Spill(stream =>
         {
-          continue;
-        }
+          foreach ((byte[] bytes, int size, _) in kept)
+          {
+            stream.Write(bytes, 0, size);
+          }
 
-        seen++;
-        Keep(kept, currentMemoryStream.ToArray(), count);
-        currentMemoryStream.SetLength(0);
+          total += CopyAllCounting(inputStream, stream, delimiter, partial);
+          stream.Position = 0;
+          CopyLastLinesSeekable(stream, outputStream, count, delimiter);
+        });
+        return total;
       }
+
+      buffer = reusable ?? new byte[BlockSize];
     }
 
-    if (currentMemoryStream.Length > 0)
+    long skip = retained + (partial ? 1 : 0) - count;
+    foreach ((byte[] bytes, int size, _) in kept)
     {
-      seen++;
-      Keep(kept, currentMemoryStream.ToArray(), count);
+      ReadOnlySpan<byte> remaining = bytes.AsSpan(0, size);
+      while (skip > 0)
+      {
+        remaining = remaining[(remaining.IndexOf(delimiter) + 1)..];
+        skip--;
+      }
+
+      outputStream.Write(remaining);
     }
 
-    foreach (byte[] line in kept)
-    {
-      outputStream.Write(line);
-    }
-
-    return seen;
+    return total + (partial ? 1 : 0);
   }
 
-  private static void Keep(Queue<byte[]> kept, byte[] line, long count)
-  {
-    if (count == 0)
-    {
-      return;
-    }
-
-    kept.Enqueue(line);
-    while (kept.Count > count)
-    {
-      kept.Dequeue();
-    }
-  }
-
-  private static long CopyAllCounting(Stream inputStream, Stream outputStream, byte delimiter)
+  private static long CopyAllCounting(Stream inputStream, Stream outputStream, byte delimiter, bool partial = false)
   {
     byte[] buffer = new byte[BlockSize];
     long seen = 0;
-    bool any = false;
-    bool endedOnDelimiter = false;
-    while (true)
+    int read;
+    while ((read = inputStream.Read(buffer, 0, buffer.Length)) > 0)
     {
-      int read = inputStream.Read(buffer, 0, buffer.Length);
-      if (read == 0)
-      {
-        break;
-      }
-
       outputStream.Write(buffer, 0, read);
-      for (int index = 0; index < read; index++)
-      {
-        any = true;
-        if (buffer[index] == delimiter)
-        {
-          seen++;
-          endedOnDelimiter = true;
-        }
-        else
-        {
-          endedOnDelimiter = false;
-        }
-      }
+      seen += buffer.AsSpan(0, read).Count(delimiter);
+      partial = buffer[read - 1] != delimiter;
     }
 
-    if (any && !endedOnDelimiter)
-    {
-      seen++;
-    }
-
-    return seen;
+    return seen + (partial ? 1 : 0);
   }
 
-  private static long CountLines(Stream inputStream, byte delimiter)
-  {
-    byte[] buffer = new byte[BlockSize];
-    long seen = 0;
-    bool any = false;
-    bool endedOnDelimiter = false;
-    while (true)
-    {
-      int read = inputStream.Read(buffer, 0, buffer.Length);
-      if (read == 0)
-      {
-        break;
-      }
-
-      for (int index = 0; index < read; index++)
-      {
-        any = true;
-        if (buffer[index] == delimiter)
-        {
-          seen++;
-          endedOnDelimiter = true;
-        }
-        else
-        {
-          endedOnDelimiter = false;
-        }
-      }
-    }
-
-    if (any && !endedOnDelimiter)
-    {
-      seen++;
-    }
-
-    return seen;
-  }
-
-  private static void Spill(Stream inputStream, Action<Stream> copy)
+  private static void Spill(Action<Stream> copy)
   {
     string path = Path.Combine(Path.GetTempPath(), "amuru-tail-spill-" + Guid.NewGuid().ToString("N"));
     try
@@ -436,8 +380,6 @@ internal static class TailSlice
       }
 
       using FileStream spillFileStream = new(path, fileStreamOptions);
-      inputStream.CopyTo(spillFileStream);
-      spillFileStream.Position = 0;
       copy(spillFileStream);
     }
     finally

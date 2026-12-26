@@ -70,6 +70,22 @@ public class Tail_Given_
     await Task.CompletedTask;
   }
 
+  public static async Task LastLinesOnAPipe_Should_StopAtTheFirstEndOfInput()
+  {
+    using PipeStream pipeStream = new("first\nlast"u8.ToArray());
+    Text.TailOptions tailOptions = new()
+    {
+      Measure = Text.TailMeasure.LastLines(1),
+      SaveStream = false
+    };
+
+    Text.TailOutput tailOutput = Text.Commands.Tail(tailOptions, [], pipeStream, CancellationToken.None);
+
+    tailOutput.StdoutText.ShouldBe("last");
+    pipeStream.EndOfInputReads.ShouldBe(1);
+    await Task.CompletedTask;
+  }
+
   public static async Task LargeByteCountOnAPipe_Should_KeepTheTail()
   {
     byte[] data = new byte[64];
@@ -352,6 +368,23 @@ public class Tail_Given_
     }
   }
 
+  public static async Task LockedFile_Should_IgnoreWordsInThePath()
+  {
+    string directory = NewDirectory();
+    try
+    {
+      string path = await WriteAsync(directory, "directory-denied.log", "data");
+      using FileStream lockedFileStream = new(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+      Text.TailOutput tailOutput = Text.Commands.Tail([path]);
+      tailOutput.StderrText.ShouldNotContain("Is a directory");
+      tailOutput.StderrText.ShouldNotContain("Permission denied");
+    }
+    finally
+    {
+      Directory.Delete(directory, recursive: true);
+    }
+  }
+
   public static async Task MissingFile_Should_MatchTheOpenError()
   {
     string directory = NewDirectory();
@@ -421,54 +454,6 @@ public class Tail_Given_
       }
 
       Directory.Delete(directory, recursive: true);
-    }
-  }
-
-  private sealed class PipeStream : Stream
-  {
-    private readonly MemoryStream InnerMemoryStream;
-
-    public PipeStream(byte[] data)
-    {
-      InnerMemoryStream = new MemoryStream(data);
-    }
-
-    public override bool CanRead => true;
-
-    public override bool CanSeek => false;
-
-    public override bool CanWrite => false;
-
-    public override long Length => throw new NotSupportedException();
-
-    public override long Position
-    {
-      get => throw new NotSupportedException();
-      set => throw new NotSupportedException();
-    }
-
-    public override void Flush()
-    {
-    }
-
-    public override int Read(byte[] buffer, int offset, int count) => InnerMemoryStream.Read(buffer, offset, count);
-
-    public override int Read(Span<byte> buffer) => InnerMemoryStream.Read(buffer);
-
-    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-
-    public override void SetLength(long value) => throw new NotSupportedException();
-
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-    protected override void Dispose(bool disposing)
-    {
-      if (disposing)
-      {
-        InnerMemoryStream.Dispose();
-      }
-
-      base.Dispose(disposing);
     }
   }
 
