@@ -12,6 +12,7 @@ Read task 173 decisions, T22, disposition and RR-dotnet-12. Checked the remainin
 
 The repository pin selected SDK 11.0.101. The initial extension of cli-smoke exceeded the 500-line limit, so the new cases live in a standalone runfile. The first runtime pass exposed the NuGet help banner, which says NuGet.CommandLine.XPlat push.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T08:45:20Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session c1d12b14-a607-4e8b-851e-5f8ca5d8a58f, max-turns 120, artifacts verdict.json — 2026-12-26T08:47:57Z
 
 ## Spec corrections
 
@@ -30,3 +31,7 @@ Smoke by running the commands below from the checkout. Expect exit zero for each
 - `./bin/dev build` passed with zero warnings and errors.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.sdk-options.cs` passed all six tests.
 - `ganda repo audit --fix` passed all 45 checks with zero warnings.
+
+## Review
+
+- Round 1: Blocked — open M1, M2, M3, M4
