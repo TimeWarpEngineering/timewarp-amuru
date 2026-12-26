@@ -17,6 +17,10 @@ The skill does not mention `Gh`, and nothing checks that the examples in the doc
 
 The tw-amuru skill now shows a Gh call and explains AMURU0001 through AMURU0003. A new Jaribu test builds all 56 C# fences in the readme, developer documentation and skill with the local assemblies, shell analyzer and SDK JSON generator. The examples now declare their inputs and use valid C# statements. The test replaces runfile package directives with local references and never executes the snippets.
 
+### Review disposition
+
+Clean after two rounds with one general reviewer (effort 2, then 1). Final counts: 0 open, 2 fixed (suggestions M1 and M2), 0 wontfix. Records are in `review/review-framework.md`, `review/round-1/` and `review/round-2/`.
+
 ### How to validate
 
 - Smoke — run the documentation test below. Expect the temporary SDK project to compile and the test to pass.
@@ -32,3 +36,4 @@ The tw-amuru skill now shows a Gh call and explains AMURU0001 through AMURU0003.
 ## Review
 
 - Round 1: Blocked — open M1, M2
+- Round 2: Done
