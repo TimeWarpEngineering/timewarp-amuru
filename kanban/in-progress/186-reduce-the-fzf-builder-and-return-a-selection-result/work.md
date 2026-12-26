@@ -20,7 +20,7 @@ Our repositories use 8 of the fzf builder's 74 methods. A missing fzf, a cancell
 ## Review
 
 - Round 1: Blocked — open M1, M2
-
+- Round 2: Done
 ## Notes
 
 Round 1 follow-up covers M1 (capture real selector stderr and exit 2) and M2 (use WithArgument for multi-select).
@@ -79,3 +79,10 @@ Merged origin/master at 6d58d74 into the task branch. Kept both the fzf API chan
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.select-async.cs` passed (5/5).
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/fzf-command/fzf-builder.select-async.cs` passed (4/4).
 - `ganda repo audit --fix` passed 44 checks with no failures and one kanban warning for live walks 177 and 196.
+
+### Review disposition
+
+- Rounds: 2, effort 1 in round 2, roster `general`.
+- Final counts: suggestion 1 fixed (M1), nit 1 fixed (M2). 0 open, 0 wontfix.
+- Disposition: clean.
+- Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md` (written by the host).
