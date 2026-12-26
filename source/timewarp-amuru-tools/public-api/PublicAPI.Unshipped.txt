@@ -1,1 +1,4 @@
 #nullable enable
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithForce() -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithNoDependencies() -> TimeWarp.Amuru.DotNetRunBuilder!
+*REMOVED*TimeWarp.Amuru.DotNetRunBuilder.WithNoLogo() -> TimeWarp.Amuru.DotNetRunBuilder!

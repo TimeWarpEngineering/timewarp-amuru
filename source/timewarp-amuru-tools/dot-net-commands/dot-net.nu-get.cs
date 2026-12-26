@@ -114,8 +114,6 @@ public class DotNetNuGetPushBuilder
   private string? Source;
   private string? SymbolSource;
   private int? Timeout;
-  private string? ApiKey;
-  private string? SymbolApiKey;
   private bool DisableBuffering;
   private bool NoSymbols;
   private bool NoServiceEndpoint;
@@ -161,13 +159,13 @@ public class DotNetNuGetPushBuilder
 
   public DotNetNuGetPushBuilder WithApiKey(string apiKey)
   {
-    ApiKey = apiKey;
+    CommandOptions = CommandOptions.WithEnvironmentVariable("NUGET_API_KEY", apiKey);
     return this;
   }
 
   public DotNetNuGetPushBuilder WithSymbolApiKey(string symbolApiKey)
   {
-    SymbolApiKey = symbolApiKey;
+    CommandOptions = CommandOptions.WithEnvironmentVariable("NUGET_SYMBOL_API_KEY", symbolApiKey);
     return this;
   }
 
@@ -227,18 +225,6 @@ public class DotNetNuGetPushBuilder
     {
       arguments.Add("--timeout");
       arguments.Add(Timeout.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
-    }
-
-    if (!string.IsNullOrWhiteSpace(ApiKey))
-    {
-      arguments.Add("--api-key");
-      arguments.Add(ApiKey);
-    }
-
-    if (!string.IsNullOrWhiteSpace(SymbolApiKey))
-    {
-      arguments.Add("--symbol-api-key");
-      arguments.Add(SymbolApiKey);
     }
 
     if (!string.IsNullOrWhiteSpace(ConfigFile))
@@ -307,7 +293,6 @@ public class DotNetNuGetDeleteBuilder
   private readonly string Version;
   private CommandOptions CommandOptions;
   private string? Source;
-  private string? ApiKey;
   private bool Interactive;
   private bool NonInteractive;
 
@@ -338,7 +323,7 @@ public class DotNetNuGetDeleteBuilder
 
   public DotNetNuGetDeleteBuilder WithApiKey(string apiKey)
   {
-    ApiKey = apiKey;
+    CommandOptions = CommandOptions.WithEnvironmentVariable("NUGET_API_KEY", apiKey);
     return this;
   }
 
@@ -362,12 +347,6 @@ public class DotNetNuGetDeleteBuilder
     {
       arguments.Add("--source");
       arguments.Add(Source);
-    }
-
-    if (!string.IsNullOrWhiteSpace(ApiKey))
-    {
-      arguments.Add("--api-key");
-      arguments.Add(ApiKey);
     }
 
     if (Interactive && NonInteractive)

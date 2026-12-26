@@ -218,13 +218,19 @@ public class DotNetMsBuildBuilder : ICommandBuilder<DotNetMsBuildBuilder>
       arguments.Add(BinaryLogPath is null ? "-bl" : $"-bl:{BinaryLogPath}");
     }
 
-    Dictionary<string, string> telemetryProperties = new(StringComparer.Ordinal);
-    foreach (KeyValuePair<string, string> propertyKeyValuePair in Properties)
+    bool queryOnly = Targets.Count == 0 && GetTargetResults.Count == 0 && !Restore
+      && (GetProperties.Count > 0 || GetItems.Count > 0);
+    if (!queryOnly)
     {
-      telemetryProperties[propertyKeyValuePair.Key] = propertyKeyValuePair.Value;
+      Dictionary<string, string> telemetryProperties = new(StringComparer.Ordinal);
+      foreach (KeyValuePair<string, string> propertyKeyValuePair in Properties)
+      {
+        telemetryProperties[propertyKeyValuePair.Key] = propertyKeyValuePair.Value;
+      }
+
+      DotNetBuildTelemetry.Tag("msbuild", null, telemetryProperties, Project, CommandOptions.WorkingDirectory);
     }
 
-    DotNetBuildTelemetry.Tag("msbuild", null, telemetryProperties, Project, CommandOptions.WorkingDirectory);
     return Shell.Run("dotnet", arguments.ToArray(), CommandOptions);
   }
 

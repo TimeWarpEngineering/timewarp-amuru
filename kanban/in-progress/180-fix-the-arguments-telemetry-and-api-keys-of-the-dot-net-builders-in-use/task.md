@@ -6,10 +6,10 @@ A tool run through `Tool().Run()` never sees its own `--help`, one span describe
 
 ## Checklist
 
-- [ ] **RR-dotnet-03:** `Tool().Run()` loses a tool's `-h` or `--help`. Emit `--` before the tool's arguments when there are any, as `DotNet.Run()` does. ganda then drops its own.
-- [ ] **RR-dotnet-07:** The `build.*` tags describe only the last of several commands. Add one `ActivityEvent` per command that carries the three values, and keep the tags for commands that run one builder. This needs no `ActivitySource`, which the Design rules out. Skip msbuild calls that only query.
-- [ ] **RR-dotnet-04:** Three `Run` options are passed to the program instead of to `dotnet run`. Delete all three methods. A method that is documented to send a stray argument has no correct use.
-- [ ] **RR-dotnet-08:** Pass NuGet API keys through the environment, not the command line. The pinned SDK's help says push and delete read `NUGET_API_KEY`, and push also reads `NUGET_SYMBOL_API_KEY`. Have `WithApiKey` and `WithSymbolApiKey` set those variables on the child process. Callers need no change.
+- [x] **RR-dotnet-03:** `Tool().Run()` loses a tool's `-h` or `--help`. Emit `--` before the tool's arguments when there are any, as `DotNet.Run()` does. ganda then drops its own.
+- [x] **RR-dotnet-07:** The `build.*` tags describe only the last of several commands. Add one `ActivityEvent` per command that carries the three values, and keep the tags for commands that run one builder. This needs no `ActivitySource`, which the Design rules out. Skip msbuild calls that only query.
+- [x] **RR-dotnet-04:** Three `Run` options are passed to the program instead of to `dotnet run`. Delete all three methods. A method that is documented to send a stray argument has no correct use.
+- [x] **RR-dotnet-08:** Pass NuGet API keys through the environment, not the command line. The pinned SDK's help says push and delete read `NUGET_API_KEY`, and push also reads `NUGET_SYMBOL_API_KEY`. Have `WithApiKey` and `WithSymbolApiKey` set those variables on the child process. Callers need no change.
 
 ## Constraints
 

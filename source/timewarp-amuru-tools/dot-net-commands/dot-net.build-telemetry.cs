@@ -6,6 +6,7 @@
 #region Design
 // No ActivitySource of our own: the tags land on Activity.Current, which for a dev CLI is the
 // Nuru TelemetryBehavior command span. With no current activity this does nothing.
+// Each command adds an event. Span tags describe a single command and are cleared on the second.
 // Only the command word, the configuration name, and a bool are exported. No argv, paths,
 // property values other than PublishAot, or exception text.
 // build.publish_aot is true for a publish when, in order:
@@ -45,19 +46,24 @@ internal static class DotNetBuildTelemetry
       return;
     }
 
-    activity.SetTag(CommandTag, command);
-
     string? resolvedConfiguration = ResolveConfiguration(configuration, properties);
-    if (resolvedConfiguration is not null)
-    {
-      activity.SetTag(ConfigurationTag, resolvedConfiguration);
-    }
-
     bool publishAot =
       string.Equals(command, "publish", StringComparison.Ordinal)
       && IsAotPublish(properties, project, workingDirectory);
 
-    activity.SetTag(PublishAotTag, publishAot);
+    const string EventName = "dotnet.build";
+    bool multiple = activity.Events.Any(activityEvent => activityEvent.Name == EventName);
+    ActivityTagsCollection activityTagsCollection = new()
+    {
+      { CommandTag, command },
+      { ConfigurationTag, resolvedConfiguration },
+      { PublishAotTag, publishAot }
+    };
+    activity.AddEvent(new ActivityEvent(EventName, tags: activityTagsCollection));
+
+    activity.SetTag(CommandTag, multiple ? null : command);
+    activity.SetTag(ConfigurationTag, multiple ? null : resolvedConfiguration);
+    activity.SetTag(PublishAotTag, multiple ? null : publishAot);
   }
 
   private static string? ResolveConfiguration(string? configuration, IReadOnlyDictionary<string, string> properties)
