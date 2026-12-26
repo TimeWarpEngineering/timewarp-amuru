@@ -58,6 +58,34 @@ namespace TypedBuilderTable_
       await Task.CompletedTask;
     }
 
+    public static async Task DotNetSubVerbs_Should_MatchTheirGroupBuilders()
+    {
+      AssertGroupRows("nuget", nameof(DotNet.NuGet), typeof(DotNetNuGetBuilder));
+      AssertGroupRows("tool", nameof(DotNet.Tool), typeof(DotNetToolBuilder));
+      AssertGroupRows("user-secrets", nameof(DotNet.UserSecrets), typeof(DotNetUserSecretsBuilder));
+      await Task.CompletedTask;
+    }
+
+    private static void AssertGroupRows(
+      string verb,
+      string entry,
+      [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] Type groupType)
+    {
+      string[] expected = [.. groupType.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+        .Where(methodInfo => !methodInfo.IsSpecialName && methodInfo.ReturnType != groupType
+          && methodInfo.ReturnType.Name.EndsWith("Builder", StringComparison.Ordinal))
+        .Select(methodInfo => $"{methodInfo.Name.ToLowerInvariant()} DotNet.{entry}().{methodInfo.Name}()")
+        .Distinct()
+        .Order(StringComparer.Ordinal)];
+
+      string[] actual = [.. TypedBuilderTable.DotNetRows
+        .Where(typedBuilderRow => typedBuilderRow.Verb == verb)
+        .Select(typedBuilderRow => $"{typedBuilderRow.SubVerb} {typedBuilderRow.Replacement}")
+        .Order(StringComparer.Ordinal)];
+
+      actual.ShouldBe(expected, $"DotNet.{entry}() subcommands must match the analyzer rows for {verb}");
+    }
+
     public static async Task EveryGitRow_Should_NameAnExistingHelper()
     {
       HashSet<string> helpers = [.. PublicStaticMethodNames(typeof(Git))];

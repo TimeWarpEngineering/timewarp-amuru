@@ -12,6 +12,8 @@
 - Move `workload`, `watch`, `sln`, `solution`, `reference`, `list` and `remove` to `DotNetGapVerbs` in the same change. Without that the analyzer gives wrong advice for them.
 - Closes RR-dotnet-01, RR-dotnet-02 and RR-dotnet-05, which are in the deleted files.
 
+- Round 1 fixes (M1–M4) cover obsolete line limits, nested DotNet builder drift, removed documentation links and the gap verb list.
+
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3, M4
@@ -22,7 +24,7 @@ Task 173's decision 2 answers the T12 question about partial builders. Before re
 
 ## Results
 
-Removed seven unused DotNet command families and the unused NuGet, Tool, New and UserSecrets subcommands. This breaks source compatibility for those APIs. Use `DotNet.Builder().WithArguments(...)` for the same CLI commands. Updated the public API removal manifest, analyzer guidance, examples and tests. Validation tests now exercise retained commands.
+Removed seven unused DotNet command families and the unused NuGet, Tool, New and UserSecrets subcommands. This breaks source compatibility for those APIs. Use `DotNet.Builder().WithArguments(...)` for the same CLI commands. Updated the public API removal manifest, analyzer guidance, examples and tests. Validation tests now exercise retained commands. The analyzer test compares NuGet, Tool and UserSecrets subcommands and replacement text with the public builder methods.
 
 ### How to validate
 
@@ -36,5 +38,11 @@ Smoke by running the commands below in order. Expect the packages to build, the 
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.tool.cs` passed (17 tests).
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.user-secrets.cs` passed (5 tests).
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.validation.cs` passed (8 tests).
-- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/typed-builder-table.cs` passed (7 tests).
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/typed-builder-table.cs` passed (8 tests after M2).
 - `ganda repo audit --fix` flagged four stale file length entries. Removed the entries and reran the audit successfully (44 passed, one unrelated warning for active task 187).
+
+### Round 1 fixes
+
+M1 restored the default 500-line limit for four paths. M2 checks for missing and stale subcommands in both directions. M3 removed three links for retired builders. M4 sorted the gap verbs and documented decision 2.
+
+The build, analyzer table, CLI smoke and New results above include the fix pass. Expect the table test to fail if a group gains a sub-builder without a row or a row names a missing method. The fix pass audit flagged four documentation baseline entries removed upstream. Applied the matching document and baseline deletions from task 183 (e408692f). The audit rerun passed all 45 checks without warnings.

@@ -301,8 +301,5 @@ Option meanings match the `dotnet` CLI:
 - [dotnet restore](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-restore)
 - [dotnet publish](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-publish)
 - [dotnet pack](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-pack)
-- [dotnet list package](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-list-package)
 - [dotnet add package](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-add-package)
-- [dotnet remove package](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-remove-package)
 - [dotnet nuget push](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-nuget-push)
-- [dotnet nuget verify](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-nuget-verify)

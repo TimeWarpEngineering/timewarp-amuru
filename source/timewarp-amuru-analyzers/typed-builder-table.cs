@@ -16,8 +16,9 @@ namespace TimeWarp.Amuru.Analyzers;
 // position, because `dotnet add <project> package X` puts the project between the two words.
 // Rows with a SubVerb are tried before the verb-only row.
 //
-// DotNetGapVerbs are dotnet SDK verbs with no typed builder yet. They raise AMURU0002 and shrink as
-// builders land. A verb in neither list is most likely a local tool (`dotnet fixie`, `dotnet ef`),
+// DotNetGapVerbs are SDK verbs without typed builders. They raise AMURU0002. When a builder has no
+// org caller, remove it and move its verb here (task 173 decision 2, task 185).
+// A verb in neither list is most likely a local tool (`dotnet fixie`, `dotnet ef`),
 // which also raises AMURU0002 with a pointer at DotNet.Tool().Run().
 //
 // GhRows (task 152) are read with FindAtSecond: gh takes `<verb> <sub-verb>` as its first two
@@ -106,8 +107,8 @@ public static class TypedBuilderTable
     "exec",
     "fsi",
     "help",
-    "project",
     "list",
+    "project",
     "reference",
     "remove",
     "sdk",
