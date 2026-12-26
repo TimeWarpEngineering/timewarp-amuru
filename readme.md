@@ -359,13 +359,13 @@ await Shell.Builder("tool")
 | `Gh.Pr().View()` / `.Create()` / `.Merge()` | `gh pr view` / `create` / `merge` |
 | `Gh.Release().Create(tag)` | `gh release create` |
 
-`WithRepo`, `WithJson`, `WithJq`, and `WithLimit` are on the builders whose `gh` command takes them. For commands without a typed builder, pass only fixed command words, as in `Gh.Command("run", "view")`. Use `WithArgument` for each flag and value so they stay out of the span.
+Use `WithRepo` and `WithLimit` where the command supports them. On list and view builders, pass the jq filter with the JSON fields, as in `Gh.Run().List().WithJson(["name"], ".[].name")`. Only `Gh.Api(...)` has `WithJq`. For commands without a typed builder, pass only fixed command words, as in `Gh.Command("run", "view")`. Use `WithArgument` for each flag and value so they stay out of the span.
 
 The span is named `gh <verb> <sub-verb>` (`gh run list`, `gh api`) and carries `gh.command`, `gh.repo` (only the final `owner/repo` from `WithRepo`, omitted when the pair cannot be identified), `gh.api.endpoint` (the path only, no query string or host), `gh.exit_code`, and `gh.elapsed_ms`. A non-zero exit sets Error status. Arguments, field values, bodies, stdout (the `auth token` output), and exception text never reach the span. `Build()` returns the `CommandResult` without a span.
 
 ```csharp
 CommandOutput auth = await Gh.Auth().Status().CaptureAsync();
-CommandOutput pr = await Gh.Pr().View("42").WithJson("state").CaptureAsync();
+CommandOutput pr = await Gh.Pr().View(42).WithJson("state").CaptureAsync();
 CommandOutput artifacts = await Gh.Api("repos/{owner}/{repo}/actions/runs/123/artifacts").CaptureAsync();
 ```
 

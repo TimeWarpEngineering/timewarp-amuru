@@ -52,11 +52,10 @@ namespace DotNet_
     {
       string command = DotNet.Tool()
         .Install("Some.Package")
-        .WithLocation(ToolLocation.Global())
+        .WithLocation(ToolLocation.Local("./dotnet-tools.json"))
         .WithLocation(ToolLocation.Path("./tools"))
         .WithVersion("1.2.3")
         .WithConfigFile("./nuget.config")
-        .WithToolManifest("./dotnet-tools.json")
         .WithFramework("net11.0")
         .WithArchitecture("x64")
         .WithSource("https://example.test/v3/index.json")
@@ -67,7 +66,7 @@ namespace DotNet_
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet tool install Some.Package --tool-path ./tools --version 1.2.3 --configfile ./nuget.config --tool-manifest ./dotnet-tools.json --framework net11.0 --arch x64 --add-source https://example.test/v3/index.json --add-source https://example.test/extra.json --prerelease --ignore-failed-sources --interactive");
+      command.ShouldBe("dotnet tool install Some.Package --tool-path ./tools --version 1.2.3 --configfile ./nuget.config --framework net11.0 --arch x64 --add-source https://example.test/v3/index.json --add-source https://example.test/extra.json --prerelease --ignore-failed-sources --interactive");
 
       await Task.CompletedTask;
     }
@@ -86,13 +85,18 @@ namespace DotNet_
       await Task.CompletedTask;
     }
 
+    public static async Task LocalBlankManifest_Should_ThrowArgumentException()
+    {
+      Should.Throw<ArgumentException>(() => ToolLocation.Local(" "));
+      await Task.CompletedTask;
+    }
+
     public static async Task InstallBlankOptionalValues_Should_OmitFlags()
     {
       string command = DotNet.Tool()
         .Install("Some.Package")
         .WithVersion("")
         .WithConfigFile("   ")
-        .WithToolManifest("\t")
         .WithFramework("")
         .WithArchitecture(" ")
         .Build()
@@ -205,13 +209,12 @@ namespace DotNet_
     {
       string command = DotNet.Tool()
         .Uninstall("Some.Package")
-        .WithLocation(ToolLocation.Local())
         .WithLocation(ToolLocation.Path("./tools"))
-        .WithToolManifest("./dotnet-tools.json")
+        .WithLocation(ToolLocation.Local("./dotnet-tools.json"))
         .Build()
         .ToCommandString();
 
-      command.ShouldBe("dotnet tool uninstall Some.Package --tool-path ./tools --tool-manifest ./dotnet-tools.json");
+      command.ShouldBe("dotnet tool uninstall Some.Package --local --tool-manifest ./dotnet-tools.json");
 
       await Task.CompletedTask;
     }
@@ -220,7 +223,7 @@ namespace DotNet_
     {
       string command = DotNet.Tool()
         .Uninstall("Some.Package")
-        .WithLocation(ToolLocation.Local())
+        .WithLocation(ToolLocation.Local("./dotnet-tools.json"))
         .WithLocation(ToolLocation.Global())
         .Build()
         .ToCommandString();

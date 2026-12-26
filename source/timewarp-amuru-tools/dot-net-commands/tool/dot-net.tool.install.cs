@@ -22,14 +22,12 @@ public class DotNetToolInstallBuilder : CommandBuilder<DotNetToolInstallBuilder>
   public DotNetToolInstallBuilder WithLocation(ToolLocation toolLocation)
   {
     ArgumentNullException.ThrowIfNull(toolLocation);
-    return DotNetArguments.Choice(this, "scope", toolLocation.Flag, toolLocation.Value);
+    return toolLocation.Apply(this, DotNetArguments);
   }
 
   public DotNetToolInstallBuilder WithVersion(string version) => DotNetArguments.Set(this, "--version", version);
 
   public DotNetToolInstallBuilder WithConfigFile(string configFile) => DotNetArguments.Set(this, "--configfile", configFile);
-
-  public DotNetToolInstallBuilder WithToolManifest(string toolManifest) => DotNetArguments.Set(this, "--tool-manifest", toolManifest);
 
   public DotNetToolInstallBuilder WithPrerelease() => DotNetArguments.Flag(this, "--prerelease");
 

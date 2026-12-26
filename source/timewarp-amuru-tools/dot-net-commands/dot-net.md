@@ -240,7 +240,7 @@ Builders emit positional arguments first, then typed options in call order. Sett
 
 Each `WithArguments` call appends tokens, including empty strings. A null array throws `ArgumentNullException`. Run and Tool Run put one `--` before the forwarded arguments. Test and the raw builder pass them through without a separator.
 
-`WithTerminalLogger` emits one argument, `--tl:<mode>`, where available. `dotnet pack` has no framework switch. `dotnet test` data collection is `WithCollect(dataCollector)`. `dotnet dev-certs https` export is `WithExportPath(path)` and emits `--export-path`. `dotnet run` takes a single `RunTarget`. Tool install and uninstall take `WithLocation(ToolLocation.Global())`, `ToolLocation.Local()`, or `ToolLocation.Path(directory)`.
+`WithTerminalLogger` emits one argument, `--tl:<mode>`, where available. `dotnet pack` has no framework switch. `dotnet test` data collection is `WithCollect(dataCollector)`. `dotnet dev-certs https` export is `WithExportPath(path)` and emits `--export-path`. `dotnet run` takes a single `RunTarget`. Tool install and uninstall take `WithLocation(ToolLocation.Global())`, `ToolLocation.Local()`, or `ToolLocation.Path(directory)`. To select a manifest, use `WithLocation(ToolLocation.Local("./dotnet-tools.json"))`. Changing the location replaces the manifest too. Tool restore still accepts `WithToolManifest(path)`.
 
 ```csharp
 await DotNet.Build()
