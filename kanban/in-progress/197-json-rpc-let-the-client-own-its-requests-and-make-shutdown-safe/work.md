@@ -25,6 +25,8 @@ Round 1 fixes — Updated the how-to for shutdown and strict mocks (M1), checked
 
 The JSON-RPC client retains each request while the pump tracks only pending ids. Independent read and write loops keep responses moving during blocked writes. Shutdown uses unbuffered stdin, a shared grace period and tree kill, and a bounded stderr wait. Observer cancellation no longer stops stderr draining. JSON-RPC launches share command overrides and script handling with ordinary commands and reject strict mock execution.
 
+Review disposition: clean after two rounds with one general reviewer (effort 2, then 1). Two suggestions (M1, M2) and one nit (M3) were raised and all three are fixed. None are open or wontfix. The framework is `review/review-framework.md` and the last merged findings are `review/round-2/merged.md`.
+
 ### How to validate
 
 The walk reserves the full suite for PR CI. The fix pass ran the two ordinary command tests below sequentially because this dev CLI has no test files parameter. The JSON-RPC results are from the implementation pass.
@@ -45,3 +47,4 @@ Expect — Responses arrive during blocked writes, disposal records child exit a
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3
+- Round 2: Done
