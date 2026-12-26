@@ -2,6 +2,7 @@
 
 2026-12-26 · Task 180 implementation
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T05:22:08Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 762187ea-7e8f-49cb-8813-2787e8ce7319, max-turns 120, artifacts verdict.json — 2026-12-26T05:24:25Z
 
 ## Goal (implementer restatement)
 
@@ -10,6 +11,10 @@ Fix the arguments, telemetry and API keys of the DotNet builders in use
 - **RR-dotnet-07:** The `build.*` tags describe only the last of several commands. Add one `ActivityEvent` per command that carries the three values, and keep the tags for commands that run one builder. This needs no `ActivitySource`, which the Design rules out. Skip msbuild calls that only query.
 - **RR-dotnet-04:** Three `Run` options are passed to the program instead of to `dotnet run`. Delete all three methods. A method that is documented to send a stray argument has no correct use.
 - **RR-dotnet-08:** Pass NuGet API keys through the environment, not the command line. The pinned SDK's help says push and delete read `NUGET_API_KEY`, and push also reads `NUGET_SYMBOL_API_KEY`. Have `WithApiKey` and `WithSymbolApiKey` set those variables on the child process. Callers need no change.
+
+## Review
+
+- Round 1: Blocked — open M1, M2, M3
 
 ## Notes
 
@@ -31,3 +36,7 @@ Tool runs separate tool arguments from SDK options. DotNet.Run removes WithForce
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.run.cs` passed all 13 tests.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/dot-net-commands/dot-net.nuget.cs` passed all 16 tests.
 - `ganda repo audit --fix` passed 44 checks with zero failures and one notice for the live task 184 worktree.
+
+### Review
+
+- Round 1 (effort 2, roster `general`, commit 05a5586): not disposed, fix pass needed. Open: M1 bug (no test proves the API keys reach the child process), M2 suggestion (telemetry docs do not mention the events or the cleared tags), M3 nit (Design regions miss the query skip and the key variables). Wontfix: M4 nit (constructed, an empty key sets an empty variable). Findings are in `review/round-1/`.
