@@ -19,6 +19,7 @@ Before production edits, `dotnet run --file tests/timewarp-amuru/single-file-tes
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session e005b7cc-1b62-4260-9fa6-78b1c40181a5, max-turns 120, artifacts verdict.json — 2026-12-26T06:28:41Z
 
 Round 1 fixes — Updated the how-to for shutdown and strict mocks (M1), checked both ordinary command paths (M2), and corrected the ResolveCommand design notes (M3).
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T06:31:00Z
 
 ## Results
 
