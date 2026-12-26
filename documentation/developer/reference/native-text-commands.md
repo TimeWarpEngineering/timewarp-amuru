@@ -4,7 +4,7 @@ In `TimeWarp.Amuru.Native.Text`, `Direct.SelectString(pattern, path)` and `Direc
 
 ## SelectString
 
-The pattern is a regular expression unless `SelectStringOptions.SimpleMatch` is set. Matching is line by line, so `^` and `$` mean the line. Options cover case, invert, context before and after, and a per-file limit on matching lines (`MaxMatches`, like `grep -m`). Line numbers are always on the result.
+The pattern is a regular expression unless `SelectStringOptions.SimpleMatch` is set. Matching is line by line, so `^` and `$` mean the line. Options cover case, invert, context before and after, and a per-file limit on matching lines (`MaxMatches`, like `grep -m`). Line numbers start at one. Each `\n` ends a line and consumes one preceding `\r` if present. A lone `\r` belongs to the line unless the entire file has no `\n`, in which case `\r` ends a line.
 
 `Direct.SelectString` returns `IAsyncEnumerable<TextMatch>` (`Path`, `LineNumber`, `Line`, `Match`, `ContextBefore`, `ContextAfter`). It reads one line at a time. An inverted hit still carries a `Match`, and that match is unsuccessful. A line with two hits yields two results. `MaxMatches` counts lines, so both hits on a counted line are returned.
 
@@ -12,15 +12,15 @@ A file whose first 8000 bytes contain a NUL byte, and that has no UTF-16/32 BOM,
 
 ## ReplaceInFiles
 
-The replacement honors `$1` and `${name}`. Options cover a literal pattern, `.bak` backup, a per-file replacement limit, case, and `RegexOptions.Multiline` / `Singleline`.
+Regex replacements expand `$1` and `${name}`. With `ReplaceInFilesOptions.SimpleMatch`, both the pattern and replacement are literal, so `$0.50 $$` stays exactly as written. Other options cover `.bak` backup, a per-file replacement limit, case, and `RegexOptions.Multiline` / `Singleline`.
 
-The newline style is CRLF when the first `\n` follows a `\r`, otherwise LF. A file with no `\n` at all that contains `\r` uses CR. The file is matched after `\r\n` is folded to `\n` (or, for a CR file, `\r` to `\n`), then written back in the detected style. A lone `\r` in an LF or CRLF file stays a literal character, so a pattern can match it. When the text changes, the whole file is written in the detected style, so a file with mixed newlines comes out uniform. A byte-order mark is kept. A file with no BOM is written as UTF-8 without one. A trailing newline is kept when the file had one. Newlines that the replacement itself inserts are written in the detected style.
+The newline style is CRLF when the first `\n` follows a `\r`, otherwise LF. A file with no `\n` at all that contains `\r` uses CR. The file is matched after `\r\n` is folded to `\n` (or, for a CR file, `\r` to `\n`), then written back in the detected style. A lone `\r` in an LF or CRLF file stays a literal character, so a pattern can match it. When the text changes, the whole file is written in the detected style, so a file with mixed newlines comes out uniform. A byte-order mark is kept. A file with no BOM is written as UTF-8 without one. A trailing newline is kept when the file had one. CRLF and LF sequences in the replacement are written in the detected style.
 
 Decoding is strict. A file that is not valid text in its detected encoding (for example Latin-1 bytes in a file with no BOM) is never rewritten: `Direct.ReplaceInFiles` throws `InvalidDataException` with the path in the message. A replacement that leaves text the encoding cannot write, such as half of a surrogate pair, fails the same way with `replacement produced invalid utf-8 text`. A UTF-8 or no-BOM file that contains a NUL byte is binary and is skipped: zero replacements, `Changed` false, no write. A UTF-16 or UTF-32 file without a BOM contains NUL bytes, so it is also treated as binary and skipped silently. Add a BOM to such a file to have it edited or searched.
 
 `Direct.ReplaceInFiles` returns one `ReplaceResult` per file, including files that did not change: `Path`, `ReplacementCount`, `Changed`, `BackupPath`. `Changed` is false when the replacement leaves the text identical, so the file is not rewritten and its mtime stays. A backup is `path.bak`, and only when the text changes.
 
-The write is atomic: a temp file in the same directory, then a move over the original. The temp file is removed if the move fails. A symlink is followed to its final target, like `sed --follow-symlinks`: the target is rewritten (temp file in the target's directory) and the link stays a link. With `Backup`, the `.bak` goes beside the link path that was passed in (`link.bak`), not beside the target, and it is a regular file holding the target's old contents. A hard link is split, because the move replaces the directory entry. Only the Unix mode is copied to the new file; owner, ACLs, and extended attributes are not.
+The write is atomic: a temp file in the same directory, then a move over the original. The temp file is removed if the move fails. A symlink is followed to its final target, like `sed --follow-symlinks`: the target is rewritten (temp file in the target's directory) and the link stays a link. With `Backup`, the `.bak` goes beside the link path that was passed in (`link.bak`), not beside the target, and it is a regular file holding the target's old contents. A hard link is split, because the move replaces the directory entry. The temporary file is created with the target’s Unix mode. Only the Unix mode is copied to the new file; owner, ACLs, and extended attributes are not.
 
 ## Tail
 

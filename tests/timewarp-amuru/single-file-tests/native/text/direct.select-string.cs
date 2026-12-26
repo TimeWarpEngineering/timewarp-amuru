@@ -46,6 +46,32 @@ public class SelectString_Given_
     }
   }
 
+  public static async Task LoneCarriageReturn_Should_SplitOnlyInCrOnlyFiles()
+  {
+    string directory = NewDirectory();
+    try
+    {
+      string first = "a\rb" + new string('x', 9000);
+      string path = await WriteAsync(directory, "progress.txt", first + "\r\nfoo\nlast\r");
+      List<Text.TextMatch> hits = await Collect(Text.Direct.SelectString("a\rb|foo|last", path));
+      hits.Count.ShouldBe(3);
+      hits[0].Line.ShouldBe(first);
+      hits[1].LineNumber.ShouldBe(2);
+      hits[2].Line.ShouldBe("last\r");
+
+      string cr = await WriteAsync(directory, "cr.txt", "a\r\rfoo\r");
+      List<Text.TextMatch> lines = await Collect(Text.Direct.SelectString("^", cr));
+      lines.Count.ShouldBe(3);
+      lines[1].Line.ShouldBe("");
+      lines[2].Line.ShouldBe("foo");
+      lines[2].LineNumber.ShouldBe(3);
+    }
+    finally
+    {
+      Directory.Delete(directory, recursive: true);
+    }
+  }
+
   public static async Task CaseInsensitive_Should_MatchEitherCase()
   {
     string directory = NewDirectory();
