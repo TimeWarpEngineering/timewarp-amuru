@@ -13,9 +13,9 @@ The builders repeat 337 methods that only pass a call on, and not every builder 
 
 ## Checklist
 
-- [ ] **RR-core-12:** Write the execution methods, timeout, grace period, standard input and validation once for every builder. See the constraint on how.
-- [ ] First prove the approach: call both paths below from the released packages against the new build.
-- [ ] Count the forwarding methods before and after.
+- [x] **RR-core-12:** Write the execution methods, timeout, grace period, standard input and validation once for every builder. See the constraint on how.
+- [x] First prove the approach: call both paths below from the released packages against the new build.
+- [x] Count the forwarding methods before and after.
 
 ## Constraints
 
