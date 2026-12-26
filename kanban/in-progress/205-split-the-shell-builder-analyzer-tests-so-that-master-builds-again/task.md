@@ -6,10 +6,10 @@ Master CI is red. Tasks 166 and 184 each added tests to `tests/timewarp-amuru/si
 
 ## Checklist
 
-- [ ] Move the tests of the git helpers (`GitWithHelper_…`, `GitHelperShapes_…`, `GitOtherOperations_…`, `GitNearHelperShapes_…`, `GitIncompleteArguments_…`) into a test file of their own beside it, with its own Purpose region
-- [ ] Share the test helpers both files need. Do not copy them
-- [ ] The same tests run as before, by name and number
-- [ ] Done when `dev test` passes and neither file is close to the limit
+- [x] Move the tests of the git helpers (`GitWithHelper_…`, `GitHelperShapes_…`, `GitOtherOperations_…`, `GitNearHelperShapes_…`, `GitIncompleteArguments_…`) into a test file of their own beside it, with its own Purpose region
+- [x] Share the test helpers both files need. Do not copy them
+- [x] The same tests run as before, by name and number
+- [x] Done when `dev test` passes and neither file is close to the limit
 
 ## Constraints
 
