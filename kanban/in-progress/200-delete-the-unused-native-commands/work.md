@@ -24,6 +24,8 @@ Nuru task [648](https://github.com/TimeWarpEngineering/timewarp-nuru/tree/master
 
 Round 2 M3 removed the obsolete 533-line TWA0038 override for the 462-line ReplaceInFiles test. The analyzer and audit now both apply the default 500-line limit.
 
+Review disposition: clean after three rounds, with a general reviewer each time. M1 (bug), M2 (suggestion) and M3 (nit) are fixed. No finding is open or wontfix. See `review/review-framework.md` and `review/round-3/merged.md`.
+
 ### How to validate
 
 - Smoke by running the commands below. Expect the single-file tests to pass, including rejection of a directory with a matching child file and preservation of that child's contents.
@@ -43,3 +45,4 @@ Round 2 M3 removed the obsolete 533-line TWA0038 override for the 462-line Repla
 
 - Round 1: Blocked — open M1, M2
 - Round 2: Blocked — open M3
+- Round 3: Done
