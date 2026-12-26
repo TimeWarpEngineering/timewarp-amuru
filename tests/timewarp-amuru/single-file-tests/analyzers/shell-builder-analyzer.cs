@@ -1,6 +1,7 @@
 #!/usr/bin/env -S dotnet --
 #:package Microsoft.CodeAnalysis.CSharp
 #:project $(SourceDirectory)timewarp-amuru-analyzers/timewarp-amuru-analyzers.csproj
+#:include shell-builder-analyzer.shared.cs
 
 #region Purpose
 // Proves AMURU0001-0003: which Shell.Builder and Shell.Run calls report, at what severity, with
@@ -12,16 +13,9 @@
 // The editorconfig case applies tree options from AnalyzerConfigSet to reproduce compiler severity overrides.
 // - GhRowShapes_Should_EachNameTheirBuilder: Each GhRows shape needs a call here and a builder on Gh.
 // - GhSubVerbLaterInTheLine_Should_MatchOnlyTheSecondArgument: Only argument two is the sub-verb.
-// - GitHelperShapes_Should_EachNameTheirHelper: Cover each helper's argv and constant forms of
-//   SetUpstreamAsync and GetCommitsAheadAsync.
-// - GitOtherOperations_Should_NotReport: Each operation falls outside the named helper.
-// - GitNearHelperShapes_Should_NotReport: argv shapes close to a helper's that the helper does not run.
-// - GitIncompleteArguments_Should_NotReport: Arguments the analyzer cannot see in full: a spread, an array
-//   variable, a builder kept for later, or a later WithArguments that extends the call.
 // - PragmaDisable_Should_SuppressTheError: The directive is sample source compiled by AnalyzeAsync, not a
 //   suppression in this file. It is assembled from PragmaWarning so the repo's suppression audit does not
 //   count it.
-// - References: The runfile output folder holds the TimeWarp.Amuru.dll this test was built against.
 #endregion
 
 #if !JARIBU_MULTI
@@ -33,16 +27,10 @@ namespace ShellBuilderAnalyzer_
   using System.Collections.Immutable;
   using System.Globalization;
   using Microsoft.CodeAnalysis;
-  using Microsoft.CodeAnalysis.CSharp;
-  using Microsoft.CodeAnalysis.Diagnostics;
   using TimeWarp.Amuru.Analyzers;
 
-  [TestTag("Analyzers")]
-  public class Diagnostics_Given_
+  public partial class Diagnostics_Given_
   {
-    [ModuleInitializer]
-    internal static void Register() => RegisterTests<Diagnostics_Given_>();
-
     public static async Task LiteralDotNetRun_Should_ReportErrorNamingDotNetRun()
     {
       Diagnostic diagnostic = (await AnalyzeAsync("""Shell.Builder("dotnet").WithArguments("run", "--project", "x.csproj").Build();""")).ShouldHaveSingleItem();
@@ -248,130 +236,6 @@ namespace ShellBuilderAnalyzer_
       diagnostic.GetMessage(CultureInfo.InvariantCulture).ShouldContain("the DotNet.* builders");
     }
 
-    public static async Task GitWithHelper_Should_ReportInfo()
-    {
-      Diagnostic diagnostic = (await AnalyzeAsync(
-        """
-        Shell.Builder("git").WithArguments("worktree", "add", "../wt", "main").Build();
-        Shell.Builder("git").WithArguments("status").Build();
-        """)).ShouldHaveSingleItem();
-
-      diagnostic.Id.ShouldBe("AMURU0003");
-      diagnostic.Severity.ShouldBe(DiagnosticSeverity.Info);
-      diagnostic.GetMessage(CultureInfo.InvariantCulture)
-        .ShouldBe("""Use Git.WorktreeAddAsync() (TimeWarp.Amuru.Tools) instead of Shell.Builder("git") with "worktree add <path> <branch>" """.TrimEnd());
-    }
-
-    public static async Task GitHelperShapes_Should_EachNameTheirHelper()
-    {
-      ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
-        """
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", $"{remote}/{branch}", branch).Build();
-        Shell.Builder("git").WithArguments("clone", "--bare", "https://x/y.git", path).Build();
-        Shell.Builder("git").WithArguments("config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*").Build();
-        Shell.Builder("git").WithArguments("fetch", remote).Build();
-        Shell.Builder("git").WithArguments("remote", "set-head", "origin", "--auto").Build();
-        Shell.Builder("git").WithArguments("rev-list", "--count", $"{branch}..HEAD").Build();
-        Shell.Builder("git").WithArguments("show-ref", "--verify", "--quiet", "refs/heads/" + branch).Build();
-        Shell.Builder("git").WithArguments("symbolic-ref", "refs/remotes/origin/HEAD", "--short").Build();
-        Shell.Builder("git").WithArguments("worktree", "add", path, branch).Build();
-        Shell.Builder("git").WithArguments("worktree", "add", "-b", branch, path, "origin/main").Build();
-        Shell.Builder("git").WithArguments("worktree", "add", "--no-track", "-b", branch, path).Build();
-        Shell.Builder("git").WithArguments("worktree", "add", "--no-track", "-b", branch, path, "origin/main").Build();
-        Shell.Builder("git").WithArguments("worktree", "list", "--porcelain").Build();
-        Shell.Builder("git").WithArguments("worktree", "remove", "--force", path).Build();
-        Shell.Run("git", ["fetch", "origin"], new CommandOptions());
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", "origin/main", "main").Build();
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", $"origin/{branch}", branch).Build();
-        Shell.Builder("git").WithArguments("rev-list", "--count", "main..HEAD").Build();
-        """,
-        """static string remote = "origin"; static string branch = "main"; static string path = "../wt";""");
-
-      string[] expected =
-      [
-        "SetUpstreamAsync", "CloneBareAsync", "ConfigureFetchRefspecAsync", "FetchAsync", "SetRemoteHeadAutoAsync",
-        "GetCommitsAheadAsync", "BranchExistsAsync", "GetDefaultBranchAsync", "WorktreeAddAsync",
-        "WorktreeAddNewBranchAsync", "WorktreeAddNewBranchAsync", "WorktreeAddNewBranchAsync",
-        "WorktreeListPorcelainAsync", "WorktreeRemoveAsync", "FetchAsync",
-        "SetUpstreamAsync", "SetUpstreamAsync", "GetCommitsAheadAsync",
-      ];
-      diagnostics.Length.ShouldBe(expected.Length, string.Join(Environment.NewLine, diagnostics));
-      diagnostics.ShouldAllBe(diagnostic => diagnostic.Id == "AMURU0003");
-      for (int index = 0; index < expected.Length; index++)
-      {
-        diagnostics[index].GetMessage(CultureInfo.InvariantCulture).ShouldStartWith($"Use Git.{expected[index]}() ");
-      }
-
-      GitHelperTable.Rows.Select(gitHelperRow => gitHelperRow.Method).ShouldBe(expected.Distinct(), ignoreOrder: true);
-    }
-
-    public static async Task GitOtherOperations_Should_NotReport()
-    {
-      ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
-        """
-        Shell.Builder("git").WithArguments("show-ref", "--verify", "refs/tags/v1").Build();
-        Shell.Builder("git").WithArguments("show-ref", "--verify", "--quiet", "refs/tags/v1").Build();
-        Shell.Builder("git").WithArguments("show-ref", "--verify", "--quiet", name).Build();
-        Shell.Builder("git").WithArguments("rev-list", "--count", "HEAD").Build();
-        Shell.Builder("git").WithArguments("rev-list", "--count", name).Build();
-        Shell.Builder("git").WithArguments("remote", "get-url", "upstream").Build();
-        Shell.Builder("git").WithArguments("remote", "get-url", "origin").Build();
-        Shell.Builder("git").WithArguments("remote", "set-head", "origin", "main").Build();
-        Shell.Builder("git").WithArguments("remote", "set-head", "upstream", "--auto").Build();
-        Shell.Builder("git").WithArguments("config", "remote.origin.fetch").Build();
-        Shell.Builder("git").WithArguments("config", "remote.origin.fetch", "+refs/heads/main:refs/remotes/origin/main").Build();
-        Shell.Builder("git").WithArguments("fetch", "--all").Build();
-        Shell.Builder("git").WithArguments("fetch", "origin", "main").Build();
-        Shell.Builder("git").WithArguments("fetch").Build();
-        Shell.Builder("git").WithArguments("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main").Build();
-        Shell.Builder("git").WithArguments("rev-parse", "--show-toplevel").Build();
-        Shell.Builder("git").WithArguments("worktree", "add", "--detach", "../wt").Build();
-        Shell.Builder("git").WithArguments("worktree", "add", "-b", "new").Build();
-        Shell.Builder("git").WithArguments("worktree", "list").Build();
-        Shell.Builder("git").WithArguments("worktree", "remove", "../wt", "--force").Build();
-        Shell.Builder("git").WithArguments("fetch", "--", "origin").Build();
-        """,
-        """static string name = "main";""");
-
-      diagnostics.ShouldBeEmpty(string.Join(Environment.NewLine, diagnostics));
-    }
-
-    public static async Task GitNearHelperShapes_Should_NotReport()
-    {
-      ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
-        """
-        Shell.Builder("git").WithArguments("symbolic-ref", "refs/remotes/origin/HEAD").Build();
-        Shell.Builder("git").WithArguments("symbolic-ref", "--short", "refs/remotes/origin/HEAD").Build();
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", "origin/main", "feature").Build();
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", "origin", "main").Build();
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", "/main", "main").Build();
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", $"{remote}/{branch}", other).Build();
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", $"/{branch}", branch).Build();
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", $"{remote}-{branch}", branch).Build();
-        Shell.Builder("git").WithArguments("branch", "--set-upstream-to", remote, branch).Build();
-        Shell.Builder("git").WithArguments("rev-list", "--count", "main...HEAD").Build();
-        Shell.Builder("git").WithArguments("rev-list", "--count", $"{branch}...HEAD").Build();
-        """,
-        """static string remote = "origin"; static string branch = "main"; static string other = "dev";""");
-
-      diagnostics.ShouldBeEmpty(string.Join(Environment.NewLine, diagnostics));
-    }
-
-    public static async Task GitIncompleteArguments_Should_NotReport()
-    {
-      ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
-        """
-        string[] extra = ["main"];
-        Shell.Builder("git").WithArguments(["fetch", .. extra]).Build();
-        Shell.Run("git", extra, new CommandOptions());
-        ShellBuilder kept = Shell.Builder("git").WithArguments("fetch", "origin");
-        kept.WithArguments("main").Build();
-        Shell.Builder("git").WithArguments("fetch", "origin").WithArguments("main").Build();
-        """);
-
-      diagnostics.ShouldBeEmpty(string.Join(Environment.NewLine, diagnostics));
-    }
-
     public static async Task EditorConfigSeverity_Should_OverrideTheDefaults()
     {
       ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
@@ -406,86 +270,5 @@ namespace ShellBuilderAnalyzer_
     }
 
     private const string PragmaWarning = "#" + "pragma warning";
-
-    private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(
-      string body,
-      string members = "",
-      string? editorConfig = null)
-    {
-      string directory = Path.Combine(Path.GetTempPath(), "timewarp-amuru-150-analyzer");
-      string sourcePath = Path.Combine(directory, "sample.cs");
-      string source = $$"""
-        using TimeWarp.Amuru;
-
-        public static class Sample
-        {
-          {{members}}
-
-          public static void Go()
-          {
-            {{body}}
-          }
-        }
-        """;
-
-      SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(
-        source,
-        new CSharpParseOptions(LanguageVersion.Preview),
-        path: sourcePath);
-
-      CSharpCompilationOptions cSharpCompilationOptions = new(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable);
-      if (editorConfig is not null)
-      {
-        var analyzerConfig = AnalyzerConfig.Parse(editorConfig, Path.Combine(directory, ".editorconfig"));
-        AnalyzerConfigOptionsResult analyzerConfigOptionsResult = AnalyzerConfigSet.Create(ImmutableArray.Create(analyzerConfig)).GetOptionsForSourcePath(sourcePath);
-        cSharpCompilationOptions = cSharpCompilationOptions.WithSyntaxTreeOptionsProvider(new TreeOptions(analyzerConfigOptionsResult.TreeOptions));
-      }
-
-      var cSharpCompilation = CSharpCompilation.Create("AnalyzerSample", [syntaxTree], References(), cSharpCompilationOptions);
-
-      ImmutableArray<Diagnostic> compileErrors = [.. cSharpCompilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)];
-      compileErrors.ShouldBeEmpty(string.Join(Environment.NewLine, compileErrors));
-
-      ImmutableArray<Diagnostic> diagnostics = await cSharpCompilation
-        .WithAnalyzers([new ShellBuilderAnalyzer()])
-        .GetAnalyzerDiagnosticsAsync();
-
-      return [.. diagnostics.OrderBy(diagnostic => diagnostic.Location.SourceSpan.Start)];
-    }
-
-    private static List<MetadataReference> References()
-    {
-      string platform = (string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!;
-      List<MetadataReference> references = [.. platform
-        .Split(Path.PathSeparator)
-        .Where(path => Path.GetFileName(path).StartsWith("System.", StringComparison.Ordinal) ||
-          Path.GetFileName(path) is "mscorlib.dll" or "netstandard.dll")
-        .Select(path => MetadataReference.CreateFromFile(path))];
-      string amuru = $"{typeof(Shell).Assembly.GetName().Name}.dll";
-      references.Add(MetadataReference.CreateFromFile(Path.Combine(AppContext.BaseDirectory, amuru)));
-      return references;
-    }
-
-    private sealed class TreeOptions(ImmutableDictionary<string, ReportDiagnostic> severities) : SyntaxTreeOptionsProvider
-    {
-      public override GeneratedKind IsGenerated(SyntaxTree tree, CancellationToken cancellationToken) =>
-        GeneratedKind.NotGenerated;
-
-      public override bool TryGetDiagnosticValue(
-        SyntaxTree tree,
-        string diagnosticId,
-        CancellationToken cancellationToken,
-        out ReportDiagnostic severity) =>
-        severities.TryGetValue(diagnosticId, out severity);
-
-      public override bool TryGetGlobalDiagnosticValue(
-        string diagnosticId,
-        CancellationToken cancellationToken,
-        out ReportDiagnostic severity)
-      {
-        severity = ReportDiagnostic.Default;
-        return false;
-      }
-    }
   }
 }
