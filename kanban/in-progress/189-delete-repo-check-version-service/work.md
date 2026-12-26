@@ -17,7 +17,7 @@
 ## Review
 
 - Round 1: Blocked — open M1
-
+- Round 2: Done
 ## Notes
 
 - Read task 173's decisions, T17, disposition and Git/repo boundary finding. Amuru 188 and Ganda 938 are in done.
@@ -53,3 +53,10 @@ Remove the repository version check from TimeWarp.Amuru.Tools now that Ganda own
 - `./bin/dev build` passed with zero warnings and zero errors.
 - No test files changed or were named by M1. The import affects compilation only.
 - `ganda repo audit --fix` passed with 44 checks passed, zero failures and one warning about the separate live walk for task 194.
+
+### Review disposition (round 2, final)
+
+- Round 2, roster `general` (claude-opus-5-6, budget effort 1), reviewed `afe3375e..30a2530e`. Outcome: clean.
+- Final counts: 0 open. 0 bug, 0 suggestion, 1 nit (fixed). No `wontfix`.
+- M1 fixed: the `System.Xml.Linq` global using is gone and nothing under `source/` uses that namespace.
+- Artifacts: `review/review-framework.md`, `review/round-1/`, `review/round-2/`.
