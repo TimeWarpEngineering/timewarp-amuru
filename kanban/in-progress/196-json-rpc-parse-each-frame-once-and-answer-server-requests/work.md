@@ -12,6 +12,7 @@ JSON-RPC: parse each frame once and answer server requests
 ## Session
 
 2026-12-26. Checked task 173 decisions, T24 and the six accepted JSON-RPC findings against the claimed branch.
+- Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T05:57:52Z
 
 ## Results
 
