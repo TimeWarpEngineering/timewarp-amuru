@@ -12,6 +12,10 @@ Two code paths decide how a command ends, and they can disagree about a timeout 
 
 2026-12-26 — Read the decisions, T30 and RR-core-11 in task 173 and checked both runners against the review.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T07:56:05Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session f8ce4a40-05ce-4c1b-b326-9ef77cbe0644, max-turns 80, artifacts verdict.json — 2026-12-26T07:59:26Z
+
+- Fix pass 2 — Preserve the zero-grace TTY deadline, document stage validation and run the five timeout files named in round 1.
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T08:04:51Z
 
 ## Benchmark and choice
 
@@ -21,12 +25,22 @@ The first 20 pairs of 300 calls showed wide variation between batches. To reduce
 
 ## Results
 
-A pipeline now uses the final command's validation when recovering an exit during grace. TTY runs record a timeout only when the grace deadline cancels the wait, so a later timer tick cannot overwrite a successful wait. The timeout limit and grace travel together from the options snapshot through pipeline selection and execution. The shortest limit wins and equal limits use the shorter grace.
+A pipeline now uses the final command's validation when recovering an exit during grace. With positive grace, TTY runs record a timeout only when the deadline cancels the wait. With zero grace, a signal to a running child counts as a timeout even if the child exits before the wait observes cancellation. The timeout limit and grace travel together from the options snapshot through pipeline selection and execution. The shortest limit wins and equal limits use the shorter grace.
+
+Round 1 fixes covered M2 in the pipeline reference and M3 in the test record below. I also addressed M1 because the repeated TTY test reproduced the race. Sixty iterations exceeded the 20-second test budget. Five exposed a missed timeout when tracking only SIGINT. Both timeout callbacks now record a running child before signaling it.
 
 ### How to validate
 
-- Smoke — run the timeout modes file below on a host that delivers SIGINT.
-- Expect — a strict upstream stage with a default final stage returns exit 7 during grace. A strict final stage throws for 7. TTY keeps a graceful exit code and reports 124 for a forced kill.
-- `./bin/dev build` passed with zero warnings and errors after resolving a name collision and type-stem diagnostics.
-- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.with-timeout.modes.cs` passed all 15 tests.
+- Smoke — on Linux or macOS with Python 3 and sleep, run the following commands in order.
+- Expect — a strict upstream stage with a default final stage returns exit 7 during grace. A strict final stage throws for 7. TTY keeps a graceful exit code and reports 124 for a forced kill or zero-grace signal. Descendant pipes close at the drain deadline. Options and mocks respect the configured timeout.
+- `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.with-timeout.modes.cs` passed all 16 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.with-timeout.cs` passed all 16 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.with-timeout.descendants.cs` passed all 3 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-options.timeout.cs` passed all 4 tests.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-mock.timeout.cs` passed all 11 tests.
 - `ganda repo audit --fix` passed all 45 checks with zero warnings.
+
+## Review
+
+- Round 1: Blocked — open M2, M3
