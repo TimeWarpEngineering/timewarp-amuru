@@ -35,40 +35,5 @@ namespace FzfBuilder_
 
       await Task.CompletedTask;
     }
-
-    public static async Task LabelOptions_Should_AddAllFlags()
-    {
-      string command = Fzf.Builder()
-        .WithPreview("cat {}")
-        .WithPreviewLabel("File Contents")
-        .WithPreviewLabelPos(5)
-        .WithPreviewWindow("right:60%:border")
-        .FromInput("file1.txt", "file2.txt", "file3.txt")
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe(
-        "fzf \"--preview=cat {}\" \"--preview-label=File Contents\" --preview-label-pos=5 --preview-window=right:60%:border",
-        $"Expected preview label options, got '{command}'"
-      );
-
-      await Task.CompletedTask;
-    }
-
-    public static async Task LabelPositionText_Should_AddAnchorFlag()
-    {
-      string command = Fzf.Builder()
-        .WithPreviewLabelPos("2:bottom")
-        .FromInput("file1.txt")
-        .Build()
-        .ToCommandString();
-
-      command.ShouldBe(
-        "fzf --preview-label-pos=2:bottom",
-        $"Expected preview label position text, got '{command}'"
-      );
-
-      await Task.CompletedTask;
-    }
   }
 }

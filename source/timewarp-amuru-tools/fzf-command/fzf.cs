@@ -7,15 +7,8 @@
 // CommandOptions (validation, working directory, environment) to the fzf stage.
 // FromInput writes each item as its own stdin line. Echo is not used, so a value such as
 // "-n" stays data, and Windows does not need an echo executable.
-// FromFiles walks the working directory in-process for a file-name glob and feeds relative
-// paths on stdin. Unix find is not used: Windows find searches file contents, not names.
-// FromCommand splits on unquoted whitespace. Single and double quotes group one argument,
-// and backslashes stay literal so Windows paths are not treated as escapes.
-// The file list and stdin text are captured when Build runs.
-// WithNoValidation and WithZeroExitCodeValidation replace CommandOptions the same way ShellBuilder does.
-// FromCommand pipes into fzf with CommandResult.Pipe, which has no options overload, so Options
-// (validation, working directory, environment) apply to the source command only, not the fzf stage.
-// - Build: FromStdin and the default path both leave stdin to the caller.
+// SelectAsync reads LastOutput because the core string alone loses exit status and diagnostics.
+// It expects one item per stdout line. For custom output formats use Build().CaptureAsync().
 #endregion
 
 namespace TimeWarp.Amuru;
@@ -28,14 +21,11 @@ public static class Fzf
   }
 }
 
-public partial class FzfBuilder
+public class FzfBuilder
 {
   private CommandOptions CommandOptions = new();
-  private List<string> Arguments = new();
-  private List<string> InputItems = new();
-  private string? InputCommand;
-  private string? InputGlob;
-  private bool UseStdin;
+  private readonly List<string> Arguments = new();
+  private readonly List<string> InputItems = new();
 
   internal CommandOptions StageOptionsCommandOptions => CommandOptions;
 
@@ -63,32 +53,52 @@ public partial class FzfBuilder
     return this;
   }
 
+  public FzfBuilder WithArgument(string argument)
+  {
+    Arguments.Add(argument);
+    return this;
+  }
+
+  public FzfBuilder WithArguments(params string[] arguments)
+  {
+    Arguments.AddRange(arguments);
+    return this;
+  }
+
+  public FzfBuilder FromInput(params string[] items)
+  {
+    InputItems.AddRange(items);
+    return this;
+  }
+
+  public FzfBuilder FromInput(IEnumerable<string> items)
+  {
+    InputItems.AddRange(items);
+    return this;
+  }
+
+  public FzfBuilder WithDelimiter(string delimiter) => WithArgument($"--delimiter={delimiter}");
+
+  public FzfBuilder WithNth(string nth) => WithArgument($"--nth={nth}");
+
+  public FzfBuilder WithWithNth(string withNth) => WithArgument($"--with-nth={withNth}");
+
+  public FzfBuilder WithPrompt(string prompt) => WithArgument($"--prompt={prompt}");
+
+  public FzfBuilder WithHeight(int height) => WithArgument($"--height={height}");
+
+  public FzfBuilder WithLayout(string layout) => WithArgument($"--layout={layout}");
+
+  public FzfBuilder WithBorder() => WithArgument("--border");
+
+  public FzfBuilder WithHeader(string header) => WithArgument($"--header={header}");
+
+  public FzfBuilder WithPreview(string command) => WithArgument($"--preview={command}");
+
   public CommandResult Build()
   {
-    string[] fzfArguments = CopyArguments();
-
-    if (InputItems.Count > 0)
-    {
-      return Shell.Run("fzf", fzfArguments, CommandOptions, BuildStdin(InputItems));
-    }
-
-    if (!string.IsNullOrEmpty(InputGlob))
-    {
-      return Shell.Run("fzf", fzfArguments, CommandOptions, BuildFileListInput(InputGlob));
-    }
-
-    if (!string.IsNullOrEmpty(InputCommand)
-      && TrySplitCommand(InputCommand, out string executable, out string[] commandArguments))
-    {
-      return Shell.Run(executable, commandArguments, CommandOptions).Pipe("fzf", CommandOptions, fzfArguments);
-    }
-
-    if (UseStdin)
-    {
-      return Shell.Run("fzf", fzfArguments, CommandOptions);
-    }
-
-    return Shell.Run("fzf", fzfArguments, CommandOptions);
+    string? stdin = InputItems.Count == 0 ? null : BuildStdin(InputItems);
+    return Shell.Run("fzf", CopyArguments(), CommandOptions, stdin);
   }
 
   public async Task<int> RunAsync(CancellationToken cancellationToken = default)
@@ -116,9 +126,20 @@ public partial class FzfBuilder
     return await Build().TtyPassthroughAsync(cancellationToken).ConfigureAwait(false);
   }
 
-  public async Task<string> SelectAsync(CancellationToken cancellationToken = default)
+  public async Task<FzfSelection> SelectAsync(CancellationToken cancellationToken = default)
   {
-    return await Build().SelectAsync(cancellationToken).ConfigureAwait(false);
+    CommandResult commandResult = Build();
+    await commandResult.SelectAsync(cancellationToken).ConfigureAwait(false);
+    CommandOutput commandOutput = commandResult.LastOutput!;
+    return commandOutput.ExitCode switch
+    {
+      0 => new(FzfSelectionStatus.Selected, [.. commandOutput.OutputLines.Where(outputLine => !outputLine.IsError).Select(outputLine => outputLine.Text)]),
+      1 => new(FzfSelectionStatus.NoMatch, []),
+      130 => new(FzfSelectionStatus.Cancelled, []),
+      _ => new(FzfSelectionStatus.Failed, [], string.IsNullOrWhiteSpace(commandOutput.Stderr)
+        ? $"fzf exited with code {commandOutput.ExitCode}."
+        : commandOutput.Stderr)
+    };
   }
 
   internal string[] CopyArguments() => [.. Arguments];
@@ -133,126 +154,5 @@ public partial class FzfBuilder
     }
 
     return stringBuilder.ToString();
-  }
-
-  private string BuildFileListInput(string pattern)
-  {
-    if (pattern.Contains('/', StringComparison.Ordinal) || pattern.Contains('\\', StringComparison.Ordinal))
-    {
-      throw new ArgumentException
-      (
-        "FromFiles expects a file-name glob such as \"*.cs\", not a directory path.",
-        nameof(pattern)
-      );
-    }
-
-    string searchRoot = string.IsNullOrEmpty(CommandOptions.WorkingDirectory)
-      ? Directory.GetCurrentDirectory()
-      : CommandOptions.WorkingDirectory;
-
-    EnumerationOptions enumerationOptions = new()
-    {
-      RecurseSubdirectories = true,
-      IgnoreInaccessible = true,
-      AttributesToSkip = FileAttributes.None,
-      MatchType = MatchType.Simple,
-      ReturnSpecialDirectories = false
-    };
-
-    StringBuilder stringBuilder = new();
-    foreach (string filePath in Directory.EnumerateFiles(searchRoot, pattern, enumerationOptions))
-    {
-      string relative = Path.GetRelativePath(searchRoot, filePath);
-      stringBuilder.Append("./");
-      stringBuilder.Append(relative.Replace('\\', '/'));
-      stringBuilder.Append('\n');
-    }
-
-    return stringBuilder.ToString();
-  }
-
-  private static bool TrySplitCommand(string command, out string executable, out string[] arguments)
-  {
-    List<string> tokens = [];
-    StringBuilder currentStringBuilder = new();
-    bool inSingle = false;
-    bool inDouble = false;
-    bool tokenStarted = false;
-
-    foreach (char c in command)
-    {
-      if (inSingle)
-      {
-        if (c == '\'')
-        {
-          inSingle = false;
-        }
-        else
-        {
-          currentStringBuilder.Append(c);
-        }
-
-        continue;
-      }
-
-      if (inDouble)
-      {
-        if (c == '"')
-        {
-          inDouble = false;
-        }
-        else
-        {
-          currentStringBuilder.Append(c);
-        }
-
-        continue;
-      }
-
-      if (c == '\'')
-      {
-        inSingle = true;
-        tokenStarted = true;
-        continue;
-      }
-
-      if (c == '"')
-      {
-        inDouble = true;
-        tokenStarted = true;
-        continue;
-      }
-
-      if (char.IsWhiteSpace(c))
-      {
-        if (tokenStarted)
-        {
-          tokens.Add(currentStringBuilder.ToString());
-          currentStringBuilder.Clear();
-          tokenStarted = false;
-        }
-
-        continue;
-      }
-
-      currentStringBuilder.Append(c);
-      tokenStarted = true;
-    }
-
-    if (tokenStarted)
-    {
-      tokens.Add(currentStringBuilder.ToString());
-    }
-
-    if (tokens.Count == 0 || string.IsNullOrWhiteSpace(tokens[0]))
-    {
-      executable = string.Empty;
-      arguments = [];
-      return false;
-    }
-
-    executable = tokens[0];
-    arguments = tokens.Count == 1 ? [] : [.. tokens.Skip(1)];
-    return true;
   }
 }

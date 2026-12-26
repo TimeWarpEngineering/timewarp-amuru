@@ -35,7 +35,7 @@ namespace FzfBuilder_
       CliConfiguration.ClearCommandPath("fzf");
 
       CommandOutput commandOutput = await Fzf.Builder()
-        .WithFilter("no-such-item")
+        .WithArgument("--filter=no-such-item")
         .FromInput("alpha", "beta")
         .Build()
         .CaptureAsync();
@@ -45,7 +45,7 @@ namespace FzfBuilder_
 
       await Should.ThrowAsync<CliWrap.Exceptions.CommandExecutionException>(async () =>
         await Fzf.Builder()
-          .WithFilter("no-such-item")
+          .WithArgument("--filter=no-such-item")
           .FromInput("alpha", "beta")
           .WithZeroExitCodeValidation()
           .Build()

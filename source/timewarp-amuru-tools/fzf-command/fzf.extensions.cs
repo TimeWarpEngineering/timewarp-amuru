@@ -3,7 +3,7 @@
 #endregion
 
 #region Design
-// ExtractFzfArguments reads the builder's argument list. The builder's CommandOptions are
+// CopyArguments returns the builder's argument list. The builder's CommandOptions are
 // applied to the fzf stage. Re-parsing a built CommandResult would split CliWrap's escaped
 // argument string and drop flags that contain spaces.
 // Input methods on the builder are not applied: the upstream command already owns stdin.
@@ -21,11 +21,6 @@ public static class FzfExtensions
     ArgumentNullException.ThrowIfNull(command);
     FzfBuilder fzfBuilder = new();
     configure?.Invoke(fzfBuilder);
-    return command.Pipe("fzf", fzfBuilder.StageOptionsCommandOptions, ExtractFzfArguments(fzfBuilder));
-  }
-
-  private static string[] ExtractFzfArguments(FzfBuilder fzfBuilder)
-  {
-    return fzfBuilder.CopyArguments();
+    return command.Pipe("fzf", fzfBuilder.StageOptionsCommandOptions, fzfBuilder.CopyArguments());
   }
 }

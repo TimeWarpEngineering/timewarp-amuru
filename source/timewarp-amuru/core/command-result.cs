@@ -142,7 +142,7 @@
 // - SelectAsync: Cancellation must remain observable so callers can distinguish "user cancelled" from "user
 //   selected nothing"
 // - SelectAsync: Validation / command-execution failures propagate; only TtyPassthroughAsync is exempt.
-// - SelectAsync: Record NeverRanExitCode and return an empty string on unexpected failure.
+// - SelectAsync: Keep startup errors in LastOutput while preserving the empty string on failure.
 // - PipeCore: Command creation failures return null command (graceful degradation)
 // - StreamToFileAsync: CliWrap pumps stdout and stderr concurrently; two PipeTarget.ToStream targets
 //   sharing one FileStream race and corrupt the file (FileStream is not thread-safe). Serialize line writes
@@ -740,36 +740,29 @@ public partial class CommandResult
     }
 
     StringBuilder outputBuilderStringBuilder = new();
+    StringBuilder errorStringBuilder = new();
     Stream stdErrStream = TimeWarpTerminal.Default.OpenStandardError();
     await using System.Runtime.CompilerServices.ConfiguredAsyncDisposable stdErrScopeConfiguredAsyncDisposable = stdErrStream.ConfigureAwait(false);
 
     Command interactiveCommand = StartCommand()
       .WithStandardOutputPipe(WithTeeStandardOutput(PipeTarget.ToStringBuilder(outputBuilderStringBuilder)))
-      .WithStandardErrorPipe(PipeTarget.ToStream(stdErrStream));
+      .WithStandardErrorPipe(PipeTarget.Merge(PipeTarget.ToStream(stdErrStream), PipeTarget.ToStringBuilder(errorStringBuilder)));
 
     CliExecution cliExecution;
     try
     {
       cliExecution = await ExecuteCliAsync(interactiveCommand, cancellationToken).ConfigureAwait(false);
     }
-    catch (OperationCanceledException)
+    catch (Exception exception) when (exception is not OperationCanceledException and not CliWrap.Exceptions.CommandExecutionException)
     {
-      throw;
-    }
-    catch (CliWrap.Exceptions.CommandExecutionException)
-    {
-      throw;
-    }
-    catch
-    {
-      Remember(CommandOutput.Empty(NeverRanExitCode));
+      Remember(new CommandOutput(string.Empty, exception.Message, NeverRanExitCode));
       return string.Empty;
     }
 
     CommandOutput capturedCommandOutput = FinishCli(
       cliExecution,
       outputBuilderStringBuilder.ToString(),
-      string.Empty,
+      errorStringBuilder.ToString(),
       throwOnStrictTimeout: true);
     return capturedCommandOutput.Stdout.TrimEnd('\n', '\r');
   }
