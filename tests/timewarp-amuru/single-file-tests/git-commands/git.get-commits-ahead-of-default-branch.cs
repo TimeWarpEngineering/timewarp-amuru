@@ -5,12 +5,8 @@
 #endregion
 
 #region Design
-// Naming convention: SUT_Action_Given_Should_Result
-// SUT: Git (the static class providing git operations)
-// Action: GetCommitsAheadOfDefaultBranch (the method being tested)
-// Tests verify commit counting using mocked commands and real repository
-// - RealRepository_Should_CountCommits: Skip this test in CI environments where shallow clones or limited
-//   refs may cause failures. The mock test verifies the actual logic
+// The clone fetches a new base commit without advancing local master. Only the feature
+// commit should count, both before and after deleting local master.
 #endregion
 
 #if !JARIBU_MULTI
@@ -25,23 +21,33 @@ namespace Git_
     [ModuleInitializer]
     internal static void Register() => RegisterTests<GetCommitsAheadOfDefaultBranch_Given_>();
 
-    [Skip("Requires full git history - skipped in CI environments")]
-    public static async Task RealRepository_Should_CountCommits()
+    public static async Task StaleOrMissingLocalDefault_Should_CountOnlyFeatureCommits()
     {
-      if (Environment.GetEnvironmentVariable("CI") is not null ||
-          Environment.GetEnvironmentVariable("GITHUB_ACTIONS") is not null)
+      string origin = await GitRepositoryFixture.CreateRepositoryAsync("ahead-origin");
+      string? clone = null;
+      try
       {
-        await TimeWarpTerminal.Default.WriteLineAsync("Skipping real repository test in CI environment");
-        return;
+        await GitRepositoryFixture.CommitFileAsync(origin, "a.txt", "a", "A");
+        clone = await GitRepositoryFixture.CloneAsync(origin, "ahead-clone");
+        await GitRepositoryFixture.CommitFileAsync(origin, "b.txt", "b", "B");
+        await GitRepositoryFixture.GitAsync(clone, "fetch", "origin");
+        await GitRepositoryFixture.GitAsync(clone, "checkout", "-b", "feature", "origin/master");
+        await GitRepositoryFixture.CommitFileAsync(clone, "feature.txt", "feature", "Feature");
+
+        GitCommitCountResult staleGitCommitCountResult = await Git.GetCommitsAheadOfDefaultBranchAsync(clone);
+        staleGitCommitCountResult.Success.ShouldBeTrue(staleGitCommitCountResult.ErrorMessage);
+        staleGitCommitCountResult.Count.ShouldBe(1);
+
+        await GitRepositoryFixture.GitAsync(clone, "branch", "-d", "master");
+        GitCommitCountResult missingGitCommitCountResult = await Git.GetCommitsAheadOfDefaultBranchAsync(clone);
+        missingGitCommitCountResult.Success.ShouldBeTrue(missingGitCommitCountResult.ErrorMessage);
+        missingGitCommitCountResult.Count.ShouldBe(1);
       }
-
-      GitCommitCountResult gitCommitCountResult = await Git.GetCommitsAheadOfDefaultBranchAsync();
-
-      gitCommitCountResult.Success.ShouldBeTrue("Should successfully count commits ahead of default branch");
-      gitCommitCountResult.Count.ShouldBeGreaterThanOrEqualTo(0, "Commit count should be non-negative");
-      gitCommitCountResult.ErrorMessage.ShouldBeNull("Should not have an error message on success");
-
-      await Task.CompletedTask;
+      finally
+      {
+        GitRepositoryFixture.Delete(clone);
+        GitRepositoryFixture.Delete(origin);
+      }
     }
 
     public static async Task MockedCommands_Should_ReturnCorrectCount()
@@ -51,14 +57,14 @@ namespace Git_
         CommandMock.Setup("git", "symbolic-ref", "refs/remotes/origin/HEAD", "--short")
           .Returns("origin/main");
 
-        CommandMock.Setup("git", "rev-list", "--count", "main..HEAD")
+        CommandMock.Setup("git", "rev-list", "--count", "origin/main..HEAD")
           .Returns("5");
 
         GitCommitCountResult gitCommitCountResult = await Git.GetCommitsAheadOfDefaultBranchAsync();
 
         gitCommitCountResult.Success.ShouldBeTrue();
         gitCommitCountResult.Count.ShouldBe(5);
-        CommandMock.VerifyCalled("git", "rev-list", "--count", "main..HEAD");
+        CommandMock.VerifyCalled("git", "rev-list", "--count", "origin/main..HEAD");
       }
 
       await Task.CompletedTask;
