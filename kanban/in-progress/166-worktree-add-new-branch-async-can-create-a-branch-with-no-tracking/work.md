@@ -2,6 +2,7 @@
 
 - Implementation: Codex (2026-12-26)
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T05:39:16Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session aea261b6-d196-453b-9d61-2123095c6474, max-turns 80, artifacts verdict.json — 2026-12-26T05:40:36Z
 
 ## Goal (implementer restatement)
 
@@ -12,6 +13,10 @@ Add a way to create the branch with no tracking, so timewarp-ganda can go back t
 - Add the no-track option (requirement 1)
 - Extend the analyzer helper table (requirement 2)
 - Record Results and How to validate
+
+## Review
+
+- Round 1: Blocked — open M1
 
 ## Notes
 
