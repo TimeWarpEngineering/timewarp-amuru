@@ -4,6 +4,7 @@
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T05:56:06Z
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T05:59:45Z
 - Conflict: verify found origin/master (6d58d74c4) conflicting in source/timewarp-amuru-tools/public-api/PublicAPI.Unshipped.txt; implement merges that commit and resolves (try 1 of 2) — 2026-12-26T05:56:10Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session bac0ddcf-06a5-4a18-a46c-639010d4c232, max-turns 200, artifacts verdict.json — 2026-12-26T06:01:56Z
 
 ## Goal (implementer restatement)
 
@@ -14,6 +15,10 @@ Our repositories use 8 of the fzf builder's 74 methods. A missing fzf, a cancell
 - **RR-ghfzf-14:** Correct the Design note at `fzf.cs:16-17`, which states a limit the code disproves, and delete the fzf leftovers the finding lists.
 - Closes RR-ghfzf-02, RR-ghfzf-03 and RR-ghfzf-04, which are in the deleted methods.
 - The three call sites in ganda change when ganda takes the new package. List them in `work.md`.
+
+## Review
+
+- Round 1: Blocked — open M1, M2
 
 ## Notes
 
