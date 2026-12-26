@@ -1290,3 +1290,46 @@ TimeWarp.Amuru.DotNetTestBuilder.WithArguments(params string![]! arguments) -> T
 *REMOVED*TimeWarp.Amuru.GhJsonCommandBuilder<TBuilder>.WithJq(string! expression) -> TBuilder!
 TimeWarp.Amuru.GhRunCommand.Download(long runId) -> TimeWarp.Amuru.GhRunDownloadBuilder!
 *REMOVED*TimeWarp.Amuru.GhRunCommand.Download(string! runId) -> TimeWarp.Amuru.GhRunDownloadBuilder!
+*REMOVED*override TimeWarp.Amuru.GitTagCheckResult.Equals(object? obj) -> bool
+*REMOVED*override TimeWarp.Amuru.GitTagCheckResult.GetHashCode() -> int
+*REMOVED*override TimeWarp.Amuru.GitTagCheckResult.ToString() -> string!
+*REMOVED*override TimeWarp.Amuru.NuGetCheckResult.Equals(object? obj) -> bool
+*REMOVED*override TimeWarp.Amuru.NuGetCheckResult.GetHashCode() -> int
+*REMOVED*override TimeWarp.Amuru.NuGetCheckResult.ToString() -> string!
+*REMOVED*static TimeWarp.Amuru.GitTagCheckResult.operator !=(TimeWarp.Amuru.GitTagCheckResult? left, TimeWarp.Amuru.GitTagCheckResult? right) -> bool
+*REMOVED*static TimeWarp.Amuru.GitTagCheckResult.operator ==(TimeWarp.Amuru.GitTagCheckResult? left, TimeWarp.Amuru.GitTagCheckResult? right) -> bool
+*REMOVED*static TimeWarp.Amuru.NuGetCheckResult.operator !=(TimeWarp.Amuru.NuGetCheckResult? left, TimeWarp.Amuru.NuGetCheckResult? right) -> bool
+*REMOVED*static TimeWarp.Amuru.NuGetCheckResult.operator ==(TimeWarp.Amuru.NuGetCheckResult? left, TimeWarp.Amuru.NuGetCheckResult? right) -> bool
+*REMOVED*TimeWarp.Amuru.GitTagCheckResult
+*REMOVED*TimeWarp.Amuru.GitTagCheckResult.<Clone>$() -> TimeWarp.Amuru.GitTagCheckResult!
+*REMOVED*TimeWarp.Amuru.GitTagCheckResult.Deconstruct(out bool IsNewVersion, out string! Version, out string? LatestReleaseTag) -> void
+*REMOVED*TimeWarp.Amuru.GitTagCheckResult.Equals(TimeWarp.Amuru.GitTagCheckResult? other) -> bool
+*REMOVED*TimeWarp.Amuru.GitTagCheckResult.GitTagCheckResult(bool IsNewVersion, string! Version, string? LatestReleaseTag) -> void
+*REMOVED*TimeWarp.Amuru.GitTagCheckResult.IsNewVersion.get -> bool
+*REMOVED*TimeWarp.Amuru.GitTagCheckResult.IsNewVersion.init -> void
+*REMOVED*TimeWarp.Amuru.GitTagCheckResult.LatestReleaseTag.get -> string?
+*REMOVED*TimeWarp.Amuru.GitTagCheckResult.LatestReleaseTag.init -> void
+*REMOVED*TimeWarp.Amuru.GitTagCheckResult.Version.get -> string!
+*REMOVED*TimeWarp.Amuru.GitTagCheckResult.Version.init -> void
+*REMOVED*TimeWarp.Amuru.IRepoCheckVersionService
+*REMOVED*TimeWarp.Amuru.IRepoCheckVersionService.CheckGitTagVersionAsync(string? tag = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitTagCheckResult!>!
+*REMOVED*TimeWarp.Amuru.IRepoCheckVersionService.CheckNuGetVersionAsync(System.Collections.Generic.IReadOnlyList<string!>! packages, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.NuGetCheckResult!>!
+*REMOVED*TimeWarp.Amuru.NuGetCheckResult
+*REMOVED*TimeWarp.Amuru.NuGetCheckResult.<Clone>$() -> TimeWarp.Amuru.NuGetCheckResult!
+*REMOVED*TimeWarp.Amuru.NuGetCheckResult.AlreadyPublishedPackages.get -> System.Collections.Generic.IReadOnlyList<string!>?
+*REMOVED*TimeWarp.Amuru.NuGetCheckResult.AlreadyPublishedPackages.init -> void
+*REMOVED*TimeWarp.Amuru.NuGetCheckResult.CheckedPackages.get -> System.Collections.Generic.IReadOnlyList<string!>!
+*REMOVED*TimeWarp.Amuru.NuGetCheckResult.CheckedPackages.init -> void
+*REMOVED*TimeWarp.Amuru.NuGetCheckResult.Deconstruct(out bool IsNewVersion, out string! Version, out string? LatestNuGetVersion, out System.Collections.Generic.IReadOnlyList<string!>! CheckedPackages, out System.Collections.Generic.IReadOnlyList<string!>? AlreadyPublishedPackages) -> void
+*REMOVED*TimeWarp.Amuru.NuGetCheckResult.Equals(TimeWarp.Amuru.NuGetCheckResult? other) -> bool
+*REMOVED*TimeWarp.Amuru.NuGetCheckResult.IsNewVersion.get -> bool
+*REMOVED*TimeWarp.Amuru.NuGetCheckResult.IsNewVersion.init -> void
+*REMOVED*TimeWarp.Amuru.NuGetCheckResult.LatestNuGetVersion.get -> string?
+*REMOVED*TimeWarp.Amuru.NuGetCheckResult.LatestNuGetVersion.init -> void
+*REMOVED*TimeWarp.Amuru.NuGetCheckResult.NuGetCheckResult(bool IsNewVersion, string! Version, string? LatestNuGetVersion, System.Collections.Generic.IReadOnlyList<string!>! CheckedPackages, System.Collections.Generic.IReadOnlyList<string!>? AlreadyPublishedPackages) -> void
+*REMOVED*TimeWarp.Amuru.NuGetCheckResult.Version.get -> string!
+*REMOVED*TimeWarp.Amuru.NuGetCheckResult.Version.init -> void
+*REMOVED*TimeWarp.Amuru.RepoCheckVersionService
+*REMOVED*TimeWarp.Amuru.RepoCheckVersionService.CheckGitTagVersionAsync(string? tag = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.GitTagCheckResult!>!
+*REMOVED*TimeWarp.Amuru.RepoCheckVersionService.CheckNuGetVersionAsync(System.Collections.Generic.IReadOnlyList<string!>! packages, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TimeWarp.Amuru.NuGetCheckResult!>!
+*REMOVED*TimeWarp.Amuru.RepoCheckVersionService.RepoCheckVersionService(TimeWarp.Amuru.INuGetPackageService! nuGetPackageService) -> void
