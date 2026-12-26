@@ -249,3 +249,4 @@ override TimeWarp.Amuru.ShellBuilder.Build() -> TimeWarp.Amuru.CommandResult!
 *REMOVED*TimeWarp.Amuru.ShellBuilder.Build() -> TimeWarp.Amuru.CommandResult!
 TimeWarp.Amuru.CommandOutput.NotFound.get -> bool
 TimeWarp.Amuru.CommandOutput.NotFound.init -> void
+TimeWarp.Amuru.Testing.MockSetup.ProgramNotFound() -> TimeWarp.Amuru.Testing.MockSetup!

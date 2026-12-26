@@ -28,8 +28,16 @@ namespace ShellBuilder_
       string selection = await commandResult.SelectAsync();
 
       selection.ShouldBe(string.Empty);
-      commandResult.LastOutput.ShouldNotBeNull().Stderr.ShouldContain("amuru-missing-selector-178");
-      commandResult.LastOutput.ShouldNotBeNull().ExitCode.ShouldBe(CommandResult.NeverRanExitCode);
+      CommandOutput commandOutput = commandResult.LastOutput.ShouldNotBeNull();
+      commandOutput.NotFound.ShouldBeTrue();
+      commandOutput.Stderr.ShouldContain("amuru-missing-selector-178");
+      commandOutput.ExitCode.ShouldBe(CommandResult.NeverRanExitCode);
+    }
+
+    public static async Task MissingExecutableWithStrictValidation_Should_Throw()
+    {
+      await Should.ThrowAsync<System.ComponentModel.Win32Exception>(() =>
+        Shell.Builder("amuru-missing-selector-178").WithZeroExitCodeValidation().SelectAsync());
     }
 
     public static async Task PipelineWithMockFzf_Should_ReturnFirstLine()

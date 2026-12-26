@@ -14,6 +14,8 @@
 - Check that each place still looks as described before changing it. The review read snapshot 1bd08a7dd.
 - Change only what this card names. Stop before a release.
 
+- Round 1 fix pass covers the missing gh verdict, CommandMock parity, strict selector validation and the result documentation.
+
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3, M4
@@ -24,16 +26,19 @@ The existing capture and pipeline tests expected an exception even with validati
 
 ## Results
 
-Amuru now reports a missing executable through `CommandOutput.NotFound` under default validation. The result carries the launch diagnostic in `Stderr` and uses the existing `NeverRanExitCode` (-1). A normal child failure or an empty command leaves the flag false. Strict validation propagates the launch exception, with TTY passthrough retaining its result-only behavior.
+Amuru now reports a missing executable through `CommandOutput.NotFound` under default validation. The result carries the launch diagnostic in `Stderr` and uses the existing `NeverRanExitCode` (-1). A normal child failure or an empty command leaves the flag false. Strict validation propagates the launch exception, with TTY passthrough retaining its result-only behavior. The release workflow uses this flag to distinguish a missing GitHub CLI from a failed request. Tests can simulate a missing executable with `CommandMock.Setup("tool").ProgramNotFound()`.
 
 ### How to validate
 
 - Smoke with `await Shell.Builder("nonexistentcommand12345").CaptureAsync()` and repeat with `.WithZeroExitCodeValidation()` before capture.
 - Expect a failed result with `NotFound` true, exit -1 and the program name in stderr by default. Expect a Win32Exception under strict validation.
+- Smoke the private `LocateCiRunAsync` step with a mocked HEAD and `gh run list`. Expect `GhUnavailable` for `ProgramNotFound()` and `GhFailed` with the diagnostic for exit 1. Both passed in a temporary reflection harness against the rebuilt dev CLI. No release ran.
+- `dotnet run --file tools/dev-cli/dev.cs -- self-install` passed.
 - `./bin/dev build` passed with zero warnings and errors.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-mock.cs` passed 23/23.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.capture-async-errors.cs` passed 13/13.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.pipe.cs` passed 14/14.
-- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.select-async.cs` passed 5/5.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.select-async.cs` passed 6/6.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/core/shell-builder.cancellation.cs` passed 8/8.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/fzf-command/fzf-builder.select-async.cs` passed 4/4.
 - `ganda repo audit --fix` passed 47 checks with zero failures and two warnings (`pull-request-id-token` and `written-paths`).

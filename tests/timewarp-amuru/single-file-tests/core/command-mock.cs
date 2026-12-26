@@ -22,6 +22,39 @@ namespace CommandMock_
     [ModuleInitializer]
     internal static void Register() => RegisterTests<Enable_Given_>();
 
+    public static async Task ProgramNotFound_Should_MatchMissingExecutable()
+    {
+      using (CommandMock.Enable())
+      {
+        CommandMock.Setup("missing-tool").ProgramNotFound();
+        CommandResult commandResult = Shell.Builder("missing-tool").Build();
+        CommandOutput commandOutput = await commandResult.CaptureAsync();
+
+        commandResult.LastOutput.ShouldBeSameAs(commandOutput);
+        commandOutput.NotFound.ShouldBeTrue();
+        commandOutput.Success.ShouldBeFalse();
+        commandOutput.TimedOut.ShouldBeFalse();
+        commandOutput.ExitCode.ShouldBe(CommandResult.NeverRanExitCode);
+        commandOutput.Stdout.ShouldBeEmpty();
+        commandOutput.Stderr.ShouldContain("missing-tool");
+      }
+    }
+
+    public static async Task StrictProgramNotFound_Should_ThrowExceptForTty()
+    {
+      using (CommandMock.Enable())
+      {
+        CommandMock.Setup("missing-tool").ProgramNotFound();
+        CommandResult commandResult = Shell.Builder("missing-tool").WithZeroExitCodeValidation().Build();
+
+        await Should.ThrowAsync<System.ComponentModel.Win32Exception>(() => commandResult.CaptureAsync());
+        CommandOutput commandOutput = await commandResult.TtyPassthroughAsync();
+        commandOutput.NotFound.ShouldBeTrue();
+        commandOutput.ExitCode.ShouldBe(CommandResult.NeverRanExitCode);
+        commandOutput.Stderr.ShouldContain("missing-tool");
+      }
+    }
+
     public static async Task StrictNonZeroExit_Should_ThrowExceptForTty()
     {
       using (CommandMock.Enable())

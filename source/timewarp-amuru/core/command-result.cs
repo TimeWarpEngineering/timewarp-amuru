@@ -115,7 +115,8 @@
 // - SelectAsync: Cancellation must remain observable so callers can distinguish "user cancelled" from "user
 //   selected nothing"
 // - SelectAsync: Validation / command-execution failures propagate; only TtyPassthroughAsync is exempt.
-// - SelectAsync: Keep startup errors in LastOutput while preserving the empty string on failure.
+// - SelectAsync: A missing program throws under strict validation. Other startup errors are recorded
+//   in LastOutput and return an empty selection.
 // - PipeCore: Command creation failures return null command (graceful degradation)
 // - StreamToFileAsync: CliWrap pumps stdout and stderr concurrently; two PipeTarget.ToStream targets
 //   sharing one FileStream race and corrupt the file (FileStream is not thread-safe). Serialize line writes
@@ -452,6 +453,17 @@ public partial class CommandResult
     if (timedOut)
     {
       return RememberTimeout(stdout, stderr, TimeSpan.Zero, validateExitCode);
+    }
+
+    if (mockSetupData.ProgramNotFound)
+    {
+      string message = $"Program '{MockExecutable}' was not found.";
+      if (validateExitCode && CommandResultValidation == CommandResultValidation.ZeroExitCode)
+      {
+        throw new System.ComponentModel.Win32Exception(2, message);
+      }
+
+      return RememberNotFound(message);
     }
 
     if (validateExitCode && InternalCommand is { } command)
