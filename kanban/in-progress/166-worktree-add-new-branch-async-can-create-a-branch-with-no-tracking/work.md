@@ -18,7 +18,7 @@ Add a way to create the branch with no tracking, so timewarp-ganda can go back t
 ## Review
 
 - Round 1: Blocked — open M1
-
+- Round 2: Done
 ## Notes
 
 - M1 — One method with optional parameters satisfies RS0026 and RS0027. RS0026 is disabled in source/.editorconfig. Callers passing a fifth positional token must use cancellationToken: or supply noTrack first.
@@ -39,3 +39,10 @@ Git.WorktreeAddNewBranchAsync now accepts `noTrack: true` to prevent a new workt
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/git-commands/git.worktree-add-new-branch.cs` passed 5/5.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/analyzers/shell-builder-analyzer.cs` passed 24/24 in the initial implementation. M1 left the analyzer unchanged.
 - `ganda repo audit --fix` passed 45 checks with zero failures or warnings.
+
+### Review disposition
+
+- Rounds: 2. Effort 1, roster `general`.
+- Final counts: 0 open. M1 (suggestion) fixed in 8d4125a, which deleted the five-argument compatibility overload.
+- Disposition: `clean`. No wontfix findings and no escalations.
+- Trail: `review/review-framework.md`, `review/round-1/`, `review/round-2/`.
