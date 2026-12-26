@@ -11,6 +11,7 @@ The skill does not mention `Gh`, and nothing checks that the examples in the doc
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T07:45:32Z
 - Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 336a2757-9da7-4c7a-832c-f5ad4ac32568, max-turns 120, artifacts verdict.json — 2026-12-26T07:47:57Z
 - Fix pass 2 addressed M1 by distinguishing unsupported subcommands from local tools in the skill. M2 extended compilation to all Markdown under `documentation/developer` and supplied the paths and cancellation token in the tee example.
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-26T07:50:55Z
 
 ## Results
 
