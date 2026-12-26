@@ -10,6 +10,7 @@ Give NuGetPackageService one cache per instance and static version functions
 
 2026-12-26 — Codex implementer, task 190, uncapped. Task 189 merged in #198. Checked task 173 decisions, T18, disposition and gitrepo findings against the current source.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-26T09:00:38Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 97dc6090-a88b-4347-a50a-f2291f729ee5, max-turns 120, artifacts verdict.json, disposition.md — 2026-12-26T09:03:06Z
 
 ## Caller migration
 
@@ -29,3 +30,14 @@ Each NuGetPackageService instance now caches its own registration reads. A missi
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/repo-services/nuget-package-service.registration-cache.cs` passed 12/12 after correcting IDE0007 on factory locals.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/repo-services/nuget-package-service.cs` passed 26/26 including live nuget.org queries.
 - `ganda repo audit --fix` passed all 45 checks with zero warnings.
+
+### Review disposition
+
+- Round 1, effort 2, roster `general`. Outcome: `accepted-exceptions`, 0 open.
+- Counts: bug 0, suggestion 0, nit 1 (`wontfix`).
+- M1 (nit, `wontfix`, constructed trigger): the caller migration does not say that `InvalidDataException` is not an `IOException`, so ganda's existing feed catch filters will not catch it. For the ganda upgrade, add it to the filters in `timewarp-ganda-repo/repo-check-version-service.cs:83` and `timewarp-ganda/services/wave-release-gate.cs:170`. Also move `ganda-nuget/endpoints/nuget-report-command.cs:254` to the enum, which the migration notes do not name.
+- Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/disposition.md`.
+
+## Review
+
+- Round 1: Done
