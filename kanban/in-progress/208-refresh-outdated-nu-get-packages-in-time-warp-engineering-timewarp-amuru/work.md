@@ -25,12 +25,14 @@
 
 ## Results
 
-Refresh Ramani to 1.0.0-beta.38 and Terminal to 2.0.0-beta.11 for both Amuru packages' shared 3.0.0-beta.20 release. Update the private SourceGenerators dependency to 1.0.0-beta.24. Promote the API changes already released in beta.19 into both shipped baselines and reset both unshipped files to the nullable header.
+Refresh Ramani to 1.0.0-beta.38 and Terminal to 2.0.0-beta.11 for both Amuru packages' shared 3.0.0-beta.20 release. Update the private SourceGenerators dependency to 1.0.0-beta.24. Promote the API changes already released in beta.19 into both shipped baselines and reset both unshipped files to the nullable header. Update the command completion test harness to raise cancellation and strict timeout exceptions after Ramani commits the transition. This preserves terminal states and refusal reasons under beta.38.
 
 ### How to validate
 
-- Smoke — `./bin/dev build` passed with zero warnings and zero errors. Both beta.20 packages built cleanly after the M1 promotion.
-- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-mock.cs` passed all 23 tests on the fix pass.
+- Smoke — `./bin/dev build` passed with zero warnings and zero errors. Both beta.20 packages built cleanly after the M1 promotion and again on fix pass 3.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-mock.cs` passed all 23 tests on fix pass 2.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-completion-machine.send-async.cs` passed all 19 tests, including the five failures from CI run 52181153879. Expect cancellation without output, strict timeout with exit 124 recorded before the exception, and refusal of subsequent signals.
+- The shared test helpers `command-completion-context.cs` and `command-completion-machine.cs` compile into the runfile and aggregate suite. Neither has a standalone entry point.
 - Expect — Compared each shipped file against its prior entries minus the recorded removals plus the additions. Core has 328 entries and Tools has 829. Both unshipped files contain only `#nullable enable`.
 - Expect — Inspect the two beta.20 archives with `unzip -p <archive> '*.nuspec'`. Confirmed Amuru references Ramani beta.38, both packages reference Terminal beta.11, and Tools references Amuru beta.20. SourceGenerators beta.24 appears in the restored project assets and neither package exposes it.
 - `ganda repo audit --fix` passed 47 checks with zero failures and two warnings about pull request OIDC permissions and seven unmatched paths. No files changed during audit.

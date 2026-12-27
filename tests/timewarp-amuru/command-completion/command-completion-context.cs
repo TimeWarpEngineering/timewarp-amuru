@@ -83,10 +83,5 @@ internal sealed class CommandCompletionContext
     {
       TimedOut = true
     };
-
-    if (ZeroExitValidation && !IsTty)
-    {
-      throw new TimeoutException("Command timed out and was terminated.");
-    }
   }
 }

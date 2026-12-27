@@ -7,7 +7,8 @@
 #region Design
 // SendAsync's MachineStep is the assertion. No step observer and no completion source on a signal.
 // The host token cancels the Running do-activity when the harness is disposed.
-// A thrown entry still leaves the machine in the state it entered, so the result is readable after the exception.
+// Ramani rolls back a transition when entry throws. Raise command exceptions only after a taken step
+// so the terminal state remains readable and later signals return their refusal reasons.
 #endregion
 
 #if !JARIBU_MULTI
@@ -37,7 +38,7 @@ namespace CommandCompletionMachine_
     {
       using var run = new Run(new CommandCompletionContext());
 
-      MachineStep machineStep = await run.CommandCompletionMachine.SendAsync(new ChildExited(3));
+      MachineStep machineStep = await run.SendAsync(new ChildExited(3));
 
       machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       run.CommandCompletionMachine.State.ShouldBe(CommandCompletionState.Exited);
@@ -55,7 +56,7 @@ namespace CommandCompletionMachine_
     {
       using var run = new Run(new CommandCompletionContext());
 
-      MachineStep machineStep = await run.CommandCompletionMachine.SendAsync(new TimeoutElapsed());
+      MachineStep machineStep = await run.SendAsync(new TimeoutElapsed());
 
       machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       run.CommandCompletionMachine.State.ShouldBe(CommandCompletionState.Interrupting);
@@ -65,9 +66,9 @@ namespace CommandCompletionMachine_
     public static async Task Interrupting_ChildExited_Should_ExitWithTheChildCode()
     {
       using var run = new Run(new CommandCompletionContext());
-      await run.CommandCompletionMachine.SendAsync(new TimeoutElapsed());
+      await run.SendAsync(new TimeoutElapsed());
 
-      MachineStep machineStep = await run.CommandCompletionMachine.SendAsync(new ChildExited(130));
+      MachineStep machineStep = await run.SendAsync(new ChildExited(130));
 
       machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       run.CommandCompletionMachine.State.ShouldBe(CommandCompletionState.Exited);
@@ -79,9 +80,9 @@ namespace CommandCompletionMachine_
     public static async Task Interrupting_GraceElapsed_Should_TimeOutWith124()
     {
       using var run = new Run(new CommandCompletionContext());
-      await run.CommandCompletionMachine.SendAsync(new TimeoutElapsed());
+      await run.SendAsync(new TimeoutElapsed());
 
-      MachineStep machineStep = await run.CommandCompletionMachine.SendAsync(new GraceElapsed());
+      MachineStep machineStep = await run.SendAsync(new GraceElapsed());
 
       machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       run.CommandCompletionMachine.State.ShouldBe(CommandCompletionState.TimedOut);
@@ -94,7 +95,7 @@ namespace CommandCompletionMachine_
     {
       using var run = new Run(new CommandCompletionContext());
 
-      await Should.ThrowAsync<OperationCanceledException>(() => run.CommandCompletionMachine.SendAsync(new CallerCanceled()));
+      await Should.ThrowAsync<OperationCanceledException>(() => run.SendAsync(new CallerCanceled()));
 
       run.CommandCompletionMachine.State.ShouldBe(CommandCompletionState.Canceled);
       run.CommandCompletionContext.LastOutputCommandOutput.ShouldBeNull();
@@ -103,9 +104,9 @@ namespace CommandCompletionMachine_
     public static async Task Interrupting_CallerCanceled_Should_CancelWithoutLastOutput()
     {
       using var run = new Run(new CommandCompletionContext());
-      await run.CommandCompletionMachine.SendAsync(new TimeoutElapsed());
+      await run.SendAsync(new TimeoutElapsed());
 
-      await Should.ThrowAsync<OperationCanceledException>(() => run.CommandCompletionMachine.SendAsync(new CallerCanceled()));
+      await Should.ThrowAsync<OperationCanceledException>(() => run.SendAsync(new CallerCanceled()));
 
       run.CommandCompletionMachine.State.ShouldBe(CommandCompletionState.Canceled);
       run.CommandCompletionContext.LastOutputCommandOutput.ShouldBeNull();
@@ -114,10 +115,10 @@ namespace CommandCompletionMachine_
     public static async Task GraceElapsed_WhenCallerTokenFired_Should_CancelInsteadOfTimingOut()
     {
       using var run = new Run(new CommandCompletionContext());
-      await run.CommandCompletionMachine.SendAsync(new TimeoutElapsed());
+      await run.SendAsync(new TimeoutElapsed());
       run.CommandCompletionContext.CallerTokenFired = true;
 
-      await Should.ThrowAsync<OperationCanceledException>(() => run.CommandCompletionMachine.SendAsync(new GraceElapsed()));
+      await Should.ThrowAsync<OperationCanceledException>(() => run.SendAsync(new GraceElapsed()));
 
       run.CommandCompletionMachine.State.ShouldBe(CommandCompletionState.Canceled);
       run.CommandCompletionContext.LastOutputCommandOutput.ShouldBeNull();
@@ -126,10 +127,10 @@ namespace CommandCompletionMachine_
     public static async Task TimedOut_ZeroExitValidation_Should_RecordThenThrow()
     {
       using var run = new Run(new CommandCompletionContext { ZeroExitValidation = true });
-      await run.CommandCompletionMachine.SendAsync(new TimeoutElapsed());
+      await run.SendAsync(new TimeoutElapsed());
 
       TimeoutException timeoutException = await Should.ThrowAsync<TimeoutException>(
-        () => run.CommandCompletionMachine.SendAsync(new GraceElapsed()));
+        () => run.SendAsync(new GraceElapsed()));
 
       timeoutException.Message.ShouldContain("timed out");
       timeoutException.Message.ShouldContain("terminated");
@@ -146,9 +147,9 @@ namespace CommandCompletionMachine_
         ZeroExitValidation = true,
         IsTty = true
       });
-      await run.CommandCompletionMachine.SendAsync(new TimeoutElapsed());
+      await run.SendAsync(new TimeoutElapsed());
 
-      MachineStep machineStep = await run.CommandCompletionMachine.SendAsync(new GraceElapsed());
+      MachineStep machineStep = await run.SendAsync(new GraceElapsed());
 
       machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Taken);
       run.CommandCompletionMachine.State.ShouldBe(CommandCompletionState.TimedOut);
@@ -235,7 +236,7 @@ namespace CommandCompletionMachine_
       using var run = new Run(new CommandCompletionContext());
 
       await AssertRefusedAsync(
-        run.CommandCompletionMachine,
+        run,
         CommandCompletionState.Running,
         new GraceElapsed(),
         "the grace period has not started");
@@ -244,10 +245,10 @@ namespace CommandCompletionMachine_
     public static async Task Interrupting_TimeoutElapsed_Should_BeRefused()
     {
       using var run = new Run(new CommandCompletionContext());
-      await run.CommandCompletionMachine.SendAsync(new TimeoutElapsed());
+      await run.SendAsync(new TimeoutElapsed());
 
       await AssertRefusedAsync(
-        run.CommandCompletionMachine,
+        run,
         CommandCompletionState.Interrupting,
         new TimeoutElapsed(),
         "the run is already interrupting");
@@ -256,49 +257,49 @@ namespace CommandCompletionMachine_
     public static async Task Exited_Signals_Should_BeRefused()
     {
       using var run = new Run(new CommandCompletionContext());
-      await run.CommandCompletionMachine.SendAsync(new ChildExited(0));
+      await run.SendAsync(new ChildExited(0));
 
-      await AssertTerminalAsync(run.CommandCompletionMachine, CommandCompletionState.Exited, "the run has exited");
+      await AssertTerminalAsync(run, CommandCompletionState.Exited, "the run has exited");
     }
 
     public static async Task TimedOut_Signals_Should_BeRefused()
     {
       using var run = new Run(new CommandCompletionContext());
-      await run.CommandCompletionMachine.SendAsync(new TimeoutElapsed());
-      await run.CommandCompletionMachine.SendAsync(new GraceElapsed());
+      await run.SendAsync(new TimeoutElapsed());
+      await run.SendAsync(new GraceElapsed());
 
-      await AssertTerminalAsync(run.CommandCompletionMachine, CommandCompletionState.TimedOut, "the run has timed out");
+      await AssertTerminalAsync(run, CommandCompletionState.TimedOut, "the run has timed out");
     }
 
     public static async Task Canceled_Signals_Should_BeRefused()
     {
       using var run = new Run(new CommandCompletionContext());
-      await Should.ThrowAsync<OperationCanceledException>(() => run.CommandCompletionMachine.SendAsync(new CallerCanceled()));
+      await Should.ThrowAsync<OperationCanceledException>(() => run.SendAsync(new CallerCanceled()));
 
-      await AssertTerminalAsync(run.CommandCompletionMachine, CommandCompletionState.Canceled, "the run was canceled");
+      await AssertTerminalAsync(run, CommandCompletionState.Canceled, "the run was canceled");
     }
 
     private static async Task AssertTerminalAsync(
-      CommandCompletionMachine commandCompletionMachine,
+      Run run,
       CommandCompletionState commandCompletionState,
       string reason)
     {
-      await AssertRefusedAsync(commandCompletionMachine, commandCompletionState, new ChildExited(9), reason);
-      await AssertRefusedAsync(commandCompletionMachine, commandCompletionState, new TimeoutElapsed(), reason);
-      await AssertRefusedAsync(commandCompletionMachine, commandCompletionState, new GraceElapsed(), reason);
-      await AssertRefusedAsync(commandCompletionMachine, commandCompletionState, new CallerCanceled(), reason);
+      await AssertRefusedAsync(run, commandCompletionState, new ChildExited(9), reason);
+      await AssertRefusedAsync(run, commandCompletionState, new TimeoutElapsed(), reason);
+      await AssertRefusedAsync(run, commandCompletionState, new GraceElapsed(), reason);
+      await AssertRefusedAsync(run, commandCompletionState, new CallerCanceled(), reason);
     }
 
     private static async Task AssertRefusedAsync(
-      CommandCompletionMachine commandCompletionMachine,
+      Run run,
       CommandCompletionState commandCompletionState,
       ISignal signal,
       string reason)
     {
-      MachineStep machineStep = await commandCompletionMachine.SendAsync(signal);
+      MachineStep machineStep = await run.SendAsync(signal);
       machineStep.MachineStepOutcome.ShouldBe(MachineStepOutcome.Refused);
       machineStep.Reason.ShouldBe(reason);
-      commandCompletionMachine.State.ShouldBe(commandCompletionState);
+      run.CommandCompletionMachine.State.ShouldBe(commandCompletionState);
     }
 
     private sealed class Run : IDisposable
@@ -326,6 +327,23 @@ namespace CommandCompletionMachine_
       public CommandCompletionMachine CommandCompletionMachine { get; }
 
       public CommandCompletionContext CommandCompletionContext { get; }
+
+      public async Task<MachineStep> SendAsync(ISignal signal)
+      {
+        MachineStep machineStep = await CommandCompletionMachine.SendAsync(signal);
+        if (machineStep.MachineStepOutcome == MachineStepOutcome.Taken)
+        {
+          switch (CommandCompletionMachine.State)
+          {
+            case CommandCompletionState.Canceled:
+              throw new OperationCanceledException();
+            case CommandCompletionState.TimedOut when CommandCompletionContext.ZeroExitValidation && !CommandCompletionContext.IsTty:
+              throw new TimeoutException("Command timed out and was terminated.");
+          }
+        }
+
+        return machineStep;
+      }
 
       public void Dispose()
       {
