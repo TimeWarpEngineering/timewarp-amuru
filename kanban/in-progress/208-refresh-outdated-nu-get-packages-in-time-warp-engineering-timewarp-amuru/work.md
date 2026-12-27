@@ -1,0 +1,31 @@
+## Session
+- Implementation by Codex on 2026-12-28 for wave 20261227T201055Z-924303.
+
+## Goal (implementer restatement)
+
+- Refresh outdated NuGet packages in TimeWarpEngineering/timewarp-amuru.
+- Filter: TimeWarp.*
+- Outdated:
+- TimeWarp.Ramani 1.0.0-beta.36 -> 1.0.0-beta.38 (library: source/timewarp-amuru/timewarp-amuru.csproj has no PrivateAssets=all)
+- TimeWarp.Terminal 2.0.0-beta.10 -> 2.0.0-beta.11 (library: source/timewarp-amuru-tools/timewarp-amuru-tools.csproj has no PrivateAssets=all; a dev-only reference does not relax this pin)
+- TimeWarp.SourceGenerators 1.0.0-beta.23 -> 1.0.0-beta.24 (dev-only: PrivateAssets=all on Directory.Build.props)
+- Bump the dev-only pins in this same task, so one release carries them.
+- After the bump, build.
+- Commit the bump, then for each new diagnostic id run `ganda repo fix <ID> --dry-run`.
+- When it applies a code fix the bumped analyzer package ships, run `ganda repo fix <ID>` and commit that diff.
+- Hand-fix only the ids it reports with no code fix and the sites it leaves.
+- Do not name an id whose fix deletes text (TWA0053 deletes every comment it reports); hand-fix those.
+- Edit Directory.Packages.props in this repo only.
+- Version: set <Version> in source/Directory.Build.props from 3.0.0-beta.19 to 3.0.0-beta.20 in this pull request.
+- The prerelease suffix is -beta.N, never +beta.N.
+- The wave releases it after merge.
+
+## Results
+
+Refresh Ramani to 1.0.0-beta.38 and Terminal to 2.0.0-beta.11 for both Amuru packages' shared 3.0.0-beta.20 release. Update the private SourceGenerators dependency to 1.0.0-beta.24. The build produced no new diagnostics requiring fixes.
+
+### How to validate
+
+- Smoke — `./bin/dev build` passed with zero warnings and zero errors. No production source or test files changed, so no targeted test files applied.
+- Expect — Inspect the two beta.20 archives with `unzip -p <archive> '*.nuspec'`. Confirmed Amuru references Ramani beta.38, both packages reference Terminal beta.11, and Tools references Amuru beta.20. SourceGenerators beta.24 appears in the restored project assets and neither package exposes it.
+- `ganda repo audit --fix` passed 47 checks with zero failures and two warnings about pull request OIDC permissions and seven unmatched paths. No files changed during audit.
