@@ -24,11 +24,13 @@
 
 ## Results
 
-Refresh Ramani to 1.0.0-beta.38 and Terminal to 2.0.0-beta.11 for both Amuru packages' shared 3.0.0-beta.20 release. Update the private SourceGenerators dependency to 1.0.0-beta.24. The build produced no new diagnostics requiring fixes.
+Refresh Ramani to 1.0.0-beta.38 and Terminal to 2.0.0-beta.11 for both Amuru packages' shared 3.0.0-beta.20 release. Update the private SourceGenerators dependency to 1.0.0-beta.24. Promote the API changes already released in beta.19 into both shipped baselines and reset both unshipped files to the nullable header.
 
 ### How to validate
 
-- Smoke — `./bin/dev build` passed with zero warnings and zero errors. No production source or test files changed, so no targeted test files applied.
+- Smoke — `./bin/dev build` passed with zero warnings and zero errors. Both beta.20 packages built cleanly after the M1 promotion.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-mock.cs` passed all 23 tests on the fix pass.
+- Expect — Compared each shipped file against its prior entries minus the recorded removals plus the additions. Core has 328 entries and Tools has 829. Both unshipped files contain only `#nullable enable`.
 - Expect — Inspect the two beta.20 archives with `unzip -p <archive> '*.nuspec'`. Confirmed Amuru references Ramani beta.38, both packages reference Terminal beta.11, and Tools references Amuru beta.20. SourceGenerators beta.24 appears in the restored project assets and neither package exposes it.
 - `ganda repo audit --fix` passed 47 checks with zero failures and two warnings about pull request OIDC permissions and seven unmatched paths. No files changed during audit.
 
@@ -41,3 +43,7 @@ Refresh Ramani to 1.0.0-beta.38 and Terminal to 2.0.0-beta.11 for both Amuru pac
 ## Review
 
 - Round 1: Blocked — open M1
+
+### Fix pass 2
+
+- Addressed M1 by applying 205 removals and 46 additions in Amuru and 1,232 removals and 118 additions in Amuru.Tools. Every removal matched an existing shipped entry.
