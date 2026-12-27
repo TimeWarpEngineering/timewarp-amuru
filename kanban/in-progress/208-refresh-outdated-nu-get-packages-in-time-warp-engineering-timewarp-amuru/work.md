@@ -43,7 +43,9 @@ Refresh Ramani to 1.0.0-beta.38 and Terminal to 2.0.0-beta.11 for both Amuru pac
 - Round 1 (effort 1, general): 1 bug open (M1), 0 suggestions, 0 nits. It asked for a fix pass.
 - M1: this version-bump pull request did not promote either `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt`. Fixed in e1138922.
 - Round 2 (effort 3, general): M1 fixed, no new findings. The reviewer rebuilt the expected shipped files from b83a58ff and both match exactly, with no duplicate or `*REMOVED*` lines.
-- Final counts: 1 bug fixed, 0 open, 0 wontfix. Disposition: clean. Records are in `review/review-framework.md`, `review/round-1/` and `review/round-2/`.
+- Round 3 (effort 1, general): reviewed the CI fix in 1c4bb6da. M1 stays fixed. One new nit, M2, is wontfix: the Design region of `tests/timewarp-amuru/command-completion/command-completion-context.cs` still describes the throws and `ZeroExitValidation` as machine behavior, and `Run.SendAsync` in the test now owns both. The machine file and the test file already state the new rule, so it does not justify another fix pass.
+- Round 3 also checked the shipped `JsonRpcSessionMachine` against the Ramani beta.38 rollback. It has no entry behaviors, and none of its effects can throw today, because the outbound channel is unbounded and never completed.
+- Final counts: 1 bug fixed, 1 nit wontfix, 0 open. Disposition: accepted-exceptions (M2). Records are in `review/review-framework.md`, `review/round-1/`, `review/round-2/` and `review/round-3/`.
 - In round 1 the reviewer ran one targeted command, `dotnet run tests/timewarp-amuru/single-file-tests/core/command-mock.cs`, to check that Jaribu beta.27 (compiled against Terminal beta.10) still runs on Terminal beta.11. 23 of 23 tests passed.
 
 ## Review
@@ -54,3 +56,4 @@ Refresh Ramani to 1.0.0-beta.38 and Terminal to 2.0.0-beta.11 for both Amuru pac
 
 - Addressed M1 by applying 205 removals and 46 additions in Amuru and 1,232 removals and 118 additions in Amuru.Tools. Every removal matched an existing shipped entry.
 - Round 2: Done
+- Round 3: Done
