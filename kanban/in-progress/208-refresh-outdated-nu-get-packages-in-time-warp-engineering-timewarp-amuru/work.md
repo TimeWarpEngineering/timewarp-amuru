@@ -37,9 +37,11 @@ Refresh Ramani to 1.0.0-beta.38 and Terminal to 2.0.0-beta.11 for both Amuru pac
 
 ### Review
 
-- Round 1 (effort 1, general): 1 bug open (M1), 0 suggestions, 0 nits. Disposition pending a fix pass.
-- M1: this version-bump pull request does not promote either `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt`.
-- The reviewer ran one targeted command, `dotnet run tests/timewarp-amuru/single-file-tests/core/command-mock.cs`, to check that Jaribu beta.27 (compiled against Terminal beta.10) still runs on Terminal beta.11. 23 of 23 tests passed.
+- Round 1 (effort 1, general): 1 bug open (M1), 0 suggestions, 0 nits. It asked for a fix pass.
+- M1: this version-bump pull request did not promote either `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt`. Fixed in e1138922.
+- Round 2 (effort 3, general): M1 fixed, no new findings. The reviewer rebuilt the expected shipped files from b83a58ff and both match exactly, with no duplicate or `*REMOVED*` lines.
+- Final counts: 1 bug fixed, 0 open, 0 wontfix. Disposition: clean. Records are in `review/review-framework.md`, `review/round-1/` and `review/round-2/`.
+- In round 1 the reviewer ran one targeted command, `dotnet run tests/timewarp-amuru/single-file-tests/core/command-mock.cs`, to check that Jaribu beta.27 (compiled against Terminal beta.10) still runs on Terminal beta.11. 23 of 23 tests passed.
 
 ## Review
 
@@ -48,3 +50,4 @@ Refresh Ramani to 1.0.0-beta.38 and Terminal to 2.0.0-beta.11 for both Amuru pac
 ### Fix pass 2
 
 - Addressed M1 by applying 205 removals and 46 additions in Amuru and 1,232 removals and 118 additions in Amuru.Tools. Every removal matched an existing shipped entry.
+- Round 2: Done
