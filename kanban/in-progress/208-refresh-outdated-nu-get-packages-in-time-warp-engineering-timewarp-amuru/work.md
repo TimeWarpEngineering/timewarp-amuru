@@ -1,6 +1,8 @@
 ## Session
 - Implementation by Codex on 2026-12-28 for wave 20261227T201055Z-924303.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-27T22:21:44Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session f4bc0caa-5c5e-437b-abbc-2f315598d31c, max-turns 80, artifacts verdict.json — 2026-12-27T22:24:09Z
+- Implement oracle: implement-fix-2 by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns 500, Done — 2026-12-27T22:26:07Z
 
 ## Goal (implementer restatement)
 
@@ -23,10 +25,26 @@
 
 ## Results
 
-Refresh Ramani to 1.0.0-beta.38 and Terminal to 2.0.0-beta.11 for both Amuru packages' shared 3.0.0-beta.20 release. Update the private SourceGenerators dependency to 1.0.0-beta.24. The build produced no new diagnostics requiring fixes.
+Refresh Ramani to 1.0.0-beta.38 and Terminal to 2.0.0-beta.11 for both Amuru packages' shared 3.0.0-beta.20 release. Update the private SourceGenerators dependency to 1.0.0-beta.24. Promote the API changes already released in beta.19 into both shipped baselines and reset both unshipped files to the nullable header.
 
 ### How to validate
 
-- Smoke — `./bin/dev build` passed with zero warnings and zero errors. No production source or test files changed, so no targeted test files applied.
+- Smoke — `./bin/dev build` passed with zero warnings and zero errors. Both beta.20 packages built cleanly after the M1 promotion.
+- `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-mock.cs` passed all 23 tests on the fix pass.
+- Expect — Compared each shipped file against its prior entries minus the recorded removals plus the additions. Core has 328 entries and Tools has 829. Both unshipped files contain only `#nullable enable`.
 - Expect — Inspect the two beta.20 archives with `unzip -p <archive> '*.nuspec'`. Confirmed Amuru references Ramani beta.38, both packages reference Terminal beta.11, and Tools references Amuru beta.20. SourceGenerators beta.24 appears in the restored project assets and neither package exposes it.
 - `ganda repo audit --fix` passed 47 checks with zero failures and two warnings about pull request OIDC permissions and seven unmatched paths. No files changed during audit.
+
+### Review
+
+- Round 1 (effort 1, general): 1 bug open (M1), 0 suggestions, 0 nits. Disposition pending a fix pass.
+- M1: this version-bump pull request does not promote either `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt`.
+- The reviewer ran one targeted command, `dotnet run tests/timewarp-amuru/single-file-tests/core/command-mock.cs`, to check that Jaribu beta.27 (compiled against Terminal beta.10) still runs on Terminal beta.11. 23 of 23 tests passed.
+
+## Review
+
+- Round 1: Blocked — open M1
+
+### Fix pass 2
+
+- Addressed M1 by applying 205 removals and 46 additions in Amuru and 1,232 removals and 118 additions in Amuru.Tools. Every removal matched an existing shipped entry.
