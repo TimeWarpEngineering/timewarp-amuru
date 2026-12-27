@@ -9,8 +9,8 @@
 // Running's do-activity only exists so SendAsync returns the step. It waits on the host token.
 // The entry of Running records the TTY start checks and refuses before mock-match.
 // An exit code is copied in the effect. The entry of Exited records it with TimedOut false.
-// The entry of TimedOut records exit 124, then throws only for strict validation of a non-TTY run.
-// The entry of Canceled throws and does not write LastOutput.
+// TimedOut records exit 124. Canceled leaves LastOutput unset.
+// Run.SendAsync raises command exceptions after Ramani commits the transition.
 // GraceElapsed during Interrupting goes to Canceled when the caller token has already fired.
 // Exited, TimedOut, and Canceled stay non-final and refuse every signal with a reason.
 // A final state cannot refuse. SM010 is suppressed on this file for that reason.
@@ -55,7 +55,6 @@ internal sealed partial class CommandCompletionMachine
         .Refuse<CallerCanceled>("the run has timed out")
         .Done()
       .State(CommandCompletionState.Canceled)
-        .Entry(static _ => throw new OperationCanceledException())
         .Refuse<ChildExited>("the run was canceled")
         .Refuse<TimeoutElapsed>("the run was canceled")
         .Refuse<GraceElapsed>("the run was canceled")
