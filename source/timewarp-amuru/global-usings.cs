@@ -22,4 +22,5 @@ global using System.Threading.Channels;
 global using TimeWarp.Amuru;
 global using TimeWarp.Amuru.JsonRpc;
 global using TimeWarp.Ramani;
+global using TimeWarp.SourceGenerators;
 global using TimeWarp.Terminal;
