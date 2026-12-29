@@ -15,7 +15,7 @@ using System.Globalization;
 // Independent pipes can arrive in either order under load. Check each stream separately.
 // The capture baseline keeps output and lines alive past the second sample so the JIT cannot collect them early.
 // RunAsync sends seq to the terminal with stdout and stderr replaced by TextWriter.Null so the CI log stays small.
-// Linux commands are skipped on other operating systems. Jaribu has no runtime skip signal; the method returns.
+// Linux commands are skipped on other operating systems.
 #endregion
 
 #if !JARIBU_MULTI
@@ -50,10 +50,7 @@ namespace CommandResult_
     [Timeout(60000)]
     public static async Task TwoMillionLines_Should_CaptureExactLinesAndStreamUnderCaptureMemory()
     {
-      if (!RequireLinux())
-      {
-        return;
-      }
+      RequireLinux();
 
       long captureDelta = await CaptureTwoMillionAsync();
       captureDelta.ShouldBeGreaterThan(1_000_000);
@@ -130,10 +127,7 @@ namespace CommandResult_
     [Timeout(60000)]
     public static async Task SingleLongLine_Should_CaptureAndStreamIntact()
     {
-      if (!RequireLinux())
-      {
-        return;
-      }
+      RequireLinux();
 
       CommandResult commandResult = Python(LongLineScript);
       CommandOutput commandOutput = await commandResult.CaptureAsync();
@@ -162,10 +156,7 @@ namespace CommandResult_
     [Timeout(60000)]
     public static async Task InterleavedStreams_Should_PreserveOrderWithinEachStream()
     {
-      if (!RequireLinux())
-      {
-        return;
-      }
+      RequireLinux();
 
       CommandOutput commandOutput = await WithSilentConsoleAsync(() =>
         Python(InterleavedScript).RunAndCaptureAsync());
@@ -190,10 +181,7 @@ namespace CommandResult_
 
     public static async Task SpacedWrites_Should_MatchCaptureIncludingTrailingBlanks()
     {
-      if (!RequireLinux())
-      {
-        return;
-      }
+      RequireLinux();
 
       const string Script = """
         import sys, time
@@ -216,10 +204,7 @@ namespace CommandResult_
     [Timeout(60000)]
     public static async Task TwoMillionLines_Should_RunToConsoleWithoutDeadlock()
     {
-      if (!RequireLinux())
-      {
-        return;
-      }
+      RequireLinux();
 
       int exitCode = await WithSilentConsoleAsync(() => Seq(TwoMillion).RunAsync());
       exitCode.ShouldBe(0);
@@ -272,15 +257,12 @@ namespace CommandResult_
       GC.Collect();
     }
 
-    private static bool RequireLinux()
+    private static void RequireLinux()
     {
-      if (OperatingSystem.IsLinux())
+      if (!OperatingSystem.IsLinux())
       {
-        return true;
+        TestRunner.Skip("Requires Linux");
       }
-
-      TimeWarp.Jaribu.TestHelpers.TestSkipped(TimeWarpTerminal.Default, "Requires Linux");
-      return false;
     }
   }
 }
