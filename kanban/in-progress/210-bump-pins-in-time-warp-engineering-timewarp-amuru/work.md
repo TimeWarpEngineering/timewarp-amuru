@@ -44,8 +44,13 @@ Updated TimeWarp.Ramani to 1.0.0-beta.39 and set both Amuru packages to 3.0.0-be
 - M1: the record above names no test that runs the Ramani machines, although Ramani is the pin this task ships and beta.38 broke five completion-machine tests in task 208. Wontfix because the reviewer ran the one targeted command `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-completion-machine.send-async.cs` against beta.39 and 19 of 19 tests passed.
 - The full test suite is not in the local record. PR CI runs it, including the JSON-RPC session machine tests.
 - The restatement matches the task, with no misread.
-- Files: `review/review-framework.md`, `review/round-1/merged.md`.
+- Round 2, effort 1, roster `general`, reviewed the CI fix up to commit 8c21352321016a79e2f21c62a09691f6a71daa37. No new findings.
+- Final counts after 2 rounds: 0 bug, 0 suggestion, 1 nit (M1, still wontfix). Open: 0. Disposition: accepted-exceptions.
+- Round 2 checked that the nine changed calls are the nine CS0117 errors in run 52513441195, that no `TestSkipped` call remains in the tests, and that Jaribu beta.29 reports `TestRunner.Skip` as skipped without failing the run. CI had not run on the fix commit when round 2 finished.
+- Follow-up: this change does the work of backlog task 206 in this repository. Groom that card after merge.
+- Files: `review/review-framework.md`, `review/round-1/merged.md`, `review/round-2/merged.md`.
 
 ## Review
 
 - Round 1: Done
+- Round 2: Done
