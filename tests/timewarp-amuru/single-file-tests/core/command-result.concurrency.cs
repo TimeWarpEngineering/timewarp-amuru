@@ -10,7 +10,7 @@
 // LastOutput is the last writer after the calls finish. Each returned CommandOutput is the caller's result.
 // Pipe tests build distinct downstreams from one source and run them together with a source capture.
 // Mock isolation enables CommandMock only after the first await so each flow has its own AsyncLocal copy.
-// Linux commands are skipped on other operating systems. Jaribu has no runtime skip signal; the method returns.
+// Linux commands are skipped on other operating systems.
 #endregion
 
 #if !JARIBU_MULTI
@@ -31,10 +31,7 @@ namespace CommandResult_
 
     public static async Task SharedCapture_Should_ReturnIdenticalCompleteOutput()
     {
-      if (!RequireLinux())
-      {
-        return;
-      }
+      RequireLinux();
 
       CommandResult commandResult = Shell.Builder("echo").WithArguments("concurrent-line").Build();
       var tasks = new Task<CommandOutput>[CaptureCount];
@@ -60,10 +57,7 @@ namespace CommandResult_
 
     public static async Task ConcurrentPipes_Should_IsolateDownstreamResults()
     {
-      if (!RequireLinux())
-      {
-        return;
-      }
+      RequireLinux();
 
       CommandResult sourceCommandResult = Shell.Builder("printf")
         .WithArguments("%s\\n%s\\n%s\\n", "alpha", "beta", "gamma")
@@ -96,10 +90,7 @@ namespace CommandResult_
 
     public static async Task MixedModes_Should_CompleteWithEachModesOutput()
     {
-      if (!RequireLinux())
-      {
-        return;
-      }
+      RequireLinux();
 
       CommandResult commandResult = Shell.Builder("echo").WithArguments("mixed-mode").Build();
       Task<CommandOutput> capture = commandResult.CaptureAsync();
@@ -122,10 +113,7 @@ namespace CommandResult_
     [Timeout(20000)]
     public static async Task ConcurrentTimeouts_Should_ReturnEachCallersOutput()
     {
-      if (!RequireLinux())
-      {
-        return;
-      }
+      RequireLinux();
 
       CommandResult slowCommandResult = Shell.Builder("sleep")
         .WithArguments("30")
@@ -213,15 +201,12 @@ namespace CommandResult_
       }
     }
 
-    private static bool RequireLinux()
+    private static void RequireLinux()
     {
-      if (OperatingSystem.IsLinux())
+      if (!OperatingSystem.IsLinux())
       {
-        return true;
+        TestRunner.Skip("Requires Linux");
       }
-
-      TimeWarp.Jaribu.TestHelpers.TestSkipped(TimeWarpTerminal.Default, "Requires Linux");
-      return false;
     }
   }
 }

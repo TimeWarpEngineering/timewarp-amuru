@@ -162,8 +162,7 @@ namespace ShellBuilder_
     {
       if (!CanDeliverSigInt())
       {
-        TimeWarp.Jaribu.TestHelpers.TestSkipped(TimeWarpTerminal.Default, "SIGINT is not delivered on this platform");
-        return;
+        TestRunner.Skip("SIGINT is not delivered on this platform");
       }
 
       CommandOutput commandOutput = await Python(
@@ -181,8 +180,7 @@ namespace ShellBuilder_
     {
       if (!CanDeliverSigInt())
       {
-        TimeWarp.Jaribu.TestHelpers.TestSkipped(TimeWarpTerminal.Default, "SIGINT is not delivered on this platform");
-        return;
+        TestRunner.Skip("SIGINT is not delivered on this platform");
       }
 
       for (int attempt = 0; attempt < 5; attempt++)
@@ -204,8 +202,7 @@ namespace ShellBuilder_
     {
       if (!CanDeliverSigInt())
       {
-        TimeWarp.Jaribu.TestHelpers.TestSkipped(TimeWarpTerminal.Default, "SIGINT is not delivered on this platform");
-        return;
+        TestRunner.Skip("SIGINT is not delivered on this platform");
       }
 
       CommandOutput commandOutput = await Python(
@@ -282,8 +279,7 @@ namespace ShellBuilder_
     {
       if (!CanDeliverSigInt())
       {
-        TimeWarp.Jaribu.TestHelpers.TestSkipped(TimeWarpTerminal.Default, "SIGINT is not delivered on this platform");
-        return;
+        TestRunner.Skip("SIGINT is not delivered on this platform");
       }
 
       CommandOptions stageCommandOptions = new CommandOptions()
@@ -303,8 +299,7 @@ namespace ShellBuilder_
     {
       if (!CanDeliverSigInt())
       {
-        TimeWarp.Jaribu.TestHelpers.TestSkipped(TimeWarpTerminal.Default, "SIGINT is not delivered on this platform");
-        return;
+        TestRunner.Skip("SIGINT is not delivered on this platform");
       }
 
       CommandOptions stageCommandOptions = new CommandOptions()
@@ -325,8 +320,7 @@ namespace ShellBuilder_
     {
       if (!CanDeliverSigInt())
       {
-        TimeWarp.Jaribu.TestHelpers.TestSkipped(TimeWarpTerminal.Default, "SIGINT is not delivered on this platform");
-        return;
+        TestRunner.Skip("SIGINT is not delivered on this platform");
       }
 
       CommandOptions stageCommandOptions = new CommandOptions()

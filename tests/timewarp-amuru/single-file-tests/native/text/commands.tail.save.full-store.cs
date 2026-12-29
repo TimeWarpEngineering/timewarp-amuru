@@ -9,7 +9,7 @@
 // write, then throws from Flush and again from Dispose. The child runs inside a
 // user and mount namespace so the tiny tmpfs is not this process's disk.
 // The parent probes that namespace with unshare and a tmpfs mount first. A missing
-// unshare, or a probe that does not exit 0, prints one skip line and returns.
+// unshare, or a probe that does not exit 0, causes Jaribu to report the test as skipped.
 // A host that blocks unprivileged user or mount namespaces does not fail the run.
 #endregion
 
@@ -51,8 +51,7 @@ public class FullStore_Given_
     string? skip = await PrivateTmpfsSkipReason();
     if (skip is not null)
     {
-      TimeWarp.Jaribu.TestHelpers.TestSkipped(TimeWarpTerminal.Default, skip);
-      return;
+      TestRunner.Skip(skip);
     }
 
     string root = NewDirectory();
