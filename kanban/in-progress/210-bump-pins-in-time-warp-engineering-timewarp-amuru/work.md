@@ -12,6 +12,7 @@ Version: set <Version> in source/Directory.Build.props from 3.0.0-beta.21 to 3.0
 - 2026-12-29 — Implemented the dependency and package version updates for wave 20261229T104721Z-cc758c.
 - The initial audit failed during dev CLI self-install with CS1061. Nuru.DevCli beta.33 removed ListCiRunSummary from its JSON context. Its CiRunLookup helper uses the same workflow, commit and success filters and orders candidates through CiRunPromotion.
 - Implement oracle: implemented by implementer-codex (codex, vendor openai, model gpt-6.3-astra), session not reported, max-turns uncapped (no --max-turns flag; bound 500), Done — 2026-12-29T11:42:00Z
+- Review oracle: review by reviewer-claude (claude, vendor anthropic, model claude-opus-5-6, response model claude-opus-5-6), session 5f6c2d32-cac6-4592-8d11-b081bbbdac8b, max-turns 80, artifacts verdict.json — 2026-12-29T11:43:54Z
 
 ## Results
 
@@ -23,3 +24,16 @@ Updated TimeWarp.Ramani to 1.0.0-beta.39 and set both Amuru packages to 3.0.0-be
 - `./bin/dev build` passed with zero warnings and errors. Expect both 3.0.0-beta.22 packages. Inspected both .nuspec files and confirmed Amuru depends on Ramani 1.0.0-beta.39 and Tools depends on Amuru 3.0.0-beta.22.
 - `dotnet run --file tests/timewarp-amuru/single-file-tests/gh-commands/gh.typed-results.cs` passed 2/2. Expect parsed workflow runs on success and an empty list on failure.
 - `ganda repo audit --fix --verbose` passed after the CLI fix with 47 checks passed, zero failures and five advisories covering build settings, gitignore scope, pull request OIDC, workflow settings and written paths.
+
+### Review disposition
+
+- Round 1, effort 1, roster `general`, reviewed commit bdb1b00659589908592ffe309f583cb134e2e07e.
+- Findings: 0 bug, 0 suggestion, 1 nit (M1, wontfix). Open: 0. Disposition: accepted-exceptions.
+- M1: the record above names no test that runs the Ramani machines, although Ramani is the pin this task ships and beta.38 broke five completion-machine tests in task 208. Wontfix because the reviewer ran the one targeted command `dotnet run --file tests/timewarp-amuru/single-file-tests/core/command-completion-machine.send-async.cs` against beta.39 and 19 of 19 tests passed.
+- The full test suite is not in the local record. PR CI runs it, including the JSON-RPC session machine tests.
+- The restatement matches the task, with no misread.
+- Files: `review/review-framework.md`, `review/round-1/merged.md`.
+
+## Review
+
+- Round 1: Done
