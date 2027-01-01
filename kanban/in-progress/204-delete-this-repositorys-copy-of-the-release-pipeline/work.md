@@ -16,7 +16,7 @@
 ## Review
 
 - Round 1: Blocked — open M1, M2, M3
-
+- Round 2: Done
 ## Notes
 
 Round 1 fixes covered M1 through M3. Checked the release guards and messages against DevCli 4.0.0-beta.36 and the artifact upload against workflow.yml. Removed the unused System.Text.Json import from the CLI. No test files changed or were named in the findings.
@@ -28,6 +28,10 @@ The first self-install reported CS0246 because DevCli automatically includes onl
 ## Results
 
 Amuru now uses DevCli's shared release pipeline to promote CI packages to NuGet.org. The workflow forwards the OIDC API key and keeps the Amuru site rebuild callback. The release guide explains how to resolve gate failures and resume a release of packages with embedded symbols.
+
+### Review disposition
+
+Clean after two rounds with one general reviewer (effort 2, then 1). Final counts: 0 open, 3 fixed (1 suggestion, 2 nits), 0 wontfix. The records are `review/review-framework.md` and `review/round-2/merged.md`.
 
 ### How to validate
 
