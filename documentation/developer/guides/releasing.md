@@ -22,9 +22,8 @@ only what is actually implemented here.
 - **Packable set is derived, not listed.** `IsPackable` and `PackageId` are read by
   real MSBuild evaluation (`dotnet msbuild -getProperty:IsPackable,PackageId`) over
   every `*.csproj` under `source/`. Adding or removing a packable project changes
-  what ships automatically. Each project's effective `<Version>` is evaluated the
-  same way only so the release pipeline can refuse a project that drifts from the
-  props version.
+  what ships automatically. The shared pipeline checks the downloaded package
+  names against the props version in step 5.
 - **Publish-state gate covers every packable project.** There is no per-repo
   package scope; `check-version` and `dev release` judge the whole derived set at
   the props version.
@@ -123,17 +122,13 @@ failure class:
   **"master ref unresolvable"** (a shallow checkout; `workflow.yml` uses
   `fetch-depth: 0`).
 
-This repo does not run an attestation gate at release time.
+- *Attestation*: DevCli requires a valid Ganda audit attestation for the tree
+  at `HEAD` by default. It fetches `refs/notes/ganda-audit` and verifies the signature.
 
-**Step 2/6 — Check Version.** Runs the standalone `check-version` gate on the
-derived packable set: `None` and `Partial` proceed, only `All` aborts with
-**"version already released"**. Then the packable set is derived and each
-project's effective `<Version>` is evaluated; an empty set aborts **"no packable
-projects found"**, an unevaluable version aborts **"package version unresolvable"**,
-and any project whose evaluated version differs from the props version aborts
-**"package version differs from props version"** (a stray per-csproj `<Version>`;
-remove it, or set `IsPackable=false` with a stated reason). The log prints the set,
-for example `Packable set (2) at 1.1.1: TimeWarp.Amuru, TimeWarp.Amuru.Tools`.
+**Step 2/6 — Check Version.** DevCli checks publication status for the derived
+packable set. New and partially published versions proceed. If all packages
+are already published, only a run pinned to the matching version tag can
+proceed to retry symbols. An empty packable set stops the release.
 
 **Step 3/6 — Locate CI Run.** Resolves `HEAD` and asks
 `gh run list --workflow workflow.yml --commit <sha> --status success` for
@@ -152,9 +147,11 @@ candidate CI run … uploaded a Packages-* artifact"**; both are fixed by
 `{PackageId}.{Version}.nupkg` for every packable project at the props version. Any
 missing or unexpected file aborts **"downloaded package set does not match derived
 packable set"**; typically the CI run predates the version bump.
+DevCli also rejects Debug or unoptimized assemblies.
 
 **Step 6/6 — Push.** Pushes each verified `.nupkg` to nuget.org with
 `dotnet nuget push --skip-duplicate` using the short-lived OIDC key.
+DevCli pushes matching `.snupkg` files separately when present.
 `--skip-duplicate` makes a resumed push idempotent at the HTTP layer for packages
 already published; it does not verify byte identity, which comes from the tag-pin
 check in Step 1. A push failure fails the pipeline. After a successful push the pipeline dispatches a

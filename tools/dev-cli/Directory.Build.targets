@@ -1,4 +1,8 @@
 <Project>
+  <ItemGroup>
+    <Compile Include="$(NuruDevCliContentDirectory)release/*.cs" />
+  </ItemGroup>
+
   <!--
     The shared DevCli clean command only calls IRepoCleanService.CleanAsync.
     This repo's clean command also removes the local nupkg feed, so the package

@@ -14,7 +14,7 @@ The shared pipeline must also be in a released `TimeWarp.Nuru.DevCli` package th
 
 ## Checklist
 
-- [ ] **RR-build-06:** Delete this repository's copy of the release pipeline and call the shared one. Keep only what differs here, such as the feed and the site to notify.
+- [x] **RR-build-06:** Delete this repository's copy of the release pipeline and call the shared one. Keep only what differs here, such as the feed and the site to notify.
 
 ## Session
 
