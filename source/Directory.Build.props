@@ -6,7 +6,7 @@
   <!-- Default package metadata (can be overridden in individual projects) -->
   <PropertyGroup Label="Package Metadata">
     <IsPackable>true</IsPackable>
-    <Version>3.0.0-beta.24</Version>
+    <Version>3.0.0-beta.25</Version>
     <Authors>Steven T. Cramer</Authors>
     <RepositoryUrl>https://github.com/TimeWarpEngineering/timewarp-amuru</RepositoryUrl>
     <PackageLicenseExpression>Unlicense</PackageLicenseExpression>
@@ -18,8 +18,8 @@
   <PropertyGroup Label="Source Link Configuration">
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
-    <!-- Symbols strategy: embedded PDB inside the DLL; no separate snupkg
-         (the pipeline pushes with no-symbols, so a snupkg would be built and discarded) -->
+    <!-- Amuru embeds PDBs in the DLLs. workflow.yml uploads only
+         artifacts/packages/*.nupkg, so no separate .snupkg ships. -->
     <DebugType>embedded</DebugType>
     <!-- Deterministic/SourceLink-clean builds in CI -->
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>

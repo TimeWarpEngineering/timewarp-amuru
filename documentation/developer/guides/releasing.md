@@ -22,9 +22,8 @@ only what is actually implemented here.
 - **Packable set is derived, not listed.** `IsPackable` and `PackageId` are read by
   real MSBuild evaluation (`dotnet msbuild -getProperty:IsPackable,PackageId`) over
   every `*.csproj` under `source/`. Adding or removing a packable project changes
-  what ships automatically. Each project's effective `<Version>` is evaluated the
-  same way only so the release pipeline can refuse a project that drifts from the
-  props version.
+  what ships automatically. The shared pipeline checks the downloaded package
+  names against the props version in step 5.
 - **Publish-state gate covers every packable project.** There is no per-repo
   package scope; `check-version` and `dev release` judge the whole derived set at
   the props version.
@@ -63,9 +62,8 @@ for this repo are declared in `.tools/timewarp/dev-cli/dev.jsonc` under `pullReq
 ### 2. Cut the release with `dev release`
 
 `dev release` (from the `TimeWarp.Nuru.DevCli` package, `release-command.cs`) reads
-`<Version>` from `source/Directory.Build.props` and runs eight guards, in order,
-before creating anything. Guards 2–8 each print a `✓` line on success; the first
-failure aborts with an operator-facing reason and a nonzero exit code:
+`<Version>` from `source/Directory.Build.props` and runs nine guards in order.
+The first failure prints the reason and exits with a nonzero code before tagging.
 
 1. **Props version readable** from `source/Directory.Build.props`.
 2. **`gh` available and authenticated** (`gh auth status`).
@@ -80,8 +78,13 @@ failure aborts with an operator-facing reason and a nonzero exit code:
    `TimeWarp.Amuru.Tools`) at the props version: **None** published passes; **All**
    aborts ("bump the version"); **Partial** also aborts here (an untagged prior
    push; resume via break-glass from the original commit, or bump).
-8. **A successful CI run of `workflow.yml` exists at `HEAD`**; otherwise the
-   release event would fail at locate-run anyway.
+8. **The release target has a successful `workflow.yml` run with a live
+   `Packages-*` artifact.** DevCli starts at `HEAD` and can select an earlier
+   first-parent commit if only `kanban/` changed since then and the version
+   matches. If no target qualifies, rerun CI on `master`.
+9. **The target tree has a valid Ganda audit attestation.** For a missing
+   attestation, follow the command's instructions to run `ganda repo attest`
+   on the selected commit, then retry the dry run.
 
 Run `dev release --dry-run` first: every guard is evaluated read-only (even the
 `git fetch origin master`) and the exact tag/push/`gh release create` commands are
@@ -89,7 +92,7 @@ printed without creating anything.
 
 With guards passed and not `--dry-run`, `dev release`:
 
-1. Creates an **annotated** tag `v{Version}` at the verified `HEAD` commit.
+1. Creates an **annotated** tag `v{Version}` at the verified release target.
 2. Pushes the tag to `origin`. If the push fails the local tag is deleted and the
    command refuses; nothing was made public.
 3. Runs `gh release create v{Version} --title v{Version} --generate-notes --verify-tag`.
@@ -109,8 +112,10 @@ anything; it promotes the exact bytes CI already built and tested in step 1:
 
 `tag-gate → check-version → locate-run → download-artifact → verify → push`
 
-**Step 1/6 — Release Gate (tag assertions).** Three checks, each a distinct
-failure class:
+The [DevCli release pipeline](https://github.com/TimeWarpEngineering/timewarp-nuru/blob/bb59d9cedc0b341101d8616e2236a8e64f0588a1/source/timewarp-nuru-devcli/content/any/release/release-pipeline.cs)
+defines the shared checks and messages for the version pinned in `Directory.Packages.props`.
+
+**Step 1/6 — Release Gate.** All four checks must pass.
 
 - *Tag assertion* (only on a real `release` event): `GITHUB_REF_NAME` must equal
   `v{Version}` from props exactly. Refusal: **"release tag does not match source
@@ -122,18 +127,18 @@ failure class:
   via `git merge-base --is-ancestor`. Refusal: **"commit not on master"** or
   **"master ref unresolvable"** (a shallow checkout; `workflow.yml` uses
   `fetch-depth: 0`).
+- *Attestation* — DevCli fetches `refs/notes/ganda-audit` and verifies the
+  tagged tree's signature. If **"attestation required (mode=require) and not valid"**
+  reports a missing note, run `ganda repo attest` on the tagged commit and
+  rerun the release job.
 
-This repo does not run an attestation gate at release time.
-
-**Step 2/6 — Check Version.** Runs the standalone `check-version` gate on the
-derived packable set: `None` and `Partial` proceed, only `All` aborts with
-**"version already released"**. Then the packable set is derived and each
-project's effective `<Version>` is evaluated; an empty set aborts **"no packable
-projects found"**, an unevaluable version aborts **"package version unresolvable"**,
-and any project whose evaluated version differs from the props version aborts
-**"package version differs from props version"** (a stray per-csproj `<Version>`;
-remove it, or set `IsPackable=false` with a stated reason). The log prints the set,
-for example `Packable set (2) at 1.1.1: TimeWarp.Amuru, TimeWarp.Amuru.Tools`.
+**Step 2/6 — Check Version.** DevCli checks publication status for the derived
+packable set. An empty set stops the release. If a NuGet lookup fails, retry
+when NuGet is reachable. If the props version is behind the latest published
+version, bump it before releasing. New and partially published versions proceed.
+If both packages are published, DevCli stops with **"version already released"**
+unless the run is pinned to the matching tag. On that rerun, NuGet skips both
+duplicate pushes and the pipeline repeats the site dispatch.
 
 **Step 3/6 — Locate CI Run.** Resolves `HEAD` and asks
 `gh run list --workflow workflow.yml --commit <sha> --status success` for
@@ -152,16 +157,21 @@ candidate CI run … uploaded a Packages-* artifact"**; both are fixed by
 `{PackageId}.{Version}.nupkg` for every packable project at the props version. Any
 missing or unexpected file aborts **"downloaded package set does not match derived
 packable set"**; typically the CI run predates the version bump.
+If DevCli reports **"downloaded packages contain Debug or unoptimized assemblies"**,
+check the named DLLs and fix the CI build to produce optimized Release packages
+before cutting a new release.
 
 **Step 6/6 — Push.** Pushes each verified `.nupkg` to nuget.org with
 `dotnet nuget push --skip-duplicate` using the short-lived OIDC key.
+Amuru ships no separate `.snupkg` files. See the embedded PDB configuration in
+[`source/Directory.Build.props`](../../../source/Directory.Build.props).
 `--skip-duplicate` makes a resumed push idempotent at the HTTP layer for packages
 already published; it does not verify byte identity, which comes from the tag-pin
 check in Step 1. A push failure fails the pipeline. After a successful push the pipeline dispatches a
 `repository_dispatch` to `timewarp-software` so the site rebuilds; that dispatch is
 best effort and never fails a release (the site rebuilds nightly).
 
-Success prints `Pipeline SUCCEEDED - Packages published to NuGet.org`.
+Success prints `Pipeline SUCCEEDED - Packages published`.
 
 ## Why promotion, not rebuild
 

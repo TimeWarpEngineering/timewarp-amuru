@@ -1,7 +1,6 @@
 {
   "files": {
     "readme.md": 509,
-    "source/timewarp-amuru/core/command-result.cs": 1096,
-    "tools/dev-cli/endpoints/workflow-command.cs": 815
+    "source/timewarp-amuru/core/command-result.cs": 1096
   }
 }
